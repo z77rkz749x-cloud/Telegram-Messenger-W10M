@@ -30,7 +30,7 @@
 
   <Applications>
     <Application Id="App"
-      Executable="$targetnametargetentrypoint$"
+      Executable="TelegramClient.UWP.exe"
       EntryPoint="TelegramClient.UWP.App">
       <uap:VisualElements
         DisplayName="Telegram"
