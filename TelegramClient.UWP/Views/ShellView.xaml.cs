@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using TL;
+using Page = Windows.UI.Xaml.Controls.Page;
 using TelegramClient.UWP.Models;
 using TelegramClient.UWP.Resources;
 using TelegramClient.UWP.Services;

@@ -5,6 +5,7 @@ using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Input;
 using Windows.UI.Xaml.Navigation;
 using TL;
+using Page = Windows.UI.Xaml.Controls.Page;
 using TelegramClient.UWP.Resources;
 using TelegramClient.UWP.Services;
 using TelegramClient.UWP.Utils;

@@ -1,5 +1,6 @@
 using System;
 using TL;
+using Page = Windows.UI.Xaml.Controls.Page;
 using TelegramClient.UWP.Models;
 using TelegramClient.UWP.Services;
 using TelegramClient.UWP.Utils;
