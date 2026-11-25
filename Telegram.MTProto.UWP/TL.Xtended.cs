@@ -414,21 +414,6 @@ namespace TL
 		public override int Height => -1;
 		public override int FileSize => bytes.Length;
 	}
-	namespace Layer23
-	{
-		partial class PhotoSize
-		{
-			public override int Width => w;
-			public override int Height => h;
-			public override int FileSize => size;
-		}
-		partial class PhotoCachedSize
-		{
-			public override int Width => w;
-			public override int Height => h;
-			public override int FileSize => bytes.Length;
-		}
-	}
 
 	partial class GeoPoint
 	{
