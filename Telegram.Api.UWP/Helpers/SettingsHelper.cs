@@ -409,8 +409,8 @@ namespace Telegram.Api.Helpers
                 }
 
                 var cfg23 = config as TLConfig23;
+                var cfg55 = config as TLConfig55;
                 var cfg61 = config as TLConfig61;
-                var cfg71 = config as TLConfig71;
                 var cfg76 = config as TLConfig76;
                 var cfg82 = config as TLConfig82;
 
@@ -427,11 +427,11 @@ namespace Telegram.Api.Helpers
                     bw.Write(config.LastUpdate.Ticks);
                     bw.Write(config.ActiveDCOptionIndex);
                     WriteNullableString(bw, config.Country);
-                    bw.Write(cfg23 != null && cfg23.Flags != null ? cfg23.Flags.Value : 0);
+                    bw.Write(cfg55 != null && cfg55.Flags != null ? cfg55.Flags.Value : 0);
                     WriteNullableString(bw, cfg82 != null && cfg82.DCTxtDomainName != null ? cfg82.DCTxtDomainName.ToString() : string.Empty);
                     bw.Write(cfg82 != null && cfg82.WebfileDCId != null ? cfg82.WebfileDCId.Value : 4);
                     bw.Write(cfg61 != null && cfg61.EditTimeLimit != null ? cfg61.EditTimeLimit.Value : 172800);
-                    bw.Write(cfg71 != null && cfg71.RevokeTimeLimit != null ? cfg71.RevokeTimeLimit.Value : 172800);
+                    bw.Write(cfg76 != null && cfg76.RevokeTimeLimit != null ? cfg76.RevokeTimeLimit.Value : 172800);
                     bw.Write(cfg76 != null && cfg76.RevokePmTimeLimit != null ? cfg76.RevokePmTimeLimit.Value : 172800);
                     bw.Write(cfg61 != null && cfg61.PinnedDialogsCountMax != null ? cfg61.PinnedDialogsCountMax.Value : 5);
 
