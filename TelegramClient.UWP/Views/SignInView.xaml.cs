@@ -5,10 +5,11 @@ using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Input;
 using Windows.UI.Xaml.Navigation;
-using Telegram.Logs;
+using TL;
 using TelegramClient.UWP.Models;
 using TelegramClient.UWP.Resources;
 using TelegramClient.UWP.Services;
+using TelegramClient.UWP.Utils;
 
 namespace TelegramClient.UWP.Views
 {
@@ -170,15 +171,26 @@ namespace TelegramClient.UWP.Views
                 svc.PendingPhoneNumber = fullPhone;
                 svc.PendingPhoneNumberDisplay = "+" + fullPhone;
 
-                var sent = await svc.SendCodeAsync(fullPhone);
-                svc.PendingSentCode = sent;
-                svc.PendingPhoneCodeHash = sent.PhoneCodeHash != null ? sent.PhoneCodeHash.ToString() : string.Empty;
+                var sentBase = await svc.SendCodeAsync(fullPhone);
+                if (sentBase is Auth_SentCodeSuccess success)
+                {
+                    svc.CompleteSignIn(success.authorization);
+                    Frame.Navigate(typeof(ShellView));
+                    Frame.BackStack.Clear();
+                    App.UpdateBackButtonVisibility(Frame);
+                    return;
+                }
+                if (sentBase is Auth_SentCode sent)
+                {
+                    svc.PendingSentCode = sent;
+                    svc.PendingPhoneCodeHash = sent.phone_code_hash ?? string.Empty;
+                }
 
                 Frame.Navigate(typeof(ConfirmView));
             }
-            catch (RpcErrorException rpcEx)
+            catch (RpcException rpcEx)
             {
-                var msg = rpcEx.ErrorMessageText;
+                var msg = rpcEx.Message ?? ("RPC " + rpcEx.Code);
                 if (msg.Contains("PHONE_NUMBER_INVALID"))
                 {
                     msg = AppResources.Get("PhoneNumberInvalidString", msg);
@@ -189,7 +201,7 @@ namespace TelegramClient.UWP.Views
                 }
                 ErrorText.Text = msg;
                 ErrorText.Visibility = Visibility.Visible;
-                Log.Write("SignIn SendCode error: " + rpcEx.Error);
+                Log.Write("SignIn SendCode error: " + rpcEx.Code + " " + rpcEx.Message);
             }
             catch (Exception ex)
             {
@@ -209,11 +221,12 @@ namespace TelegramClient.UWP.Views
 
         private async void ProxyButton_Click(object sender, RoutedEventArgs e)
         {
-            var hostBox = new TextBox { PlaceholderText = "Host / IP (SOCKS5)", Margin = new Thickness(0, 0, 0, 8) };
-            var portBox = new TextBox { PlaceholderText = "Port (e.g. 1080)", InputScope = new InputScope { Names = { new InputScopeName(InputScopeNameValue.Number) } }, Margin = new Thickness(0, 0, 0, 8) };
-            var userBox = new TextBox { PlaceholderText = "Username (optional)", Margin = new Thickness(0, 0, 0, 8) };
-            var passBox = new PasswordBox { PlaceholderText = "Password (optional)", Margin = new Thickness(0, 0, 0, 8) };
-            var enableToggle = new CheckBox { Content = "Enable SOCKS5 Proxy" };
+            var cur = TelegramAppService.Instance.GetSocks5Config();
+            var hostBox = new TextBox { PlaceholderText = "Host / IP (SOCKS5)", Text = cur.host ?? string.Empty, Margin = new Thickness(0, 0, 0, 8) };
+            var portBox = new TextBox { PlaceholderText = "Port (e.g. 1080)", Text = cur.port > 0 ? cur.port.ToString() : string.Empty, InputScope = new InputScope { Names = { new InputScopeName(InputScopeNameValue.Number) } }, Margin = new Thickness(0, 0, 0, 8) };
+            var userBox = new TextBox { PlaceholderText = "Username (optional)", Text = cur.username ?? string.Empty, Margin = new Thickness(0, 0, 0, 8) };
+            var passBox = new PasswordBox { PlaceholderText = "Password (optional)", Password = cur.password ?? string.Empty, Margin = new Thickness(0, 0, 0, 8) };
+            var enableToggle = new CheckBox { Content = "Enable SOCKS5 Proxy", IsChecked = cur.enabled };
 
             var panel = new StackPanel();
             panel.Children.Add(enableToggle);

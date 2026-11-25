@@ -1,23 +1,23 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
+using TL;
+using TelegramClient.UWP.Models;
+using TelegramClient.UWP.Resources;
+using TelegramClient.UWP.Services;
+using TelegramClient.UWP.Utils;
 using Windows.System;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Input;
 using Windows.UI.Xaml.Navigation;
-using Telegram.Api.TL;
-using Telegram.Logs;
-using TelegramClient.UWP.Models;
-using TelegramClient.UWP.Resources;
-using TelegramClient.UWP.Services;
 
 namespace TelegramClient.UWP.Views
 {
     public class SearchResultEntry
     {
-        public TLPeerBase Peer { get; set; }
-        public TLObject With { get; set; }
+        public Peer Peer { get; set; }
+        public IPeerInfo With { get; set; }
         public string FullName { get; set; }
         public string StatusText { get; set; }
         public string Initials { get; set; }
@@ -61,28 +61,30 @@ namespace TelegramClient.UWP.Views
         private void PopulateLocal(string query)
         {
             var svc = TelegramAppService.Instance;
-            if (svc.CacheService == null) return;
             var q = (query ?? string.Empty).Trim();
             var selfId = svc.CurrentUserId;
 
             _results.Clear();
-            var dialogs = svc.CacheService.GetDialogs();
+            var dialogs = svc.GetCachedDialogs();
             if (dialogs != null)
             {
-                foreach (var d in dialogs.OfType<TLDialog>())
+                foreach (var d in dialogs)
                 {
-                    if (d.Peer == null || d.With == null) continue;
-                    var title = PeerUiHelper.GetTitle(d.With, selfId);
+                    if (d?.peer == null) continue;
+                    var with = svc.GetPeerObject(d.peer);
+                    if (with == null) continue;
+                    var title = PeerUiHelper.GetTitle(with, selfId);
                     if (string.IsNullOrEmpty(q) || title.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0)
                     {
+                        var topMsg = svc.GetCachedMessage(d.peer, d.top_message);
                         _results.Add(new SearchResultEntry
                         {
-                            Peer = d.Peer,
-                            With = d.With,
+                            Peer = d.peer,
+                            With = with,
                             FullName = title,
-                            StatusText = PeerUiHelper.FormatMessagePreview(d.TopMessage),
+                            StatusText = PeerUiHelper.FormatMessagePreview(topMsg),
                             Initials = PeerUiHelper.GetInitials(title),
-                            AvatarBrush = PeerUiHelper.GetAvatarBrush(d.Peer.Id.Value)
+                            AvatarBrush = PeerUiHelper.GetAvatarBrush(d.peer.ID)
                         });
                     }
                 }
@@ -98,43 +100,47 @@ namespace TelegramClient.UWP.Views
             try
             {
                 var found = await TelegramAppService.Instance.SearchGlobalAsync(q, 25);
-                var f40 = found as TLContactsFound40;
-                if (f40 != null)
+                if (found != null)
                 {
-                    if (f40.Users != null)
+                    var selfId = TelegramAppService.Instance.CurrentUserId;
+                    if (found.users != null)
                     {
-                        foreach (var u in f40.Users)
+                        foreach (var u in found.users.Values)
                         {
                             if (u == null) continue;
-                            if (_results.Any(r => r.Peer is TLPeerUser && r.Peer.Id.Value == u.Index)) continue;
+                            if (_results.Any(r => r.Peer is PeerUser && r.Peer.ID == u.id)) continue;
+                            var title = PeerUiHelper.GetTitle(u, selfId);
+                            var uname = u.MainUsername;
                             _results.Add(new SearchResultEntry
                             {
-                                Peer = new TLPeerUser { Id = u.Id },
+                                Peer = new PeerUser { user_id = u.id },
                                 With = u,
-                                FullName = u.FullName,
-                                StatusText = u is TLUser tu && tu.UserName != null ? "@" + tu.UserName : PeerUiHelper.FormatUserStatus(u),
-                                Initials = PeerUiHelper.GetInitials(u.FullName),
-                                AvatarBrush = PeerUiHelper.GetAvatarBrush(u.Index)
+                                FullName = title,
+                                StatusText = !string.IsNullOrEmpty(uname) ? "@" + uname : PeerUiHelper.FormatUserStatus(u),
+                                Initials = PeerUiHelper.GetInitials(title),
+                                AvatarBrush = PeerUiHelper.GetAvatarBrush(u.id)
                             });
                         }
                     }
-                    if (f40.Chats != null)
+                    if (found.chats != null)
                     {
-                        foreach (var c in f40.Chats)
+                        foreach (var c in found.chats.Values)
                         {
                             if (c == null) continue;
-                            TLPeerBase p = c is TLChannel ch
-                                ? (TLPeerBase)new TLPeerChannel { Id = ch.Id }
-                                : new TLPeerChat { Id = c.Id };
-                            var title = PeerUiHelper.GetTitle(c, TelegramAppService.Instance.CurrentUserId);
+                            Peer p = c is Channel ch
+                                ? (Peer)new PeerChannel { channel_id = ch.id }
+                                : new PeerChat { chat_id = c.ID };
+                            if (_results.Any(r => r.Peer != null && r.Peer.GetType() == p.GetType() && r.Peer.ID == p.ID)) continue;
+                            var title = PeerUiHelper.GetTitle(c, selfId);
+                            var uname = c.MainUsername;
                             _results.Add(new SearchResultEntry
                             {
                                 Peer = p,
                                 With = c,
                                 FullName = title,
-                                StatusText = c is TLChannel ch2 && ch2.UserName != null ? "@" + ch2.UserName : "Group / Channel",
+                                StatusText = !string.IsNullOrEmpty(uname) ? "@" + uname : "Group / Channel",
                                 Initials = PeerUiHelper.GetInitials(title),
-                                AvatarBrush = PeerUiHelper.GetAvatarBrush(c.Index)
+                                AvatarBrush = PeerUiHelper.GetAvatarBrush(c.ID)
                             });
                         }
                     }

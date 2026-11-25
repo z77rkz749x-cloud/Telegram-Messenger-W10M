@@ -1,11 +1,11 @@
 using System;
+using TL;
+using TelegramClient.UWP.Models;
+using TelegramClient.UWP.Services;
+using TelegramClient.UWP.Utils;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Navigation;
-using Telegram.Api.TL;
-using Telegram.Logs;
-using TelegramClient.UWP.Models;
-using TelegramClient.UWP.Services;
 
 namespace TelegramClient.UWP.Views
 {
@@ -26,61 +26,61 @@ namespace TelegramClient.UWP.Views
 
             var svc = TelegramAppService.Instance;
             var peer = svc.SelectedPeer;
-            var with = svc.SelectedWith;
+            var with = svc.SelectedWith ?? svc.GetPeerObject(peer);
             var title = PeerUiHelper.GetTitle(with, svc.CurrentUserId);
 
             DisplayNameText.Text = title;
             AvatarInitials.Text = PeerUiHelper.GetInitials(title);
-            AvatarEllipse.Fill = PeerUiHelper.GetAvatarBrush(peer != null ? peer.Id.Value : 0);
+            AvatarEllipse.Fill = PeerUiHelper.GetAvatarBrush(peer != null ? peer.ID : 0);
 
-            if (with is TLUserBase u)
+            if (with is User u)
             {
                 SubtitleText.Text = PeerUiHelper.FormatUserStatus(u);
-                if (u is TLUser tu && !TLString.IsNullOrEmpty(tu.UserName))
+                var uname = u.MainUsername;
+                if (!string.IsNullOrEmpty(uname))
                 {
-                    UsernameText.Text = "@" + tu.UserName;
+                    UsernameText.Text = "@" + uname;
                     UsernameText.Visibility = Visibility.Visible;
                 }
-                if (!TLString.IsNullOrEmpty(u.Phone))
+                if (!string.IsNullOrEmpty(u.phone))
                 {
-                    PhoneText.Text = "+" + u.Phone;
+                    PhoneText.Text = "+" + u.phone;
                     PhoneText.Visibility = Visibility.Visible;
                 }
             }
-            else if (with is TLChannel ch)
+            else if (with is Channel ch)
             {
-                SubtitleText.Text = ch.IsMegaGroup ? "Supergroup" : "Channel";
-                if (!TLString.IsNullOrEmpty(ch.UserName))
+                SubtitleText.Text = ch.flags.HasFlag(Channel.Flags.megagroup) ? "Supergroup" : "Channel";
+                var uname = ch.MainUsername;
+                if (!string.IsNullOrEmpty(uname))
                 {
-                    UsernameText.Text = "@" + ch.UserName;
+                    UsernameText.Text = "@" + uname;
                     UsernameText.Visibility = Visibility.Visible;
                 }
-                if (!TLString.IsNullOrEmpty(ch.About))
-                {
-                    AboutText.Text = ch.About.ToString();
-                    AboutText.Visibility = Visibility.Visible;
-                }
             }
-            else if (with is TLChat c)
+            else if (with is Chat c)
             {
-                SubtitleText.Text = c.ParticipantsCount != null ? c.ParticipantsCount.Value + " members" : "Group";
+                SubtitleText.Text = c.participants_count > 0 ? c.participants_count + " members" : "Group";
             }
 
-            if (peer != null && svc.CacheService != null)
+            if (peer != null)
             {
-                var d = svc.CacheService.GetDialog(peer);
-                if (d != null && d.NotifySettings is TLPeerNotifySettings48 ns)
+                var d = svc.GetDialog(peer);
+                if (d != null && d.notify_settings != null)
                 {
+                    var ns = d.notify_settings;
+                    bool muted = (ns.flags.HasFlag(PeerNotifySettings.Flags.has_silent) && ns.silent)
+                        || (ns.flags.HasFlag(PeerNotifySettings.Flags.has_mute_until) && ns.mute_until > DateTime.UtcNow);
                     _suppressMuteEvent = true;
-                    MuteToggle.IsOn = ns.MuteUntil != null && ns.MuteUntil.Value > 0;
+                    MuteToggle.IsOn = muted;
                     _suppressMuteEvent = false;
                 }
             }
 
-            var loc = PeerUiHelper.GetSmallPhoto(with);
-            if (loc != null)
+            var photoId = PeerUiHelper.GetPhotoId(with);
+            if (photoId != 0 && with != null)
             {
-                var bmp = await svc.LoadPhotoAsync(loc);
+                var bmp = await svc.LoadProfilePhotoAsync(with, photoId);
                 if (bmp != null)
                 {
                     AvatarImageBrush.ImageSource = bmp;

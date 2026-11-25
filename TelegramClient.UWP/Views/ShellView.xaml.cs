@@ -1,7 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Threading.Tasks;
+using TL;
+using TelegramClient.UWP.Models;
+using TelegramClient.UWP.Resources;
+using TelegramClient.UWP.Services;
+using TelegramClient.UWP.Utils;
 using Windows.UI;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
@@ -9,11 +14,6 @@ using Windows.UI.Xaml.Controls.Primitives;
 using Windows.UI.Xaml.Input;
 using Windows.UI.Xaml.Media;
 using Windows.UI.Xaml.Navigation;
-using Telegram.Api.TL;
-using Telegram.Logs;
-using TelegramClient.UWP.Models;
-using TelegramClient.UWP.Resources;
-using TelegramClient.UWP.Services;
 
 namespace TelegramClient.UWP.Views
 {
@@ -83,18 +83,16 @@ namespace TelegramClient.UWP.Views
         private void RebuildDialogsFromCache()
         {
             var svc = TelegramAppService.Instance;
-            if (svc.CacheService == null) return;
-
-            var cached = svc.CacheService.GetDialogs();
+            var cached = svc.GetCachedDialogs();
             var selfId = svc.CurrentUserId;
 
             _dialogs.Clear();
             if (cached != null)
             {
-                foreach (var d in cached.OfType<TLDialog>())
+                foreach (var d in cached)
                 {
-                    if (d.Peer == null) continue;
-                    var item = BuildDialogItem(d, selfId);
+                    if (d?.peer == null) continue;
+                    var item = BuildDialogItem(d, selfId, svc);
                     _dialogs.Add(item);
                     LoadAvatarAsync(item);
                 }
@@ -104,68 +102,78 @@ namespace TelegramClient.UWP.Views
             svc.UpdateTileAndBadge();
         }
 
-        private DialogItem BuildDialogItem(TLDialog d, int selfId)
+        private DialogItem BuildDialogItem(Dialog d, long selfId, TelegramAppService svc)
         {
-            bool isSaved = d.Peer is TLPeerUser && d.Peer.Id.Value == selfId;
-            var title = PeerUiHelper.GetTitle(d.With, selfId);
-            var msg = d.TopMessage;
-            var mc = msg as TLMessageCommon;
+            bool isSaved = d.peer is PeerUser pu && pu.user_id == selfId;
+            var with = svc.GetPeerObject(d.peer);
+            var title = PeerUiHelper.GetTitle(with, selfId);
+            var msg = svc.GetCachedMessage(d.peer, d.top_message);
+            var fullMsg = msg as Message;
 
             string senderPrefix = string.Empty;
-            if (mc != null)
+            if (msg != null)
             {
-                if (mc.Out != null && mc.Out.Value && !isSaved)
+                bool isOut = fullMsg != null && fullMsg.flags.HasFlag(Message.Flags.out_);
+                if (isOut && !isSaved)
                 {
                     senderPrefix = "You:";
                 }
-                else if (d.Peer is TLPeerChat && mc.From is TLUserBase u)
+                else if (d.peer is PeerChat && msg.From != null)
                 {
-                    var fn = !string.IsNullOrEmpty(u.ShortName) ? u.ShortName : u.FullName;
-                    if (!string.IsNullOrEmpty(fn)) senderPrefix = fn + ":";
+                    var sender = svc.GetPeerObject(msg.From);
+                    if (sender is User u && !string.IsNullOrEmpty(u.first_name))
+                    {
+                        senderPrefix = u.first_name + ":";
+                    }
+                    else if (sender != null)
+                    {
+                        senderPrefix = PeerUiHelper.GetTitle(sender, selfId) + ":";
+                    }
                 }
             }
 
             string statusGlyph = string.Empty;
-            if (mc != null && mc.Out != null && mc.Out.Value && !(msg is TLMessageService))
+            if (fullMsg != null && fullMsg.flags.HasFlag(Message.Flags.out_))
             {
-                if (mc.Status == MessageStatus.Sending) statusGlyph = "\u23F0";
-                else if (mc.Status == MessageStatus.Failed) statusGlyph = "!";
-                else statusGlyph = (mc.Unread != null && mc.Unread.Value) ? "\u2713" : "\u2713\u2713";
+                statusGlyph = fullMsg.id <= d.read_outbox_max_id ? "\u2713\u2713" : "\u2713";
             }
 
             bool isMuted = false;
-            var ns = d.NotifySettings as TLPeerNotifySettings48;
-            if (ns != null && ns.MuteUntil != null && ns.MuteUntil.Value > 0)
+            var ns = d.notify_settings;
+            if (ns != null)
             {
-                isMuted = true;
+                if (ns.flags.HasFlag(PeerNotifySettings.Flags.has_silent) && ns.silent)
+                    isMuted = true;
+                else if (ns.flags.HasFlag(PeerNotifySettings.Flags.has_mute_until) && ns.mute_until > DateTime.UtcNow)
+                    isMuted = true;
             }
 
             var preview = PeerUiHelper.FormatMessagePreview(msg);
-            var timeText = mc != null && mc.Date != null ? PeerUiHelper.FormatShortTime(mc.Date.Value) : string.Empty;
+            var timeText = msg != null ? PeerUiHelper.FormatShortTime(msg.Date) : string.Empty;
 
             return new DialogItem
             {
                 RawDialog = d,
-                Peer = d.Peer,
-                With = d.With,
+                Peer = d.peer,
+                With = with,
                 Title = title,
                 SenderPrefix = senderPrefix,
                 Preview = preview,
                 TimeText = timeText,
-                UnreadCount = d.UnreadCount != null ? d.UnreadCount.Value : 0,
+                UnreadCount = d.unread_count,
                 IsMuted = isMuted,
-                IsPinned = d.IsPinned,
+                IsPinned = d.flags.HasFlag(Dialog.Flags.pinned),
                 StatusGlyph = statusGlyph,
                 Initials = PeerUiHelper.GetInitials(title, isSaved),
-                AvatarBrush = PeerUiHelper.GetAvatarBrush(d.Peer.Id.Value, isSaved),
-                PhotoLocation = PeerUiHelper.GetSmallPhoto(d.With)
+                AvatarBrush = PeerUiHelper.GetAvatarBrush(d.peer.ID, isSaved),
+                PhotoId = PeerUiHelper.GetPhotoId(with)
             };
         }
 
         private async void LoadAvatarAsync(DialogItem item)
         {
-            if (item == null || item.PhotoLocation == null) return;
-            var bmp = await TelegramAppService.Instance.LoadPhotoAsync(item.PhotoLocation);
+            if (item == null || item.PhotoId == 0 || item.With == null) return;
+            var bmp = await TelegramAppService.Instance.LoadProfilePhotoAsync(item.With, item.PhotoId);
             if (bmp != null)
             {
                 item.AvatarImage = bmp;
@@ -174,8 +182,8 @@ namespace TelegramClient.UWP.Views
 
         private async void LoadContactAvatarAsync(ContactItem item)
         {
-            if (item == null || item.PhotoLocation == null) return;
-            var bmp = await TelegramAppService.Instance.LoadPhotoAsync(item.PhotoLocation);
+            if (item == null || item.PhotoId == 0 || item.User == null) return;
+            var bmp = await TelegramAppService.Instance.LoadProfilePhotoAsync(item.User, item.PhotoId);
             if (bmp != null)
             {
                 item.AvatarImage = bmp;
@@ -189,13 +197,7 @@ namespace TelegramClient.UWP.Views
             ConnectionBannerText.Text = AppResources.Get("Updating", "Updating...");
             try
             {
-                var result = await svc.GetDialogsAsync(0, 0, 50);
-                if (result != null)
-                {
-                    var tcsSync = new TaskCompletionSource<bool>();
-                    svc.CacheService.SyncDialogs(System.Diagnostics.Stopwatch.StartNew(), result, _ => tcsSync.TrySetResult(true));
-                    await tcsSync.Task;
-                }
+                await svc.GetDialogsAsync(50);
                 RebuildDialogsFromCache();
                 ConnectionBannerText.Text = string.Empty;
             }
@@ -216,16 +218,10 @@ namespace TelegramClient.UWP.Views
             LoadingBar.Visibility = Visibility.Visible;
             try
             {
-                var cached = svc.CacheService.GetContacts();
-                PopulateContacts(cached);
-
                 var remote = await svc.GetContactsAsync();
-                if (remote != null)
+                if (remote != null && remote.users != null)
                 {
-                    var tcsSync = new TaskCompletionSource<bool>();
-                    svc.CacheService.SyncContacts(remote, _ => tcsSync.TrySetResult(true));
-                    await tcsSync.Task;
-                    PopulateContacts(svc.CacheService.GetContacts());
+                    PopulateContacts(remote.users.Values.ToList());
                 }
                 _contactsLoaded = true;
             }
@@ -239,24 +235,28 @@ namespace TelegramClient.UWP.Views
             }
         }
 
-        private void PopulateContacts(System.Collections.Generic.List<TLUserBase> users)
+        private void PopulateContacts(IList<User> users)
         {
             var selfId = TelegramAppService.Instance.CurrentUserId;
             _contacts.Clear();
             if (users != null)
             {
-                foreach (var u in users.Where(x => x != null && x.Index != selfId && !x.IsDeleted).OrderBy(x => x.FullName))
+                foreach (var u in users
+                    .Where(x => x != null && x.id != selfId && x.IsActive)
+                    .OrderBy(x => PeerUiHelper.GetTitle(x, selfId)))
                 {
+                    var fullName = PeerUiHelper.GetTitle(u, selfId);
+                    var uname = u.MainUsername;
                     var item = new ContactItem
                     {
                         User = u,
-                        UserId = u.Index,
-                        FullName = u.FullName,
+                        UserId = u.id,
+                        FullName = fullName,
                         StatusText = PeerUiHelper.FormatUserStatus(u),
-                        Username = u is IUserName un && un.UserName != null ? "@" + un.UserName : string.Empty,
-                        Initials = PeerUiHelper.GetInitials(u.FullName),
-                        AvatarBrush = PeerUiHelper.GetAvatarBrush(u.Index),
-                        PhotoLocation = PeerUiHelper.GetSmallPhoto(u)
+                        Username = !string.IsNullOrEmpty(uname) ? "@" + uname : string.Empty,
+                        Initials = PeerUiHelper.GetInitials(fullName),
+                        AvatarBrush = PeerUiHelper.GetAvatarBrush(u.id),
+                        PhotoId = PeerUiHelper.GetPhotoId(u)
                     };
                     _contacts.Add(item);
                     LoadContactAvatarAsync(item);
@@ -278,7 +278,7 @@ namespace TelegramClient.UWP.Views
         {
             var item = e.ClickedItem as ContactItem;
             if (item == null || item.User == null) return;
-            TelegramAppService.Instance.SelectedPeer = new TLPeerUser { Id = item.User.Id };
+            TelegramAppService.Instance.SelectedPeer = new PeerUser { user_id = item.User.ID };
             TelegramAppService.Instance.SelectedWith = item.User;
             Frame.Navigate(typeof(DialogDetailsView));
         }
@@ -311,13 +311,13 @@ namespace TelegramClient.UWP.Views
             };
             menu.Items.Add(openItem);
 
-            if (item.UnreadCount > 0 && item.RawDialog != null && item.RawDialog.TopMessageId != null)
+            if (item.UnreadCount > 0 && item.RawDialog != null && item.RawDialog.top_message > 0)
             {
                 var markRead = new MenuFlyoutItem { Text = "Mark as read" };
                 markRead.Click += (s, a) =>
                 {
-                    TelegramAppService.Instance.ReadHistoryAsync(item.Peer, item.RawDialog.TopMessageId.Value);
-                    item.RawDialog.UnreadCount = new TLInt(0);
+                    TelegramAppService.Instance.ReadHistoryAsync(item.Peer, item.RawDialog.top_message);
+                    item.RawDialog.unread_count = 0;
                     RebuildDialogsFromCache();
                 };
                 menu.Items.Add(markRead);
@@ -397,7 +397,7 @@ namespace TelegramClient.UWP.Views
             var dlg = new ContentDialog
             {
                 Title = "Telegram W10M",
-                Content = "Version 3.5.0.0\nPure C# UWP (MinVersion 10.0.10240.0)\nOriginal Telegram.Api Layer 85 + Compiled XAML UI",
+                Content = "Version 3.5.1.0\nPure C# UWP (MinVersion 10.0.10240.0)\nMTProto 2.0 Layer " + Layer.Version + " + Compiled XAML UI",
                 PrimaryButtonText = AppResources.Get("Ok", "OK")
             };
             await dlg.ShowAsync();

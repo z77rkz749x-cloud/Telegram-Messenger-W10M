@@ -10,9 +10,8 @@ using Windows.UI.ViewManagement;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Navigation;
-using Telegram.Api.Helpers;
-using Telegram.Logs;
 using TelegramClient.UWP.Services;
+using TelegramClient.UWP.Utils;
 using TelegramClient.UWP.Views;
 
 namespace TelegramClient.UWP
@@ -218,11 +217,8 @@ namespace TelegramClient.UWP
             try
             {
                 Execute.IsForegroundApp = false;
-                if (TelegramAppService.Instance.CacheService != null)
-                {
-                    TelegramAppService.Instance.CacheService.TryCommit();
-                }
                 TelegramAppService.Instance.UpdateTileAndBadge();
+                TelegramAppService.Instance.OnSuspending();
             }
             catch { }
             finally

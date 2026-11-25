@@ -29,6 +29,11 @@ jobs:
           Write-Host "Using UWP_SDK_VER=$($chosen.Name)"
           "UWP_SDK_VER=$($chosen.Name)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
+      - name: Build MTProtoGenerator (Roslyn Source Generator)
+        shell: powershell
+        run: |
+          dotnet build MTProtoGenerator\MTProtoGenerator.csproj -c Release
+
       - name: NuGet Restore (UWP ARM32)
         shell: powershell
         run: |

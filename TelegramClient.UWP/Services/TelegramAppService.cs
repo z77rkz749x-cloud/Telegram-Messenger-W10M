@@ -1,107 +1,108 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices.WindowsRuntime;
+using System.Threading;
 using System.Threading.Tasks;
+using TL;
+using WTelegram;
+using TelegramClient.UWP.Models;
+using TelegramClient.UWP.Resources;
+using TelegramClient.UWP.Utils;
 using Windows.Data.Xml.Dom;
 using Windows.Storage;
+using Windows.Storage.Streams;
 using Windows.UI.Notifications;
 using Windows.UI.Xaml.Media.Imaging;
-using Telegram.Api;
-using Telegram.Api.Aggregator;
-using Telegram.Api.Helpers;
-using Telegram.Api.Services;
-using Telegram.Api.Services.Cache;
-using Telegram.Api.Services.Cache.EventArgs;
-using Telegram.Api.Services.Connection;
-using Telegram.Api.Services.DeviceInfo;
-using Telegram.Api.Services.FileManager;
-using Telegram.Api.Services.Updates;
-using Telegram.Api.TL;
-using Telegram.Api.Transport;
-using Telegram.Logs;
-using TelegramClient.UWP.Resources;
 
 namespace TelegramClient.UWP.Services
 {
-    public class TelegramAppService :
-        IHandle<TLMessageBase>,
-        IHandle<TopMessageUpdatedEventArgs>,
-        IHandle<DialogAddedEventArgs>,
-        IHandle<DownloadableItem>,
-        IHandle<UploadableItem>
+    public class TelegramAppService
     {
         private static readonly Lazy<TelegramAppService> _lazy = new Lazy<TelegramAppService>(() => new TelegramAppService());
-        public static TelegramAppService Instance { get { return _lazy.Value; } }
+        public static TelegramAppService Instance => _lazy.Value;
 
         private readonly object _initLock = new object();
+        private readonly object _cacheLock = new object();
+        private readonly SemaphoreSlim _connectLock = new SemaphoreSlim(1, 1);
+        private readonly Dictionary<long, User> _users = new Dictionary<long, User>();
+        private readonly Dictionary<long, ChatBase> _chats = new Dictionary<long, ChatBase>();
+        private readonly List<Dialog> _dialogs = new List<Dialog>();
+        private readonly Dictionary<string, Dictionary<int, MessageBase>> _messagesByPeer = new Dictionary<string, Dictionary<int, MessageBase>>();
+        private readonly Dictionary<string, Task<BitmapImage>> _pendingImages = new Dictionary<string, Task<BitmapImage>>();
+
+        private Client _client;
         private bool _started;
+        private bool _resuming;
+        private StorageFolder _mediaCacheFolder;
 
-        public ITelegramEventAggregator EventAggregator { get; private set; }
-        public InMemoryCacheService CacheService { get; private set; }
-        public UpdatesService UpdatesService { get; private set; }
-        public TransportService TransportService { get; private set; }
-        public ConnectionService ConnectionService { get; private set; }
-        public MTProtoService MTProtoService { get; private set; }
-        public FileManager FileManager { get; private set; }
-        public UploadFileManager UploadFileManager { get; private set; }
-
-        public bool IsInitialized { get; private set; }
-        public string ConnectionStateText { get; private set; } = AppResources.Get("Connecting", "Connecting...");
-        public string DetectedCountryCode { get; private set; }
-
-        // Auth flow transient state
-        public string PendingPhoneNumber { get; set; }
-        public string PendingPhoneNumberDisplay { get; set; }
-        public string PendingPhoneCodeHash { get; set; }
-        public TLSentCodeBase PendingSentCode { get; set; }
-        public TLPasswordBase PendingPassword { get; set; }
-
-        // Navigation target peer
-        public TLPeerBase SelectedPeer { get; set; }
-        public TLObject SelectedWith { get; set; }
-
-        public event EventHandler<string> ConnectionStateChanged;
-        public event EventHandler DialogsUpdated;
-        public event EventHandler<TLMessageBase> MessageReceived;
-        public event EventHandler<UploadableItem> FileUploaded;
+        static TelegramAppService()
+        {
+            WTelegram.Helpers.Log = (lvl, msg) => Log.Write($"[L{lvl}] {msg}");
+        }
 
         private TelegramAppService()
         {
         }
 
-        public bool IsAuthorized
-        {
-            get { return SettingsHelper.GetValue<bool>(Constants.IsAuthorizedKey); }
-        }
+        public Client Client => _client;
+        public bool IsInitialized { get; private set; }
+        public string ConnectionStateText { get; private set; } = AppResources.Get("Connecting", "Connecting...");
+        public string DetectedCountryCode { get; private set; }
 
-        public int CurrentUserId
+        public string PendingPhoneNumber { get; set; }
+        public string PendingPhoneNumberDisplay { get; set; }
+        public string PendingPhoneCodeHash { get; set; }
+        public Auth_SentCode PendingSentCode { get; set; }
+        public Account_Password PendingPassword { get; set; }
+
+        public Peer SelectedPeer { get; set; }
+        public IPeerInfo SelectedWith { get; set; }
+
+        public event EventHandler<string> ConnectionStateChanged;
+        public event EventHandler DialogsUpdated;
+        public event EventHandler<MessageBase> MessageReceived;
+
+        public string SessionFilePath => Path.Combine(ApplicationData.Current.LocalFolder.Path, "WTelegram.session");
+
+        public bool IsAuthorized
         {
             get
             {
-                var id = SettingsHelper.GetValue<int>("CurrentUserId");
-                if (id == 0 && MTProtoService != null && MTProtoService.CurrentUserId != null)
-                {
-                    id = MTProtoService.CurrentUserId.Value;
-                }
-                return id;
+                if (SettingsHelper.GetValue<bool>(Constants.IsAuthorizedKey)) return true;
+                return _client != null && _client.UserId != 0;
+            }
+        }
+
+        public long CurrentUserId
+        {
+            get
+            {
+                if (_client != null && _client.UserId != 0) return _client.UserId;
+                return SettingsHelper.GetValue<long>("CurrentUserId");
             }
             set
             {
                 SettingsHelper.SetValue("CurrentUserId", value);
-                if (MTProtoService != null)
-                {
-                    MTProtoService.CurrentUserId = new TLInt(value);
-                }
+            }
+        }
+
+        public User CurrentUser
+        {
+            get
+            {
+                if (_client?.User != null) return _client.User;
+                var uid = CurrentUserId;
+                return uid != 0 ? GetUser(uid) : null;
             }
         }
 
         public string AppThemePreference
         {
-            get { return SettingsHelper.GetValue<string>("AppTheme") ?? "System"; }
-            set { SettingsHelper.SetValue("AppTheme", value ?? "System"); }
+            get => SettingsHelper.GetValue<string>("AppTheme") ?? "System";
+            set => SettingsHelper.SetValue("AppTheme", value ?? "System");
         }
 
         public bool NotificationsEnabled
@@ -111,7 +112,7 @@ namespace TelegramClient.UWP.Services
                 var obj = SettingsHelper.GetValue("NotificationsEnabled");
                 return obj == null || Convert.ToBoolean(obj, CultureInfo.InvariantCulture);
             }
-            set { SettingsHelper.SetValue("NotificationsEnabled", value); }
+            set => SettingsHelper.SetValue("NotificationsEnabled", value);
         }
 
         public bool LiveTileEnabled
@@ -124,10 +125,7 @@ namespace TelegramClient.UWP.Services
             set
             {
                 SettingsHelper.SetValue("LiveTileEnabled", value);
-                if (!value)
-                {
-                    ClearTileAndBadge();
-                }
+                if (!value) ClearTileAndBadge();
             }
         }
 
@@ -138,13 +136,75 @@ namespace TelegramClient.UWP.Services
                 var obj = SettingsHelper.GetValue("SoundsEnabled");
                 return obj == null || Convert.ToBoolean(obj, CultureInfo.InvariantCulture);
             }
-            set { SettingsHelper.SetValue("SoundsEnabled", value); }
+            set => SettingsHelper.SetValue("SoundsEnabled", value);
         }
 
         public string LanguageOverride
         {
-            get { return SettingsHelper.GetValue<string>("LanguageOverride") ?? string.Empty; }
-            set { SettingsHelper.SetValue("LanguageOverride", value ?? string.Empty); }
+            get => SettingsHelper.GetValue<string>("LanguageOverride") ?? string.Empty;
+            set => SettingsHelper.SetValue("LanguageOverride", value ?? string.Empty);
+        }
+
+        public string MtProxyUrl
+        {
+            get => SettingsHelper.GetValue<string>("MtProxyUrl") ?? string.Empty;
+            private set => SettingsHelper.SetValue("MtProxyUrl", value ?? string.Empty);
+        }
+
+        public string GetTransportInfo()
+        {
+            if (_client == null) return "Not initialized";
+            var info = _client.GetTransportSummary();
+            var s5 = Client.GetSocks5Proxy();
+            if (s5.enabled) info += $" | SOCKS5 {s5.host}:{s5.port}";
+            if (!string.IsNullOrEmpty(_client.MTProxyUrl)) info += " | MTProxy";
+            return info;
+        }
+
+        private string ConfigCallback(string what)
+        {
+            var langCode = !string.IsNullOrEmpty(LanguageOverride)
+                ? LanguageOverride.Split('-')[0]
+                : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+            if (string.IsNullOrWhiteSpace(langCode)) langCode = "en";
+
+            switch (what)
+            {
+                case "api_id": return Constants.ApiId.ToString(CultureInfo.InvariantCulture);
+                case "api_hash": return Constants.ApiHash;
+                case "session_pathname": return SessionFilePath;
+                case "device_model": return "Lumia Windows 10 Mobile";
+                case "system_version": return "Windows 10 Mobile";
+                case "app_version": return "3.5.1.0";
+                case "lang_code": return langCode;
+                case "system_lang_code": return langCode;
+                case "lang_pack": return string.Empty;
+                default: return null;
+            }
+        }
+
+        private void ApplySavedProxySettings()
+        {
+            var enabledObj = SettingsHelper.GetValue("ProxyEnabled");
+            bool enabled = enabledObj != null && Convert.ToBoolean(enabledObj, CultureInfo.InvariantCulture);
+            string host = SettingsHelper.GetValue<string>("ProxyHost") ?? string.Empty;
+            int port = SettingsHelper.GetValue<int>("ProxyPort", 1080);
+            string user = SettingsHelper.GetValue<string>("ProxyUser") ?? string.Empty;
+            string pass = SettingsHelper.GetValue<string>("ProxyPass") ?? string.Empty;
+
+            Client.ConfigureSocks5Proxy(enabled && !string.IsNullOrWhiteSpace(host) && port > 0, host, port, user, pass);
+
+            if (_client != null)
+            {
+                var mtp = MtProxyUrl;
+                _client.MTProxyUrl = string.IsNullOrWhiteSpace(mtp) ? null : mtp.Trim();
+            }
+        }
+
+        private void AttachClientEvents(Client client)
+        {
+            client.OnUpdates += HandleUpdatesAsync;
+            client.OnOther += HandleOtherAsync;
         }
 
         public void EnsureStarted()
@@ -157,103 +217,15 @@ namespace TelegramClient.UWP.Services
 
             try
             {
-                Log.Write("TelegramAppService.EnsureStarted initializing pure-C# Telegram.Api stack");
-
-                var langCode = !string.IsNullOrEmpty(LanguageOverride)
-                    ? LanguageOverride.Split('-')[0]
-                    : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-
-                var deviceInfo = new DeviceInfoService(
-                    "Windows 10 Mobile",
-                    "3.5.0",
-                    "10.0.10240.0",
-                    false,
-                    "TelegramClient.UWP",
-                    0);
-
-                EventAggregator = new TelegramEventAggregator();
-                CacheService = new InMemoryCacheService(EventAggregator);
-                UpdatesService = new UpdatesService(CacheService, EventAggregator);
-                TransportService = new TransportService();
-                ConnectionService = new ConnectionService(deviceInfo);
-                var publicConfigService = new MockupPublicConfigService();
-
-                MTProtoService = new MTProtoService(
-                    deviceInfo,
-                    UpdatesService,
-                    CacheService,
-                    TransportService,
-                    ConnectionService,
-                    publicConfigService);
-
-                FileManager = new FileManager(EventAggregator, MTProtoService);
-                UploadFileManager = new UploadFileManager(EventAggregator, MTProtoService);
-
-                var uid = SettingsHelper.GetValue<int>("CurrentUserId");
-                if (uid != 0)
-                {
-                    MTProtoService.CurrentUserId = new TLInt(uid);
-                    var currentUser = CacheService.GetUser(new TLInt(uid));
-                    if (currentUser != null)
-                    {
-                        UpdatesService.CurrentUser = currentUser;
-                    }
-                }
-
-                if (IsAuthorized)
-                {
-                    CacheService.Init();
-                }
-
-                EventAggregator.Subscribe(this);
-
-                TransportService.TransportConnecting += (s, e) => SetConnectionState(AppResources.Get("Connecting", "Connecting..."));
-                TransportService.TransportConnected += (s, e) => SetConnectionState(AppResources.Get("Connected", "Connected"));
-                TransportService.ConnectionLost += (s, e) => SetConnectionState(AppResources.Get("WaitingForNetwork", "Waiting for network..."));
-
-                MTProtoService.GotUserCountry += (s, e) =>
-                {
-                    if (e != null && !string.IsNullOrEmpty(e.Country))
-                    {
-                        DetectedCountryCode = e.Country;
-                    }
-                };
-
-                MTProtoService.Initialized += (s, e) =>
-                {
-                    IsInitialized = true;
-                    Log.Write("MTProtoService.Initialized fired");
-                    SetConnectionState(string.Empty);
-
-                    if (IsAuthorized && CurrentUserId != 0)
-                    {
-                        MTProtoService.SetInitState();
-                    }
-                };
-
-                MTProtoService.InitializationFailed += (s, e) =>
-                {
-                    IsInitialized = false;
-                    Log.Write("MTProtoService.InitializationFailed fired");
-                    SetConnectionState(AppResources.Get("WaitingForNetwork", "Waiting for network..."));
-                };
-
-                MTProtoService.AuthorizationRequired += (s, e) =>
-                {
-                    Log.Write("MTProtoService.AuthorizationRequired: " + (e != null ? e.MethodName : ""));
-                };
+                Log.Write("TelegramAppService.EnsureStarted initializing WTelegram Layer " + Layer.Version);
+                ApplySavedProxySettings();
+                var client = new Client(ConfigCallback);
+                AttachClientEvents(client);
+                _client = client;
+                ApplySavedProxySettings();
 
                 SetConnectionState(AppResources.Get("Connecting", "Connecting..."));
-                MTProtoService.StartInitialize();
-
-                // Ensure init happens even if StartInitialize was deferred
-                Execute.BeginOnThreadPool(() =>
-                {
-                    if (!IsInitialized && MTProtoService != null)
-                    {
-                        MTProtoService.Initialize();
-                    }
-                });
+                _ = EnsureConnectedAndResumeAsync();
             }
             catch (Exception ex)
             {
@@ -261,513 +233,901 @@ namespace TelegramClient.UWP.Services
             }
         }
 
+        public async Task EnsureConnectedAsync()
+        {
+            EnsureStarted();
+            if (_client != null && _client.IsConnected) return;
+            await EnsureConnectedAndResumeAsync().ConfigureAwait(false);
+        }
+
+        private async Task EnsureConnectedAndResumeAsync()
+        {
+            await _connectLock.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                if (_client == null)
+                {
+                    var client = new Client(ConfigCallback);
+                    AttachClientEvents(client);
+                    _client = client;
+                    ApplySavedProxySettings();
+                }
+
+                if (!_client.IsConnected)
+                {
+                    SetConnectionState(AppResources.Get("Connecting", "Connecting..."));
+                    await _client.ConnectAsync().ConfigureAwait(false);
+                }
+
+                IsInitialized = true;
+                SetConnectionState(string.Empty);
+                Log.Write("WTelegram connected: " + _client.GetTransportSummary());
+
+                if (_client.UserId != 0 && !_resuming)
+                {
+                    _resuming = true;
+                    try
+                    {
+                        var users = await _client.Users_GetUsers(InputUser.Self).ConfigureAwait(false);
+                        if (users != null && users.Length > 0 && users[0] is User self)
+                        {
+                            lock (_cacheLock) _users[self.id] = self;
+                            CurrentUserId = self.id;
+                            SettingsHelper.SetValue(Constants.IsAuthorizedKey, true);
+                            Log.Write("Resumed session as user " + self.id);
+                        }
+                    }
+                    catch (RpcException rpcEx) when (rpcEx.Code == 401)
+                    {
+                        Log.Write("Saved session unauthorized (" + rpcEx.Message + "), clearing local session.");
+                        ClearLocalSession();
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Write("Session resume warning: " + ex.Message);
+                    }
+                    finally
+                    {
+                        _resuming = false;
+                    }
+                }
+                else if (string.IsNullOrEmpty(DetectedCountryCode))
+                {
+                    _ = Task.Run(async () =>
+                    {
+                        try
+                        {
+                            var ndc = await _client.Help_GetNearestDc().ConfigureAwait(false);
+                            if (ndc != null && !string.IsNullOrEmpty(ndc.country))
+                            {
+                                DetectedCountryCode = ndc.country;
+                            }
+                        }
+                        catch { }
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                IsInitialized = false;
+                Log.Write("ConnectAsync failed: " + ex.Message);
+                SetConnectionState(AppResources.Get("WaitingForNetwork", "Waiting for network..."));
+            }
+            finally
+            {
+                _connectLock.Release();
+            }
+        }
+
+        public void OnSuspending()
+        {
+            try
+            {
+                _ = _client?.DisposeAsync();
+            }
+            catch { }
+        }
+
         private void SetConnectionState(string text)
         {
             ConnectionStateText = text ?? string.Empty;
-            Execute.BeginOnUIThread(() =>
-            {
-                var h = ConnectionStateChanged;
-                if (h != null) h(this, ConnectionStateText);
-            });
+            Execute.BeginOnUIThread(() => ConnectionStateChanged?.Invoke(this, ConnectionStateText));
         }
 
-        public void CompleteSignIn(TLAuthorization auth)
+        public (bool enabled, string host, int port, string username, string password) GetSocks5Config()
         {
-            if (auth != null && auth.User != null)
-            {
-                CacheService.SyncUser(auth.User, _ => { });
-                UpdatesService.CurrentUser = auth.User;
-                CurrentUserId = auth.User.Index;
-            }
-            SettingsHelper.SetValue(Constants.IsAuthorizedKey, true);
-            CacheService.Init();
-            MTProtoService.SetInitState();
-        }
-
-        public Task<TLProxyConfigBase> GetProxyConfigAsync()
-        {
-            return Task.FromResult(TransportService != null ? TransportService.GetProxyConfig() : TLProxyConfigBase.Empty);
+            var obj = SettingsHelper.GetValue("ProxyEnabled");
+            bool enabled = obj != null && Convert.ToBoolean(obj, CultureInfo.InvariantCulture);
+            return (
+                enabled,
+                SettingsHelper.GetValue<string>("ProxyHost") ?? string.Empty,
+                SettingsHelper.GetValue<int>("ProxyPort", 1080),
+                SettingsHelper.GetValue<string>("ProxyUser") ?? string.Empty,
+                SettingsHelper.GetValue<string>("ProxyPass") ?? string.Empty);
         }
 
         public void SetSocks5Proxy(bool enabled, string host, int port, string username, string password)
         {
-            if (TransportService == null) return;
-            if (!enabled || string.IsNullOrWhiteSpace(host) || port <= 0)
+            SettingsHelper.SetValue("ProxyEnabled", enabled);
+            SettingsHelper.SetValue("ProxyHost", host?.Trim() ?? string.Empty);
+            SettingsHelper.SetValue("ProxyPort", port > 0 ? port : 1080);
+            SettingsHelper.SetValue("ProxyUser", username ?? string.Empty);
+            SettingsHelper.SetValue("ProxyPass", password ?? string.Empty);
+
+            Client.ConfigureSocks5Proxy(
+                enabled && !string.IsNullOrWhiteSpace(host) && port > 0,
+                host?.Trim() ?? string.Empty,
+                port > 0 ? port : 1080,
+                username ?? string.Empty,
+                password ?? string.Empty);
+
+            _ = ReconnectClientAsync();
+        }
+
+        public void SetMtProxyUrl(string url)
+        {
+            var trimmed = url?.Trim() ?? string.Empty;
+            MtProxyUrl = trimmed;
+            if (_client != null)
             {
-                TransportService.SetProxyConfig(TLProxyConfigBase.Empty);
-                return;
+                _client.MTProxyUrl = string.IsNullOrEmpty(trimmed) ? null : trimmed;
             }
+            _ = ReconnectClientAsync();
+        }
 
-            var proxy = new TLSocks5Proxy
+        private async Task ReconnectClientAsync()
+        {
+            await _connectLock.WaitAsync().ConfigureAwait(false);
+            try
             {
-                Server = new TLString(host.Trim()),
-                Port = new TLInt(port),
-                Username = new TLString(username ?? string.Empty),
-                Password = new TLString(password ?? string.Empty)
-            };
-            var cfg = new TLProxyConfig76
-            {
-                CustomFlags = new TLLong(0),
-                IsEnabled = TLBool.True,
-                SelectedIndex = new TLInt(0),
-                UseForCalls = TLBool.False,
-                Items = new TLVector<TLProxyBase> { proxy }
-            };
-            TransportService.SetProxyConfig(cfg);
-            if (MTProtoService != null)
-            {
-                MTProtoService.ClearHistory("ProxyChanged", true);
-            }
-        }
-
-        public Task<TLSentCodeBase> SendCodeAsync(string phoneNumber)
-        {
-            var tcs = new TaskCompletionSource<TLSentCodeBase>();
-            MTProtoService.SendCodeAsync(
-                new TLString(phoneNumber),
-                null,
-                result => tcs.TrySetResult(result),
-                attempt => Log.Write("SendCode attempt failed #" + attempt),
-                error => tcs.TrySetException(new RpcErrorException(error)));
-            return tcs.Task;
-        }
-
-        public Task<TLSentCodeBase> ResendCodeAsync(string phoneNumber, string phoneCodeHash)
-        {
-            var tcs = new TaskCompletionSource<TLSentCodeBase>();
-            MTProtoService.ResendCodeAsync(
-                new TLString(phoneNumber),
-                new TLString(phoneCodeHash),
-                result => tcs.TrySetResult(result),
-                error => tcs.TrySetException(new RpcErrorException(error)));
-            return tcs.Task;
-        }
-
-        public Task<TLAuthorization> SignInAsync(string phoneNumber, string phoneCodeHash, string code)
-        {
-            var tcs = new TaskCompletionSource<TLAuthorization>();
-            MTProtoService.SignInAsync(
-                new TLString(phoneNumber),
-                new TLString(phoneCodeHash),
-                new TLString(code),
-                result => tcs.TrySetResult(result),
-                error => tcs.TrySetException(new RpcErrorException(error)));
-            return tcs.Task;
-        }
-
-        public Task<TLAuthorization> SignUpAsync(string phoneNumber, string phoneCodeHash, string code, string firstName, string lastName)
-        {
-            var tcs = new TaskCompletionSource<TLAuthorization>();
-            MTProtoService.SignUpAsync(
-                new TLString(phoneNumber),
-                new TLString(phoneCodeHash),
-                new TLString(code),
-                new TLString(firstName),
-                new TLString(lastName ?? string.Empty),
-                result => tcs.TrySetResult(result),
-                error => tcs.TrySetException(new RpcErrorException(error)));
-            return tcs.Task;
-        }
-
-        public Task<TLPasswordBase> GetPasswordAsync()
-        {
-            var tcs = new TaskCompletionSource<TLPasswordBase>();
-            MTProtoService.GetPasswordAsync(
-                result => tcs.TrySetResult(result),
-                error => tcs.TrySetException(new RpcErrorException(error)));
-            return tcs.Task;
-        }
-
-        public Task<TLAuthorization> CheckPasswordAsync(TLInputCheckPasswordBase check)
-        {
-            var tcs = new TaskCompletionSource<TLAuthorization>();
-            MTProtoService.CheckPasswordAsync(
-                check,
-                result => tcs.TrySetResult(result),
-                error => tcs.TrySetException(new RpcErrorException(error)));
-            return tcs.Task;
-        }
-
-        public Task<TLDialogsBase> GetDialogsAsync(int offsetDate = 0, int offsetId = 0, int limit = 40)
-        {
-            var tcs = new TaskCompletionSource<TLDialogsBase>();
-            MTProtoService.GetDialogsAsync(
-                Stopwatch.StartNew(),
-                new TLInt(offsetDate),
-                new TLInt(offsetId),
-                new TLInputPeerEmpty(),
-                new TLInt(limit),
-                new TLInt(0),
-                result => tcs.TrySetResult(result),
-                error => tcs.TrySetException(new RpcErrorException(error)));
-            return tcs.Task;
-        }
-
-        public Task<TLMessagesBase> GetHistoryAsync(TLPeerBase peer, int offsetId = 0, int limit = 40)
-        {
-            var tcs = new TaskCompletionSource<TLMessagesBase>();
-            var inputPeer = ToInputPeer(peer);
-            MTProtoService.GetHistoryAsync(
-                Stopwatch.StartNew(),
-                inputPeer,
-                peer,
-                true,
-                new TLInt(0),
-                new TLInt(offsetId),
-                new TLInt(offsetId),
-                new TLInt(limit),
-                result => tcs.TrySetResult(result),
-                error => tcs.TrySetException(new RpcErrorException(error)));
-            return tcs.Task;
-        }
-
-        public Task<TLMessageCommon> SendTextMessageAsync(TLPeerBase peer, string text, TLInt replyToMsgId = null)
-        {
-            var tcs = new TaskCompletionSource<TLMessageCommon>();
-            var date = TLUtils.DateToUniversalTimeTLInt(MTProtoService.ClientTicksDelta, DateTime.Now);
-            var msg = new TLMessage73
-            {
-                Flags = new TLInt(0),
-                Id = new TLInt(0),
-                FromId = new TLInt(CurrentUserId),
-                ToId = peer,
-                Out = TLBool.True,
-                Unread = TLBool.True,
-                Date = date,
-                Message = new TLString(text ?? string.Empty),
-                Media = new TLMessageMediaEmpty(),
-                RandomId = TLLong.Random(),
-                Status = MessageStatus.Sending,
-                ReplyToMsgId = replyToMsgId
-            };
-
-            if (replyToMsgId != null && replyToMsgId.Value != 0)
-            {
-                msg.SetReply();
-            }
-
-            CacheService.SyncSendingMessage(msg, null, _ =>
-            {
-                MTProtoService.SendMessageAsync(
-                    msg,
-                    result => tcs.TrySetResult(result),
-                    null,
-                    error => tcs.TrySetException(new RpcErrorException(error)));
-            });
-
-            return tcs.Task;
-        }
-
-        public async Task<TLUpdatesBase> SendPhotoAsync(TLPeerBase peer, byte[] photoBytes, string caption, TLInt replyToMsgId = null)
-        {
-            var fileId = TLLong.Random();
-            var tcsUpload = new TaskCompletionSource<UploadableItem>();
-            var date = TLUtils.DateToUniversalTimeTLInt(MTProtoService.ClientTicksDelta, DateTime.Now);
-            var msg = new TLMessage73
-            {
-                Flags = new TLInt(0),
-                Id = new TLInt(0),
-                FromId = new TLInt(CurrentUserId),
-                ToId = peer,
-                Out = TLBool.True,
-                Unread = TLBool.True,
-                Date = date,
-                Message = new TLString(caption ?? string.Empty),
-                Media = new TLMessageMediaEmpty(),
-                RandomId = TLLong.Random(),
-                Status = MessageStatus.Sending,
-                ReplyToMsgId = replyToMsgId
-            };
-
-            if (replyToMsgId != null && replyToMsgId.Value != 0)
-            {
-                msg.SetReply();
-            }
-
-            EventHandler<UploadableItem> handler = null;
-            handler = (s, uploaded) =>
-            {
-                if (uploaded != null && uploaded.FileId != null && uploaded.FileId.Value == fileId.Value)
+                if (_client != null)
                 {
-                    FileUploaded -= handler;
-                    tcsUpload.TrySetResult(uploaded);
-                }
-            };
-            FileUploaded += handler;
-
-            UploadFileManager.UploadFile(fileId, msg, photoBytes);
-
-            var completedUpload = await tcsUpload.Task;
-            var uploadedPhoto = new TLInputMediaUploadedPhoto75
-            {
-                Flags = new TLInt(0),
-                MD5Hash = new byte[0],
-                File = new TLInputFile
-                {
-                    Id = completedUpload.FileId,
-                    MD5Checksum = TLString.Empty,
-                    Name = new TLString("photo.jpg"),
-                    Parts = new TLInt(completedUpload.Parts.Count)
-                },
-                Caption = new TLString(caption ?? string.Empty),
-                Stickers = null,
-                TTLSeconds = null
-            };
-            if (!string.IsNullOrEmpty(caption))
-            {
-                msg.Message = new TLString(caption);
-            }
-
-            var tcsSend = new TaskCompletionSource<TLUpdatesBase>();
-            MTProtoService.SendMediaAsync(
-                ToInputPeer(peer),
-                uploadedPhoto,
-                msg,
-                result => tcsSend.TrySetResult(result),
-                error => tcsSend.TrySetException(new RpcErrorException(error)));
-            return await tcsSend.Task;
-        }
-
-        public void ReadHistoryAsync(TLPeerBase peer, int maxId)
-        {
-            if (maxId <= 0 || peer == null) return;
-            if (peer is TLPeerChannel)
-            {
-                var ch = CacheService.GetChat(peer.Id) as TLChannel;
-                if (ch != null)
-                {
-                    MTProtoService.ReadHistoryAsync(ch, new TLInt(maxId), _ => { }, _ => { });
-                    return;
+                    try { await _client.DisposeAsync().ConfigureAwait(false); } catch { }
+                    _client = null;
                 }
             }
-            MTProtoService.ReadHistoryAsync(ToInputPeer(peer), new TLInt(maxId), new TLInt(0), _ => { }, _ => { });
+            finally
+            {
+                _connectLock.Release();
+            }
+            await EnsureConnectedAndResumeAsync().ConfigureAwait(false);
         }
 
-        public Task<bool> DeleteMessagesAsync(TLPeerBase peer, int messageId, bool revoke = true)
+        // --- Auth Methods ---
+
+        public async Task<Auth_SentCodeBase> SendCodeAsync(string phoneNumber)
         {
-            var tcs = new TaskCompletionSource<bool>();
-            var ids = new TLVector<TLInt> { new TLInt(messageId) };
-            if (peer is TLPeerChannel)
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            try
             {
-                var ch = CacheService.GetChat(peer.Id) as TLChannel;
-                if (ch != null)
+                return await _client.Auth_SendCode(phoneNumber, Constants.ApiId, Constants.ApiHash, new CodeSettings()).ConfigureAwait(false);
+            }
+            catch (RpcException ex) when (ex.Code == 500 && ex.Message == "AUTH_RESTART")
+            {
+                return await _client.Auth_SendCode(phoneNumber, Constants.ApiId, Constants.ApiHash, new CodeSettings()).ConfigureAwait(false);
+            }
+        }
+
+        public async Task<Auth_SentCodeBase> ResendCodeAsync(string phoneNumber, string phoneCodeHash)
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            return await _client.Auth_ResendCode(phoneNumber, phoneCodeHash).ConfigureAwait(false);
+        }
+
+        public async Task<Auth_AuthorizationBase> SignInAsync(string phoneNumber, string phoneCodeHash, string code)
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            return await _client.Auth_SignIn(phoneNumber, phoneCodeHash, code).ConfigureAwait(false);
+        }
+
+        public async Task<Auth_AuthorizationBase> SignUpAsync(string phoneNumber, string phoneCodeHash, string firstName, string lastName)
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            return await _client.Auth_SignUp(phoneNumber, phoneCodeHash, firstName, lastName).ConfigureAwait(false);
+        }
+
+        public async Task<Account_Password> GetPasswordAsync()
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            return await _client.Account_GetPassword().ConfigureAwait(false);
+        }
+
+        public async Task<Auth_AuthorizationBase> CheckPasswordAsync(Account_Password accountPassword, string password)
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var srp = await Client.InputCheckPassword(accountPassword, password).ConfigureAwait(false);
+            return await _client.Auth_CheckPassword(srp).ConfigureAwait(false);
+        }
+
+        public void CompleteSignIn(Auth_AuthorizationBase auth)
+        {
+            if (auth == null) return;
+            var user = _client.LoginAlreadyDone(auth);
+            if (user != null)
+            {
+                lock (_cacheLock) _users[user.id] = user;
+                CurrentUserId = user.id;
+            }
+            SettingsHelper.SetValue(Constants.IsAuthorizedKey, true);
+            SetConnectionState(string.Empty);
+            _ = WakeUpdatesAsync();
+        }
+
+        private async Task WakeUpdatesAsync()
+        {
+            try
+            {
+                if (_client != null && _client.IsConnected && _client.UserId != 0)
                 {
-                    MTProtoService.DeleteMessagesAsync(ch.ToInputChannel(), ids, _ => tcs.TrySetResult(true), e => tcs.TrySetException(new RpcErrorException(e)));
-                    return tcs.Task;
+                    var users = await _client.Users_GetUsers(InputUser.Self).ConfigureAwait(false);
+                    if (users != null && users.Length > 0 && users[0] is User self)
+                    {
+                        lock (_cacheLock) _users[self.id] = self;
+                    }
                 }
             }
-            MTProtoService.DeleteMessagesAsync(revoke, ids, _ => tcs.TrySetResult(true), e => tcs.TrySetException(new RpcErrorException(e)));
-            return tcs.Task;
+            catch { }
         }
 
-        public Task<bool> SetMutePeerAsync(TLPeerBase peer, bool mute)
+        public async Task LogOutAsync()
         {
-            var tcs = new TaskCompletionSource<bool>();
-            var settings = new TLInputPeerNotifySettings78
+            try
             {
-                Flags = new TLInt(0),
-                MuteUntil = new TLInt(mute ? int.MaxValue : 0),
-                Silent = new TLBool(mute),
-                ShowPreviews = TLBool.True
-            };
-            MTProtoService.UpdateNotifySettingsAsync(
-                new TLInputNotifyPeer { Peer = ToInputPeer(peer) },
-                settings,
-                _ => tcs.TrySetResult(true),
-                e => tcs.TrySetException(new RpcErrorException(e)));
-            return tcs.Task;
-        }
-
-        public Task<TLContactsBase> GetContactsAsync()
-        {
-            var tcs = new TaskCompletionSource<TLContactsBase>();
-            MTProtoService.GetContactsAsync(
-                new TLInt(0),
-                result => tcs.TrySetResult(result),
-                error => tcs.TrySetException(new RpcErrorException(error)));
-            return tcs.Task;
-        }
-
-        public Task<TLContactsFoundBase> SearchGlobalAsync(string query, int limit = 25)
-        {
-            var tcs = new TaskCompletionSource<TLContactsFoundBase>();
-            MTProtoService.SearchAsync(
-                new TLString(query ?? string.Empty),
-                new TLInt(limit),
-                result => tcs.TrySetResult(result),
-                error => tcs.TrySetException(new RpcErrorException(error)));
-            return tcs.Task;
-        }
-
-        public Task<TLAccountAuthorizations> GetAuthorizationsAsync()
-        {
-            var tcs = new TaskCompletionSource<TLAccountAuthorizations>();
-            MTProtoService.GetAuthorizationsAsync(
-                result => tcs.TrySetResult(result),
-                error => tcs.TrySetException(new RpcErrorException(error)));
-            return tcs.Task;
-        }
-
-        public Task LogOutAsync()
-        {
-            var tcs = new TaskCompletionSource<bool>();
-            MTProtoService.LogOutAsync(
-                _ =>
+                if (_client != null)
                 {
-                    ClearLocalSession();
-                    tcs.TrySetResult(true);
-                },
-                _ =>
-                {
-                    ClearLocalSession();
-                    tcs.TrySetResult(true);
-                });
-            return tcs.Task;
+                    if (_client.IsConnected)
+                    {
+                        try { await _client.Auth_LogOut().ConfigureAwait(false); } catch { }
+                    }
+                    try { await _client.ResetAsync(true, true).ConfigureAwait(false); } catch { }
+                }
+            }
+            catch { }
+            ClearLocalSession();
         }
 
         private void ClearLocalSession()
         {
-            try { CacheService.ClearAsync(); } catch { }
             SettingsHelper.SetValue(Constants.IsAuthorizedKey, false);
-            SettingsHelper.SetValue("CurrentUserId", 0);
+            SettingsHelper.SetValue("CurrentUserId", 0L);
+            PendingSentCode = null;
+            PendingPassword = null;
+            PendingPhoneNumber = null;
+            PendingPhoneNumberDisplay = null;
+            PendingPhoneCodeHash = null;
+            SelectedPeer = null;
+            SelectedWith = null;
+
+            lock (_cacheLock)
+            {
+                _users.Clear();
+                _chats.Clear();
+                _dialogs.Clear();
+                _messagesByPeer.Clear();
+            }
+
+            try
+            {
+                if (File.Exists(SessionFilePath)) File.Delete(SessionFilePath);
+            }
+            catch { }
+
             ClearTileAndBadge();
         }
 
-        public TLInputPeerBase ToInputPeer(TLPeerBase peer)
+        // --- In-memory cache accessors ---
+
+        public User GetUser(long id)
         {
-            if (peer == null) return new TLInputPeerEmpty();
-            if (peer is TLPeerUser)
+            lock (_cacheLock)
             {
-                var u = CacheService.GetUser(peer.Id);
-                return u != null ? u.ToInputPeer() : (TLInputPeerBase)new TLInputPeerUser { UserId = peer.Id, AccessHash = new TLLong(0) };
+                return _users.TryGetValue(id, out var u) ? u : null;
             }
-            if (peer is TLPeerChat)
-            {
-                return new TLInputPeerChat { ChatId = peer.Id };
-            }
-            if (peer is TLPeerChannel)
-            {
-                var c = CacheService.GetChat(peer.Id) as TLChannel;
-                return c != null ? c.ToInputPeer() : (TLInputPeerBase)new TLInputPeerChannel { ChatId = peer.Id, AccessHash = new TLLong(0) };
-            }
-            return new TLInputPeerEmpty();
         }
 
-        public Task<BitmapImage> LoadPhotoAsync(TLFileLocation location, int fileSize = 0)
+        public ChatBase GetChat(long id)
         {
-            if (location == null) return Task.FromResult<BitmapImage>(null);
-
-            var fileName = location.ToInputFileLocation().GetFileName(string.Empty, ".jpg");
-            var fullPath = Path.Combine(ApplicationData.Current.LocalFolder.Path, fileName);
-            if (File.Exists(fullPath))
+            lock (_cacheLock)
             {
-                return CreateBitmapFromFileAsync(fullPath);
+                return _chats.TryGetValue(id, out var c) ? c : null;
             }
+        }
 
-            var tcs = new TaskCompletionSource<BitmapImage>();
-            FileManager.DownloadFile(location, location, new TLInt(fileSize), async _ =>
+        public IPeerInfo GetPeerObject(Peer peer)
+        {
+            if (peer == null) return null;
+            lock (_cacheLock)
             {
-                try
+                if (peer is PeerUser pu) return _users.TryGetValue(pu.user_id, out var u) ? u : null;
+                if (peer is PeerChat pc) return _chats.TryGetValue(pc.chat_id, out var c) ? c : null;
+                if (peer is PeerChannel pch) return _chats.TryGetValue(pch.channel_id, out var ch) ? ch : null;
+                return null;
+            }
+        }
+
+        public Dialog GetDialog(Peer peer)
+        {
+            if (peer == null) return null;
+            var key = GetPeerKey(peer);
+            lock (_cacheLock)
+            {
+                return _dialogs.FirstOrDefault(d => GetPeerKey(d.peer) == key);
+            }
+        }
+
+        public IList<Dialog> GetCachedDialogs()
+        {
+            lock (_cacheLock)
+            {
+                return _dialogs.ToList();
+            }
+        }
+
+        public IList<MessageBase> GetCachedHistory(Peer peer)
+        {
+            if (peer == null) return new List<MessageBase>();
+            var key = GetPeerKey(peer);
+            lock (_cacheLock)
+            {
+                if (!_messagesByPeer.TryGetValue(key, out var map)) return new List<MessageBase>();
+                return map.Values.OrderByDescending(m => m.ID).ToList();
+            }
+        }
+
+        public MessageBase GetCachedMessage(Peer peer, int messageId)
+        {
+            if (peer == null || messageId <= 0) return null;
+            var key = GetPeerKey(peer);
+            lock (_cacheLock)
+            {
+                if (_messagesByPeer.TryGetValue(key, out var map) && map.TryGetValue(messageId, out var msg))
+                    return msg;
+                return null;
+            }
+        }
+
+        public static string GetPeerKey(Peer peer)
+        {
+            if (peer is PeerUser pu) return "u:" + pu.user_id;
+            if (peer is PeerChat pc) return "c:" + pc.chat_id;
+            if (peer is PeerChannel pch) return "ch:" + pch.channel_id;
+            return peer?.ID.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+        }
+
+        private void CacheUsersAndChats(IDictionary<long, User> users, IDictionary<long, ChatBase> chats)
+        {
+            lock (_cacheLock)
+            {
+                if (users != null)
                 {
-                    if (File.Exists(fullPath))
+                    foreach (var kv in users)
+                        if (kv.Value != null) _users[kv.Key] = kv.Value;
+                }
+                if (chats != null)
+                {
+                    foreach (var kv in chats)
+                        if (kv.Value != null) _chats[kv.Key] = kv.Value;
+                }
+            }
+        }
+
+        private void CacheMessages(IEnumerable<MessageBase> messages)
+        {
+            if (messages == null) return;
+            lock (_cacheLock)
+            {
+                foreach (var msg in messages)
+                {
+                    if (msg?.Peer == null) continue;
+                    var key = GetPeerKey(msg.Peer);
+                    if (!_messagesByPeer.TryGetValue(key, out var map))
                     {
-                        var bmp = await CreateBitmapFromFileAsync(fullPath);
-                        tcs.TrySetResult(bmp);
-                        return;
+                        map = new Dictionary<int, MessageBase>();
+                        _messagesByPeer[key] = map;
+                    }
+                    map[msg.ID] = msg;
+                }
+            }
+        }
+
+        public InputPeer ToInputPeer(Peer peer)
+        {
+            if (peer == null) return null;
+            if (peer is PeerUser pu)
+            {
+                if (pu.user_id == CurrentUserId) return InputPeer.Self;
+                var u = GetUser(pu.user_id);
+                return u != null ? u.ToInputPeer() : new InputPeerUser(pu.user_id, 0);
+            }
+            if (peer is PeerChat pc)
+            {
+                var c = GetChat(pc.chat_id);
+                return c != null ? c.ToInputPeer() : new InputPeerChat(pc.chat_id);
+            }
+            if (peer is PeerChannel pch)
+            {
+                var ch = GetChat(pch.channel_id);
+                return ch != null ? ch.ToInputPeer() : new InputPeerChannel(pch.channel_id, 0);
+            }
+            return null;
+        }
+
+        // --- Messaging & Data RPCs ---
+
+        public async Task<Messages_DialogsBase> GetDialogsAsync(int limit = 60)
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var res = await _client.Messages_GetDialogs(limit: limit).ConfigureAwait(false);
+            if (res is Messages_Dialogs md)
+            {
+                CacheUsersAndChats(md.users, md.chats);
+                CacheMessages(md.messages);
+                lock (_cacheLock)
+                {
+                    _dialogs.Clear();
+                    if (md.dialogs != null)
+                    {
+                        foreach (var d in md.dialogs.OfType<Dialog>())
+                            _dialogs.Add(d);
                     }
                 }
-                catch { }
-                tcs.TrySetResult(null);
-            });
-            return tcs.Task;
+                UpdateTileAndBadge();
+            }
+            return res;
         }
 
-        private Task<BitmapImage> CreateBitmapFromFileAsync(string fullPath)
+        public async Task<Messages_MessagesBase> GetHistoryAsync(Peer peer, int offsetId = 0, int limit = 40)
         {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var inputPeer = ToInputPeer(peer);
+            var res = await _client.Messages_GetHistory(inputPeer, offset_id: offsetId, limit: limit).ConfigureAwait(false);
+            if (res is Messages_Messages mm)
+                CacheUsersAndChats(mm.users, mm.chats);
+            else if (res is Messages_ChannelMessages cm)
+                CacheUsersAndChats(cm.users, cm.chats);
+
+            CacheMessages(res?.Messages);
+            return res;
+        }
+
+        public async Task<Message> SendTextMessageAsync(Peer peer, string text, int replyToMsgId = 0)
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var inputPeer = ToInputPeer(peer);
+            var sent = await _client.SendMessageAsync(inputPeer, text, reply_to_msg_id: replyToMsgId).ConfigureAwait(false);
+            if (sent != null)
+            {
+                ApplySentMessageToCache(peer, sent);
+            }
+            return sent;
+        }
+
+        public async Task<Message> SendPhotoAsync(Peer peer, byte[] photoBytes, string caption, int replyToMsgId = 0)
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var inputPeer = ToInputPeer(peer);
+            InputFileBase uploaded;
+            using (var ms = new MemoryStream(photoBytes))
+            {
+                uploaded = await _client.UploadFileAsync(ms, "photo_" + DateTime.UtcNow.Ticks + ".jpg").ConfigureAwait(false);
+            }
+            var sent = await _client.SendMediaAsync(inputPeer, caption ?? string.Empty, uploaded, mimeType: "photo", reply_to_msg_id: replyToMsgId).ConfigureAwait(false);
+            if (sent != null)
+            {
+                ApplySentMessageToCache(peer, sent);
+            }
+            return sent;
+        }
+
+        private void ApplySentMessageToCache(Peer peer, Message sent)
+        {
+            if (sent.peer_id == null && peer != null) sent.peer_id = peer;
+            CacheMessages(new[] { (MessageBase)sent });
+            var key = GetPeerKey(sent.peer_id ?? peer);
+            lock (_cacheLock)
+            {
+                var dlg = _dialogs.FirstOrDefault(d => GetPeerKey(d.peer) == key);
+                if (dlg != null)
+                {
+                    dlg.top_message = sent.ID;
+                }
+            }
+            Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
+        }
+
+        public async void ReadHistoryAsync(Peer peer, int maxId)
+        {
+            if (peer == null || maxId <= 0) return;
+            try
+            {
+                await EnsureConnectedAsync().ConfigureAwait(false);
+                await _client.ReadHistory(ToInputPeer(peer), maxId).ConfigureAwait(false);
+                var key = GetPeerKey(peer);
+                lock (_cacheLock)
+                {
+                    var dlg = _dialogs.FirstOrDefault(d => GetPeerKey(d.peer) == key);
+                    if (dlg != null)
+                    {
+                        if (dlg.read_inbox_max_id < maxId) dlg.read_inbox_max_id = maxId;
+                        dlg.unread_count = 0;
+                    }
+                }
+                UpdateTileAndBadge();
+                Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
+            }
+            catch (Exception ex)
+            {
+                Log.Write("ReadHistory error: " + ex.Message);
+            }
+        }
+
+        public async Task<bool> DeleteMessagesAsync(Peer peer, int messageId, bool revoke = true)
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var inputPeer = ToInputPeer(peer);
+            if (inputPeer is InputPeerChannel ipc)
+                await _client.Channels_DeleteMessages(ipc, messageId).ConfigureAwait(false);
+            else
+                await _client.Messages_DeleteMessages(new[] { messageId }, revoke: revoke).ConfigureAwait(false);
+
+            var key = GetPeerKey(peer);
+            lock (_cacheLock)
+            {
+                if (_messagesByPeer.TryGetValue(key, out var map))
+                    map.Remove(messageId);
+            }
+            Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
+            return true;
+        }
+
+        public async Task<bool> SetMutePeerAsync(Peer peer, bool mute)
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var settings = new InputPeerNotifySettings
+            {
+                flags = InputPeerNotifySettings.Flags.has_mute_until | InputPeerNotifySettings.Flags.has_silent | InputPeerNotifySettings.Flags.has_show_previews,
+                mute_until = mute ? DateTime.MaxValue : default(DateTime),
+                silent = mute,
+                show_previews = !mute
+            };
+            var ok = await _client.Account_UpdateNotifySettings(new InputNotifyPeer { peer = ToInputPeer(peer) }, settings).ConfigureAwait(false);
+            var dlg = GetDialog(peer);
+            if (dlg != null)
+            {
+                dlg.notify_settings ??= new PeerNotifySettings();
+                dlg.notify_settings.flags |= PeerNotifySettings.Flags.has_mute_until | PeerNotifySettings.Flags.has_silent;
+                dlg.notify_settings.silent = mute;
+                dlg.notify_settings.mute_until = mute ? DateTime.MaxValue : default(DateTime);
+            }
+            Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
+            return ok;
+        }
+
+        public async Task<Contacts_Contacts> GetContactsAsync()
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var res = await _client.Contacts_GetContacts().ConfigureAwait(false);
+            if (res != null) CacheUsersAndChats(res.users, null);
+            return res;
+        }
+
+        public async Task<Contacts_Found> SearchGlobalAsync(string query, int limit = 25)
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var res = await _client.Contacts_Search(query ?? string.Empty, limit: limit).ConfigureAwait(false);
+            if (res != null) CacheUsersAndChats(res.users, res.chats);
+            return res;
+        }
+
+        public async Task<Account_Authorizations> GetAuthorizationsAsync()
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            return await _client.Account_GetAuthorizations().ConfigureAwait(false);
+        }
+
+        // --- Media & Avatar Download + LocalCache ---
+
+        private async Task<StorageFolder> GetMediaCacheFolderAsync()
+        {
+            if (_mediaCacheFolder != null) return _mediaCacheFolder;
+            _mediaCacheFolder = await ApplicationData.Current.LocalCacheFolder
+                .CreateFolderAsync("media_cache", CreationCollisionOption.OpenIfExists)
+                .AsTask().ConfigureAwait(false);
+            return _mediaCacheFolder;
+        }
+
+        public Task<BitmapImage> LoadProfilePhotoAsync(IPeerInfo peerInfo, long photoId = 0)
+        {
+            if (peerInfo == null) return Task.FromResult<BitmapImage>(null);
+            long resolvedPhotoId = photoId;
+            if (resolvedPhotoId == 0)
+            {
+                if (peerInfo is User u && u.photo != null) resolvedPhotoId = u.photo.photo_id;
+                else if (peerInfo is ChatBase c && c.Photo != null) resolvedPhotoId = c.Photo.photo_id;
+            }
+            if (resolvedPhotoId == 0) return Task.FromResult<BitmapImage>(null);
+
+            string fileName = string.Format(CultureInfo.InvariantCulture, "av_{0}_{1}.jpg", peerInfo.ID, resolvedPhotoId);
+            return LoadOrFetchCachedImageAsync(fileName, async ms =>
+            {
+                if (_client == null) return false;
+                var type = await _client.DownloadProfilePhotoAsync(peerInfo, ms, big: false).ConfigureAwait(false);
+                return type != 0 && ms.Length > 0;
+            });
+        }
+
+        public Task<BitmapImage> LoadPhotoAsync(Photo photo)
+        {
+            if (photo == null || photo.id == 0) return Task.FromResult<BitmapImage>(null);
+            string fileName = string.Format(CultureInfo.InvariantCulture, "ph_{0}.jpg", photo.id);
+            return LoadOrFetchCachedImageAsync(fileName, async ms =>
+            {
+                if (_client == null) return false;
+                var preferredSize = photo.sizes?
+                    .OfType<PhotoSize>()
+                    .OrderByDescending(s => s.w)
+                    .FirstOrDefault(s => s.w <= 1280)
+                    ?? photo.sizes?.OfType<PhotoSizeProgressive>().FirstOrDefault() as PhotoSizeBase
+                    ?? photo.LargestPhotoSize;
+                var type = await _client.DownloadFileAsync(photo, ms, preferredSize).ConfigureAwait(false);
+                return type != 0 && ms.Length > 0;
+            });
+        }
+
+        private Task<BitmapImage> LoadOrFetchCachedImageAsync(string fileName, Func<MemoryStream, Task<bool>> downloader)
+        {
+            lock (_pendingImages)
+            {
+                if (_pendingImages.TryGetValue(fileName, out var existing))
+                    return existing;
+                var task = LoadOrFetchCachedImageCoreAsync(fileName, downloader);
+                _pendingImages[fileName] = task;
+                _ = task.ContinueWith(_ =>
+                {
+                    lock (_pendingImages) _pendingImages.Remove(fileName);
+                }, TaskScheduler.Default);
+                return task;
+            }
+        }
+
+        private async Task<BitmapImage> LoadOrFetchCachedImageCoreAsync(string fileName, Func<MemoryStream, Task<bool>> downloader)
+        {
+            try
+            {
+                var folder = await GetMediaCacheFolderAsync().ConfigureAwait(false);
+                var existing = await folder.TryGetItemAsync(fileName).AsTask().ConfigureAwait(false) as StorageFile;
+                if (existing != null)
+                {
+                    var cachedBytes = File.ReadAllBytes(existing.Path);
+                    if (cachedBytes.Length > 0)
+                        return await CreateBitmapFromBytesAsync(cachedBytes).ConfigureAwait(false);
+                }
+
+                using (var ms = new MemoryStream())
+                {
+                    var ok = await downloader(ms).ConfigureAwait(false);
+                    if (!ok || ms.Length == 0) return null;
+                    var bytes = ms.ToArray();
+                    try
+                    {
+                        var file = await folder.CreateFileAsync(fileName, CreationCollisionOption.ReplaceExisting).AsTask().ConfigureAwait(false);
+                        File.WriteAllBytes(file.Path, bytes);
+                    }
+                    catch { }
+                    return await CreateBitmapFromBytesAsync(bytes).ConfigureAwait(false);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("LoadImage error (" + fileName + "): " + ex.Message);
+                return null;
+            }
+        }
+
+        private static async Task<BitmapImage> CreateBitmapFromBytesAsync(byte[] bytes)
+        {
+            if (bytes == null || bytes.Length == 0) return null;
             var tcs = new TaskCompletionSource<BitmapImage>();
             Execute.BeginOnUIThread(async () =>
             {
                 try
                 {
-                    var file = await StorageFile.GetFileFromPathAsync(fullPath);
-                    using (var stream = await file.OpenReadAsync())
+                    using (var ras = new InMemoryRandomAccessStream())
                     {
+                        await ras.WriteAsync(bytes.AsBuffer()).AsTask();
+                        ras.Seek(0);
                         var bmp = new BitmapImage();
-                        await bmp.SetSourceAsync(stream);
+                        await bmp.SetSourceAsync(ras).AsTask();
                         tcs.TrySetResult(bmp);
-                        return;
                     }
                 }
-                catch { }
-                tcs.TrySetResult(null);
-            });
-            return tcs.Task;
-        }
-
-        public void Handle(TLMessageBase message)
-        {
-            Execute.BeginOnUIThread(() =>
-            {
-                var h = MessageReceived;
-                if (h != null) h(this, message);
-            });
-        }
-
-        public void Handle(TopMessageUpdatedEventArgs e)
-        {
-            Execute.BeginOnUIThread(() =>
-            {
-                var h = DialogsUpdated;
-                if (h != null) h(this, EventArgs.Empty);
-
-                var msg = e != null ? e.Message as TLMessageCommon : null;
-                if (msg != null && (msg.Out == null || !msg.Out.Value) && msg.FromId != null && msg.FromId.Value != CurrentUserId)
+                catch (Exception ex)
                 {
-                    if (NotificationsEnabled)
-                    {
-                        ShowToastForMessage(msg);
-                    }
-                    UpdateTileAndBadge();
+                    tcs.TrySetException(ex);
                 }
             });
+            return await tcs.Task.ConfigureAwait(false);
         }
 
-        public void Handle(DialogAddedEventArgs e)
+        // --- Real-time Updates ---
+
+        private Task HandleOtherAsync(IObject obj)
         {
-            Execute.BeginOnUIThread(() =>
+            if (obj is ReactorError re)
             {
-                var h = DialogsUpdated;
-                if (h != null) h(this, EventArgs.Empty);
-                UpdateTileAndBadge();
-            });
+                Log.Write("ReactorError: " + re.Exception?.Message);
+                IsInitialized = false;
+                SetConnectionState(AppResources.Get("WaitingForNetwork", "Waiting for network..."));
+            }
+            return Task.CompletedTask;
         }
 
-        public void Handle(DownloadableItem item)
+        private Task HandleUpdatesAsync(UpdatesBase updates)
         {
+            if (updates == null) return Task.CompletedTask;
+
+            try
+            {
+                CacheUsersAndChats(updates.Users, updates.Chats);
+                bool dialogsDirty = false;
+                var newMsgs = new List<MessageBase>();
+
+                foreach (var upd in updates.UpdateList)
+                {
+                    switch (upd)
+                    {
+                        case UpdateNewMessage unm when unm.message != null:
+                            CacheMessages(new[] { unm.message });
+                            newMsgs.Add(unm.message);
+                            UpdateDialogOnIncomingMessage(unm.message);
+                            dialogsDirty = true;
+                            break;
+
+                        case UpdateEditMessage uem when uem.message != null:
+                            CacheMessages(new[] { uem.message });
+                            newMsgs.Add(uem.message);
+                            dialogsDirty = true;
+                            break;
+
+                        case UpdateDeleteChannelMessages udcm when udcm.messages != null:
+                            RemoveMessagesFromCache("ch:" + udcm.channel_id, udcm.messages);
+                            dialogsDirty = true;
+                            break;
+
+                        case UpdateDeleteMessages udm when udm.messages != null:
+                            RemoveMessagesFromNonChannelCache(udm.messages);
+                            dialogsDirty = true;
+                            break;
+
+                        case UpdateReadHistoryInbox urhi:
+                            UpdateDialogReadInbox(urhi.peer, urhi.max_id, urhi.still_unread_count);
+                            dialogsDirty = true;
+                            break;
+
+                        case UpdateReadChannelInbox urci:
+                            UpdateDialogReadInbox(new PeerChannel { channel_id = urci.channel_id }, urci.max_id, urci.still_unread_count);
+                            dialogsDirty = true;
+                            break;
+
+                        case UpdateReadHistoryOutbox urho:
+                            UpdateDialogReadOutbox(urho.peer, urho.max_id);
+                            dialogsDirty = true;
+                            break;
+                    }
+                }
+
+                if (newMsgs.Count > 0 || dialogsDirty)
+                {
+                    Execute.BeginOnUIThread(() =>
+                    {
+                        foreach (var m in newMsgs)
+                        {
+                            MessageReceived?.Invoke(this, m);
+                            if (m is Message full && !full.flags.HasFlag(Message.Flags.out_) && !Execute.IsForegroundApp && NotificationsEnabled)
+                            {
+                                ShowToastForMessage(full);
+                            }
+                        }
+                        if (dialogsDirty)
+                        {
+                            DialogsUpdated?.Invoke(this, EventArgs.Empty);
+                            UpdateTileAndBadge();
+                        }
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("HandleUpdatesAsync error: " + ex);
+            }
+
+            return Task.CompletedTask;
         }
 
-        public void Handle(UploadableItem item)
+        private void UpdateDialogOnIncomingMessage(MessageBase msg)
         {
-            var h = FileUploaded;
-            if (h != null) h(this, item);
+            if (msg?.Peer == null) return;
+            var key = GetPeerKey(msg.Peer);
+            bool isOut = msg is Message m && m.flags.HasFlag(Message.Flags.out_);
+            lock (_cacheLock)
+            {
+                var dlg = _dialogs.FirstOrDefault(d => GetPeerKey(d.peer) == key);
+                if (dlg != null)
+                {
+                    dlg.top_message = msg.ID;
+                    if (!isOut) dlg.unread_count++;
+                }
+            }
         }
+
+        private void RemoveMessagesFromCache(string peerKey, int[] ids)
+        {
+            lock (_cacheLock)
+            {
+                if (_messagesByPeer.TryGetValue(peerKey, out var map))
+                {
+                    foreach (var id in ids) map.Remove(id);
+                }
+            }
+        }
+
+        private void RemoveMessagesFromNonChannelCache(int[] ids)
+        {
+            lock (_cacheLock)
+            {
+                foreach (var kv in _messagesByPeer)
+                {
+                    if (!kv.Key.StartsWith("ch:", StringComparison.Ordinal))
+                    {
+                        foreach (var id in ids) kv.Value.Remove(id);
+                    }
+                }
+            }
+        }
+
+        private void UpdateDialogReadInbox(Peer peer, int maxId, int stillUnread)
+        {
+            if (peer == null) return;
+            var key = GetPeerKey(peer);
+            lock (_cacheLock)
+            {
+                var dlg = _dialogs.FirstOrDefault(d => GetPeerKey(d.peer) == key);
+                if (dlg != null)
+                {
+                    if (dlg.read_inbox_max_id < maxId) dlg.read_inbox_max_id = maxId;
+                    dlg.unread_count = Math.Max(0, stillUnread);
+                }
+            }
+        }
+
+        private void UpdateDialogReadOutbox(Peer peer, int maxId)
+        {
+            if (peer == null) return;
+            var key = GetPeerKey(peer);
+            lock (_cacheLock)
+            {
+                var dlg = _dialogs.FirstOrDefault(d => GetPeerKey(d.peer) == key);
+                if (dlg != null && dlg.read_outbox_max_id < maxId)
+                    dlg.read_outbox_max_id = maxId;
+            }
+        }
+
+        // --- Live Tile, Badge, Toast ---
 
         public void UpdateTileAndBadge()
         {
             try
             {
-                if (!LiveTileEnabled || CacheService == null) return;
-                var dialogs = CacheService.GetDialogs();
+                if (!LiveTileEnabled) return;
                 int totalUnread = 0;
-                TLDialog latestUnread = null;
-                if (dialogs != null)
+                Dialog latestUnread = null;
+                lock (_cacheLock)
                 {
-                    foreach (var d in dialogs.OfType<TLDialog>())
+                    foreach (var d in _dialogs)
                     {
-                        var c = d.UnreadCount != null ? d.UnreadCount.Value : 0;
-                        if (c > 0)
+                        if (d.unread_count > 0)
                         {
-                            totalUnread += c;
+                            totalUnread += d.unread_count;
                             if (latestUnread == null) latestUnread = d;
                         }
                     }
@@ -783,8 +1143,10 @@ namespace TelegramClient.UWP.Services
 
                 if (latestUnread != null)
                 {
-                    var title = Models.PeerUiHelper.GetTitle(latestUnread.With, CurrentUserId);
-                    var preview = Models.PeerUiHelper.FormatMessagePreview(latestUnread.TopMessage);
+                    var with = GetPeerObject(latestUnread.peer);
+                    var topMsg = GetCachedMessage(latestUnread.peer, latestUnread.top_message);
+                    var title = PeerUiHelper.GetTitle(with, CurrentUserId);
+                    var preview = PeerUiHelper.FormatMessagePreview(topMsg);
                     var xml = "<tile><visual>" +
                               "<binding template='TileMedium'>" +
                               "<text hint-style='base'>" + EscapeXml(title) + "</text>" +
@@ -817,12 +1179,14 @@ namespace TelegramClient.UWP.Services
             catch { }
         }
 
-        private void ShowToastForMessage(TLMessageCommon msg)
+        private void ShowToastForMessage(Message msg)
         {
             try
             {
-                var sender = msg.From != null ? Models.PeerUiHelper.GetTitle(msg.From, CurrentUserId) : "Telegram";
-                var body = Models.PeerUiHelper.FormatMessagePreview(msg);
+                var fromPeer = msg.from_id ?? msg.peer_id;
+                var senderObj = GetPeerObject(fromPeer);
+                var sender = senderObj != null ? PeerUiHelper.GetTitle(senderObj, CurrentUserId) : "Telegram";
+                var body = PeerUiHelper.FormatMessagePreview(msg);
                 if (string.IsNullOrWhiteSpace(body)) return;
 
                 var xml = "<toast><visual><binding template='ToastGeneric'>" +
@@ -842,22 +1206,6 @@ namespace TelegramClient.UWP.Services
         {
             if (string.IsNullOrEmpty(s)) return string.Empty;
             return s.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;").Replace("'", "&apos;");
-        }
-    }
-
-    public class RpcErrorException : Exception
-    {
-        public TLRPCError Error { get; private set; }
-
-        public string ErrorMessageText
-        {
-            get { return Error != null && Error.Message != null ? Error.Message.ToString() : "RPC Error"; }
-        }
-
-        public RpcErrorException(TLRPCError error)
-            : base(error != null ? error.ToString() : "RPC Error")
-        {
-            Error = error;
         }
     }
 }

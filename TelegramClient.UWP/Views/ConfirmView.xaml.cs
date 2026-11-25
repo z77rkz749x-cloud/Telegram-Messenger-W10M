@@ -4,9 +4,10 @@ using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Input;
 using Windows.UI.Xaml.Navigation;
-using Telegram.Logs;
+using TL;
 using TelegramClient.UWP.Resources;
 using TelegramClient.UWP.Services;
+using TelegramClient.UWP.Utils;
 
 namespace TelegramClient.UWP.Views
 {
@@ -39,8 +40,8 @@ namespace TelegramClient.UWP.Views
             var subtitle = AppResources.Format("ConfirmMessage", "We have sent the activation code to **{0}**", svc.PendingPhoneNumberDisplay);
             AppResources.SetFormattedText(SubtitleText, subtitle);
 
-            _secondsRemaining = (svc.PendingSentCode != null && svc.PendingSentCode.SendCallTimeout != null && svc.PendingSentCode.SendCallTimeout.Value > 0)
-                ? svc.PendingSentCode.SendCallTimeout.Value
+            _secondsRemaining = (svc.PendingSentCode != null && svc.PendingSentCode.timeout > 0)
+                ? svc.PendingSentCode.timeout
                 : 60;
 
             StartCountdown();
@@ -121,17 +122,26 @@ namespace TelegramClient.UWP.Views
             try
             {
                 var auth = _isSignUpMode
-                    ? await svc.SignUpAsync(svc.PendingPhoneNumber, svc.PendingPhoneCodeHash, code, FirstNameBox.Text.Trim(), (LastNameBox.Text ?? string.Empty).Trim())
+                    ? await svc.SignUpAsync(svc.PendingPhoneNumber, svc.PendingPhoneCodeHash, FirstNameBox.Text.Trim(), (LastNameBox.Text ?? string.Empty).Trim())
                     : await svc.SignInAsync(svc.PendingPhoneNumber, svc.PendingPhoneCodeHash, code);
+
+                if (auth is Auth_AuthorizationSignUpRequired)
+                {
+                    _isSignUpMode = true;
+                    SignUpPanel.Visibility = Visibility.Visible;
+                    ErrorText.Text = AppResources.Get("SignUpMessage", "Enter your name to complete registration.");
+                    ErrorText.Visibility = Visibility.Visible;
+                    return;
+                }
 
                 svc.CompleteSignIn(auth);
                 Frame.Navigate(typeof(ShellView));
                 Frame.BackStack.Clear();
                 App.UpdateBackButtonVisibility(Frame);
             }
-            catch (RpcErrorException rpcEx)
+            catch (RpcException rpcEx)
             {
-                var msg = rpcEx.ErrorMessageText;
+                var msg = rpcEx.Message ?? ("RPC " + rpcEx.Code);
                 if (msg.Contains("SESSION_PASSWORD_NEEDED"))
                 {
                     try
@@ -169,7 +179,7 @@ namespace TelegramClient.UWP.Views
                     ErrorText.Text = msg;
                     ErrorText.Visibility = Visibility.Visible;
                 }
-                Log.Write("ConfirmView error: " + rpcEx.Error);
+                Log.Write("ConfirmView error: " + rpcEx.Code + " " + rpcEx.Message);
             }
             catch (Exception ex)
             {
@@ -190,13 +200,25 @@ namespace TelegramClient.UWP.Views
             try
             {
                 ResendButton.IsEnabled = false;
-                var sent = await svc.ResendCodeAsync(svc.PendingPhoneNumber, svc.PendingPhoneCodeHash);
-                svc.PendingSentCode = sent;
-                if (sent.PhoneCodeHash != null)
+                var sentBase = await svc.ResendCodeAsync(svc.PendingPhoneNumber, svc.PendingPhoneCodeHash);
+                if (sentBase is Auth_SentCodeSuccess success)
                 {
-                    svc.PendingPhoneCodeHash = sent.PhoneCodeHash.ToString();
+                    svc.CompleteSignIn(success.authorization);
+                    Frame.Navigate(typeof(ShellView));
+                    Frame.BackStack.Clear();
+                    App.UpdateBackButtonVisibility(Frame);
+                    return;
                 }
-                _secondsRemaining = 60;
+                if (sentBase is Auth_SentCode sent)
+                {
+                    svc.PendingSentCode = sent;
+                    svc.PendingPhoneCodeHash = sent.phone_code_hash ?? svc.PendingPhoneCodeHash;
+                    _secondsRemaining = sent.timeout > 0 ? sent.timeout : 60;
+                }
+                else
+                {
+                    _secondsRemaining = 60;
+                }
                 StartCountdown();
             }
             catch (Exception ex)

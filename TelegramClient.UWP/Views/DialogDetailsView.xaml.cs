@@ -3,7 +3,11 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
-using System.Threading.Tasks;
+using TL;
+using TelegramClient.UWP.Models;
+using TelegramClient.UWP.Resources;
+using TelegramClient.UWP.Services;
+using TelegramClient.UWP.Utils;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Storage;
 using Windows.Storage.Pickers;
@@ -13,21 +17,15 @@ using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Controls.Primitives;
 using Windows.UI.Xaml.Input;
-using Windows.UI.Xaml.Media.Imaging;
 using Windows.UI.Xaml.Navigation;
-using Telegram.Api.TL;
-using Telegram.Logs;
-using TelegramClient.UWP.Models;
-using TelegramClient.UWP.Resources;
-using TelegramClient.UWP.Services;
 
 namespace TelegramClient.UWP.Views
 {
     public sealed partial class DialogDetailsView : Page
     {
         private readonly ObservableCollection<MessageItem> _messages = new ObservableCollection<MessageItem>();
-        private TLPeerBase _peer;
-        private TLObject _with;
+        private Peer _peer;
+        private IPeerInfo _with;
         private MessageItem _replyTarget;
 
         public DialogDetailsView()
@@ -53,7 +51,7 @@ namespace TelegramClient.UWP.Views
 
             var svc = TelegramAppService.Instance;
             _peer = svc.SelectedPeer;
-            _with = svc.SelectedWith;
+            _with = svc.SelectedWith ?? svc.GetPeerObject(_peer);
 
             var inputPane = InputPane.GetForCurrentView();
             inputPane.Showing += InputPane_Showing;
@@ -92,33 +90,35 @@ namespace TelegramClient.UWP.Views
         {
             var svc = TelegramAppService.Instance;
             var selfId = svc.CurrentUserId;
-            bool isSaved = _peer is TLPeerUser && _peer.Id.Value == selfId;
+            bool isSaved = _peer is PeerUser && _peer.ID == selfId;
             var title = PeerUiHelper.GetTitle(_with, selfId);
             PeerTitleText.Text = title;
             PeerInitialsText.Text = PeerUiHelper.GetInitials(title, isSaved);
-            PeerAvatarEllipse.Fill = PeerUiHelper.GetAvatarBrush(_peer != null ? _peer.Id.Value : 0, isSaved);
+            PeerAvatarEllipse.Fill = PeerUiHelper.GetAvatarBrush(_peer != null ? _peer.ID : 0, isSaved);
 
             if (isSaved)
             {
                 PeerSubtitleText.Text = string.Empty;
             }
-            else if (_with is TLUserBase u)
+            else if (_with is UserBase u)
             {
                 PeerSubtitleText.Text = PeerUiHelper.FormatUserStatus(u);
             }
-            else if (_with is TLChannel ch)
+            else if (_with is Channel ch)
             {
-                PeerSubtitleText.Text = ch.IsMegaGroup ? "supergroup" : "channel";
+                PeerSubtitleText.Text = ch.flags.HasFlag(Channel.Flags.megagroup)
+                    ? (ch.participants_count > 0 ? ch.participants_count + " members" : "supergroup")
+                    : "channel";
             }
-            else if (_with is TLChat c)
+            else if (_with is Chat c)
             {
-                PeerSubtitleText.Text = c.ParticipantsCount != null ? c.ParticipantsCount.Value + " members" : "group";
+                PeerSubtitleText.Text = c.participants_count > 0 ? c.participants_count + " members" : "group";
             }
 
-            var photoLoc = PeerUiHelper.GetSmallPhoto(_with);
-            if (photoLoc != null)
+            var photoId = PeerUiHelper.GetPhotoId(_with);
+            if (photoId != 0 && _with != null)
             {
-                var bmp = await svc.LoadPhotoAsync(photoLoc);
+                var bmp = await svc.LoadProfilePhotoAsync(_with, photoId);
                 if (bmp != null)
                 {
                     PeerAvatarBrush.ImageSource = bmp;
@@ -129,8 +129,8 @@ namespace TelegramClient.UWP.Views
 
         private void LoadCachedHistory()
         {
-            if (_peer == null || TelegramAppService.Instance.CacheService == null) return;
-            var history = TelegramAppService.Instance.CacheService.GetHistory(_peer, 60);
+            if (_peer == null) return;
+            var history = TelegramAppService.Instance.GetCachedHistory(_peer);
             PopulateHistory(history);
         }
 
@@ -141,21 +141,15 @@ namespace TelegramClient.UWP.Views
             try
             {
                 var svc = TelegramAppService.Instance;
-                var msgs = await svc.GetHistoryAsync(_peer, 0, 50);
-                if (msgs != null)
+                await svc.GetHistoryAsync(_peer, 0, 50);
+
+                var updatedHistory = svc.GetCachedHistory(_peer);
+                PopulateHistory(updatedHistory);
+
+                var latest = updatedHistory != null ? updatedHistory.FirstOrDefault(m => m.ID > 0) : null;
+                if (latest != null)
                 {
-                    var tcsSync = new TaskCompletionSource<bool>();
-                    svc.CacheService.SyncPeerMessages(_peer, msgs, false, false, _ => tcsSync.TrySetResult(true));
-                    await tcsSync.Task;
-
-                    var updatedHistory = svc.CacheService.GetHistory(_peer, 60);
-                    PopulateHistory(updatedHistory);
-
-                    var latest = updatedHistory != null ? updatedHistory.FirstOrDefault(m => m.Id != null && m.Id.Value > 0) : null;
-                    if (latest != null)
-                    {
-                        svc.ReadHistoryAsync(_peer, latest.Id.Value);
-                    }
+                    svc.ReadHistoryAsync(_peer, latest.ID);
                 }
             }
             catch (Exception ex)
@@ -168,7 +162,7 @@ namespace TelegramClient.UWP.Views
             }
         }
 
-        private void PopulateHistory(IList<TLMessageBase> raw)
+        private void PopulateHistory(IList<MessageBase> raw)
         {
             _messages.Clear();
             if (raw == null || raw.Count == 0) return;
@@ -183,79 +177,75 @@ namespace TelegramClient.UWP.Views
             ScrollToBottom();
         }
 
-        private MessageItem BuildMessageItem(TLMessageBase mBase)
+        private MessageItem BuildMessageItem(MessageBase mBase)
         {
-            if (mBase is TLMessageService srv)
+            var svc = TelegramAppService.Instance;
+            if (mBase is MessageService srv)
             {
                 return new MessageItem
                 {
                     RawMessage = srv,
-                    MessageId = srv.Index,
+                    MessageId = srv.ID,
                     IsService = true,
                     IsOut = false,
-                    Text = PeerUiHelper.FormatServiceAction(srv.Action)
+                    Text = PeerUiHelper.FormatServiceAction(srv.action)
                 };
             }
 
-            var mc = mBase as TLMessageCommon;
-            bool isOut = mc != null && mc.Out != null && mc.Out.Value;
+            var msg = mBase as Message;
+            bool isOut = msg != null && msg.flags.HasFlag(Message.Flags.out_);
             string senderName = string.Empty;
-            bool showSender = !isOut && (_peer is TLPeerChat || (_peer is TLPeerChannel && _with is TLChannel c && c.IsMegaGroup));
-            if (showSender && mc != null && mc.From != null)
+            bool showSender = !isOut && (_peer is PeerChat || (_peer is PeerChannel && _with is Channel ch && ch.flags.HasFlag(Channel.Flags.megagroup)));
+            if (showSender && msg != null && msg.From != null)
             {
-                senderName = PeerUiHelper.GetTitle(mc.From, TelegramAppService.Instance.CurrentUserId);
+                var fromObj = svc.GetPeerObject(msg.From);
+                senderName = fromObj != null ? PeerUiHelper.GetTitle(fromObj, svc.CurrentUserId) : ("User " + msg.From.ID);
             }
 
-            string text = string.Empty;
+            string text = msg != null ? (msg.message ?? string.Empty) : string.Empty;
             string mediaLabel = string.Empty;
-            TLFileLocation photoLoc = null;
+            Photo photoMedia = null;
             int photoBytes = 0;
 
-            var msg = mBase as TLMessage;
-            if (msg != null)
+            if (msg != null && msg.media != null)
             {
-                text = msg.Message != null ? msg.Message.ToString() : string.Empty;
-                if (msg.Media is TLMessageMediaPhoto mp && mp.Photo is TLPhoto tp && tp.Sizes != null)
+                if (msg.media is MessageMediaPhoto mp && mp.photo is Photo tp)
                 {
-                    var chosen = tp.Sizes.OfType<TLPhotoSize>().OrderBy(s => Math.Abs((s.W != null ? s.W.Value : 0) - 600)).FirstOrDefault();
-                    if (chosen != null)
-                    {
-                        photoLoc = chosen.Location as TLFileLocation;
-                        photoBytes = chosen.Size != null ? chosen.Size.Value : 0;
-                    }
-                    if (mp is IMediaCaption cap && cap.Caption != null && !string.IsNullOrEmpty(cap.Caption.ToString()) && string.IsNullOrEmpty(text))
-                    {
-                        text = cap.Caption.ToString();
-                    }
+                    photoMedia = tp;
+                    photoBytes = tp.LargestPhotoSize != null ? tp.LargestPhotoSize.FileSize : 0;
                     mediaLabel = AppResources.Get("Photo", "Photo");
                 }
-                else if (msg.Media != null && !(msg.Media is TLMessageMediaEmpty))
+                else
                 {
-                    mediaLabel = PeerUiHelper.FormatMediaTag(msg.Media);
+                    mediaLabel = PeerUiHelper.FormatMediaTag(msg.media);
                 }
             }
 
             string replySender = null;
             string replyText = null;
-            if (mBase.Reply != null)
+            var replyMsgId = msg?.ReplyHeader != null ? msg.ReplyHeader.reply_to_msg_id : 0;
+            if (replyMsgId > 0)
             {
-                var rmc = mBase.Reply as TLMessageCommon;
-                replySender = rmc != null && rmc.From != null ? PeerUiHelper.GetTitle(rmc.From, TelegramAppService.Instance.CurrentUserId) : "Reply";
-                replyText = PeerUiHelper.FormatMessagePreview(mBase.Reply);
+                var replied = svc.GetCachedMessage(_peer, replyMsgId);
+                if (replied != null)
+                {
+                    var rFrom = replied.From != null ? svc.GetPeerObject(replied.From) : null;
+                    replySender = rFrom != null ? PeerUiHelper.GetTitle(rFrom, svc.CurrentUserId) : "Reply";
+                    replyText = PeerUiHelper.FormatMessagePreview(replied);
+                }
             }
 
             string glyph = string.Empty;
-            if (isOut && mc != null)
+            if (isOut && msg != null)
             {
-                if (mc.Status == MessageStatus.Sending) glyph = "\u23F0";
-                else if (mc.Status == MessageStatus.Failed) glyph = "!";
-                else glyph = (mc.Unread != null && mc.Unread.Value) ? "\u2713" : "\u2713\u2713";
+                var dlg = svc.GetDialog(_peer);
+                glyph = (dlg != null && msg.ID <= dlg.read_outbox_max_id) ? "\u2713\u2713" : "\u2713";
             }
 
             return new MessageItem
             {
                 RawMessage = mBase,
-                MessageId = mBase.Index,
+                MessageId = mBase != null ? mBase.ID : 0,
                 IsOut = isOut,
                 IsService = false,
                 SenderName = senderName,
@@ -264,49 +254,44 @@ namespace TelegramClient.UWP.Views
                 ReplyText = replyText,
                 Text = text,
                 MediaLabel = mediaLabel,
-                PhotoLocation = photoLoc,
+                PhotoMedia = photoMedia,
                 PhotoSizeBytes = photoBytes,
-                TimeText = mc != null && mc.Date != null ? PeerUiHelper.FormatBubbleTime(mc.Date.Value) : string.Empty,
+                TimeText = mBase != null ? PeerUiHelper.FormatBubbleTime(mBase.Date) : string.Empty,
                 StatusGlyph = glyph
             };
         }
 
         private async void LoadMessagePhotoAsync(MessageItem item)
         {
-            if (item == null || item.PhotoLocation == null) return;
-            var bmp = await TelegramAppService.Instance.LoadPhotoAsync(item.PhotoLocation, item.PhotoSizeBytes);
+            if (item == null || item.PhotoMedia == null) return;
+            var bmp = await TelegramAppService.Instance.LoadPhotoAsync(item.PhotoMedia);
             if (bmp != null)
             {
                 item.MediaImage = bmp;
             }
         }
 
-        private void OnLiveMessageReceived(object sender, TLMessageBase m)
+        private void OnLiveMessageReceived(object sender, MessageBase m)
         {
-            var mc = m as TLMessageCommon;
-            if (mc == null || _peer == null) return;
+            if (m?.Peer == null || _peer == null) return;
+            if (TelegramAppService.GetPeerKey(m.Peer) != TelegramAppService.GetPeerKey(_peer)) return;
 
-            bool belongs = false;
-            if (_peer is TLPeerUser && mc.ToId is TLPeerUser)
-            {
-                var uid = _peer.Id.Value;
-                belongs = (mc.Out != null && mc.Out.Value && mc.ToId.Id.Value == uid)
-                       || ((mc.Out == null || !mc.Out.Value) && mc.FromId != null && mc.FromId.Value == uid);
-            }
-            else if (mc.ToId != null && mc.ToId.GetType() == _peer.GetType() && mc.ToId.Id.Value == _peer.Id.Value)
-            {
-                belongs = true;
-            }
+            var msg = m as Message;
+            bool isOut = msg != null && msg.flags.HasFlag(Message.Flags.out_);
 
-            if (!belongs) return;
-
-            var existing = _messages.FirstOrDefault(x => (x.MessageId > 0 && x.MessageId == m.Index)
-                                                      || (x.RawMessage != null && x.RawMessage.RandomIndex != 0 && x.RawMessage.RandomIndex == m.RandomIndex));
+            var existing = _messages.FirstOrDefault(x => x.MessageId > 0 && x.MessageId == m.ID);
             if (existing != null)
             {
                 existing.RawMessage = m;
-                existing.MessageId = m.Index;
-                existing.StatusGlyph = (mc.Unread != null && mc.Unread.Value) ? "\u2713" : "\u2713\u2713";
+                if (msg != null && existing.Text != msg.message)
+                {
+                    existing.Text = msg.message ?? string.Empty;
+                }
+                if (isOut)
+                {
+                    var dlg = TelegramAppService.Instance.GetDialog(_peer);
+                    existing.StatusGlyph = (dlg != null && m.ID <= dlg.read_outbox_max_id) ? "\u2713\u2713" : "\u2713";
+                }
                 return;
             }
 
@@ -315,9 +300,9 @@ namespace TelegramClient.UWP.Views
             LoadMessagePhotoAsync(item);
             ScrollToBottom();
 
-            if ((mc.Out == null || !mc.Out.Value) && m.Index > 0)
+            if (!isOut && m.ID > 0)
             {
-                TelegramAppService.Instance.ReadHistoryAsync(_peer, m.Index);
+                TelegramAppService.Instance.ReadHistoryAsync(_peer, m.ID);
             }
         }
 
@@ -348,7 +333,7 @@ namespace TelegramClient.UWP.Views
             var text = (MessageBoxInput.Text ?? string.Empty).Trim();
             if (string.IsNullOrEmpty(text) || _peer == null) return;
 
-            var replyId = _replyTarget != null && _replyTarget.MessageId > 0 ? new TLInt(_replyTarget.MessageId) : null;
+            int replyId = _replyTarget != null && _replyTarget.MessageId > 0 ? _replyTarget.MessageId : 0;
             var replyRef = _replyTarget;
             ClearReply();
             MessageBoxInput.Text = string.Empty;
@@ -372,7 +357,7 @@ namespace TelegramClient.UWP.Views
                 if (sent != null)
                 {
                     optimistic.RawMessage = sent;
-                    optimistic.MessageId = sent.Index;
+                    optimistic.MessageId = sent.ID;
                     optimistic.StatusGlyph = "\u2713";
                 }
             }
@@ -410,7 +395,7 @@ namespace TelegramClient.UWP.Views
 
                 var caption = (MessageBoxInput.Text ?? string.Empty).Trim();
                 MessageBoxInput.Text = string.Empty;
-                var replyId = _replyTarget != null && _replyTarget.MessageId > 0 ? new TLInt(_replyTarget.MessageId) : null;
+                int replyId = _replyTarget != null && _replyTarget.MessageId > 0 ? _replyTarget.MessageId : 0;
                 ClearReply();
 
                 var optimistic = new MessageItem
@@ -424,7 +409,12 @@ namespace TelegramClient.UWP.Views
                 _messages.Add(optimistic);
                 ScrollToBottom();
 
-                await TelegramAppService.Instance.SendPhotoAsync(_peer, bytes, caption, replyId);
+                var sent = await TelegramAppService.Instance.SendPhotoAsync(_peer, bytes, caption, replyId);
+                if (sent != null)
+                {
+                    optimistic.RawMessage = sent;
+                    optimistic.MessageId = sent.ID;
+                }
                 optimistic.StatusGlyph = "\u2713";
                 FetchRemoteHistoryAsync();
             }

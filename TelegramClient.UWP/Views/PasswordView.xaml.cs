@@ -1,12 +1,10 @@
 using System;
-using System.Threading.Tasks;
 using Windows.System;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Input;
 using Windows.UI.Xaml.Navigation;
-using Telegram.Api.TL;
-using Telegram.Logs;
+using TL;
 using TelegramClient.UWP.Resources;
 using TelegramClient.UWP.Services;
 using TelegramClient.UWP.Utils;
@@ -33,10 +31,10 @@ namespace TelegramClient.UWP.Views
             PasswordLabel.Text = AppResources.Get("Password", "Password");
             NextButton.Content = AppResources.Get("Next", "Next").ToUpper();
 
-            var pw = TelegramAppService.Instance.PendingPassword as TLPassword84;
-            if (pw != null && !TLString.IsNullOrEmpty(pw.Hint))
+            var pw = TelegramAppService.Instance.PendingPassword;
+            if (pw != null && !string.IsNullOrEmpty(pw.hint))
             {
-                HintLabel.Text = AppResources.Get("PasswordHint", "Hint") + ": " + pw.Hint;
+                HintLabel.Text = AppResources.Get("PasswordHint", "Hint") + ": " + pw.hint;
                 HintLabel.Visibility = Visibility.Visible;
             }
             CloudPasswordBox.Focus(FocusState.Programmatic);
@@ -77,46 +75,38 @@ namespace TelegramClient.UWP.Views
             {
                 for (int attempt = 0; attempt < 2; attempt++)
                 {
-                    var pw84 = svc.PendingPassword as TLPassword84;
-                    var algo = pw84 != null ? pw84.CurrentAlgo as TLPasswordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow : null;
-                    if (pw84 == null || algo == null)
+                    var pw = svc.PendingPassword;
+                    if (pw == null || pw.current_algo == null)
                     {
-                        svc.PendingPassword = await svc.GetPasswordAsync();
-                        pw84 = svc.PendingPassword as TLPassword84;
-                        algo = pw84 != null ? pw84.CurrentAlgo as TLPasswordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow : null;
+                        pw = await svc.GetPasswordAsync();
+                        svc.PendingPassword = pw;
                     }
 
-                    if (pw84 == null || algo == null)
+                    if (pw == null || pw.current_algo == null)
                     {
-                        ErrorText.Text = "Unsupported 2FA password algorithm.";
+                        ErrorText.Text = "Two-step verification is not configured on this account.";
                         ErrorText.Visibility = Visibility.Visible;
                         return;
                     }
 
-                    var check = await Task.Run(() =>
-                    {
-                        var x = SRP.GetX(new TLString(pwdText), algo);
-                        return SRP.GetCheck(x, pw84.SRPId, pw84.SRPB, algo);
-                    });
-
                     try
                     {
-                        var auth = await svc.CheckPasswordAsync(check);
+                        var auth = await svc.CheckPasswordAsync(pw, pwdText);
                         svc.CompleteSignIn(auth);
                         Frame.Navigate(typeof(ShellView));
                         Frame.BackStack.Clear();
                         App.UpdateBackButtonVisibility(Frame);
                         return;
                     }
-                    catch (RpcErrorException rpcEx) when (rpcEx.ErrorMessageText.Contains("SRP_ID_INVALID") && attempt == 0)
+                    catch (RpcException rpcEx) when (rpcEx.Message.Contains("SRP_ID_INVALID") && attempt == 0)
                     {
                         svc.PendingPassword = await svc.GetPasswordAsync();
                     }
                 }
             }
-            catch (RpcErrorException rpcEx)
+            catch (RpcException rpcEx)
             {
-                var msg = rpcEx.ErrorMessageText;
+                var msg = rpcEx.Message ?? ("RPC " + rpcEx.Code);
                 if (msg.Contains("PASSWORD_HASH_INVALID"))
                 {
                     msg = AppResources.Get("PasswordInvalidString", "Invalid password. Please try again.");
@@ -127,7 +117,7 @@ namespace TelegramClient.UWP.Views
                 }
                 ErrorText.Text = msg;
                 ErrorText.Visibility = Visibility.Visible;
-                Log.Write("PasswordView error: " + rpcEx.Error);
+                Log.Write("PasswordView error: " + rpcEx.Code + " " + rpcEx.Message);
             }
             catch (Exception ex)
             {

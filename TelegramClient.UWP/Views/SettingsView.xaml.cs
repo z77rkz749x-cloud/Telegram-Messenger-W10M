@@ -1,16 +1,16 @@
 using System;
 using System.Linq;
 using System.Text;
+using TL;
+using TelegramClient.UWP.Models;
+using TelegramClient.UWP.Resources;
+using TelegramClient.UWP.Services;
+using TelegramClient.UWP.Utils;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Globalization;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Navigation;
-using Telegram.Api.TL;
-using Telegram.Logs;
-using TelegramClient.UWP.Models;
-using TelegramClient.UWP.Resources;
-using TelegramClient.UWP.Services;
 
 namespace TelegramClient.UWP.Views
 {
@@ -38,15 +38,17 @@ namespace TelegramClient.UWP.Views
             SessionsButton.Content = AppResources.Get("Sessions", "Active Sessions");
             LogOutButton.Content = AppResources.Get("LogOut", "Log Out").ToUpper();
 
-            var me = svc.CacheService != null ? svc.CacheService.GetUser(new TLInt(svc.CurrentUserId)) : null;
+            var me = svc.CurrentUser;
             if (me != null)
             {
-                ProfileNameText.Text = me.FullName;
-                ProfileInitials.Text = PeerUiHelper.GetInitials(me.FullName);
-                var sub = !TLString.IsNullOrEmpty(me.Phone) ? ("+" + me.Phone) : string.Empty;
-                if (me is TLUser tu && !TLString.IsNullOrEmpty(tu.UserName))
+                var displayName = PeerUiHelper.GetTitle(me, -1);
+                ProfileNameText.Text = displayName;
+                ProfileInitials.Text = PeerUiHelper.GetInitials(displayName);
+                var sub = !string.IsNullOrEmpty(me.phone) ? ("+" + me.phone) : string.Empty;
+                var uname = me.MainUsername;
+                if (!string.IsNullOrEmpty(uname))
                 {
-                    sub = string.IsNullOrEmpty(sub) ? ("@" + tu.UserName) : (sub + " • @" + tu.UserName);
+                    sub = string.IsNullOrEmpty(sub) ? ("@" + uname) : (sub + " • @" + uname);
                 }
                 ProfileSubText.Text = sub;
             }
@@ -129,12 +131,16 @@ namespace TelegramClient.UWP.Views
             {
                 var auths = await TelegramAppService.Instance.GetAuthorizationsAsync();
                 var sb = new StringBuilder();
-                if (auths != null && auths.Authorizations != null)
+                if (auths != null && auths.authorizations != null)
                 {
-                    foreach (var a in auths.Authorizations)
+                    foreach (var a in auths.authorizations)
                     {
-                        sb.AppendLine(string.Format("{0} ({1})", a.AppFullName, a.IsCurrent ? "Current" : a.Location));
-                        sb.AppendLine("  " + a.DeviceFullName);
+                        var appFull = string.Concat(a.app_name ?? "", " ", a.app_version ?? "").Trim();
+                        var loc = string.Concat(a.country ?? "", string.IsNullOrEmpty(a.region) ? "" : ", " + a.region).Trim();
+                        var dev = string.Concat(a.device_model ?? "", ", ", a.platform ?? "", " ", a.system_version ?? "").Trim();
+                        var isCur = a.flags.HasFlag(Authorization.Flags.current);
+                        sb.AppendLine(string.Format("{0} ({1})", appFull, isCur ? "Current" : loc));
+                        sb.AppendLine("  " + dev);
                     }
                 }
                 if (sb.Length == 0) sb.AppendLine("No active sessions returned.");
@@ -159,7 +165,7 @@ namespace TelegramClient.UWP.Views
             var sb = new StringBuilder();
             sb.AppendLine("Initialized: " + svc.IsInitialized);
             sb.AppendLine("Authorized: " + svc.IsAuthorized + " | UserId: " + svc.CurrentUserId);
-            sb.AppendLine("Transport: " + (svc.MTProtoService != null ? svc.MTProtoService.GetTransportInfo() : "null"));
+            sb.AppendLine("Transport: " + svc.GetTransportInfo());
             sb.AppendLine("--- Recent Logs ---");
             foreach (var line in Log.GetRecentLogs().Skip(Math.Max(0, Log.GetRecentLogs().Count - 80)))
             {
