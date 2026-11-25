@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\TelegramClient.UWP\Media\PngEncoder.cs" Link="Media\PngEncoder.cs" />
+    <Compile Include="..\..\TelegramClient.UWP\Media\Webp\Vp8Decoder.cs" Link="Media\Webp\Vp8Decoder.cs" />
+    <Compile Include="..\..\TelegramClient.UWP\Media\Webp\Vp8lDecoder.cs" Link="Media\Webp\Vp8lDecoder.cs" />
+    <Compile Include="..\..\TelegramClient.UWP\Media\Webp\WebpDecoder.cs" Link="Media\Webp\WebpDecoder.cs" />
+  </ItemGroup>
+</Project>

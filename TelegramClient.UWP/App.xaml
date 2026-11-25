@@ -8,13 +8,17 @@
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Default">
                     <SolidColorBrush x:Key="AppBackgroundBrush" Color="#FF000000" />
-                    <SolidColorBrush x:Key="AppSurfaceBrush" Color="#FF141414" />
-                    <SolidColorBrush x:Key="AppChromeBrush" Color="#FF1F1F1F" />
+                    <SolidColorBrush x:Key="AppSurfaceBrush" Color="#FF111111" />
+                    <SolidColorBrush x:Key="AppChromeBrush" Color="#FF1A1A1A" />
                     <SolidColorBrush x:Key="AppForegroundBrush" Color="#FFFFFFFF" />
-                    <SolidColorBrush x:Key="AppSubtleBrush" Color="#FF999999" />
-                    <SolidColorBrush x:Key="AppDividerBrush" Color="#FF262626" />
-                    <SolidColorBrush x:Key="IncomingBubbleBrush" Color="#FF202020" />
+                    <SolidColorBrush x:Key="AppSubtleBrush" Color="#FF8E8E93" />
+                    <SolidColorBrush x:Key="AppDividerBrush" Color="#FF222222" />
+                    <SolidColorBrush x:Key="IncomingBubbleBrush" Color="#FF1F1F1F" />
                     <SolidColorBrush x:Key="IncomingBubbleForegroundBrush" Color="#FFFFFFFF" />
+                    <SolidColorBrush x:Key="OutgoingBubbleBrush" Color="#FF105E8E" />
+                    <SolidColorBrush x:Key="OutgoingBubbleForegroundBrush" Color="#FFFFFFFF" />
+                    <SolidColorBrush x:Key="OutgoingMetaBrush" Color="#CCFFFFFF" />
+                    <SolidColorBrush x:Key="ComposerBackgroundBrush" Color="#FF121212" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Light">
                     <SolidColorBrush x:Key="AppBackgroundBrush" Color="#FFFFFFFF" />
@@ -23,20 +27,23 @@
                     <SolidColorBrush x:Key="AppForegroundBrush" Color="#FF000000" />
                     <SolidColorBrush x:Key="AppSubtleBrush" Color="#FF6D767E" />
                     <SolidColorBrush x:Key="AppDividerBrush" Color="#FFE2E5E8" />
-                    <SolidColorBrush x:Key="IncomingBubbleBrush" Color="#FFF0F2F5" />
+                    <SolidColorBrush x:Key="IncomingBubbleBrush" Color="#FFEFEFEF" />
                     <SolidColorBrush x:Key="IncomingBubbleForegroundBrush" Color="#FF000000" />
+                    <SolidColorBrush x:Key="OutgoingBubbleBrush" Color="#FF1084C7" />
+                    <SolidColorBrush x:Key="OutgoingBubbleForegroundBrush" Color="#FFFFFFFF" />
+                    <SolidColorBrush x:Key="OutgoingMetaBrush" Color="#D9FFFFFF" />
+                    <SolidColorBrush x:Key="ComposerBackgroundBrush" Color="#FFF5F6F8" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
 
-            <SolidColorBrush x:Key="TelegramBlueBrush" Color="#FF2CA5E0" />
-            <SolidColorBrush x:Key="TelegramBlueDarkBrush" Color="#FF228EC4" />
-            <SolidColorBrush x:Key="OutgoingBubbleBrush" Color="#FF2CA5E0" />
-            <SolidColorBrush x:Key="OutgoingBubbleForegroundBrush" Color="#FFFFFFFF" />
-            <SolidColorBrush x:Key="UnreadBadgeBrush" Color="#FF2CA5E0" />
-            <SolidColorBrush x:Key="ServicePillBrush" Color="#442CA5E0" />
+            <SolidColorBrush x:Key="TelegramBlueBrush" Color="#FF1084C7" />
+            <SolidColorBrush x:Key="TelegramBlueDarkBrush" Color="#FF0D6CA3" />
+            <SolidColorBrush x:Key="UnreadBadgeBrush" Color="#FF1084C7" />
+            <SolidColorBrush x:Key="MutedBadgeBrush" Color="#FF666666" />
+            <SolidColorBrush x:Key="ServicePillBrush" Color="#441084C7" />
 
             <Style x:Key="TelegramPrimaryButtonStyle" TargetType="Button">
-                <Setter Property="Background" Value="#FF2CA5E0" />
+                <Setter Property="Background" Value="#FF1084C7" />
                 <Setter Property="Foreground" Value="#FFFFFFFF" />
                 <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="Padding" Value="18,10" />

@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using TL;
@@ -24,7 +25,7 @@ namespace TelegramClient.UWP.Views
             InitializeComponent();
         }
 
-        protected override void OnNavigatedTo(NavigationEventArgs e)
+        protected override async void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
             App.ActivePageBackHandler = null;
@@ -36,8 +37,12 @@ namespace TelegramClient.UWP.Views
             HeaderTitle.Text = AppResources.Get("Settings", "Settings").ToUpper();
             NotificationsSwitch.Header = AppResources.Get("Notifications", "Notifications");
             SoundsSwitch.Header = AppResources.Get("Sound", "Sound");
+            ClearCacheButton.Content = AppResources.Get("ClearCache", "Clear Media Cache");
             SessionsButton.Content = AppResources.Get("Sessions", "Active Sessions");
             LogOutButton.Content = AppResources.Get("LogOut", "Log Out").ToUpper();
+            AboutVersionText.Text = string.Format(
+                "Version 3.5.2.0 • Pure C# UWP (MinVersion 10.0.10240.0)\nMTProto 2.0 Layer {0} • WebP Stickers & Opus Audio Codecs",
+                Layer.Version);
 
             var me = svc.CurrentUser;
             if (me != null)
@@ -48,9 +53,7 @@ namespace TelegramClient.UWP.Views
                 var sub = !string.IsNullOrEmpty(me.phone) ? ("+" + me.phone) : string.Empty;
                 var uname = me.MainUsername;
                 if (!string.IsNullOrEmpty(uname))
-                {
                     sub = string.IsNullOrEmpty(sub) ? ("@" + uname) : (sub + " • @" + uname);
-                }
                 ProfileSubText.Text = sub;
             }
             else
@@ -75,7 +78,102 @@ namespace TelegramClient.UWP.Views
             }
             if (LanguageComboBox.SelectedIndex < 0) LanguageComboBox.SelectedIndex = 0;
 
+            TransportSummaryText.Text = svc.GetTransportInfo();
+            MtProxyBox.Text = svc.MtProxyUrl ?? string.Empty;
+            var s5 = svc.GetSocks5Config();
+            Socks5Switch.IsOn = s5.enabled;
+            ProxyHostBox.Text = s5.host ?? string.Empty;
+            ProxyPortBox.Text = s5.port.ToString(CultureInfo.InvariantCulture);
+            ProxyUserBox.Text = s5.username ?? string.Empty;
+            ProxyPassBox.Password = s5.password ?? string.Empty;
+
             _initializing = false;
+
+            RefreshCacheStatsAsync();
+
+            if (me != null)
+            {
+                try
+                {
+                    var photoId = PeerUiHelper.GetPhotoId(me);
+                    if (photoId != 0)
+                    {
+                        var bmp = await svc.LoadProfilePhotoAsync(me, photoId, big: true);
+                        if (bmp != null)
+                        {
+                            ProfileAvatarBrush.ImageSource = bmp;
+                            ProfileInitials.Visibility = Visibility.Collapsed;
+                        }
+                    }
+
+                    var fullMe = await svc.GetFullUserAsync(me);
+                    if (fullMe?.full_user != null && !string.IsNullOrEmpty(fullMe.full_user.about))
+                        BioTextBox.Text = fullMe.full_user.about;
+                }
+                catch { }
+            }
+        }
+
+        private async void RefreshCacheStatsAsync()
+        {
+            var (count, bytes) = await TelegramAppService.Instance.GetMediaCacheStatsAsync();
+            CacheStatsText.Text = count > 0
+                ? string.Format("{0} cached files ({1})", count, PeerUiHelper.FormatFileSize(bytes))
+                : "Media cache is empty";
+        }
+
+        private async void SaveBioButton_Click(object sender, RoutedEventArgs e)
+        {
+            SaveBioButton.IsEnabled = false;
+            try
+            {
+                await TelegramAppService.Instance.UpdateBioAsync(BioTextBox.Text);
+                var dlg = new ContentDialog { Title = "Bio", Content = "Bio updated.", PrimaryButtonText = "OK" };
+                await dlg.ShowAsync();
+            }
+            catch (Exception ex)
+            {
+                var dlg = new ContentDialog { Title = "Error", Content = ex.Message, PrimaryButtonText = "OK" };
+                await dlg.ShowAsync();
+            }
+            finally
+            {
+                SaveBioButton.IsEnabled = true;
+            }
+        }
+
+        private void SavedMessagesShortcutButton_Click(object sender, RoutedEventArgs e)
+        {
+            var svc = TelegramAppService.Instance;
+            if (svc.CurrentUserId == 0) return;
+            svc.SelectedPeer = new PeerUser { user_id = svc.CurrentUserId };
+            svc.SelectedWith = svc.CurrentUser;
+            Frame.Navigate(typeof(DialogDetailsView));
+        }
+
+        private void ApplyProxyButton_Click(object sender, RoutedEventArgs e)
+        {
+            var svc = TelegramAppService.Instance;
+            svc.SetMtProxyUrl(MtProxyBox.Text);
+
+            int port;
+            if (!int.TryParse(ProxyPortBox.Text, out port) || port <= 0) port = 1080;
+            svc.SetSocks5Proxy(Socks5Switch.IsOn, ProxyHostBox.Text, port, ProxyUserBox.Text, ProxyPassBox.Password);
+            TransportSummaryText.Text = "Reconnecting... " + svc.GetTransportInfo();
+        }
+
+        private async void ClearCacheButton_Click(object sender, RoutedEventArgs e)
+        {
+            ClearCacheButton.IsEnabled = false;
+            try
+            {
+                await TelegramAppService.Instance.ClearMediaCacheAsync();
+                RefreshCacheStatsAsync();
+            }
+            finally
+            {
+                ClearCacheButton.IsEnabled = true;
+            }
         }
 
         private void DarkThemeSwitch_Toggled(object sender, RoutedEventArgs e)
@@ -83,11 +181,8 @@ namespace TelegramClient.UWP.Views
             if (_initializing) return;
             var isDark = DarkThemeSwitch.IsOn;
             TelegramAppService.Instance.AppThemePreference = isDark ? "Dark" : "Light";
-            var root = Window.Current.Content as FrameworkElement;
-            if (root != null)
-            {
+            if (Window.Current.Content is FrameworkElement root)
                 root.RequestedTheme = isDark ? ElementTheme.Dark : ElementTheme.Light;
-            }
         }
 
         private void NotificationsSwitch_Toggled(object sender, RoutedEventArgs e)
@@ -101,9 +196,7 @@ namespace TelegramClient.UWP.Views
             if (_initializing) return;
             TelegramAppService.Instance.LiveTileEnabled = LiveTileSwitch.IsOn;
             if (LiveTileSwitch.IsOn)
-            {
                 TelegramAppService.Instance.UpdateTileAndBadge();
-            }
         }
 
         private void SoundsSwitch_Toggled(object sender, RoutedEventArgs e)
@@ -132,7 +225,7 @@ namespace TelegramClient.UWP.Views
             {
                 var auths = await TelegramAppService.Instance.GetAuthorizationsAsync();
                 var sb = new StringBuilder();
-                if (auths != null && auths.authorizations != null)
+                if (auths?.authorizations != null)
                 {
                     foreach (var a in auths.authorizations)
                     {
@@ -164,14 +257,12 @@ namespace TelegramClient.UWP.Views
         {
             var svc = TelegramAppService.Instance;
             var sb = new StringBuilder();
-            sb.AppendLine("Initialized: " + svc.IsInitialized);
+            sb.AppendLine("Version: 3.5.2.0 | Initialized: " + svc.IsInitialized);
             sb.AppendLine("Authorized: " + svc.IsAuthorized + " | UserId: " + svc.CurrentUserId);
             sb.AppendLine("Transport: " + svc.GetTransportInfo());
             sb.AppendLine("--- Recent Logs ---");
             foreach (var line in Log.GetRecentLogs().Skip(Math.Max(0, Log.GetRecentLogs().Count - 80)))
-            {
                 sb.AppendLine(line);
-            }
 
             var dlg = new ContentDialog
             {

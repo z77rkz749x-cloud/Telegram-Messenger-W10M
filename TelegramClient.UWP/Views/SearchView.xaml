@@ -7,69 +7,83 @@
     <Grid Background="{ThemeResource AppBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="{StaticResource TelegramBlueBrush}" Padding="6,8,12,8">
+        <Border Grid.Row="0" Background="{StaticResource TelegramBlueBrush}" Height="56" Padding="4,0,12,0">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Button Grid.Column="0" Style="{StaticResource TelegramHeaderButtonStyle}" Click="BackButton_Click">
-                    <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="17" />
+                <Button Grid.Column="0" Style="{StaticResource TelegramHeaderButtonStyle}" Width="44" Height="44" Click="BackButton_Click">
+                    <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="18" />
                 </Button>
                 <TextBox x:Name="QueryBox"
                          Grid.Column="1"
-                         PlaceholderText="Search chats or @username"
                          VerticalAlignment="Center"
+                         BorderThickness="0"
+                         Background="#26FFFFFF"
+                         Foreground="White"
+                         PlaceholderText="Search chats or @username"
                          TextChanged="QueryBox_TextChanged"
                          KeyDown="QueryBox_KeyDown" />
             </Grid>
         </Border>
 
-        <Grid Grid.Row="1">
-            <ProgressBar x:Name="SearchLoadingBar"
-                         VerticalAlignment="Top"
-                         IsIndeterminate="True"
-                         Visibility="Collapsed"
-                         Height="3"
-                         Foreground="#FF2CA5E0"
-                         Background="Transparent" />
+        <ProgressBar x:Name="SearchLoadingBar"
+                     Grid.Row="1"
+                     IsIndeterminate="True"
+                     Foreground="{StaticResource TelegramBlueBrush}"
+                     Background="Transparent"
+                     Visibility="Collapsed" />
 
-            <ListView x:Name="ResultsListView"
-                      IsItemClickEnabled="True"
-                      SelectionMode="None"
-                      ItemClick="ResultsListView_ItemClick"
-                      ShowsScrollingPlaceholders="False">
-                <ListView.ItemContainerStyle>
-                    <Style TargetType="ListViewItem">
-                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                        <Setter Property="Padding" Value="0" />
-                    </Style>
-                </ListView.ItemContainerStyle>
-                <ListView.ItemTemplate>
-                    <DataTemplate>
-                        <Border Padding="14,10" BorderBrush="{ThemeResource AppDividerBrush}" BorderThickness="0,0,0,1" Background="Transparent">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="12" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Grid Grid.Column="0" Width="44" Height="44">
-                                    <Ellipse Fill="{Binding AvatarBrush}" />
-                                    <TextBlock Text="{Binding Initials}" Foreground="#FFFFFFFF" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Grid>
-                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding FullName}" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" MaxLines="1" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Text="{Binding StatusText}" FontSize="13" Foreground="{ThemeResource AppSubtleBrush}" MaxLines="1" TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-            </ListView>
-        </Grid>
+        <ListView x:Name="ResultsListView"
+                  Grid.Row="2"
+                  IsItemClickEnabled="True"
+                  SelectionMode="None"
+                  ItemClick="ResultsListView_ItemClick">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Padding" Value="0" />
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Grid Padding="12,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0" Width="46" Height="46" Margin="0,0,12,0">
+                            <Ellipse Width="46" Height="46" Fill="{Binding AvatarBrush}" />
+                            <TextBlock Text="{Binding Initials}"
+                                       FontSize="16"
+                                       FontWeight="SemiBold"
+                                       Foreground="White"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Visibility="{Binding InitialsVisibility}" />
+                            <Ellipse Width="46" Height="46">
+                                <Ellipse.Fill>
+                                    <ImageBrush ImageSource="{Binding AvatarImage}" Stretch="UniformToFill" />
+                                </Ellipse.Fill>
+                            </Ellipse>
+                        </Grid>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <Image Source="ms-appx:///Assets/Images/Dialogs/broadcast-WXGA.png" Width="13" Height="13" Margin="0,2,5,0" Visibility="{Binding ChannelIconVisibility}" />
+                                <Image Source="ms-appx:///Assets/Images/Dialogs/group-WXGA.png" Width="13" Height="13" Margin="0,2,5,0" Visibility="{Binding GroupIconVisibility}" />
+                                <TextBlock Text="{Binding FullName}" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                                <Image Source="ms-appx:///Assets/Images/W10M/ic_verification_2x.png" Width="14" Height="14" Margin="5,2,0,0" Visibility="{Binding VerifiedVisibility}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding StatusText}" FontSize="13" Foreground="{ThemeResource AppSubtleBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
     </Grid>
 </Page>

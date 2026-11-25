@@ -7,301 +7,877 @@
     <Grid Background="{ThemeResource AppBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="{StaticResource TelegramBlueBrush}" Padding="6,8,12,8">
+        <!-- Hidden MediaElement for voice/audio playback (10240-compatible) -->
+        <MediaElement x:Name="VoiceAudioElement"
+                      AutoPlay="True"
+                      Visibility="Collapsed"
+                      MediaEnded="VoiceAudioElement_MediaEnded"
+                      MediaFailed="VoiceAudioElement_MediaFailed" />
+
+        <!-- Row 0: Classic WP Blue Chat Header -->
+        <Border Grid.Row="0" Background="{StaticResource TelegramBlueBrush}" Height="56" Padding="4,0,6,0">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="10" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <Button x:Name="BackButton"
-                        Grid.Column="0"
+                <Button Grid.Column="0"
                         Style="{StaticResource TelegramHeaderButtonStyle}"
+                        Width="44" Height="44"
                         Click="BackButton_Click">
-                    <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="17" />
+                    <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="18" />
                 </Button>
 
-                <Grid Grid.Column="1" Width="38" Height="38" VerticalAlignment="Center" Tapped="HeaderPeer_Tapped">
-                    <Ellipse x:Name="PeerAvatarEllipse" Fill="#FF1E7FB3" />
-                    <TextBlock x:Name="PeerInitialsText" Text="T" Foreground="#FFFFFFFF" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    <Ellipse>
-                        <Ellipse.Fill>
-                            <ImageBrush x:Name="PeerAvatarBrush" Stretch="UniformToFill" />
-                        </Ellipse.Fill>
-                    </Ellipse>
+                <Grid Grid.Column="1"
+                      Background="Transparent"
+                      VerticalAlignment="Center"
+                      Tapped="HeaderPeer_Tapped">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid Grid.Column="0" Width="40" Height="40" Margin="0,0,10,0">
+                        <Ellipse x:Name="PeerAvatarEllipse" Width="40" Height="40" Fill="{StaticResource TelegramBlueDarkBrush}" />
+                        <TextBlock x:Name="PeerInitialsText"
+                                   Text="T"
+                                   FontFamily="Segoe MDL2 Assets"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                        <Ellipse Width="40" Height="40">
+                            <Ellipse.Fill>
+                                <ImageBrush x:Name="PeerAvatarBrush" Stretch="UniformToFill" />
+                            </Ellipse.Fill>
+                        </Ellipse>
+                    </Grid>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="PeerTitleText"
+                                       Text="Chat"
+                                       FontSize="16"
+                                       FontWeight="SemiBold"
+                                       Foreground="White"
+                                       TextTrimming="CharacterEllipsis"
+                                       MaxLines="1" />
+                            <Image x:Name="HeaderVerifiedIcon"
+                                   Source="ms-appx:///Assets/Images/W10M/ic_verification_2x.png"
+                                   Width="14" Height="14" Margin="5,2,0,0"
+                                   Visibility="Collapsed" />
+                        </StackPanel>
+                        <TextBlock x:Name="PeerSubtitleText"
+                                   Text=""
+                                   FontSize="12"
+                                   Foreground="#D9FFFFFF"
+                                   TextTrimming="CharacterEllipsis"
+                                   MaxLines="1" />
+                    </StackPanel>
                 </Grid>
 
-                <StackPanel Grid.Column="3" VerticalAlignment="Center" Tapped="HeaderPeer_Tapped">
-                    <TextBlock x:Name="PeerTitleText"
-                               Text="Chat"
-                               Foreground="#FFFFFFFF"
-                               FontSize="17"
-                               FontWeight="SemiBold"
-                               TextTrimming="CharacterEllipsis"
-                               MaxLines="1" />
-                    <TextBlock x:Name="PeerSubtitleText"
-                               Text=""
-                               Foreground="#CCFFFFFF"
-                               FontSize="12"
-                               TextTrimming="CharacterEllipsis"
-                               MaxLines="1" />
-                </StackPanel>
-
-                <Button x:Name="RefreshChatButton"
-                        Grid.Column="4"
+                <Button x:Name="MoreMenuButton"
+                        Grid.Column="2"
                         Style="{StaticResource TelegramHeaderButtonStyle}"
-                        Click="RefreshChatButton_Click">
-                    <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="16" />
+                        Width="44" Height="44">
+                    <TextBlock Text="&#xE712;" FontFamily="Segoe MDL2 Assets" FontSize="18" />
+                    <Button.Flyout>
+                        <MenuFlyout>
+                            <MenuFlyoutItem x:Name="MenuInfoItem" Text="Info" Click="MenuInfoItem_Click" />
+                            <MenuFlyoutItem x:Name="MenuSearchItem" Text="Search" Click="MenuSearchItem_Click" />
+                            <MenuFlyoutItem x:Name="MenuMuteItem" Text="Mute / Unmute" Click="MenuMuteItem_Click" />
+                            <MenuFlyoutItem x:Name="MenuRefreshItem" Text="Refresh" Click="RefreshChatButton_Click" />
+                        </MenuFlyout>
+                    </Button.Flyout>
                 </Button>
             </Grid>
         </Border>
 
-        <Grid Grid.Row="1">
-            <ProgressBar x:Name="HistoryLoadingBar"
-                         VerticalAlignment="Top"
-                         IsIndeterminate="True"
-                         Visibility="Collapsed"
-                         Height="3"
-                         Foreground="#FF2CA5E0"
-                         Background="Transparent" />
-
-            <ListView x:Name="MessagesListView"
-                      SelectionMode="None"
-                      IsItemClickEnabled="False"
-                      ShowsScrollingPlaceholders="False"
-                      Padding="8,8,8,8">
-                <ListView.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <ItemsStackPanel ItemsUpdatingScrollMode="KeepLastItemInView" />
-                    </ItemsPanelTemplate>
-                </ListView.ItemsPanel>
-                <ListView.ItemContainerStyle>
-                    <Style TargetType="ListViewItem">
-                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                        <Setter Property="Padding" Value="0,3" />
-                        <Setter Property="Margin" Value="0" />
-                    </Style>
-                </ListView.ItemContainerStyle>
-                <ListView.ItemTemplate>
-                    <DataTemplate>
-                        <Grid Background="Transparent"
-                              Holding="MessageRow_Holding"
-                              RightTapped="MessageRow_RightTapped">
-                            <!-- Service Message -->
-                            <Border Visibility="{Binding ServiceVisibility}"
-                                    HorizontalAlignment="Center"
-                                    Background="{StaticResource ServicePillBrush}"
-                                    CornerRadius="10"
-                                    Padding="12,5"
-                                    Margin="24,4">
-                                <TextBlock Text="{Binding Text}"
-                                           FontSize="12"
-                                           Foreground="{ThemeResource AppForegroundBrush}"
-                                           TextWrapping="Wrap"
-                                           TextAlignment="Center" />
-                            </Border>
-
-                            <!-- Incoming Message -->
-                            <Border Visibility="{Binding IncomingVisibility}"
-                                    HorizontalAlignment="Left"
-                                    MaxWidth="320"
-                                    Background="{ThemeResource IncomingBubbleBrush}"
-                                    CornerRadius="8"
-                                    Padding="10,7,10,6"
-                                    Margin="4,0,48,0">
-                                <StackPanel>
-                                    <TextBlock Text="{Binding SenderName}"
-                                               Visibility="{Binding SenderVisibility}"
-                                               Foreground="#FF2CA5E0"
-                                               FontSize="12"
-                                               FontWeight="SemiBold"
-                                               Margin="0,0,0,2" />
-                                    <Border Visibility="{Binding ReplyVisibility}"
-                                            BorderBrush="#FF2CA5E0"
-                                            BorderThickness="2,0,0,0"
-                                            Padding="7,2,0,2"
-                                            Margin="0,2,0,4">
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding ReplySender}" Foreground="#FF2CA5E0" FontSize="11" FontWeight="SemiBold" />
-                                            <TextBlock Text="{Binding ReplyText}" Foreground="{ThemeResource AppSubtleBrush}" FontSize="12" MaxLines="1" TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                    </Border>
-                                    <Image Source="{Binding MediaImage}"
-                                           Visibility="{Binding MediaImageVisibility}"
-                                           MaxHeight="240"
-                                           Stretch="Uniform"
-                                           Margin="0,2,0,4"
-                                           Tapped="MessageImage_Tapped" />
-                                    <Border Visibility="{Binding MediaLabelVisibility}"
-                                            Background="#222CA5E0"
-                                            CornerRadius="4"
-                                            Padding="8,4"
-                                            Margin="0,2,0,4">
-                                        <TextBlock Text="{Binding MediaLabel}" FontSize="13" Foreground="#FF2CA5E0" />
-                                    </Border>
-                                    <TextBlock Text="{Binding Text}"
-                                               Visibility="{Binding TextVisibility}"
-                                               Foreground="{ThemeResource IncomingBubbleForegroundBrush}"
-                                               FontSize="15"
-                                               TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding TimeText}"
-                                               Foreground="{ThemeResource AppSubtleBrush}"
-                                               FontSize="11"
-                                               HorizontalAlignment="Right"
-                                               Margin="0,2,0,0" />
-                                </StackPanel>
-                            </Border>
-
-                            <!-- Outgoing Message -->
-                            <Border Visibility="{Binding OutgoingVisibility}"
-                                    HorizontalAlignment="Right"
-                                    MaxWidth="320"
-                                    Background="{StaticResource OutgoingBubbleBrush}"
-                                    CornerRadius="8"
-                                    Padding="10,7,10,6"
-                                    Margin="48,0,4,0">
-                                <StackPanel>
-                                    <Border Visibility="{Binding ReplyVisibility}"
-                                            BorderBrush="#CCFFFFFF"
-                                            BorderThickness="2,0,0,0"
-                                            Padding="7,2,0,2"
-                                            Margin="0,2,0,4">
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding ReplySender}" Foreground="#FFFFFFFF" FontSize="11" FontWeight="SemiBold" />
-                                            <TextBlock Text="{Binding ReplyText}" Foreground="#DDFFFFFF" FontSize="12" MaxLines="1" TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                    </Border>
-                                    <Image Source="{Binding MediaImage}"
-                                           Visibility="{Binding MediaImageVisibility}"
-                                           MaxHeight="240"
-                                           Stretch="Uniform"
-                                           Margin="0,2,0,4"
-                                           Tapped="MessageImage_Tapped" />
-                                    <Border Visibility="{Binding MediaLabelVisibility}"
-                                            Background="#33FFFFFF"
-                                            CornerRadius="4"
-                                            Padding="8,4"
-                                            Margin="0,2,0,4">
-                                        <TextBlock Text="{Binding MediaLabel}" FontSize="13" Foreground="#FFFFFFFF" />
-                                    </Border>
-                                    <TextBlock Text="{Binding Text}"
-                                               Visibility="{Binding TextVisibility}"
-                                               Foreground="#FFFFFFFF"
-                                               FontSize="15"
-                                               TextWrapping="Wrap" />
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,0">
-                                        <TextBlock Text="{Binding TimeText}" Foreground="#DDFFFFFF" FontSize="11" Margin="0,0,4,0" />
-                                        <TextBlock Text="{Binding StatusGlyph}" Foreground="#FFFFFFFF" FontSize="11" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-                        </Grid>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-            </ListView>
-        </Grid>
-
-        <!-- Reply Preview Banner -->
-        <Border x:Name="ReplyBanner"
-                Grid.Row="2"
-                Visibility="Collapsed"
+        <!-- Row 1: Inline Chat Search Bar (collapsed unless opened) -->
+        <Border x:Name="ChatSearchBar"
+                Grid.Row="1"
                 Background="{ThemeResource AppSurfaceBrush}"
                 BorderBrush="{ThemeResource AppDividerBrush}"
-                BorderThickness="0,1,0,0"
-                Padding="12,6">
+                BorderThickness="0,0,0,1"
+                Padding="10,6"
+                Visibility="Collapsed">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="ChatSearchBox"
+                         Grid.Column="0"
+                         PlaceholderText="Search in chat..."
+                         KeyDown="ChatSearchBox_KeyDown" />
+                <Button Grid.Column="1" Content="Find" Margin="6,0,0,0" Style="{StaticResource TelegramPrimaryButtonStyle}" Padding="10,6" Click="ChatSearchGoButton_Click" />
+                <Button Grid.Column="2" Content="&#xE711;" FontFamily="Segoe MDL2 Assets" Background="Transparent" BorderThickness="0" Padding="10,6" Click="CloseChatSearchButton_Click" />
+            </Grid>
+        </Border>
+
+        <!-- Row 2: Pinned Message Strip -->
+        <Border x:Name="PinnedMessageBanner"
+                Grid.Row="2"
+                Background="{ThemeResource AppSurfaceBrush}"
+                BorderBrush="{ThemeResource AppDividerBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="10,6"
+                Visibility="Collapsed"
+                Tapped="PinnedMessageBanner_Tapped">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="3" />
-                    <ColumnDefinition Width="8" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Background="#FF2CA5E0" />
-                <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                    <TextBlock x:Name="ReplyBannerTitle" Text="Reply" Foreground="#FF2CA5E0" FontSize="12" FontWeight="SemiBold" />
-                    <TextBlock x:Name="ReplyBannerBody" Text="" Foreground="{ThemeResource AppSubtleBrush}" FontSize="13" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                <Border Grid.Column="0" Background="{StaticResource TelegramBlueBrush}" />
+                <StackPanel Grid.Column="1" Margin="8,0">
+                    <TextBlock Text="Pinned Message" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" />
+                    <TextBlock x:Name="PinnedMessageText" Text="" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" />
                 </StackPanel>
-                <Button Grid.Column="3"
-                        Content="&#xE711;"
-                        FontFamily="Segoe MDL2 Assets"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        Click="CancelReplyButton_Click" />
+                <Button Grid.Column="2" Background="Transparent" BorderThickness="0" Padding="8,4" Click="DismissPinnedButton_Click">
+                    <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" />
+                </Button>
             </Grid>
         </Border>
 
-        <!-- Composer Bar -->
-        <Border Grid.Row="3"
-                Background="{ThemeResource AppChromeBrush}"
+        <!-- Row 3: Progress -->
+        <ProgressBar x:Name="HistoryLoadingBar"
+                     Grid.Row="3"
+                     IsIndeterminate="True"
+                     Foreground="{StaticResource TelegramBlueBrush}"
+                     Background="Transparent"
+                     Visibility="Collapsed" />
+
+        <!-- Row 4: Messages ListView -->
+        <ListView x:Name="MessagesListView"
+                  Grid.Row="4"
+                  SelectionMode="None"
+                  ShowsScrollingPlaceholders="False"
+                  ScrollViewer.VerticalScrollBarVisibility="Auto">
+            <ListView.Header>
+                <Button x:Name="LoadEarlierButton"
+                        Content="Load earlier messages"
+                        HorizontalAlignment="Stretch"
+                        Height="38"
+                        Background="Transparent"
+                        Foreground="{StaticResource TelegramBlueBrush}"
+                        Visibility="Collapsed"
+                        Click="LoadEarlierButton_Click" />
+            </ListView.Header>
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Padding" Value="0,1" />
+                    <Setter Property="MinHeight" Value="10" />
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Grid Padding="0,2"
+                          Background="Transparent"
+                          Holding="MessageRow_Holding"
+                          RightTapped="MessageRow_RightTapped">
+
+                        <!-- Date Separator -->
+                        <Border HorizontalAlignment="Center"
+                                Margin="16,6"
+                                Padding="12,3"
+                                CornerRadius="10"
+                                Background="{ThemeResource AppChromeBrush}"
+                                Visibility="{Binding DateSeparatorVisibility}">
+                            <TextBlock Text="{Binding DateSeparatorText}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{ThemeResource AppSubtleBrush}" />
+                        </Border>
+
+                        <!-- Service Action Pill -->
+                        <Border HorizontalAlignment="Center"
+                                Margin="20,4"
+                                Padding="12,4"
+                                CornerRadius="10"
+                                Background="{StaticResource ServicePillBrush}"
+                                Visibility="{Binding ServiceVisibility}">
+                            <TextBlock Text="{Binding Text}"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource AppForegroundBrush}"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap" />
+                        </Border>
+
+                        <!-- Frameless Transparent Sticker -->
+                        <Grid HorizontalAlignment="{Binding StickerAlignment}"
+                              Margin="12,4"
+                              Visibility="{Binding StickerOnlyVisibility}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding SenderName}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{Binding SenderBrush}"
+                                           Margin="4,0,0,2"
+                                           Visibility="{Binding SenderVisibility}" />
+                                <Grid>
+                                    <Image Source="{Binding MediaImage}"
+                                           Width="170"
+                                           Height="170"
+                                           Stretch="Uniform"
+                                           Visibility="{Binding StickerImageVisibility}" />
+                                    <TextBlock Text="{Binding StickerEmoji}"
+                                               FontSize="72"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Margin="12"
+                                               Visibility="{Binding StickerFallbackVisibility}" />
+                                    <Border Background="#88000000"
+                                            CornerRadius="8"
+                                            Padding="6,2"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Bottom"
+                                            Margin="4">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding TimeText}" FontSize="11" Foreground="White" />
+                                            <TextBlock Text="{Binding StatusGlyph}" FontSize="11" Foreground="#FF8CD4FF" Margin="4,0,0,0" Visibility="{Binding StatusVisibility}" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Metro Chat Bubble / Channel Card -->
+                        <Grid HorizontalAlignment="{Binding BubbleAlignment}"
+                              Margin="{Binding BubbleMargin}"
+                              Visibility="{Binding BubbleVisibility}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Left Metro Corner Tail -->
+                            <Polygon Grid.Column="0"
+                                     Points="8,0 0,9 8,9"
+                                     Fill="{Binding BubbleBackground}"
+                                     VerticalAlignment="Bottom"
+                                     Width="8" Height="9"
+                                     Visibility="{Binding TailInVisibility}" />
+
+                            <Border Grid.Column="1"
+                                    Background="{Binding BubbleBackground}"
+                                    CornerRadius="2"
+                                    Padding="10,7"
+                                    MinWidth="84">
+                                <StackPanel>
+                                    <!-- Sender / Channel Header -->
+                                    <TextBlock Text="{Binding SenderName}"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               Foreground="{Binding SenderBrush}"
+                                               Margin="0,0,0,3"
+                                               Visibility="{Binding SenderVisibility}" />
+
+                                    <!-- Forwarded Header -->
+                                    <Border BorderBrush="{StaticResource TelegramBlueBrush}"
+                                            BorderThickness="2,0,0,0"
+                                            Padding="6,0,0,0"
+                                            Margin="0,0,0,4"
+                                            Visibility="{Binding ForwardVisibility}">
+                                        <TextBlock Text="{Binding ForwardedFrom}"
+                                                   FontSize="12"
+                                                   FontStyle="Italic"
+                                                   Foreground="{Binding MetaForeground}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   MaxLines="1" />
+                                    </Border>
+
+                                    <!-- Reply Quote -->
+                                    <Border BorderBrush="{StaticResource TelegramBlueBrush}"
+                                            BorderThickness="3,0,0,0"
+                                            Padding="7,2,0,2"
+                                            Margin="0,0,0,5"
+                                            Background="#14000000"
+                                            Visibility="{Binding ReplyVisibility}"
+                                            Tapped="ReplyQuote_Tapped">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding ReplySender}"
+                                                       FontSize="12"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{Binding MetaForeground}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       MaxLines="1" />
+                                            <TextBlock Text="{Binding ReplyText}"
+                                                       FontSize="12"
+                                                       Foreground="{Binding MetaForeground}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       MaxLines="1" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Photo Media -->
+                                    <Grid Margin="0,2,0,4" Visibility="{Binding PhotoCardVisibility}">
+                                        <Image Source="{Binding MediaImage}"
+                                               Stretch="Uniform"
+                                               MaxWidth="256"
+                                               MaxHeight="280"
+                                               Visibility="{Binding PhotoImageVisibility}"
+                                               Tapped="MessageImage_Tapped" />
+                                    </Grid>
+
+                                    <!-- Video / GIF / Round Video Media -->
+                                    <Grid Margin="0,2,0,4"
+                                          Visibility="{Binding VideoCardVisibility}"
+                                          Tapped="VideoMedia_Tapped">
+                                        <Border Width="{Binding VideoFrameWidth}"
+                                                Height="{Binding VideoFrameHeight}"
+                                                CornerRadius="{Binding VideoFrameCorner}"
+                                                Background="#FF161616">
+                                            <Grid>
+                                                <Image Source="{Binding MediaImage}"
+                                                       Stretch="UniformToFill"
+                                                       Visibility="{Binding VideoThumbVisibility}" />
+                                                <Border Width="48" Height="48"
+                                                        CornerRadius="24"
+                                                        Background="#99000000"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock Text="&#xE768;"
+                                                               FontFamily="Segoe MDL2 Assets"
+                                                               FontSize="20"
+                                                               Foreground="White"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center" />
+                                                </Border>
+                                                <Border Background="#99000000"
+                                                        CornerRadius="3"
+                                                        Padding="6,2"
+                                                        HorizontalAlignment="Left"
+                                                        VerticalAlignment="Bottom"
+                                                        Margin="6">
+                                                    <TextBlock Text="{Binding DurationText}" FontSize="11" Foreground="White" />
+                                                </Border>
+                                                <ProgressBar VerticalAlignment="Bottom"
+                                                             Maximum="100"
+                                                             Value="{Binding DownloadProgress}"
+                                                             Foreground="{StaticResource TelegramBlueBrush}"
+                                                             Visibility="{Binding DownloadVisibility}" />
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
+
+                                    <!-- Voice / Audio Player Card -->
+                                    <Grid Margin="0,2,0,4"
+                                          MinWidth="200"
+                                          Visibility="{Binding AudioCardVisibility}"
+                                          Tapped="AudioMedia_Tapped">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0"
+                                                Width="40" Height="40"
+                                                CornerRadius="20"
+                                                Background="{StaticResource TelegramBlueBrush}"
+                                                Margin="0,0,10,0">
+                                            <TextBlock Text="{Binding PlayGlyph}"
+                                                       FontFamily="Segoe MDL2 Assets"
+                                                       FontSize="16"
+                                                       Foreground="White"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding AudioTitle}"
+                                                       FontSize="14"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{Binding TextForeground}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       MaxLines="1" />
+                                            <TextBlock Text="{Binding AudioSubtitle}"
+                                                       FontSize="12"
+                                                       Foreground="{Binding MetaForeground}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       MaxLines="1" />
+                                            <ProgressBar Margin="0,4,0,0"
+                                                         Maximum="100"
+                                                         Value="{Binding DownloadProgress}"
+                                                         Foreground="{StaticResource TelegramBlueBrush}"
+                                                         Visibility="{Binding DownloadVisibility}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- Generic Document Card -->
+                                    <Grid Margin="0,2,0,4"
+                                          MinWidth="190"
+                                          Visibility="{Binding DocCardVisibility}"
+                                          Tapped="DocMedia_Tapped">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0"
+                                                Width="38" Height="38"
+                                                CornerRadius="4"
+                                                Background="#331084C7"
+                                                Margin="0,0,10,0">
+                                            <TextBlock Text="&#xE8A5;"
+                                                       FontFamily="Segoe MDL2 Assets"
+                                                       FontSize="18"
+                                                       Foreground="{StaticResource TelegramBlueBrush}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding DocumentFileName}"
+                                                       FontSize="14"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{Binding TextForeground}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       MaxLines="1" />
+                                            <TextBlock Text="{Binding DocumentSizeText}"
+                                                       FontSize="12"
+                                                       Foreground="{Binding MetaForeground}" />
+                                            <ProgressBar Margin="0,4,0,0"
+                                                         Maximum="100"
+                                                         Value="{Binding DownloadProgress}"
+                                                         Foreground="{StaticResource TelegramBlueBrush}"
+                                                         Visibility="{Binding DownloadVisibility}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- Message Text -->
+                                    <TextBlock Text="{Binding Text}"
+                                               FontSize="15"
+                                               Foreground="{Binding TextForeground}"
+                                               TextWrapping="Wrap"
+                                               Visibility="{Binding TextVisibility}" />
+
+                                    <!-- WebPage Link Preview -->
+                                    <Border Margin="0,5,0,2"
+                                            BorderBrush="{StaticResource TelegramBlueBrush}"
+                                            BorderThickness="3,0,0,0"
+                                            Padding="8,2,0,2"
+                                            Visibility="{Binding WebPageVisibility}"
+                                            Tapped="WebPage_Tapped">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding WebPageSiteName}"
+                                                       FontSize="12"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{StaticResource TelegramBlueBrush}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       MaxLines="1" />
+                                            <TextBlock Text="{Binding WebPageTitle}"
+                                                       FontSize="13"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{Binding TextForeground}"
+                                                       TextWrapping="Wrap"
+                                                       MaxLines="2" />
+                                            <TextBlock Text="{Binding WebPageDescription}"
+                                                       FontSize="12"
+                                                       Foreground="{Binding MetaForeground}"
+                                                       TextWrapping="Wrap"
+                                                       MaxLines="3" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Interactive Poll -->
+                                    <StackPanel Margin="0,4,0,2" Visibility="{Binding PollVisibility}">
+                                        <TextBlock Text="{Binding PollQuestion}"
+                                                   FontSize="14"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{Binding TextForeground}"
+                                                   TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding PollMetaText}"
+                                                   FontSize="11"
+                                                   Foreground="{Binding MetaForeground}"
+                                                   Margin="0,2,0,6" />
+                                        <ItemsControl ItemsSource="{Binding PollOptions}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button HorizontalAlignment="Stretch"
+                                                            HorizontalContentAlignment="Stretch"
+                                                            Background="#1E1084C7"
+                                                            BorderBrush="#551084C7"
+                                                            BorderThickness="1"
+                                                            Padding="8,6"
+                                                            Margin="0,0,0,4"
+                                                            Click="PollOptionButton_Click">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                                                <TextBlock Text="{Binding ChosenGlyph}"
+                                                                           FontFamily="Segoe MDL2 Assets"
+                                                                           FontSize="12"
+                                                                           Foreground="{StaticResource TelegramBlueBrush}"
+                                                                           VerticalAlignment="Center" />
+                                                                <TextBlock Text="{Binding Text}"
+                                                                           FontSize="13"
+                                                                           Foreground="{ThemeResource AppForegroundBrush}"
+                                                                           TextWrapping="Wrap" />
+                                                            </StackPanel>
+                                                            <TextBlock Grid.Column="1"
+                                                                       Text="{Binding PercentText}"
+                                                                       FontSize="12"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{StaticResource TelegramBlueBrush}"
+                                                                       Margin="8,0,0,0"
+                                                                       VerticalAlignment="Center" />
+                                                        </Grid>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+
+                                    <!-- Bottom Meta Row: Views / Edited / Time / Ticks -->
+                                    <StackPanel Orientation="Horizontal"
+                                                HorizontalAlignment="Right"
+                                                Margin="0,3,0,0">
+                                        <TextBlock Text="&#xE890;"
+                                                   FontFamily="Segoe MDL2 Assets"
+                                                   FontSize="11"
+                                                   Foreground="{Binding MetaForeground}"
+                                                   Margin="0,1,3,0"
+                                                   Visibility="{Binding ViewsVisibility}" />
+                                        <TextBlock Text="{Binding ViewsText}"
+                                                   FontSize="11"
+                                                   Foreground="{Binding MetaForeground}"
+                                                   Margin="0,0,8,0"
+                                                   Visibility="{Binding ViewsVisibility}" />
+                                        <TextBlock Text="{Binding EditedText}"
+                                                   FontSize="11"
+                                                   FontStyle="Italic"
+                                                   Foreground="{Binding MetaForeground}"
+                                                   Margin="0,0,6,0"
+                                                   Visibility="{Binding EditedVisibility}" />
+                                        <TextBlock Text="{Binding TimeText}"
+                                                   FontSize="11"
+                                                   Foreground="{Binding MetaForeground}" />
+                                        <TextBlock Text="{Binding StatusGlyph}"
+                                                   FontSize="11"
+                                                   Foreground="{Binding MetaForeground}"
+                                                   Margin="4,0,0,0"
+                                                   Visibility="{Binding StatusVisibility}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Right Metro Corner Tail -->
+                            <Polygon Grid.Column="2"
+                                     Points="0,0 8,9 0,9"
+                                     Fill="{Binding BubbleBackground}"
+                                     VerticalAlignment="Bottom"
+                                     Width="8" Height="9"
+                                     Visibility="{Binding TailOutVisibility}" />
+                        </Grid>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <!-- Row 5: Reply / Edit Banner -->
+        <Border x:Name="ReplyBanner"
+                Grid.Row="5"
+                Background="{ThemeResource AppSurfaceBrush}"
                 BorderBrush="{ThemeResource AppDividerBrush}"
                 BorderThickness="0,1,0,0"
-                Padding="6,6">
+                Padding="12,6"
+                Visibility="Collapsed">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="3" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-
-                <Button x:Name="AttachButton"
-                        Grid.Column="0"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        Width="44"
-                        Height="44"
-                        Click="AttachButton_Click">
-                    <Image Width="24" Height="24" Source="ms-appx:///Assets/Images/ApplicationBar/appbar.attach.png" />
-                </Button>
-
-                <TextBox x:Name="MessageBoxInput"
-                         Grid.Column="1"
-                         PlaceholderText="Type your message"
-                         TextWrapping="Wrap"
-                         MaxHeight="110"
-                         Margin="4,2"
-                         VerticalContentAlignment="Center"
-                         KeyDown="MessageBoxInput_KeyDown" />
-
-                <Button x:Name="SendButton"
-                        Grid.Column="2"
-                        Background="#FF2CA5E0"
-                        BorderThickness="0"
-                        Width="44"
-                        Height="44"
-                        Click="SendButton_Click">
-                    <Image Width="22" Height="22" Source="ms-appx:///Assets/Images/ApplicationBar/appbar.send.text.rest.png" />
-                </Button>
+                <Border Grid.Column="0" Background="{StaticResource TelegramBlueBrush}" />
+                <StackPanel Grid.Column="1" Margin="8,0">
+                    <TextBlock x:Name="ReplyBannerTitle" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" />
+                    <TextBlock x:Name="ReplyBannerBody" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                </StackPanel>
+                <Button Grid.Column="2" Content="&#xE711;" FontFamily="Segoe MDL2 Assets" Background="Transparent" BorderThickness="0" Padding="8,4" Click="CancelReplyButton_Click" />
             </Grid>
         </Border>
 
-        <!-- Keyboard Spacer for smooth soft-keyboard raise on W10M -->
-        <Grid x:Name="KeyboardSpacer" Grid.Row="4" Height="0" />
+        <!-- Row 6: Bottom Action Area (Mutually Exclusive) -->
+        <Grid Grid.Row="6">
+            <!-- 1. Normal Chat / Group Composer -->
+            <Border x:Name="ComposerPanel"
+                    Background="{ThemeResource ComposerBackgroundBrush}"
+                    BorderBrush="{ThemeResource AppDividerBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="4,5"
+                    Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-        <!-- Fullscreen Photo Viewer Overlay -->
+                    <Button x:Name="EmojiToggleButton"
+                            Grid.Column="0"
+                            Width="40" Height="40"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="6"
+                            Click="EmojiToggleButton_Click">
+                        <Image x:Name="EmojiToggleIcon"
+                               Source="ms-appx:///Assets/Images/W10M/ic_emoji_2x.png"
+                               Width="24" Height="24" />
+                    </Button>
+
+                    <TextBox x:Name="MessageBoxInput"
+                             Grid.Column="1"
+                             MaxHeight="96"
+                             TextWrapping="Wrap"
+                             BorderThickness="0"
+                             Background="Transparent"
+                             VerticalAlignment="Center"
+                             Padding="4,6"
+                             KeyDown="MessageBoxInput_KeyDown" />
+
+                    <Button x:Name="AttachButton"
+                            Grid.Column="2"
+                            Width="40" Height="40"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="6">
+                        <Image Source="ms-appx:///Assets/Images/W10M/ic_attach_2x.png" Width="24" Height="24" />
+                        <Button.Flyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem x:Name="AttachPhotoItem" Text="Photo" Click="AttachPhotoItem_Click" />
+                                <MenuFlyoutItem x:Name="AttachVideoItem" Text="Video" Click="AttachVideoItem_Click" />
+                                <MenuFlyoutItem x:Name="AttachFileItem" Text="Document" Click="AttachFileItem_Click" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+
+                    <Button x:Name="SendButton"
+                            Grid.Column="3"
+                            Width="42" Height="40"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="6"
+                            Click="SendButton_Click">
+                        <Image Source="ms-appx:///Assets/Images/W10M/ic_send_2x.png" Width="24" Height="24" />
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- 2. Broadcast Channel MUTE / UNMUTE Bar -->
+            <Border x:Name="ChannelMuteBar"
+                    Background="{ThemeResource ComposerBackgroundBrush}"
+                    BorderBrush="{ThemeResource AppDividerBrush}"
+                    BorderThickness="0,1,0,0"
+                    Height="48"
+                    Visibility="Collapsed">
+                <Button x:Name="ChannelMuteButton"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="{StaticResource TelegramBlueBrush}"
+                        FontSize="15"
+                        FontWeight="SemiBold"
+                        Click="ChannelMuteButton_Click">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Image x:Name="ChannelMuteIcon"
+                               Source="ms-appx:///Assets/Images/W10M/ic_mutechannel_2x.png"
+                               Width="20" Height="20" Margin="0,0,8,0" />
+                        <TextBlock x:Name="ChannelMuteText" Text="MUTE" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </Border>
+
+            <!-- 3. Join Channel / Supergroup Bar -->
+            <Border x:Name="JoinPeerBar"
+                    Background="{StaticResource TelegramBlueBrush}"
+                    Height="48"
+                    Visibility="Collapsed">
+                <Button x:Name="JoinPeerButton"
+                        Content="JOIN CHANNEL"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="White"
+                        FontSize="15"
+                        FontWeight="SemiBold"
+                        Click="JoinPeerButton_Click" />
+            </Border>
+
+            <!-- 4. Read-only Forbidden / Left Chat Bar -->
+            <Border x:Name="ReadOnlyBar"
+                    Background="{ThemeResource ComposerBackgroundBrush}"
+                    BorderBrush="{ThemeResource AppDividerBrush}"
+                    BorderThickness="0,1,0,0"
+                    Height="46"
+                    Visibility="Collapsed">
+                <TextBlock Text="You cannot send messages in this chat"
+                           FontSize="13"
+                           Foreground="{ThemeResource AppSubtleBrush}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+            </Border>
+        </Grid>
+
+        <!-- Row 7: Emoji & Sticker Picker Panel -->
+        <Border x:Name="StickerEmojiPanel"
+                Grid.Row="7"
+                Height="240"
+                Background="{ThemeResource AppSurfaceBrush}"
+                BorderBrush="{ThemeResource AppDividerBrush}"
+                BorderThickness="0,1,0,0"
+                Visibility="Collapsed">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="40" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <ScrollViewer Grid.Row="0"
+                              HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Disabled"
+                              Background="{ThemeResource AppChromeBrush}">
+                    <ItemsControl x:Name="StickerPackTabs">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding Title}"
+                                        Height="40"
+                                        Padding="14,0"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Foreground="{ThemeResource AppForegroundBrush}"
+                                        FontSize="13"
+                                        FontWeight="SemiBold"
+                                        Click="StickerPackTab_Click" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <GridView x:Name="EmojiGridView"
+                          Grid.Row="1"
+                          IsItemClickEnabled="True"
+                          SelectionMode="None"
+                          Padding="6"
+                          ItemClick="EmojiGridView_ItemClick">
+                    <GridView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Width="44" Height="44">
+                                <TextBlock Text="{Binding}" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </DataTemplate>
+                    </GridView.ItemTemplate>
+                </GridView>
+
+                <GridView x:Name="StickerGridView"
+                          Grid.Row="1"
+                          IsItemClickEnabled="True"
+                          SelectionMode="None"
+                          Padding="6"
+                          Visibility="Collapsed"
+                          ItemClick="StickerGridView_ItemClick">
+                    <GridView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Width="78" Height="78" Padding="4">
+                                <Image Source="{Binding ImageSource}" Stretch="Uniform" />
+                                <TextBlock Text="{Binding Emoji}" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.4" Visibility="{Binding FallbackVisibility}" />
+                            </Grid>
+                        </DataTemplate>
+                    </GridView.ItemTemplate>
+                </GridView>
+
+                <ProgressBar x:Name="StickerLoadingBar"
+                             Grid.Row="1"
+                             IsIndeterminate="True"
+                             VerticalAlignment="Top"
+                             Visibility="Collapsed" />
+            </Grid>
+        </Border>
+
+        <!-- Row 8: Dynamic SIP / W10M NavBar Spacer -->
+        <Border x:Name="KeyboardSpacer" Grid.Row="8" Height="0" />
+
+        <!-- Fullscreen Zoomable Photo Overlay -->
         <Grid x:Name="PhotoViewerOverlay"
-              Grid.Row="0"
-              Grid.RowSpan="5"
-              Background="#EE000000"
+              Grid.RowSpan="9"
+              Background="#F2000000"
               Visibility="Collapsed">
-            <Image x:Name="FullScreenPhotoImage" Stretch="Uniform" Margin="8,48,8,24" />
-            <Button HorizontalAlignment="Right"
-                    VerticalAlignment="Top"
-                    Margin="12"
-                    Background="#66000000"
-                    Foreground="#FFFFFFFF"
-                    BorderThickness="0"
-                    Click="ClosePhotoViewer_Click">
-                <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="18" />
-            </Button>
+            <ScrollViewer ZoomMode="Enabled"
+                          MinZoomFactor="1"
+                          MaxZoomFactor="4"
+                          HorizontalScrollMode="Auto"
+                          VerticalScrollMode="Auto"
+                          HorizontalScrollBarVisibility="Hidden"
+                          VerticalScrollBarVisibility="Hidden">
+                <Image x:Name="FullScreenPhotoImage" Stretch="Uniform" />
+            </ScrollViewer>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12">
+                <Button Content="Save"
+                        Background="#99000000"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Padding="12,8"
+                        Margin="0,0,8,0"
+                        Click="SaveViewerPhoto_Click" />
+                <Button Content="&#xE711;"
+                        FontFamily="Segoe MDL2 Assets"
+                        Background="#99000000"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Padding="12,8"
+                        Click="ClosePhotoViewer_Click" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Fullscreen Video Overlay (MediaElement 10240-compatible) -->
+        <Grid x:Name="VideoViewerOverlay"
+              Grid.RowSpan="9"
+              Background="#F5000000"
+              Visibility="Collapsed">
+            <MediaElement x:Name="FullScreenVideoPlayer"
+                          AreTransportControlsEnabled="True"
+                          AutoPlay="True"
+                          Stretch="Uniform" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12">
+                <Button Content="Save"
+                        Background="#99000000"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Padding="12,8"
+                        Margin="0,0,8,0"
+                        Click="SaveViewerVideo_Click" />
+                <Button Content="&#xE711;"
+                        FontFamily="Segoe MDL2 Assets"
+                        Background="#99000000"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Padding="12,8"
+                        Click="CloseVideoViewer_Click" />
+            </StackPanel>
         </Grid>
     </Grid>
 </Page>

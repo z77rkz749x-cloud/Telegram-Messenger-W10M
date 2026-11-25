@@ -2,318 +2,351 @@
     x:Class="TelegramClient.UWP.Views.ShellView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    NavigationCacheMode="Required"
     Background="{ThemeResource AppBackgroundBrush}">
-
-    <Page.BottomAppBar>
-        <CommandBar Background="{ThemeResource AppChromeBrush}" Foreground="{ThemeResource AppForegroundBrush}">
-            <AppBarButton x:Name="SearchAppBarButton" Label="Search" Click="SearchAppBarButton_Click">
-                <AppBarButton.Icon>
-                    <BitmapIcon UriSource="ms-appx:///Assets/Images/ApplicationBar/appbar.feature.search.rest.png" />
-                </AppBarButton.Icon>
-            </AppBarButton>
-            <AppBarButton x:Name="RefreshAppBarButton" Label="Refresh" Click="RefreshAppBarButton_Click">
-                <AppBarButton.Icon>
-                    <BitmapIcon UriSource="ms-appx:///Assets/Images/ApplicationBar/appbar.refresh.rest.png" />
-                </AppBarButton.Icon>
-            </AppBarButton>
-            <AppBarButton x:Name="SettingsAppBarButton" Icon="Setting" Label="Settings" Click="SettingsAppBarButton_Click" />
-            <CommandBar.SecondaryCommands>
-                <AppBarButton x:Name="LogMenuButton" Label="Diagnostics / Log" Click="LogMenuButton_Click" />
-                <AppBarButton x:Name="AboutMenuButton" Label="About Telegram" Click="AboutMenuButton_Click" />
-            </CommandBar.SecondaryCommands>
-        </CommandBar>
-    </Page.BottomAppBar>
 
     <Grid Background="{ThemeResource AppBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="{StaticResource TelegramBlueBrush}" Padding="14,10,14,10">
+        <!-- Classic Telegram WP Blue Metro Header + Pivot Tabs -->
+        <Border Grid.Row="0" Background="{StaticResource TelegramBlueBrush}">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <Grid>
+
+                <Grid Grid.Row="0" Height="46" Padding="14,6,12,0">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="TELEGRAM" FontSize="19" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock x:Name="ConnectionBannerText"
+                               Grid.Column="1"
+                               FontSize="12"
+                               Foreground="#E6FFFFFF"
+                               VerticalAlignment="Center" />
+                </Grid>
+
+                <Grid Grid.Row="1" Height="42">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
+
                     <Button x:Name="ChatsTabButton"
                             Grid.Column="0"
                             Content="CHATS"
-                            FontSize="20"
-                            FontWeight="SemiBold"
-                            Foreground="#FFFFFFFF"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
                             Background="Transparent"
                             BorderThickness="0"
-                            Padding="4,4,14,4"
+                            Foreground="White"
+                            FontSize="14"
+                            FontWeight="SemiBold"
                             Click="ChatsTabButton_Click" />
+                    <Border x:Name="ChatsTabIndicator" Grid.Column="0" Height="3" Background="White" VerticalAlignment="Bottom" />
+
                     <Button x:Name="ContactsTabButton"
                             Grid.Column="1"
                             Content="CONTACTS"
-                            FontSize="20"
-                            FontWeight="SemiBold"
-                            Foreground="#99FFFFFF"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
                             Background="Transparent"
                             BorderThickness="0"
-                            Padding="6,4,14,4"
+                            Foreground="#A0FFFFFF"
+                            FontSize="14"
+                            FontWeight="SemiBold"
                             Click="ContactsTabButton_Click" />
-                    <TextBlock x:Name="ConnectionBannerText"
-                               Grid.Column="2"
-                               HorizontalAlignment="Right"
-                               VerticalAlignment="Center"
-                               Foreground="#E6FFFFFF"
-                               FontSize="12"
-                               TextTrimming="CharacterEllipsis" />
+                    <Border x:Name="ContactsTabIndicator" Grid.Column="1" Height="3" Background="White" VerticalAlignment="Bottom" Visibility="Collapsed" />
                 </Grid>
-                <ProgressBar x:Name="LoadingBar"
-                             Grid.Row="1"
-                             IsIndeterminate="True"
-                             Visibility="Collapsed"
-                             Height="3"
-                             Foreground="#FFFFFFFF"
-                             Background="Transparent"
-                             Margin="0,6,0,0" />
             </Grid>
         </Border>
 
+        <ProgressBar x:Name="LoadingBar"
+                     Grid.Row="1"
+                     IsIndeterminate="True"
+                     Foreground="{StaticResource TelegramBlueBrush}"
+                     Background="Transparent"
+                     Visibility="Collapsed" />
+
         <Pivot x:Name="MainPivot"
-               Grid.Row="1"
-               SelectionChanged="MainPivot_SelectionChanged"
-               Background="Transparent">
+               Grid.Row="2"
+               SelectionChanged="MainPivot_SelectionChanged">
             <Pivot.HeaderTemplate>
-                <DataTemplate />
+                <DataTemplate>
+                    <Grid Height="0" />
+                </DataTemplate>
             </Pivot.HeaderTemplate>
 
             <PivotItem Margin="0">
                 <Grid>
-                    <TextBlock x:Name="EmptyChatsText"
-                               Text="No chats yet. Tap refresh or start a new conversation from Contacts."
-                               Foreground="{ThemeResource AppSubtleBrush}"
-                               FontSize="15"
-                               TextWrapping="Wrap"
-                               TextAlignment="Center"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               Margin="32"
-                               Visibility="Collapsed" />
-
                     <ListView x:Name="DialogsListView"
                               IsItemClickEnabled="True"
                               SelectionMode="None"
-                              ItemClick="DialogsListView_ItemClick"
-                              ShowsScrollingPlaceholders="False">
+                              ShowsScrollingPlaceholders="False"
+                              ItemClick="DialogsListView_ItemClick">
                         <ListView.ItemContainerStyle>
                             <Style TargetType="ListViewItem">
                                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                 <Setter Property="Padding" Value="0" />
-                                <Setter Property="Margin" Value="0" />
+                                <Setter Property="MinHeight" Value="68" />
                             </Style>
                         </ListView.ItemContainerStyle>
                         <ListView.ItemTemplate>
                             <DataTemplate>
-                                <Border Padding="14,10,14,10"
-                                        BorderBrush="{ThemeResource AppDividerBrush}"
-                                        BorderThickness="0,0,0,1"
-                                        Background="Transparent"
-                                        Holding="DialogRow_Holding"
-                                        RightTapped="DialogRow_RightTapped">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="12" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
+                                <Grid Padding="12,8"
+                                      Background="Transparent"
+                                      Holding="DialogRow_Holding"
+                                      RightTapped="DialogRow_RightTapped">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
 
-                                        <Grid Grid.Column="0" Width="52" Height="52" VerticalAlignment="Center">
-                                            <Ellipse Fill="{Binding AvatarBrush}" />
-                                            <TextBlock Text="{Binding Initials}"
-                                                       Visibility="{Binding InitialsVisibility}"
-                                                       Foreground="#FFFFFFFF"
-                                                       FontSize="19"
-                                                       FontWeight="SemiBold"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center" />
-                                            <Ellipse>
-                                                <Ellipse.Fill>
-                                                    <ImageBrush ImageSource="{Binding AvatarImage}" Stretch="UniformToFill" />
-                                                </Ellipse.Fill>
-                                            </Ellipse>
+                                    <Grid Grid.Column="0" Width="52" Height="52" Margin="0,0,12,0">
+                                        <Ellipse Width="52" Height="52" Fill="{Binding AvatarBrush}" />
+                                        <TextBlock Text="{Binding Initials}"
+                                                   FontFamily="Segoe MDL2 Assets"
+                                                   FontSize="19"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="White"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   Visibility="{Binding InitialsVisibility}" />
+                                        <Ellipse Width="52" Height="52">
+                                            <Ellipse.Fill>
+                                                <ImageBrush ImageSource="{Binding AvatarImage}" Stretch="UniformToFill" />
+                                            </Ellipse.Fill>
+                                        </Ellipse>
+                                        <Ellipse Width="12" Height="12"
+                                                 Fill="#FF34C759"
+                                                 Stroke="{ThemeResource AppBackgroundBrush}"
+                                                 StrokeThickness="2"
+                                                 HorizontalAlignment="Right"
+                                                 VerticalAlignment="Bottom"
+                                                 Visibility="{Binding OnlineDotVisibility}" />
+                                    </Grid>
+
+                                    <Grid Grid.Column="1" VerticalAlignment="Center">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <Grid Grid.Row="0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Image Source="ms-appx:///Assets/Images/Dialogs/broadcast-WXGA.png"
+                                                       Width="14" Height="14" Margin="0,1,5,0"
+                                                       Visibility="{Binding ChannelIconVisibility}" />
+                                                <Image Source="ms-appx:///Assets/Images/Dialogs/group-WXGA.png"
+                                                       Width="14" Height="14" Margin="0,1,5,0"
+                                                       Visibility="{Binding GroupIconVisibility}" />
+                                                <TextBlock Text="{Binding Title}"
+                                                           FontSize="16"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{ThemeResource AppForegroundBrush}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           MaxLines="1" />
+                                                <Image Source="ms-appx:///Assets/Images/W10M/ic_verification_2x.png"
+                                                       Width="15" Height="15" Margin="5,1,0,0"
+                                                       Visibility="{Binding VerifiedVisibility}" />
+                                                <Image Source="ms-appx:///Assets/Images/W10M/ic_muted_2x.png"
+                                                       Width="13" Height="13" Margin="5,2,0,0"
+                                                       Opacity="0.65"
+                                                       Visibility="{Binding MutedVisibility}" />
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding StatusGlyph}"
+                                                           FontSize="12"
+                                                           Foreground="{StaticResource TelegramBlueBrush}"
+                                                           Margin="0,0,4,0"
+                                                           Visibility="{Binding StatusGlyphVisibility}" />
+                                                <TextBlock Text="{Binding TimeText}"
+                                                           FontSize="12"
+                                                           Foreground="{ThemeResource AppSubtleBrush}" />
+                                            </StackPanel>
                                         </Grid>
 
-                                        <Grid Grid.Column="2" VerticalAlignment="Center">
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="4" />
-                                                <RowDefinition Height="Auto" />
-                                            </Grid.RowDefinitions>
+                                        <Grid Grid.Row="1" Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
 
-                                            <Grid Grid.Row="0">
+                                            <Grid Grid.Column="0">
                                                 <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
-
-                                                <StackPanel Orientation="Horizontal" Grid.Column="0">
-                                                    <TextBlock Text="{Binding Title}"
-                                                               FontSize="17"
-                                                               FontWeight="SemiBold"
-                                                               Foreground="{ThemeResource AppForegroundBrush}"
-                                                               TextTrimming="CharacterEllipsis"
-                                                               MaxLines="1" />
-                                                    <TextBlock Text="&#xE74F;"
-                                                               FontFamily="Segoe MDL2 Assets"
-                                                               FontSize="12"
-                                                               Foreground="{ThemeResource AppSubtleBrush}"
-                                                               Visibility="{Binding MutedVisibility}"
-                                                               VerticalAlignment="Center"
-                                                               Margin="6,2,0,0" />
-                                                </StackPanel>
-
+                                                <TextBlock Grid.Column="0"
+                                                           Text="{Binding SenderPrefix}"
+                                                           FontSize="14"
+                                                           Foreground="{StaticResource TelegramBlueBrush}"
+                                                           Margin="0,0,4,0"
+                                                           Visibility="{Binding SenderPrefixVisibility}" />
                                                 <TextBlock Grid.Column="1"
-                                                           Text="{Binding StatusGlyph}"
-                                                           Visibility="{Binding StatusGlyphVisibility}"
-                                                           Foreground="#FF2CA5E0"
-                                                           FontSize="12"
-                                                           Margin="6,0,4,0"
-                                                           VerticalAlignment="Center" />
-
-                                                <TextBlock Grid.Column="2"
-                                                           Text="{Binding TimeText}"
+                                                           Text="{Binding Preview}"
+                                                           FontSize="14"
                                                            Foreground="{ThemeResource AppSubtleBrush}"
-                                                           FontSize="12"
-                                                           VerticalAlignment="Center" />
+                                                           TextTrimming="CharacterEllipsis"
+                                                           MaxLines="1" />
                                             </Grid>
 
-                                            <Grid Grid.Row="2">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-
-                                                <Grid Grid.Column="0">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="*" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBlock Grid.Column="0"
-                                                               Text="{Binding SenderPrefix}"
-                                                               Visibility="{Binding SenderPrefixVisibility}"
-                                                               Foreground="#FF2CA5E0"
-                                                               FontSize="14"
-                                                               Margin="0,0,4,0"
-                                                               MaxLines="1" />
-                                                    <TextBlock Grid.Column="1"
-                                                               Text="{Binding Preview}"
-                                                               Foreground="{ThemeResource AppSubtleBrush}"
-                                                               FontSize="14"
-                                                               TextTrimming="CharacterEllipsis"
-                                                               MaxLines="1" />
-                                                </Grid>
-
-                                                <Border Grid.Column="1"
-                                                        Visibility="{Binding UnreadVisibility}"
-                                                        Background="{StaticResource UnreadBadgeBrush}"
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                <Border Background="{Binding BadgeBrush}"
                                                         CornerRadius="10"
-                                                        MinWidth="22"
+                                                        MinWidth="20"
                                                         Height="20"
-                                                        Padding="6,1"
-                                                        Margin="8,0,0,0"
-                                                        VerticalAlignment="Center">
+                                                        Padding="6,0"
+                                                        Visibility="{Binding UnreadVisibility}">
                                                     <TextBlock Text="{Binding UnreadCount}"
-                                                               Foreground="#FFFFFFFF"
-                                                               FontSize="12"
+                                                               FontSize="11"
                                                                FontWeight="SemiBold"
+                                                               Foreground="White"
                                                                HorizontalAlignment="Center"
                                                                VerticalAlignment="Center" />
                                                 </Border>
-                                            </Grid>
+                                                <Image Source="ms-appx:///Assets/Images/W10M/ic_pinnedchat_2x.png"
+                                                       Width="14" Height="14" Margin="4,0,0,0" Opacity="0.7"
+                                                       Visibility="{Binding PinnedVisibility}" />
+                                            </StackPanel>
                                         </Grid>
                                     </Grid>
-                                </Border>
+                                </Grid>
                             </DataTemplate>
                         </ListView.ItemTemplate>
+                        <ListView.Footer>
+                            <Button x:Name="LoadMoreDialogsButton"
+                                    Content="Load more chats"
+                                    HorizontalAlignment="Stretch"
+                                    Height="44"
+                                    Background="Transparent"
+                                    Foreground="{StaticResource TelegramBlueBrush}"
+                                    Visibility="Collapsed"
+                                    Click="LoadMoreDialogsButton_Click" />
+                        </ListView.Footer>
                     </ListView>
+
+                    <TextBlock x:Name="EmptyChatsText"
+                               Text="No chats yet"
+                               FontSize="15"
+                               Foreground="{ThemeResource AppSubtleBrush}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Visibility="Collapsed" />
                 </Grid>
             </PivotItem>
 
             <PivotItem Margin="0">
                 <Grid>
-                    <TextBlock x:Name="EmptyContactsText"
-                               Text="No contacts loaded yet."
-                               Foreground="{ThemeResource AppSubtleBrush}"
-                               FontSize="15"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               Margin="32"
-                               Visibility="Collapsed" />
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <TextBox x:Name="ContactFilterBox"
+                             Grid.Row="0"
+                             Margin="12,8,12,4"
+                             PlaceholderText="Filter contacts..."
+                             TextChanged="ContactFilterBox_TextChanged" />
 
                     <ListView x:Name="ContactsListView"
+                              Grid.Row="1"
                               IsItemClickEnabled="True"
                               SelectionMode="None"
-                              ItemClick="ContactsListView_ItemClick"
-                              ShowsScrollingPlaceholders="False">
+                              ItemClick="ContactsListView_ItemClick">
                         <ListView.ItemContainerStyle>
                             <Style TargetType="ListViewItem">
                                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                 <Setter Property="Padding" Value="0" />
-                                <Setter Property="Margin" Value="0" />
                             </Style>
                         </ListView.ItemContainerStyle>
                         <ListView.ItemTemplate>
                             <DataTemplate>
-                                <Border Padding="14,10,14,10"
-                                        BorderBrush="{ThemeResource AppDividerBrush}"
-                                        BorderThickness="0,0,0,1"
-                                        Background="Transparent">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="12" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
+                                <Grid Padding="12,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
 
-                                        <Grid Grid.Column="0" Width="46" Height="46" VerticalAlignment="Center">
-                                            <Ellipse Fill="{Binding AvatarBrush}" />
-                                            <TextBlock Text="{Binding Initials}"
-                                                       Visibility="{Binding InitialsVisibility}"
-                                                       Foreground="#FFFFFFFF"
-                                                       FontSize="17"
-                                                       FontWeight="SemiBold"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center" />
-                                            <Ellipse>
-                                                <Ellipse.Fill>
-                                                    <ImageBrush ImageSource="{Binding AvatarImage}" Stretch="UniformToFill" />
-                                                </Ellipse.Fill>
-                                            </Ellipse>
-                                        </Grid>
-
-                                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding FullName}"
-                                                       FontSize="17"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="{ThemeResource AppForegroundBrush}"
-                                                       TextTrimming="CharacterEllipsis"
-                                                       MaxLines="1" />
-                                            <TextBlock Text="{Binding StatusText}"
-                                                       FontSize="13"
-                                                       Foreground="{ThemeResource AppSubtleBrush}"
-                                                       MaxLines="1" />
-                                        </StackPanel>
+                                    <Grid Grid.Column="0" Width="46" Height="46" Margin="0,0,12,0">
+                                        <Ellipse Width="46" Height="46" Fill="{Binding AvatarBrush}" />
+                                        <TextBlock Text="{Binding Initials}"
+                                                   FontSize="16"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="White"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   Visibility="{Binding InitialsVisibility}" />
+                                        <Ellipse Width="46" Height="46">
+                                            <Ellipse.Fill>
+                                                <ImageBrush ImageSource="{Binding AvatarImage}" Stretch="UniformToFill" />
+                                            </Ellipse.Fill>
+                                        </Ellipse>
+                                        <Ellipse Width="11" Height="11"
+                                                 Fill="#FF34C759"
+                                                 Stroke="{ThemeResource AppBackgroundBrush}"
+                                                 StrokeThickness="2"
+                                                 HorizontalAlignment="Right"
+                                                 VerticalAlignment="Bottom"
+                                                 Visibility="{Binding OnlineDotVisibility}" />
                                     </Grid>
-                                </Border>
+
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding FullName}"
+                                                       FontSize="16"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{ThemeResource AppForegroundBrush}" />
+                                            <Image Source="ms-appx:///Assets/Images/W10M/ic_verification_2x.png"
+                                                   Width="14" Height="14" Margin="5,2,0,0"
+                                                   Visibility="{Binding VerifiedVisibility}" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding StatusText}"
+                                                   FontSize="13"
+                                                   Foreground="{ThemeResource AppSubtleBrush}" />
+                                    </StackPanel>
+                                </Grid>
                             </DataTemplate>
                         </ListView.ItemTemplate>
                     </ListView>
+
+                    <TextBlock x:Name="EmptyContactsText"
+                               Grid.Row="1"
+                               Text="No contacts found"
+                               FontSize="15"
+                               Foreground="{ThemeResource AppSubtleBrush}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Visibility="Collapsed" />
                 </Grid>
             </PivotItem>
         </Pivot>
     </Grid>
+
+    <Page.BottomAppBar>
+        <CommandBar Background="{ThemeResource AppChromeBrush}" Foreground="{ThemeResource AppForegroundBrush}">
+            <AppBarButton x:Name="SearchAppBarButton" Icon="Find" Label="Search" Click="SearchAppBarButton_Click" />
+            <AppBarButton x:Name="RefreshAppBarButton" Icon="Refresh" Label="Refresh" Click="RefreshAppBarButton_Click" />
+            <AppBarButton x:Name="SettingsAppBarButton" Icon="Setting" Label="Settings" Click="SettingsAppBarButton_Click" />
+            <CommandBar.SecondaryCommands>
+                <AppBarButton x:Name="SavedMessagesButton" Label="Saved Messages" Click="SavedMessagesButton_Click" />
+                <AppBarButton x:Name="LogMenuButton" Label="MTProto Log" Click="LogMenuButton_Click" />
+                <AppBarButton x:Name="AboutMenuButton" Label="About" Click="AboutMenuButton_Click" />
+            </CommandBar.SecondaryCommands>
+        </CommandBar>
+    </Page.BottomAppBar>
 </Page>

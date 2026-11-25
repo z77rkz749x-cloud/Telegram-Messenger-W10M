@@ -34,6 +34,11 @@ jobs:
         run: |
           dotnet build MTProtoGenerator\MTProtoGenerator.csproj -c Release
 
+      - name: Run WebP & PNG Pure-C# Codec Self-Tests
+        shell: powershell
+        run: |
+          dotnet run --project Tools\WebpSelfTest\WebpSelfTest.csproj -c Release
+
       - name: NuGet Restore (UWP ARM32)
         shell: powershell
         run: |

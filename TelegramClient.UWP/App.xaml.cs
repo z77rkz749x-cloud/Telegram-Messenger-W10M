@@ -19,6 +19,7 @@ namespace TelegramClient.UWP
     sealed partial class App : Application
     {
         public static Func<bool> ActivePageBackHandler { get; set; }
+        public static event EventHandler VisibleBoundsUpdated;
 
         public App()
         {
@@ -99,8 +100,8 @@ namespace TelegramClient.UWP
                 appView.SetDesiredBoundsMode(ApplicationViewBoundsMode.UseVisible);
                 appView.VisibleBoundsChanged += (s, args) => UpdateLayoutBounds();
 
-                var telegramBlue = Color.FromArgb(255, 44, 165, 224);
-                var telegramBlueDark = Color.FromArgb(255, 34, 142, 196);
+                var telegramBlue = Color.FromArgb(255, 16, 132, 199);
+                var telegramBlueDark = Color.FromArgb(255, 13, 108, 163);
                 var titleBar = appView.TitleBar;
                 if (titleBar != null)
                 {
@@ -137,7 +138,10 @@ namespace TelegramClient.UWP
                 if (frame != null)
                 {
                     frame.InvalidateMeasure();
+                    frame.InvalidateArrange();
+                    frame.UpdateLayout();
                 }
+                VisibleBoundsUpdated?.Invoke(null, EventArgs.Empty);
             }
             catch { }
         }

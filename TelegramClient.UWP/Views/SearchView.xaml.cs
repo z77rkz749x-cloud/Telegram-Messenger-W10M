@@ -11,18 +11,41 @@ using Windows.System;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Input;
+using Windows.UI.Xaml.Media;
 using Windows.UI.Xaml.Navigation;
 
 namespace TelegramClient.UWP.Views
 {
-    public class SearchResultEntry
+    public class SearchResultEntry : NotifyBase
     {
         public Peer Peer { get; set; }
         public IPeerInfo With { get; set; }
         public string FullName { get; set; }
         public string StatusText { get; set; }
         public string Initials { get; set; }
-        public Windows.UI.Xaml.Media.SolidColorBrush AvatarBrush { get; set; }
+        public SolidColorBrush AvatarBrush { get; set; }
+        public long PhotoId { get; set; }
+        public bool IsChannel { get; set; }
+        public bool IsGroup { get; set; }
+        public bool IsVerified { get; set; }
+
+        public Visibility ChannelIconVisibility => IsChannel ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility GroupIconVisibility => IsGroup ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility VerifiedVisibility => IsVerified ? Visibility.Visible : Visibility.Collapsed;
+
+        private ImageSource _avatarImage;
+        public ImageSource AvatarImage
+        {
+            get => _avatarImage;
+            set
+            {
+                _avatarImage = value;
+                RaisePropertyChanged();
+                RaisePropertyChanged(nameof(InitialsVisibility));
+            }
+        }
+
+        public Visibility InitialsVisibility => _avatarImage == null ? Visibility.Visible : Visibility.Collapsed;
     }
 
     public sealed partial class SearchView : Page
@@ -78,15 +101,51 @@ namespace TelegramClient.UWP.Views
                     if (string.IsNullOrEmpty(q) || title.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0)
                     {
                         var topMsg = svc.GetCachedMessage(d.peer, d.top_message);
-                        _results.Add(new SearchResultEntry
+                        var entry = new SearchResultEntry
                         {
                             Peer = d.peer,
                             With = with,
                             FullName = title,
                             StatusText = PeerUiHelper.FormatMessagePreview(topMsg),
+                            Initials = PeerUiHelper.GetInitials(title, d.peer is PeerUser pu && pu.user_id == selfId),
+                            AvatarBrush = PeerUiHelper.GetAvatarBrush(d.peer.ID, d.peer is PeerUser pu2 && pu2.user_id == selfId),
+                            PhotoId = PeerUiHelper.GetPhotoId(with),
+                            IsChannel = PeerUiHelper.IsBroadcastChannel(with),
+                            IsGroup = PeerUiHelper.IsGroup(with),
+                            IsVerified = PeerUiHelper.IsVerified(with)
+                        };
+                        _results.Add(entry);
+                        LoadEntryAvatarAsync(entry);
+                    }
+                }
+            }
+
+            if (!string.IsNullOrEmpty(q))
+            {
+                var contacts = svc.GetCachedContacts();
+                if (contacts != null)
+                {
+                    foreach (var u in contacts)
+                    {
+                        if (u == null || !u.IsActive || u.id == selfId) continue;
+                        if (_results.Any(r => r.Peer is PeerUser && r.Peer.ID == u.id)) continue;
+                        var title = PeerUiHelper.GetTitle(u, selfId);
+                        var uname = u.MainUsername ?? string.Empty;
+                        if (title.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 && uname.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0)
+                            continue;
+                        var entry = new SearchResultEntry
+                        {
+                            Peer = new PeerUser { user_id = u.id },
+                            With = u,
+                            FullName = title,
+                            StatusText = !string.IsNullOrEmpty(uname) ? "@" + uname : PeerUiHelper.FormatUserStatus(u),
                             Initials = PeerUiHelper.GetInitials(title),
-                            AvatarBrush = PeerUiHelper.GetAvatarBrush(d.peer.ID)
-                        });
+                            AvatarBrush = PeerUiHelper.GetAvatarBrush(u.id),
+                            PhotoId = PeerUiHelper.GetPhotoId(u),
+                            IsVerified = PeerUiHelper.IsVerified(u)
+                        };
+                        _results.Add(entry);
+                        LoadEntryAvatarAsync(entry);
                     }
                 }
             }
@@ -112,15 +171,19 @@ namespace TelegramClient.UWP.Views
                             if (_results.Any(r => r.Peer is PeerUser && r.Peer.ID == u.id)) continue;
                             var title = PeerUiHelper.GetTitle(u, selfId);
                             var uname = u.MainUsername;
-                            _results.Add(new SearchResultEntry
+                            var entry = new SearchResultEntry
                             {
                                 Peer = new PeerUser { user_id = u.id },
                                 With = u,
                                 FullName = title,
                                 StatusText = !string.IsNullOrEmpty(uname) ? "@" + uname : PeerUiHelper.FormatUserStatus(u),
                                 Initials = PeerUiHelper.GetInitials(title),
-                                AvatarBrush = PeerUiHelper.GetAvatarBrush(u.id)
-                            });
+                                AvatarBrush = PeerUiHelper.GetAvatarBrush(u.id),
+                                PhotoId = PeerUiHelper.GetPhotoId(u),
+                                IsVerified = PeerUiHelper.IsVerified(u)
+                            };
+                            _results.Add(entry);
+                            LoadEntryAvatarAsync(entry);
                         }
                     }
                     if (found.chats != null)
@@ -134,15 +197,21 @@ namespace TelegramClient.UWP.Views
                             if (_results.Any(r => r.Peer != null && r.Peer.GetType() == p.GetType() && r.Peer.ID == p.ID)) continue;
                             var title = PeerUiHelper.GetTitle(c, selfId);
                             var uname = c.MainUsername;
-                            _results.Add(new SearchResultEntry
+                            var entry = new SearchResultEntry
                             {
                                 Peer = p,
                                 With = c,
                                 FullName = title,
-                                StatusText = !string.IsNullOrEmpty(uname) ? "@" + uname : "Group / Channel",
+                                StatusText = !string.IsNullOrEmpty(uname) ? "@" + uname : (PeerUiHelper.IsBroadcastChannel(c) ? "Channel" : "Group"),
                                 Initials = PeerUiHelper.GetInitials(title),
-                                AvatarBrush = PeerUiHelper.GetAvatarBrush(c.ID)
-                            });
+                                AvatarBrush = PeerUiHelper.GetAvatarBrush(c.ID),
+                                PhotoId = PeerUiHelper.GetPhotoId(c),
+                                IsChannel = PeerUiHelper.IsBroadcastChannel(c),
+                                IsGroup = PeerUiHelper.IsGroup(c),
+                                IsVerified = PeerUiHelper.IsVerified(c)
+                            };
+                            _results.Add(entry);
+                            LoadEntryAvatarAsync(entry);
                         }
                     }
                 }
@@ -155,6 +224,13 @@ namespace TelegramClient.UWP.Views
             {
                 SearchLoadingBar.Visibility = Visibility.Collapsed;
             }
+        }
+
+        private async void LoadEntryAvatarAsync(SearchResultEntry entry)
+        {
+            if (entry.PhotoId == 0 || entry.With == null) return;
+            var bmp = await TelegramAppService.Instance.LoadProfilePhotoAsync(entry.With, entry.PhotoId);
+            if (bmp != null) entry.AvatarImage = bmp;
         }
 
         private void ResultsListView_ItemClick(object sender, ItemClickEventArgs e)
