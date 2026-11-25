@@ -1,0 +1,215 @@
+// 
+// This is the source code of Telegram for Windows Phone v. 3.x.x.
+// It is licensed under GNU GPL v. 2 or later.
+// You should have received a copy of the license in this archive (see LICENSE).
+// 
+// Copyright Evgeny Nadymov, 2013-present.
+// 
+using System;
+using System.Threading;
+#if WIN_RT
+using Windows.ApplicationModel.Core;
+using Windows.UI.Core;
+using Windows.UI.Popups;
+using System.Threading.Tasks;
+using Windows.System.Threading;
+#else
+using System.Windows;
+#endif
+using Telegram.Api.Extensions;
+using Telegram.Api.TL;
+
+namespace Telegram.Api.Helpers
+{
+    public static class Execute
+    {
+#if WIN_RT
+        public static CoreDispatcher UIDispatcher { get; set; }
+
+        private static CoreDispatcher GetDispatcher()
+        {
+            if (UIDispatcher != null) return UIDispatcher;
+            try
+            {
+                var mainView = CoreApplication.MainView;
+                if (mainView != null && mainView.CoreWindow != null)
+                {
+                    UIDispatcher = mainView.CoreWindow.Dispatcher;
+                    return UIDispatcher;
+                }
+            }
+            catch { }
+            try
+            {
+                var current = CoreWindow.GetForCurrentThread();
+                if (current != null)
+                {
+                    return current.Dispatcher;
+                }
+            }
+            catch { }
+            return null;
+        }
+#endif
+
+        public static void BeginOnThreadPool(TimeSpan delay, Action action)
+        {
+#if WIN_RT
+            Task.Run(async () =>
+            {
+                await Task.Delay(delay);
+                try
+                {
+                    action.SafeInvoke();
+                }
+                catch (Exception ex)
+                {
+                    TLUtils.WriteException(ex);
+                }
+            });
+#else
+            ThreadPool.QueueUserWorkItem(state =>
+            {
+                Thread.Sleep(delay);
+                try
+                {
+                    action.SafeInvoke();
+                }
+                catch (Exception ex)
+                {
+                    TLUtils.WriteException(ex);
+                }
+            });
+#endif
+        }
+
+        public static void BeginOnThreadPool(Action action)
+        {
+#if WIN_RT
+            Task.Run(() =>
+            {
+                try
+                {
+                    action.SafeInvoke();
+                }
+                catch (Exception ex)
+                {
+                    TLUtils.WriteException(ex);
+                }
+            });
+#else
+            ThreadPool.QueueUserWorkItem(state =>
+            {
+                try
+                {
+                    action.SafeInvoke();
+                }
+                catch (Exception ex)
+                {
+                    TLUtils.WriteException(ex);
+                }
+            });
+#endif
+        }
+
+        public static void BeginOnUIThread(Action action)
+        {
+#if WIN_RT
+            var dispatcher = GetDispatcher();
+            if (dispatcher == null) return;
+
+            var _ = dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
+            {
+                try
+                {
+                    action.SafeInvoke();
+                }
+                catch (Exception ex)
+                {
+                    TLUtils.WriteException(ex);
+                }
+            });
+#else
+
+            Deployment.Current.Dispatcher.BeginInvoke(() =>
+            {
+                try
+                {
+                    action.SafeInvoke();
+                }
+                catch (Exception ex)
+                {
+                    TLUtils.WriteException(ex);
+                }
+            });
+#endif
+        }
+
+        public static void BeginOnUIThread(TimeSpan delay, Action action)
+        {
+            BeginOnThreadPool(delay, () =>
+            {
+                BeginOnUIThread(action);
+            });
+        }
+
+        public static bool CheckAccess()
+        {
+#if WIN_RT
+            var dispatcher = GetDispatcher();
+            if (dispatcher == null) return false;
+
+            return dispatcher.HasThreadAccess;
+#else
+            return Deployment.Current.Dispatcher.CheckAccess();
+#endif
+        }
+
+        public static void OnUIThread(Action action)
+        {
+            if (CheckAccess())
+            {
+                action();
+            }
+            else
+            {
+                var waitHandle = new ManualResetEvent(false);
+                BeginOnUIThread((() =>
+                {
+                    action();
+                    waitHandle.Set();
+                }));
+                waitHandle.WaitOne();
+            }
+        }
+
+        public static void ShowMessageBox(string message)
+        {
+#if SILVERLIGHT
+            MessageBox.Show(message);
+#elif WIN_RT
+            BeginOnUIThread(async () =>
+            {
+                try
+                {
+                    await new MessageDialog(message ?? string.Empty).ShowAsync();
+                }
+                catch { }
+            });
+#else
+            Console.WriteLine(message);
+#endif
+        }
+
+        public static bool IsForegroundApp { get; set; }
+
+        public static void ShowDebugMessage(string message)
+        {
+#if DEBUG
+            if (!IsForegroundApp) return;
+
+            BeginOnUIThread(() => ShowMessageBox(message));
+#endif
+        }
+    }
+}

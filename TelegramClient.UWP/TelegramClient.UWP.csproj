@@ -1,0 +1,345 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">ARM</Platform>
+    <ProjectGuid>{A4D84F19-6841-4A77-B3A1-2C62C1395620}</ProjectGuid>
+    <OutputType>AppContainerExe</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>TelegramClient.UWP</RootNamespace>
+    <AssemblyName>TelegramClient.UWP</AssemblyName>
+    <DefaultLanguage>en-US</DefaultLanguage>
+    <TargetPlatformIdentifier>UAP</TargetPlatformIdentifier>
+    <TargetPlatformVersion Condition=" '$(TargetPlatformVersion)' == '' ">10.0.19041.0</TargetPlatformVersion>
+    <TargetPlatformMinVersion>10.0.10240.0</TargetPlatformMinVersion>
+    <MinimumVisualStudioVersion>14</MinimumVisualStudioVersion>
+    <FileAlignment>512</FileAlignment>
+    <ProjectTypeGuids>{A5A43C5B-DE2A-4C0C-9213-0A381AF9435A};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <WindowsXamlEnableOverview>true</WindowsXamlEnableOverview>
+    <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|ARM'">
+    <PlatformTarget>ARM</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DefineConstants>DEBUG;TRACE;NETFX_CORE;WINDOWS_UWP</DefineConstants>
+    <DebugType>full</DebugType>
+    <OutputPath>bin\ARM\Debug\</OutputPath>
+    <NoWarn>;2008;0168;0169;0219;0414;0618;1998;4014</NoWarn>
+    <UseVSHostingProcess>false</UseVSHostingProcess>
+    <ErrorReport>prompt</ErrorReport>
+    <Prefer32Bit>true</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|ARM'">
+    <PlatformTarget>ARM</PlatformTarget>
+    <DefineConstants>TRACE;NETFX_CORE;WINDOWS_UWP</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <OutputPath>bin\ARM\Release\</OutputPath>
+    <NoWarn>;2008;0168;0169;0219;0414;0618;1998;4014</NoWarn>
+    <UseVSHostingProcess>false</UseVSHostingProcess>
+    <ErrorReport>prompt</ErrorReport>
+    <Prefer32Bit>true</Prefer32Bit>
+    <UseDotNetNativeToolchain>true</UseDotNetNativeToolchain>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
+    <PlatformTarget>x64</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DefineConstants>DEBUG;TRACE;NETFX_CORE;WINDOWS_UWP</DefineConstants>
+    <DebugType>full</DebugType>
+    <OutputPath>bin\x64\Debug\</OutputPath>
+    <NoWarn>;2008;0168;0169;0219;0414;0618;1998;4014</NoWarn>
+    <UseVSHostingProcess>false</UseVSHostingProcess>
+    <ErrorReport>prompt</ErrorReport>
+    <Prefer32Bit>true</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
+    <PlatformTarget>x64</PlatformTarget>
+    <DefineConstants>TRACE;NETFX_CORE;WINDOWS_UWP</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <OutputPath>bin\x64\Release\</OutputPath>
+    <NoWarn>;2008;0168;0169;0219;0414;0618;1998;4014</NoWarn>
+    <UseVSHostingProcess>false</UseVSHostingProcess>
+    <ErrorReport>prompt</ErrorReport>
+    <Prefer32Bit>true</Prefer32Bit>
+    <UseDotNetNativeToolchain>true</UseDotNetNativeToolchain>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="App.xaml.cs">
+      <DependentUpon>App.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Models\Country.cs" />
+    <Compile Include="Models\ViewItems.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Resources\AppResources.cs" />
+    <Compile Include="Services\TelegramAppService.cs" />
+    <Compile Include="Utils\SRP.cs" />
+    <Compile Include="Views\ConfirmView.xaml.cs">
+      <DependentUpon>Views\ConfirmView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\DialogDetailsView.xaml.cs">
+      <DependentUpon>Views\DialogDetailsView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\PasswordView.xaml.cs">
+      <DependentUpon>Views\PasswordView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\PeerDetailsView.xaml.cs">
+      <DependentUpon>Views\PeerDetailsView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\SearchView.xaml.cs">
+      <DependentUpon>Views\SearchView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\SettingsView.xaml.cs">
+      <DependentUpon>Views\SettingsView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\ShellView.xaml.cs">
+      <DependentUpon>Views\ShellView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\SignInView.xaml.cs">
+      <DependentUpon>Views\SignInView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\StartupView.xaml.cs">
+      <DependentUpon>Views\StartupView.xaml</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <AppxManifest Include="Package.appxmanifest">
+      <SubType>Designer</SubType>
+    </AppxManifest>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Assets\Images\ApplicationBar\appbar.add.rest.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.attach.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.back.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.basecircle.light.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.basecircle.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.cancel.rest.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.check.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.delete.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.edit.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.feature.search.rest.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.feature.video.rest.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.forwardmessage.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.manage.rest.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.map.centerme.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.map.checkin.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.map.direction.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.next.light.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.next.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.refresh.rest.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.save.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.send.text.rest.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.share.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.smile.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.stop.rest.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.transport.play.light.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.transport.play.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.user.dark.png" />
+    <Content Include="Assets\Images\ApplicationBar\appbar.user.light.png" />
+    <Content Include="Assets\Images\ApplicationBar\feature.calendar.light.png" />
+    <Content Include="Assets\Images\ApplicationBar\feature.calendar.png" />
+    <Content Include="Assets\Images\ApplicationBar\ic_more_2x.png" />
+    <Content Include="Assets\Images\ApplicationBar\ic_plus_2x.png" />
+    <Content Include="Assets\Images\ApplicationBar\ic_search_2x.png" />
+    <Content Include="Assets\Images\Audio\microphone.dark.png" />
+    <Content Include="Assets\Images\Audio\microphone.light.png" />
+    <Content Include="Assets\Images\Dialogs\broadcast-WXGA.png" />
+    <Content Include="Assets\Images\Dialogs\channel.check-WXGA.png" />
+    <Content Include="Assets\Images\Dialogs\channel.muted.png" />
+    <Content Include="Assets\Images\Dialogs\channel.unmuted.png" />
+    <Content Include="Assets\Images\Dialogs\chat.check-WXGA.png" />
+    <Content Include="Assets\Images\Dialogs\chat.commands-WXGA.png" />
+    <Content Include="Assets\Images\Dialogs\chat.customkeyboard-WXGA.png" />
+    <Content Include="Assets\Images\Dialogs\chat.draft-WXGA.png" />
+    <Content Include="Assets\Images\Dialogs\chat.gas-WXGA.png" />
+    <Content Include="Assets\Images\Dialogs\chat.keyboard-WXGA.png" />
+    <Content Include="Assets\Images\Dialogs\chat.masks.png" />
+    <Content Include="Assets\Images\Dialogs\chat.mute-WXGA.png" />
+    <Content Include="Assets\Images\Dialogs\chat.smile-black.png" />
+    <Content Include="Assets\Images\Dialogs\chat.smile-white.png" />
+    <Content Include="Assets\Images\Dialogs\chat.smile.png" />
+    <Content Include="Assets\Images\Dialogs\chat.state.read-black-WXGA.png" />
+    <Content Include="Assets\Images\Dialogs\chat.state.sent-black-WXGA.png" />
+    <Content Include="Assets\Images\Dialogs\group-WXGA.png" />
+    <Content Include="Assets\Images\Dialogs\passcode.close-WXGA.png" />
+    <Content Include="Assets\Images\Dialogs\passcode.open-WXGA.png" />
+    <Content Include="Assets\Images\Dialogs\secretchat-WXGA.png" />
+    <Content Include="Assets\Images\Dialogs\secretchat-black-WXGA.png" />
+    <Content Include="Assets\Images\Dialogs\secretchat-white-WXGA.png" />
+    <Content Include="Assets\Images\Messages\roundvideo.muted.png" />
+    <Content Include="Assets\Images\Placeholder\ic_bookmark.png" />
+    <Content Include="Assets\Images\Settings\noapps.black-WXGA.png" />
+    <Content Include="Assets\Images\Settings\noapps.white-WXGA.png" />
+    <Content Include="Assets\Images\Startup\intro.1-720p.png" />
+    <Content Include="Assets\Images\Startup\intro.2-WXGA.png" />
+    <Content Include="Assets\Images\Startup\intro.3-WXGA.png" />
+    <Content Include="Assets\Images\Startup\intro.4-WXGA.png" />
+    <Content Include="Assets\Images\Startup\intro.5-WXGA.png" />
+    <Content Include="Assets\Images\Startup\intro.6-WXGA.png" />
+    <Content Include="Assets\Images\Startup\intro.channel.black-WXGA.png" />
+    <Content Include="Assets\Images\Startup\intro.channel.white-WXGA.png" />
+    <Content Include="Assets\Images\W10M\authorize_2x.png" />
+    <Content Include="Assets\Images\W10M\default.png" />
+    <Content Include="Assets\Images\W10M\group_placeholder.png" />
+    <Content Include="Assets\Images\W10M\ic_1check_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_2checks_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_attach_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_bio_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_botkeyboard_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_call_answer_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_call_answer_blue_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_call_cancel_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_call_chat_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_call_ignore_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_call_mute_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_call_speaker_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_camera_photo_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_camera_stop_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_camera_switch_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_camera_video_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_cancel_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_chats_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_commands_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_delete_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_done_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_edit_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_emoji_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_flash_auto_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_flash_disabled_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_flash_enabled_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_gif_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_keyboard_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_livelocation_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_location_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_masks_msk1.png" />
+    <Content Include="Assets\Images\W10M\ic_microphone_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_more_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_mutechannel_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_muted_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_notifications_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_phone_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_photo_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_pic_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_pinnedchat_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_proxy_off_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_proxy_on_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_quality1080_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_quality2160_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_quality240_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_quality360_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_quality480_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_quality720_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_quality_auto_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_sadsticker_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_search_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_searchinput_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_secretchat_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_select_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_send_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_sesurity_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_share_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_stickers_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_time_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_timer_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_unmutechannel_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_updateapp_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_username_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_verification_2x.png" />
+    <Content Include="Assets\Images\W10M\no_passport_2x.png" />
+    <Content Include="Assets\Images\W10M\no_password_2x.png" />
+    <Content Include="Assets\Images\W10M\user_placeholder.png" />
+    <Content Include="Assets\Sounds\voip_busy.mp3" />
+    <Content Include="Assets\Sounds\voip_call.mp3" />
+    <Content Include="Assets\Sounds\voip_call2.mp3" />
+    <Content Include="Assets\Sounds\voip_connecting.mp3" />
+    <Content Include="Assets\Sounds\voip_end.mp3" />
+    <Content Include="Assets\Sounds\voip_failed.mp3" />
+    <Content Include="Assets\Sounds\voip_ringback.mp3" />
+    <Content Include="Assets\SplashScreen.png" />
+    <Content Include="Assets\SplashScreen.scale-200.png" />
+    <Content Include="Assets\Square150x150Logo.png" />
+    <Content Include="Assets\Square150x150Logo.scale-200.png" />
+    <Content Include="Assets\Square310x310Logo.png" />
+    <Content Include="Assets\Square310x310Logo.scale-200.png" />
+    <Content Include="Assets\Square44x44Logo.png" />
+    <Content Include="Assets\Square44x44Logo.scale-200.png" />
+    <Content Include="Assets\Square71x71Logo.png" />
+    <Content Include="Assets\Square71x71Logo.scale-200.png" />
+    <Content Include="Assets\StoreLogo.png" />
+    <Content Include="Assets\StoreLogo.scale-200.png" />
+    <Content Include="Assets\Wide310x150Logo.png" />
+    <Content Include="Assets\Wide310x150Logo.scale-200.png" />
+    <Content Include="Properties\Default.rd.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </ApplicationDefinition>
+    <Page Include="Views\ConfirmView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\DialogDetailsView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\PasswordView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\PeerDetailsView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\SearchView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\SettingsView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\ShellView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\SignInView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\StartupView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <PRIResource Include="Strings\de-DE\Resources.resw" />
+    <PRIResource Include="Strings\en-US\Resources.resw" />
+    <PRIResource Include="Strings\es-ES\Resources.resw" />
+    <PRIResource Include="Strings\it-IT\Resources.resw" />
+    <PRIResource Include="Strings\nl-NL\Resources.resw" />
+    <PRIResource Include="Strings\pt-PT\Resources.resw" />
+    <PRIResource Include="Strings\ru-RU\Resources.resw" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Telegram.Api.UWP\Telegram.Api.UWP.csproj">
+      <Project>{E79D5093-8038-4A5F-8A98-CA38C0D0886F}</Project>
+      <Name>Telegram.Api.UWP</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETCore.UniversalWindowsPlatform">
+      <Version>6.2.14</Version>
+    </PackageReference>
+    <PackageReference Include="Portable.BouncyCastle">
+      <Version>1.8.10</Version>
+    </PackageReference>
+  </ItemGroup>
+  <PropertyGroup Condition=" '$(VisualStudioVersion)' == '' or '$(VisualStudioVersion)' &lt; '14.0' ">
+    <VisualStudioVersion>14.0</VisualStudioVersion>
+  </PropertyGroup>
+  <Import Project="$(MSBuildExtensionsPath)\Microsoft\WindowsXaml\v$(VisualStudioVersion)\Microsoft.Windows.UI.Xaml.CSharp.targets" />
+</Project>
