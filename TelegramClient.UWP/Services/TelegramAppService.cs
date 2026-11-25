@@ -5,7 +5,6 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Xml;
 using Windows.Data.Xml.Dom;
 using Windows.Storage;
 using Windows.UI.Notifications;
@@ -447,15 +446,6 @@ namespace TelegramClient.UWP.Services
                 msg.SetReply();
             }
 
-            if (peer is TLPeerChannel)
-            {
-                var ch = CacheService.GetChat(peer.Id) as TLChannel;
-                if (ch != null && !ch.IsMegaGroup)
-                {
-                    msg.IsChannelMessage = true;
-                }
-            }
-
             CacheService.SyncSendingMessage(msg, null, _ =>
             {
                 MTProtoService.SendMessageAsync(
@@ -658,7 +648,7 @@ namespace TelegramClient.UWP.Services
             if (peer is TLPeerChannel)
             {
                 var c = CacheService.GetChat(peer.Id) as TLChannel;
-                return c != null ? c.ToInputPeer() : (TLInputPeerBase)new TLInputPeerChannel { ChannelId = peer.Id, AccessHash = new TLLong(0) };
+                return c != null ? c.ToInputPeer() : (TLInputPeerBase)new TLInputPeerChannel { ChatId = peer.Id, AccessHash = new TLLong(0) };
             }
             return new TLInputPeerEmpty();
         }

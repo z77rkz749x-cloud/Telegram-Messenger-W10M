@@ -106,12 +106,6 @@ namespace TelegramClient.UWP.Models
                 var p = ch.Photo as TLPhotoCommon;
                 return p != null ? p.PhotoSmall as TLFileLocation : null;
             }
-            var chf = with as TLChannelForbidden;
-            if (chf != null)
-            {
-                var p = chf.Photo as TLPhotoCommon;
-                return p != null ? p.PhotoSmall as TLFileLocation : null;
-            }
             return null;
         }
 
@@ -148,7 +142,7 @@ namespace TelegramClient.UWP.Models
             if (media is TLMessageMediaDocument)
             {
                 var docMedia = (TLMessageMediaDocument)media;
-                var doc = docMedia.Document as TLDocument;
+                var doc = docMedia.Document as IAttributes;
                 if (doc != null)
                 {
                     var fnAttr = doc.Attributes != null ? doc.Attributes.OfType<TLDocumentAttributeFileName>().FirstOrDefault() : null;
@@ -223,7 +217,8 @@ namespace TelegramClient.UWP.Models
         public static string FormatUserStatus(TLUserBase user)
         {
             if (user == null) return string.Empty;
-            if (user.IsBot) return "bot";
+            var fullUser = user as TLUser;
+            if (fullUser != null && fullUser.IsBot) return "bot";
             var st = user.Status;
             if (st is TLUserStatusOnline) return AppResources.Get("Online", "online");
             var offline = st as TLUserStatusOffline;
