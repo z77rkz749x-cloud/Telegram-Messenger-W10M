@@ -396,7 +396,7 @@ namespace WTelegram
 		internal static long GetBitLength(this BigInteger bigInteger)
 		{
 			var bytes = bigInteger.ToByteArray();
-			var length = bytes.LongLength * 8L;
+			var length = (long)bytes.Length * 8L;
 			int lastByte = bytes[bytes.Length - 1];
 			while ((lastByte & 0x80) == 0) { length--; lastByte = (lastByte << 1) + 1; }
 			return length;

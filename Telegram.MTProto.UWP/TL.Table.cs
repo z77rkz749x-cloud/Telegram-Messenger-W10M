@@ -1831,7 +1831,6 @@ namespace TL
 			[typeof(Ephemeral_WelcomeMessages)]      = 0x59FFDB31, //ephemeral.welcomeMessagesNotModified
 			[typeof(ShareTheme)]                     = 0x95ACE84F, //shareThemeDefault
 			[typeof(ShareThemeBackdrops)]            = 0x7A3F6DFF, //shareThemeBackdropsNotModified
-			[typeof(DecryptedMessageMedia)]          = 0x089F5C4A, //decryptedMessageMediaEmpty
 		};
 	}
 }
