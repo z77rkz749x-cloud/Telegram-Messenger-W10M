@@ -670,7 +670,10 @@ namespace TelegramClient.UWP.Services
 
         public InputUserBase ToInputUser(UserBase user)
         {
-            if (user is User u) return u.ToInputUser();
+            if (user is User u)
+                return (u.id == CurrentUserId || u.flags.HasFlag(User.Flags.self))
+                    ? (InputUserBase)InputUser.Self
+                    : new InputUser(u.id, u.access_hash);
             if (user != null) return new InputUser(user.ID, 0);
             return InputUser.Self;
         }
@@ -1324,7 +1327,7 @@ namespace TelegramClient.UWP.Services
             {
                 using (var fs = File.Create(tmpPath))
                 {
-                    await _client.DownloadFileAsync(doc, fs, null, (cur, total) =>
+                    await _client.DownloadFileAsync(doc, fs, (PhotoSizeBase)null, (cur, total) =>
                     {
                         long denom = total > 0 ? total : doc.size;
                         if (denom > 0)
