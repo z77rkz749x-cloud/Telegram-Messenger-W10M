@@ -39,7 +39,7 @@ namespace TelegramClient.UWP.Views
             ClearCacheButton.Content = AppResources.Get("ClearCache", "Clear Media Cache");
             DevicesLabel.Text = AppResources.Get("Devices", "Devices");
             LogOutButton.Content = AppResources.Get("LogOut", "Log Out").ToUpper();
-            AboutVersionText.Text = "Version 3.6.0";
+            AboutVersionText.Text = "Version 3.6.1";
 
             ProfileAvatarBrush.ImageSource = null;
             ProfileInitials.Visibility = Visibility.Visible;

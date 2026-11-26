@@ -165,7 +165,7 @@
                     <!-- About -->
                     <StackPanel Margin="0,0,0,18">
                         <TextBlock Text="Telegram" FontSize="17" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" Margin="0,0,0,4" />
-                        <TextBlock x:Name="AboutVersionText" Text="Version 3.6.0" FontSize="13" Foreground="{ThemeResource AppSubtleBrush}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="AboutVersionText" Text="Version 3.6.1" FontSize="13" Foreground="{ThemeResource AppSubtleBrush}" TextWrapping="Wrap" />
                     </StackPanel>
 
                     <!-- Log Out -->

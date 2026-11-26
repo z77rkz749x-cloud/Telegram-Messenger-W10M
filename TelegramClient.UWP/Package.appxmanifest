@@ -8,7 +8,7 @@
   <Identity
     Name="TelegramMetroW10M"
     Publisher="CN=TelegramMetroW10M"
-    Version="3.6.0.0" />
+    Version="3.6.1.0" />
 
   <mp:PhoneIdentity
     PhoneProductId="d8a7e5c2-4b61-4d9f-9a2e-7b5e9c1d4a01"
@@ -37,7 +37,7 @@
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png"
         Description="Telegram for Windows 10 Mobile"
-        BackgroundColor="#2CA5E0">
+        BackgroundColor="transparent">
         <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" Square71x71Logo="Assets\Square71x71Logo.png" Square310x310Logo="Assets\Square310x310Logo.png">
           <uap:ShowNameOnTiles>
             <uap:ShowOn Tile="square150x150Logo" />
