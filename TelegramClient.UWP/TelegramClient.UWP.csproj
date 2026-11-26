@@ -121,6 +121,9 @@
     <Compile Include="Views\StartupView.xaml.cs">
       <DependentUpon>Views\StartupView.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\StorageView.xaml.cs">
+      <DependentUpon>Views\StorageView.xaml</DependentUpon>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <AppxManifest Include="Package.appxmanifest">
@@ -268,6 +271,13 @@
     <Content Include="Assets\Images\W10M\no_passport_2x.png" />
     <Content Include="Assets\Images\W10M\no_password_2x.png" />
     <Content Include="Assets\Images\W10M\user_placeholder.png" />
+    <Content Include="Assets\Sounds\Default.wav" />
+    <Content Include="Assets\Sounds\Sound1.wav" />
+    <Content Include="Assets\Sounds\Sound2.wav" />
+    <Content Include="Assets\Sounds\Sound3.wav" />
+    <Content Include="Assets\Sounds\Sound4.wav" />
+    <Content Include="Assets\Sounds\Sound5.wav" />
+    <Content Include="Assets\Sounds\Sound6.wav" />
     <Content Include="Assets\Sounds\voip_busy.mp3" />
     <Content Include="Assets\Sounds\voip_call.mp3" />
     <Content Include="Assets\Sounds\voip_call2.mp3" />
@@ -2523,6 +2533,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\StartupView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\StorageView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

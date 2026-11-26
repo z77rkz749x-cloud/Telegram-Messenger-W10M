@@ -16,6 +16,7 @@ using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Input;
 using Windows.UI.Xaml.Media;
+using Windows.UI.Xaml.Media.Imaging;
 using Windows.UI.Xaml.Navigation;
 
 namespace TelegramClient.UWP.Views
@@ -40,18 +41,23 @@ namespace TelegramClient.UWP.Views
             var svc = TelegramAppService.Instance;
 
             Loc.RefreshTree(this);
-            AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.0");
+            AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.1.0");
             RefreshProfileHeaderUi(svc);
 
             SelectComboByTag(ThemeComboBox, svc.AppThemePreference ?? "System");
             NotificationsSwitch.IsOn = svc.NotificationsEnabled;
             LiveTileSwitch.IsOn = svc.LiveTileEnabled;
             SoundsSwitch.IsOn = svc.SoundsEnabled;
+            InAppSoundsSwitch.IsOn = svc.InAppSoundsEnabled;
+            RefreshSoundOptionLabels();
+            SelectComboByTag(NotificationSoundComboBox, svc.NotificationSoundFile ?? "Default.wav");
+            if (NotificationSoundComboBox.SelectedIndex < 0) NotificationSoundComboBox.SelectedIndex = 0;
             PreviewSwitch.IsOn = svc.ShowNotificationPreview;
             SendByEnterSwitch.IsOn = svc.SendByEnter;
             AutoDownloadPhotosSwitch.IsOn = svc.AutoDownloadPhotos;
             AutoDownloadVoiceSwitch.IsOn = svc.AutoDownloadVoice;
             SaveToGallerySwitch.IsOn = svc.SavePhotosToGallery;
+            AutoPlayGifsSwitch.IsOn = svc.AutoPlayGifs;
             SelectComboByTag(ContactSortComboBox, svc.ContactSortByOnline ? "Online" : "Name");
             TransportStatusText.Text = svc.GetTransportInfo();
 
@@ -130,6 +136,39 @@ namespace TelegramClient.UWP.Views
                 ProfileNameText.Text = AppResources.Get("AccountDefault", "Account");
                 ProfileInitials.Text = "T";
             }
+
+            bool isPrem = svc.IsCurrentUserPremium;
+            PremiumStarBadge.Visibility = isPrem ? Visibility.Visible : Visibility.Collapsed;
+            PremiumSectionPanel.Visibility = isPrem ? Visibility.Visible : Visibility.Collapsed;
+            PremiumDivider.Visibility = isPrem ? Visibility.Visible : Visibility.Collapsed;
+            if (isPrem)
+                UpdateEmojiStatusSummary(svc);
+        }
+
+        private void UpdateEmojiStatusSummary(TelegramAppService svc)
+        {
+            var docId = svc.GetMyEmojiStatusDocId();
+            EmojiStatusSubText.Text = docId.HasValue
+                ? AppResources.Get("EmojiStatusActive", "Custom emoji status active")
+                : AppResources.Get("EmojiStatusNone", "No status");
+        }
+
+        private void RefreshSoundOptionLabels()
+        {
+            foreach (ComboBoxItem item in NotificationSoundComboBox.Items)
+            {
+                var tag = item.Tag as string ?? string.Empty;
+                if (string.Equals(tag, "Default.wav", StringComparison.OrdinalIgnoreCase))
+                {
+                    item.Content = AppResources.Get("SoundDefault", "Default · Telegram");
+                }
+                else if (tag.StartsWith("Sound", StringComparison.OrdinalIgnoreCase) && tag.EndsWith(".wav", StringComparison.OrdinalIgnoreCase))
+                {
+                    var numStr = tag.Substring(5, tag.Length - 9);
+                    if (int.TryParse(numStr, NumberStyles.Integer, CultureInfo.InvariantCulture, out int num))
+                        item.Content = AppResources.Format("SoundOptionFmt", "Alert {0}", num);
+                }
+            }
         }
 
         private async void LoadPrivacyAndNotificationSettingsAsync()
@@ -160,6 +199,17 @@ namespace TelegramClient.UWP.Views
 
                 try { ArchiveMuteUnknownSwitch.IsOn = await svc.GetGlobalArchiveAndMuteAsync(); } catch { }
                 try { ContactJoinedSwitch.IsOn = await svc.GetContactJoinedNotifyAsync(); } catch { }
+
+                if (svc.IsCurrentUserPremium)
+                {
+                    try
+                    {
+                        var gp = await svc.GetGlobalPrivacyFlagsAsync();
+                        HideReadTimeSwitch.IsOn = gp.HasFlag(GlobalPrivacySettings.Flags.hide_read_marks);
+                        RequirePremiumMsgSwitch.IsOn = gp.HasFlag(GlobalPrivacySettings.Flags.new_noncontact_peers_require_premium);
+                    }
+                    catch { }
+                }
             }
             catch { }
             finally
@@ -200,7 +250,9 @@ namespace TelegramClient.UWP.Views
                 picker.FileTypeFilter.Add(".jpeg");
                 picker.FileTypeFilter.Add(".png");
 
+                svc.IsPickerOpen = true;
                 var file = await picker.PickSingleFileAsync();
+                await System.Threading.Tasks.Task.Delay(80);
                 if (file == null) return;
 
                 ChangeAvatarButton.IsEnabled = false;
@@ -218,6 +270,7 @@ namespace TelegramClient.UWP.Views
             }
             finally
             {
+                svc.IsPickerOpen = false;
                 ChangeAvatarButton.IsEnabled = true;
             }
         }
@@ -668,6 +721,157 @@ namespace TelegramClient.UWP.Views
             TelegramAppService.Instance.SoundsEnabled = SoundsSwitch.IsOn;
         }
 
+        private void InAppSoundsSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing) return;
+            TelegramAppService.Instance.InAppSoundsEnabled = InAppSoundsSwitch.IsOn;
+        }
+
+        private void NotificationSoundComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_initializing) return;
+            var tag = (NotificationSoundComboBox.SelectedItem as ComboBoxItem)?.Tag as string;
+            if (string.IsNullOrEmpty(tag)) return;
+            var svc = TelegramAppService.Instance;
+            svc.NotificationSoundFile = tag;
+            svc.PlaySoundPreview(tag);
+        }
+
+        private void AutoPlayGifsSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing) return;
+            TelegramAppService.Instance.AutoPlayGifs = AutoPlayGifsSwitch.IsOn;
+        }
+
+        private void OpenStorageManagerButton_Click(object sender, RoutedEventArgs e)
+        {
+            Frame.Navigate(typeof(StorageView));
+        }
+
+        private async void HideReadTimeSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing || _privacyLoading) return;
+            try
+            {
+                await TelegramAppService.Instance.SetGlobalPrivacyFlagAsync(
+                    GlobalPrivacySettings.Flags.hide_read_marks, HideReadTimeSwitch.IsOn);
+            }
+            catch { }
+        }
+
+        private async void RequirePremiumMsgSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing || _privacyLoading) return;
+            try
+            {
+                await TelegramAppService.Instance.SetGlobalPrivacyFlagAsync(
+                    GlobalPrivacySettings.Flags.new_noncontact_peers_require_premium, RequirePremiumMsgSwitch.IsOn);
+            }
+            catch { }
+        }
+
+        private async void EmojiStatusButton_Click(object sender, RoutedEventArgs e)
+        {
+            var svc = TelegramAppService.Instance;
+            if (!svc.IsCurrentUserPremium) return;
+            EmojiStatusButton.IsEnabled = false;
+            try
+            {
+                var suggested = await svc.GetSuggestedEmojiStatusesAsync();
+                var currentId = svc.GetMyEmojiStatusDocId();
+
+                var dlg = new ContentDialog
+                {
+                    Title = AppResources.Get("EmojiStatusLabel", "Emoji Status"),
+                    PrimaryButtonText = AppResources.Get("ClearEmojiStatus", "Clear status"),
+                    SecondaryButtonText = AppResources.Get("Close", "Close")
+                };
+
+                if (suggested == null || suggested.Count == 0)
+                {
+                    dlg.Content = new TextBlock
+                    {
+                        Text = AppResources.Get("EmojiStatusNone", "No status"),
+                        TextWrapping = TextWrapping.Wrap
+                    };
+                }
+                else
+                {
+                    var panel = new StackPanel();
+                    Grid rowGrid = null;
+                    int col = 0;
+                    var accent = PeerUiHelper.GetThemeBrush("TelegramBlueBrush", Color.FromArgb(255, 25, 137, 205));
+                    var subtle = PeerUiHelper.GetThemeBrush("AppDividerBrush", Color.FromArgb(255, 120, 120, 120));
+
+                    foreach (var item in suggested)
+                    {
+                        if (rowGrid == null || col >= 4)
+                        {
+                            rowGrid = new Grid { Margin = new Thickness(0, 0, 0, 6) };
+                            for (int c = 0; c < 4; c++)
+                                rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                            panel.Children.Add(rowGrid);
+                            col = 0;
+                        }
+
+                        var capturedId = item.docId;
+                        bool isCurrent = currentId.HasValue && currentId.Value == capturedId;
+                        object tileContent = item.thumb != null
+                            ? (object)new Image { Source = item.thumb, Width = 34, Height = 34, Stretch = Stretch.Uniform }
+                            : new TextBlock
+                            {
+                                Text = string.IsNullOrEmpty(item.alt) ? "★" : item.alt,
+                                FontSize = 22,
+                                HorizontalAlignment = HorizontalAlignment.Center,
+                                VerticalAlignment = VerticalAlignment.Center
+                            };
+
+                        var tileBtn = new Button
+                        {
+                            Content = tileContent,
+                            Height = 52,
+                            HorizontalAlignment = HorizontalAlignment.Stretch,
+                            Margin = new Thickness(3, 0, 3, 0),
+                            Padding = new Thickness(4),
+                            Background = new SolidColorBrush(Colors.Transparent),
+                            BorderBrush = isCurrent ? accent : subtle,
+                            BorderThickness = new Thickness(isCurrent ? 2 : 1)
+                        };
+                        tileBtn.Click += async (s, a) =>
+                        {
+                            tileBtn.IsEnabled = false;
+                            try
+                            {
+                                await svc.SetMyEmojiStatusAsync(capturedId);
+                                UpdateEmojiStatusSummary(svc);
+                                dlg.Hide();
+                            }
+                            catch
+                            {
+                                tileBtn.IsEnabled = true;
+                            }
+                        };
+                        Grid.SetColumn(tileBtn, col);
+                        rowGrid.Children.Add(tileBtn);
+                        col++;
+                    }
+
+                    dlg.Content = new ScrollViewer { Content = panel, MaxHeight = 320 };
+                }
+
+                if (await UiDialogHelper.ShowSafeAsync(dlg) == ContentDialogResult.Primary)
+                {
+                    await svc.SetMyEmojiStatusAsync(null);
+                    UpdateEmojiStatusSummary(svc);
+                }
+            }
+            catch { }
+            finally
+            {
+                EmojiStatusButton.IsEnabled = true;
+            }
+        }
+
         private void PreviewSwitch_Toggled(object sender, RoutedEventArgs e)
         {
             if (_initializing) return;
@@ -724,7 +928,10 @@ namespace TelegramClient.UWP.Views
                 ApplicationLanguages.PrimaryLanguageOverride = tag;
                 AppResources.Reset();
                 Loc.RefreshTree(this);
-                AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.0");
+                _initializing = true;
+                RefreshSoundOptionLabels();
+                _initializing = false;
+                AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.1.0");
                 RefreshProfileHeaderUi(TelegramAppService.Instance);
                 RefreshCacheStatsAsync();
                 RefreshDevicesSummaryAsync();

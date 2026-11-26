@@ -14,6 +14,7 @@ using TelegramClient.UWP.Models;
 using TelegramClient.UWP.Resources;
 using TelegramClient.UWP.Utils;
 using Windows.Data.Xml.Dom;
+using Windows.Graphics.Imaging;
 using Windows.Networking.Connectivity;
 using Windows.Networking.PushNotifications;
 using Windows.Networking.Sockets;
@@ -24,6 +25,22 @@ using Windows.UI.Xaml.Media.Imaging;
 
 namespace TelegramClient.UWP.Services
 {
+    public enum StorageCategory
+    {
+        Photos = 0,
+        VideosAndGifs = 1,
+        VoiceAndAudio = 2,
+        Documents = 3,
+        AvatarsAndStickers = 4
+    }
+
+    public sealed class StorageCategoryStats
+    {
+        public StorageCategory Category { get; set; }
+        public int FileCount { get; set; }
+        public long TotalBytes { get; set; }
+    }
+
     public class TelegramAppService
     {
         private static readonly Lazy<TelegramAppService> _lazy = new Lazy<TelegramAppService>(() => new TelegramAppService());
@@ -67,8 +84,10 @@ namespace TelegramClient.UWP.Services
         private DateTime _stateDate;
         private DateTime _lastActiveChannelFetchUtc;
         private DateTime _lastTileUpdateUtc;
+        private DateTime _lastSoundPlayUtc;
         private bool _tileFlushScheduled;
         private StorageFolder _mediaCacheFolder;
+        public bool IsPickerOpen { get; set; }
 
         static TelegramAppService()
         {
@@ -240,6 +259,9 @@ namespace TelegramClient.UWP.Services
         public event EventHandler<(string peerKey, string text)> TypingStatusChanged;
         public event EventHandler ActiveChatRefreshRequested;
         public event EventHandler<Peer> ScheduledMessagesUpdated;
+        public event EventHandler NewsFeedUpdated;
+        public event EventHandler<string> PlaySoundRequested;
+        public event EventHandler<(Peer peer, int msgId, string text, bool pending)> TranscriptionUpdated;
 
         public string GetDraft(Peer peer)
         {
@@ -386,6 +408,77 @@ namespace TelegramClient.UWP.Services
             set => SettingsHelper.SetValue("ContactSortByOnline", value);
         }
 
+        public bool InAppSoundsEnabled
+        {
+            get
+            {
+                var obj = SettingsHelper.GetValue("InAppSoundsEnabled");
+                return obj == null || Convert.ToBoolean(obj, CultureInfo.InvariantCulture);
+            }
+            set => SettingsHelper.SetValue("InAppSoundsEnabled", value);
+        }
+
+        public string NotificationSoundFile
+        {
+            get => SanitizeSoundFile(SettingsHelper.GetValue<string>("NotificationSoundFile"));
+            set => SettingsHelper.SetValue("NotificationSoundFile", SanitizeSoundFile(value));
+        }
+
+        public static string SanitizeSoundFile(string raw)
+        {
+            switch ((raw ?? string.Empty).Trim())
+            {
+                case "Sound1.wav":
+                case "Sound2.wav":
+                case "Sound3.wav":
+                case "Sound4.wav":
+                case "Sound5.wav":
+                case "Sound6.wav":
+                    return raw.Trim();
+                default:
+                    return "Default.wav";
+            }
+        }
+
+        public bool AutoPlayGifs
+        {
+            get
+            {
+                var obj = SettingsHelper.GetValue("AutoPlayGifs");
+                return obj == null || Convert.ToBoolean(obj, CultureInfo.InvariantCulture);
+            }
+            set => SettingsHelper.SetValue("AutoPlayGifs", value);
+        }
+
+        public int KeepMediaDays
+        {
+            get => SettingsHelper.GetValue<int>("KeepMediaDays", 0);
+            set => SettingsHelper.SetValue("KeepMediaDays", value);
+        }
+
+        public bool IsCurrentUserPremium
+        {
+            get
+            {
+                var cu = CurrentUser;
+                return cu != null && cu.flags.HasFlag(User.Flags.premium);
+            }
+        }
+
+        public void PlaySoundPreview(string soundFile)
+        {
+            PlaySoundRequested?.Invoke(this, SanitizeSoundFile(soundFile));
+        }
+
+        private void RequestInAppSound()
+        {
+            if (!Execute.IsForegroundApp || !SoundsEnabled || !InAppSoundsEnabled) return;
+            var now = DateTime.UtcNow;
+            if ((now - _lastSoundPlayUtc).TotalMilliseconds < 1500) return;
+            _lastSoundPlayUtc = now;
+            PlaySoundRequested?.Invoke(this, NotificationSoundFile);
+        }
+
         public double MessageFontSize
         {
             get
@@ -414,12 +507,11 @@ namespace TelegramClient.UWP.Services
 
         public string GetTransportInfo()
         {
-            if (_client == null) return AppResources.Get("WaitingForNetwork", "Waiting for network...");
-            var info = _client.GetTransportSummary();
-            var s5 = Client.GetSocks5Proxy();
-            if (s5.enabled) info += $" | SOCKS5 {s5.host}:{s5.port}";
-            if (!string.IsNullOrEmpty(_client.MTProxyUrl)) info += " | MTProxy";
-            return info;
+            if (_client == null || !_client.IsConnected)
+                return AppResources.Get("WaitingForNetwork", "Waiting for network...");
+            if (!string.IsNullOrEmpty(ConnectionStateText))
+                return ConnectionStateText;
+            return AppResources.Get("ConnectedCleanStatus", "Connected");
         }
 
         private string ConfigCallback(string what)
@@ -436,7 +528,7 @@ namespace TelegramClient.UWP.Services
                 case "session_pathname": return SessionFilePath;
                 case "device_model": return "Lumia Windows 10 Mobile";
                 case "system_version": return "Windows 10 Mobile";
-                case "app_version": return "3.9.0.0";
+                case "app_version": return "3.9.1.0";
                 case "lang_code": return langCode;
                 case "system_lang_code": return langCode;
                 case "lang_pack": return string.Empty;
@@ -486,6 +578,7 @@ namespace TelegramClient.UWP.Services
 
                 SetConnectionState(AppResources.Get("Connecting", "Connecting..."));
                 _ = EnsureConnectedAndResumeAsync();
+                _ = Task.Run(PruneExpiredCacheAsync);
                 if (!_syncLoopStarted)
                 {
                     _syncLoopStarted = true;
@@ -531,7 +624,7 @@ namespace TelegramClient.UWP.Services
             {
                 try
                 {
-                    int delayMs = Execute.IsForegroundApp ? 8000 : 20000;
+                    int delayMs = Execute.IsForegroundApp ? 4000 : 20000;
                     await Task.Delay(delayMs).ConfigureAwait(false);
                     if (_isSuspendedNoKeepAlive) continue;
 
@@ -548,12 +641,17 @@ namespace TelegramClient.UWP.Services
                     await SyncUpdatesDifferenceAsync().ConfigureAwait(false);
                     tick++;
 
-                    if (Execute.IsForegroundApp)
+                    if (Execute.IsForegroundApp && _client != null && _client.IsConnected)
                     {
-                        var activeKey = ActiveChatPeerKey;
-                        if (!string.IsNullOrEmpty(activeKey) && activeKey.StartsWith("ch:", StringComparison.Ordinal))
+                        if (tick % 10 == 1)
                         {
-                            if ((DateTime.UtcNow - _lastActiveChannelFetchUtc).TotalSeconds >= 8.0)
+                            try { await _client.Account_UpdateStatus(false).ConfigureAwait(false); } catch { }
+                        }
+
+                        var activeKey = ActiveChatPeerKey;
+                        if (!string.IsNullOrEmpty(activeKey) && (activeKey.StartsWith("ch:", StringComparison.Ordinal) || tick % 2 == 0))
+                        {
+                            if ((DateTime.UtcNow - _lastActiveChannelFetchUtc).TotalSeconds >= 4.0 && activeKey.StartsWith("ch:", StringComparison.Ordinal))
                             {
                                 var activePeer = ParsePeerKey(activeKey);
                                 if (activePeer != null)
@@ -569,11 +667,11 @@ namespace TelegramClient.UWP.Services
                             }
                         }
 
-                        if (tick % 3 == 0)
+                        if (tick % 2 == 0)
                         {
                             try
                             {
-                                await GetDialogsAsync(80).ConfigureAwait(false);
+                                await GetDialogsAsync(45).ConfigureAwait(false);
                                 Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
                             }
                             catch { }
@@ -666,6 +764,7 @@ namespace TelegramClient.UWP.Services
 
         public async Task EnsureConnectedAsync()
         {
+            _isSuspendedNoKeepAlive = false;
             EnsureStarted();
             if (_client != null && _client.IsConnected) return;
             await EnsureConnectedAndResumeAsync().ConfigureAwait(false);
@@ -753,6 +852,7 @@ namespace TelegramClient.UWP.Services
 
                         _ = Task.Run(async () =>
                         {
+                            try { await _client.Account_UpdateStatus(false).ConfigureAwait(false); } catch { }
                             try { await RefreshAuthorizationsAsync().ConfigureAwait(false); } catch { }
                             try { await RefreshDialogFiltersAsync().ConfigureAwait(false); } catch { }
                             try { await TryRegisterWnsOnceAsync().ConfigureAwait(false); } catch { }
@@ -895,15 +995,18 @@ namespace TelegramClient.UWP.Services
 
         public async Task OnSuspendingAsync(bool keepAliveForExtendedExecution = false)
         {
-            _isSuspendedNoKeepAlive = !keepAliveForExtendedExecution;
+            bool effectiveKeepAlive = keepAliveForExtendedExecution || IsPickerOpen;
+            _isSuspendedNoKeepAlive = !effectiveKeepAlive;
             FlushDrafts();
             PersistSyncState();
             lock (_cacheLock) SaveLastNotifiedTopMsgLocked();
 
-            if (keepAliveForExtendedExecution)
+            if (effectiveKeepAlive)
             {
                 SettingsHelper.SetValue("FgHeartbeatTicks", DateTime.UtcNow.Ticks);
-                Log.Write("App suspending with ExtendedExecution keepalive active.");
+                Log.Write(IsPickerOpen
+                    ? "App suspending while file picker is active; keeping session alive."
+                    : "App suspending with ExtendedExecution keepalive active.");
                 return;
             }
 
@@ -925,6 +1028,12 @@ namespace TelegramClient.UWP.Services
             {
                 try
                 {
+                    if (toDispose.IsConnected)
+                        await Task.WhenAny(toDispose.Account_UpdateStatus(true), Task.Delay(500)).ConfigureAwait(false);
+                }
+                catch { }
+                try
+                {
                     await Task.WhenAny(toDispose.DisposeAsync(), Task.Delay(1200)).ConfigureAwait(false);
                 }
                 catch { }
@@ -944,6 +1053,10 @@ namespace TelegramClient.UWP.Services
                     {
                         if (_client == null || !_client.IsConnected)
                             await EnsureConnectedAndResumeAsync().ConfigureAwait(false);
+                        else
+                        {
+                            try { await _client.Account_UpdateStatus(false).ConfigureAwait(false); } catch { }
+                        }
                         await SyncUpdatesDifferenceAsync().ConfigureAwait(false);
                         await GetDialogsAsync(100).ConfigureAwait(false);
                         try { await RefreshAuthorizationsAsync().ConfigureAwait(false); } catch { }
@@ -1489,11 +1602,14 @@ namespace TelegramClient.UWP.Services
                 }
 
                 var pendingToasts = new List<Message>();
+                var discoveredTopMsgs = new List<Message>();
+                bool anyBroadcastUpdated = false;
                 bool notifyAllowed = _dialogsSeededNotif && NotificationsEnabled;
                 var activeKey = ActiveChatPeerKey;
 
                 lock (_cacheLock)
                 {
+                    bool wasSeeded = _dialogsSeededNotif;
                     var map = new Dictionary<string, Dialog>();
                     if (md.dialogs != null)
                     {
@@ -1531,28 +1647,51 @@ namespace TelegramClient.UWP.Services
                                  || (d.notify_settings.flags.HasFlag(PeerNotifySettings.Flags.has_mute_until) && d.notify_settings.mute_until > DateTime.UtcNow));
                             bool isSameChatOpen = Execute.IsForegroundApp && string.Equals(activeKey, pk, StringComparison.Ordinal);
 
-                            if (notifyAllowed && !isMuted && !isSameChatOpen
-                                && d.unread_count > 0 && d.top_message > d.read_inbox_max_id
-                                && msgByPeerTop.TryGetValue(pk + "#" + d.top_message.ToString(CultureInfo.InvariantCulture), out var topMsg)
-                                && !topMsg.flags.HasFlag(Message.Flags.out_)
-                                && !(topMsg.from_id is PeerUser fp && fp.user_id == CurrentUserId)
-                                && (topMsg.Date == default(DateTime) || topMsg.Date.ToUniversalTime() >= DateTime.UtcNow.AddMinutes(-20)))
+                            if (msgByPeerTop.TryGetValue(pk + "#" + d.top_message.ToString(CultureInfo.InvariantCulture), out var topMsg))
                             {
-                                if (_notifiedMsgKeys.Add(pk + ":" + topMsg.id))
+                                bool isFreshUnnotified = _notifiedMsgKeys.Add(pk + ":" + topMsg.id);
+                                if (wasSeeded && isFreshUnnotified)
+                                {
+                                    discoveredTopMsgs.Add(topMsg);
+                                    if (d.peer is PeerChannel) anyBroadcastUpdated = true;
+                                }
+
+                                if (notifyAllowed && !isMuted && !isSameChatOpen
+                                    && d.unread_count > 0 && d.top_message > d.read_inbox_max_id
+                                    && !topMsg.flags.HasFlag(Message.Flags.out_)
+                                    && !(topMsg.from_id is PeerUser fp && fp.user_id == CurrentUserId)
+                                    && (topMsg.Date == default(DateTime) || topMsg.Date.ToUniversalTime() >= DateTime.UtcNow.AddMinutes(-20))
+                                    && isFreshUnnotified)
+                                {
                                     pendingToasts.Add(topMsg);
+                                }
                             }
 
                             _lastNotifiedTopMsg[pk] = d.top_message;
                         }
                     }
 
-                    if (pendingToasts.Count > 0 || !_dialogsSeededNotif)
+                    if (pendingToasts.Count > 0 || !_dialogsSeededNotif || discoveredTopMsgs.Count > 0)
                         SaveLastNotifiedTopMsgLocked();
                     _dialogsSeededNotif = true;
                 }
 
                 for (int i = 0; i < Math.Min(3, pendingToasts.Count); i++)
                     ShowToastForMessage(pendingToasts[i], suppressPopup: false);
+
+                if (pendingToasts.Count > 0)
+                    RequestInAppSound();
+
+                if (discoveredTopMsgs.Count > 0 || anyBroadcastUpdated)
+                {
+                    Execute.BeginOnUIThread(() =>
+                    {
+                        foreach (var m in discoveredTopMsgs)
+                            MessageReceived?.Invoke(this, m);
+                        if (anyBroadcastUpdated)
+                            NewsFeedUpdated?.Invoke(this, EventArgs.Empty);
+                    });
+                }
 
                 UpdateTileAndBadge();
             }
@@ -1692,6 +1831,459 @@ namespace TelegramClient.UWP.Services
                 uploaded = await _client.UploadFileAsync(ms, "photo_" + DateTime.UtcNow.Ticks + ".jpg").ConfigureAwait(false);
             }
             var sent = await _client.SendMediaAsync(inputPeer, caption ?? string.Empty, uploaded, mimeType: "photo", reply_to_msg_id: replyToMsgId).ConfigureAwait(false);
+            if (sent != null)
+                ApplySentMessageToCache(peer, sent);
+            return sent;
+        }
+
+        public async Task<byte[]> TranscodePhotoForUploadAsync(StorageFile file)
+        {
+            if (file == null) return Array.Empty<byte>();
+            try
+            {
+                using (IRandomAccessStream inStream = await file.OpenAsync(FileAccessMode.Read).AsTask().ConfigureAwait(false))
+                {
+                    var decoder = await BitmapDecoder.CreateAsync(inStream).AsTask().ConfigureAwait(false);
+                    uint rawW = decoder.PixelWidth;
+                    uint rawH = decoder.PixelHeight;
+                    if (rawW == 0 || rawH == 0)
+                        throw new InvalidOperationException("Empty image dimensions");
+
+                    uint maxDim = Math.Max(rawW, rawH);
+                    double scale = maxDim > 1280 ? (1280.0 / maxDim) : 1.0;
+                    uint tw = Math.Max(1u, (uint)Math.Round(rawW * scale));
+                    uint th = Math.Max(1u, (uint)Math.Round(rawH * scale));
+                    bool swapped = decoder.OrientedPixelWidth != decoder.PixelWidth;
+                    uint outW = swapped ? th : tw;
+                    uint outH = swapped ? tw : th;
+
+                    var transform = new BitmapTransform
+                    {
+                        ScaledWidth = tw,
+                        ScaledHeight = th,
+                        InterpolationMode = BitmapInterpolationMode.Fant
+                    };
+                    var pixelProvider = await decoder.GetPixelDataAsync(
+                        BitmapPixelFormat.Bgra8,
+                        BitmapAlphaMode.Ignore,
+                        transform,
+                        ExifOrientationMode.RespectExifOrientation,
+                        ColorManagementMode.DoNotColorManage).AsTask().ConfigureAwait(false);
+                    var pixels = pixelProvider.DetachPixelData();
+
+                    using (var outStream = new InMemoryRandomAccessStream())
+                    {
+                        var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.JpegEncoderId, outStream).AsTask().ConfigureAwait(false);
+                        encoder.SetPixelData(
+                            BitmapPixelFormat.Bgra8,
+                            BitmapAlphaMode.Ignore,
+                            outW,
+                            outH,
+                            decoder.DpiX > 0 ? decoder.DpiX : 96.0,
+                            decoder.DpiY > 0 ? decoder.DpiY : 96.0,
+                            pixels);
+                        await encoder.FlushAsync().AsTask().ConfigureAwait(false);
+                        outStream.Seek(0);
+                        using (var netStream = outStream.AsStreamForRead())
+                        using (var ms = new MemoryStream())
+                        {
+                            await netStream.CopyToAsync(ms).ConfigureAwait(false);
+                            return ms.ToArray();
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                using (var rawStream = await file.OpenStreamForReadAsync().ConfigureAwait(false))
+                using (var ms = new MemoryStream())
+                {
+                    await rawStream.CopyToAsync(ms).ConfigureAwait(false);
+                    return ms.ToArray();
+                }
+            }
+        }
+
+        public async Task<IList<Message>> SendPhotoAlbumAsync(Peer peer, IList<byte[]> jpegList, string caption, int replyToMsgId = 0)
+        {
+            var sentList = new List<Message>();
+            if (peer == null || jpegList == null || jpegList.Count == 0) return sentList;
+            if (jpegList.Count == 1)
+            {
+                var one = await SendPhotoAsync(peer, jpegList[0], caption, replyToMsgId).ConfigureAwait(false);
+                if (one != null) sentList.Add(one);
+                return sentList;
+            }
+
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var inputPeer = ToInputPeer(peer);
+            var medias = new List<InputMedia>(jpegList.Count);
+            for (int i = 0; i < jpegList.Count; i++)
+            {
+                var bytes = jpegList[i];
+                if (bytes == null || bytes.Length == 0) continue;
+                using (var ms = new MemoryStream(bytes))
+                {
+                    var uploaded = await _client.UploadFileAsync(ms, "album_" + DateTime.UtcNow.Ticks + "_" + i + ".jpg").ConfigureAwait(false);
+                    medias.Add(new InputMediaUploadedPhoto { file = uploaded });
+                }
+            }
+            if (medias.Count == 0) return sentList;
+
+            var albumRes = await _client.SendAlbumAsync(
+                inputPeer,
+                medias,
+                string.IsNullOrWhiteSpace(caption) ? null : caption,
+                reply_to_msg_id: replyToMsgId).ConfigureAwait(false);
+
+            if (albumRes != null)
+            {
+                foreach (var msg in albumRes)
+                {
+                    if (msg != null)
+                    {
+                        ApplySentMessageToCache(peer, msg);
+                        sentList.Add(msg);
+                    }
+                }
+            }
+            return sentList;
+        }
+
+        public List<Channel> GetSubscribedBroadcastChannels(bool unmutedOnly = false)
+        {
+            var list = new List<(Channel ch, int sortId)>();
+            lock (_cacheLock)
+            {
+                var seen = new HashSet<long>();
+                foreach (var d in _dialogs)
+                {
+                    if (d?.peer is PeerChannel pch && _chats.TryGetValue(pch.channel_id, out var cb) && cb is Channel ch)
+                    {
+                        if (!ch.flags.HasFlag(Channel.Flags.broadcast) || ch.flags.HasFlag(Channel.Flags.left)) continue;
+                        if (unmutedOnly && IsPeerMuted(d.peer)) continue;
+                        if (seen.Add(ch.id))
+                            list.Add((ch, d.top_message));
+                    }
+                }
+            }
+            return list.OrderByDescending(x => x.sortId).Select(x => x.ch).ToList();
+        }
+
+        public async Task<IList<Message>> FetchNewsFeedAsync(bool forceNetwork, bool unmutedOnly, int perChannelLimit = 12)
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var channels = GetSubscribedBroadcastChannels(unmutedOnly).Take(14).ToList();
+            if (channels.Count == 0)
+            {
+                try { await GetDialogsAsync(80).ConfigureAwait(false); } catch { }
+                channels = GetSubscribedBroadcastChannels(unmutedOnly).Take(14).ToList();
+            }
+
+            if (channels.Count > 0)
+            {
+                var toFetch = new List<Channel>();
+                lock (_cacheLock)
+                {
+                    foreach (var ch in channels)
+                    {
+                        int cachedCount = _messagesByPeer.TryGetValue("ch:" + ch.id.ToString(CultureInfo.InvariantCulture), out var map) ? map.Count : 0;
+                        if (forceNetwork || cachedCount < 3)
+                            toFetch.Add(ch);
+                    }
+                }
+
+                if (toFetch.Count > 0)
+                {
+                    var gate = new SemaphoreSlim(3, 3);
+                    var tasks = toFetch.Select(async ch =>
+                    {
+                        await gate.WaitAsync().ConfigureAwait(false);
+                        try
+                        {
+                            await GetHistoryAsync(new PeerChannel { channel_id = ch.id }, 0, perChannelLimit).ConfigureAwait(false);
+                        }
+                        catch { }
+                        finally
+                        {
+                            gate.Release();
+                        }
+                    }).ToArray();
+                    await Task.WhenAll(tasks).ConfigureAwait(false);
+                }
+            }
+
+            return CollectCachedNewsFeed(unmutedOnly);
+        }
+
+        public async Task<(IList<Message> posts, bool fetchedAny)> FetchOlderNewsFeedAsync(bool unmutedOnly)
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var channels = GetSubscribedBroadcastChannels(unmutedOnly).Take(12).ToList();
+            var targets = new List<(Peer peer, int offsetId)>();
+            lock (_cacheLock)
+            {
+                foreach (var ch in channels)
+                {
+                    var pk = "ch:" + ch.id.ToString(CultureInfo.InvariantCulture);
+                    if (_messagesByPeer.TryGetValue(pk, out var map) && map.Count > 0)
+                    {
+                        int minId = map.Keys.Where(id => id > 1).DefaultIfEmpty(0).Min();
+                        if (minId > 1)
+                            targets.Add((new PeerChannel { channel_id = ch.id }, minId));
+                    }
+                }
+            }
+
+            bool fetchedAny = false;
+            if (targets.Count > 0)
+            {
+                var gate = new SemaphoreSlim(3, 3);
+                var tasks = targets.Select(async t =>
+                {
+                    await gate.WaitAsync().ConfigureAwait(false);
+                    try
+                    {
+                        var res = await GetHistoryAsync(t.peer, t.offsetId, 10).ConfigureAwait(false);
+                        if (res?.Messages != null && res.Messages.Length > 0)
+                            fetchedAny = true;
+                    }
+                    catch { }
+                    finally
+                    {
+                        gate.Release();
+                    }
+                }).ToArray();
+                await Task.WhenAll(tasks).ConfigureAwait(false);
+            }
+
+            return (CollectCachedNewsFeed(unmutedOnly), fetchedAny);
+        }
+
+        public IList<Message> CollectCachedNewsFeed(bool unmutedOnly)
+        {
+            var channels = GetSubscribedBroadcastChannels(unmutedOnly);
+            var posts = new List<Message>();
+            lock (_cacheLock)
+            {
+                foreach (var ch in channels)
+                {
+                    var pk = "ch:" + ch.id.ToString(CultureInfo.InvariantCulture);
+                    if (!_messagesByPeer.TryGetValue(pk, out var map)) continue;
+                    foreach (var mb in map.Values)
+                    {
+                        if (mb is Message m && (!string.IsNullOrWhiteSpace(m.message) || m.media != null))
+                            posts.Add(m);
+                    }
+                }
+            }
+            return posts
+                .OrderByDescending(m => m.Date)
+                .ThenByDescending(m => m.id)
+                .Take(180)
+                .ToList();
+        }
+
+        public async Task<(string text, bool pending, int trialRemains)> TranscribeVoiceAsync(Peer peer, int msgId)
+        {
+            if (peer == null || msgId <= 0 || !IsCurrentUserPremium) return (null, false, 0);
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var res = await _client.Messages_TranscribeAudio(ToInputPeer(peer), msgId).ConfigureAwait(false);
+            if (res == null) return (null, false, 0);
+            bool pending = res.flags.HasFlag(Messages_TranscribedAudio.Flags.pending);
+            int trial = res.flags.HasFlag(Messages_TranscribedAudio.Flags.has_trial_remains_num) ? res.trial_remains_num : 0;
+            return (res.text ?? string.Empty, pending, trial);
+        }
+
+        public async Task<Message> SendChecklistAsync(Peer peer, string title, IList<string> items, bool othersCanComplete, bool othersCanAppend, int replyToMsgId = 0)
+        {
+            if (peer == null || string.IsNullOrWhiteSpace(title) || items == null || items.Count == 0 || !IsCurrentUserPremium)
+                return null;
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var todoItems = items
+                .Where(s => !string.IsNullOrWhiteSpace(s))
+                .Select((s, idx) => new TodoItem
+                {
+                    id = idx + 1,
+                    title = new TextWithEntities { text = s.Trim(), entities = Array.Empty<MessageEntity>() }
+                })
+                .ToArray();
+            if (todoItems.Length == 0) return null;
+
+            TodoList.Flags tFlags = 0;
+            if (othersCanComplete) tFlags |= TodoList.Flags.others_can_complete;
+            if (othersCanAppend) tFlags |= TodoList.Flags.others_can_append;
+
+            var media = new InputMediaTodo
+            {
+                todo = new TodoList
+                {
+                    flags = tFlags,
+                    title = new TextWithEntities { text = title.Trim(), entities = Array.Empty<MessageEntity>() },
+                    list = todoItems
+                }
+            };
+
+            var sent = await _client.SendMessageAsync(ToInputPeer(peer), string.Empty, media, reply_to_msg_id: replyToMsgId).ConfigureAwait(false);
+            if (sent != null)
+                ApplySentMessageToCache(peer, sent);
+            return sent;
+        }
+
+        public async Task ToggleTodoItemAsync(Peer peer, int msgId, int itemId, bool completed)
+        {
+            if (peer == null || msgId <= 0 || itemId <= 0) return;
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var upd = await _client.Messages_ToggleTodoCompleted(
+                ToInputPeer(peer),
+                msgId,
+                completed ? new[] { itemId } : Array.Empty<int>(),
+                completed ? Array.Empty<int>() : new[] { itemId }).ConfigureAwait(false);
+            if (upd != null)
+                await HandleUpdatesAsync(upd).ConfigureAwait(false);
+        }
+
+        public async Task<GlobalPrivacySettings.Flags> GetGlobalPrivacyFlagsAsync()
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var s = await _client.Account_GetGlobalPrivacySettings().ConfigureAwait(false);
+            return s != null ? s.flags : 0;
+        }
+
+        public async Task<GlobalPrivacySettings.Flags> SetGlobalPrivacyFlagAsync(GlobalPrivacySettings.Flags flag, bool enabled)
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var cur = await _client.Account_GetGlobalPrivacySettings().ConfigureAwait(false) ?? new GlobalPrivacySettings();
+            if (enabled) cur.flags |= flag;
+            else cur.flags &= ~flag;
+            var res = await _client.Account_SetGlobalPrivacySettings(cur).ConfigureAwait(false);
+            return res != null ? res.flags : cur.flags;
+        }
+
+        public long? GetMyEmojiStatusDocId()
+        {
+            var cu = CurrentUser;
+            if (cu?.emoji_status is EmojiStatus es) return es.document_id;
+            if (cu?.emoji_status is EmojiStatusCollectible ec) return ec.document_id;
+            return null;
+        }
+
+        public async Task<List<(long docId, string alt, Document doc, BitmapImage thumb)>> GetSuggestedEmojiStatusesAsync()
+        {
+            var result = new List<(long, string, Document, BitmapImage)>();
+            if (!IsCurrentUserPremium) return result;
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var statusesRes = await _client.Account_GetDefaultEmojiStatuses(0).ConfigureAwait(false);
+            if (statusesRes?.statuses == null || statusesRes.statuses.Length == 0) return result;
+
+            var docIds = new List<long>();
+            foreach (var st in statusesRes.statuses)
+            {
+                long id = st is EmojiStatus es ? es.document_id : (st is EmojiStatusCollectible ec ? ec.document_id : 0);
+                if (id != 0 && !docIds.Contains(id)) docIds.Add(id);
+                if (docIds.Count >= 20) break;
+            }
+            if (docIds.Count == 0) return result;
+
+            var docs = await _client.Messages_GetCustomEmojiDocuments(docIds.ToArray()).ConfigureAwait(false);
+            if (docs == null) return result;
+
+            foreach (var db in docs)
+            {
+                if (!(db is Document doc)) continue;
+                var ce = doc.attributes?.OfType<DocumentAttributeCustomEmoji>().FirstOrDefault();
+                string alt = !string.IsNullOrEmpty(ce?.alt) ? ce.alt : "★";
+                BitmapImage thumb = null;
+                try { thumb = await LoadDocumentThumbAsync(doc).ConfigureAwait(false); } catch { }
+                result.Add((doc.id, alt, doc, thumb));
+            }
+            return result;
+        }
+
+        public async Task<bool> SetMyEmojiStatusAsync(long? customEmojiDocId)
+        {
+            if (!IsCurrentUserPremium) return false;
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            EmojiStatusBase statusObj = customEmojiDocId.HasValue && customEmojiDocId.Value != 0
+                ? (EmojiStatusBase)new EmojiStatus { document_id = customEmojiDocId.Value }
+                : null;
+            bool ok = await _client.Account_UpdateEmojiStatus(statusObj).ConfigureAwait(false);
+            if (ok)
+            {
+                try
+                {
+                    var users = await _client.Users_GetUsers(InputUser.Self).ConfigureAwait(false);
+                    if (users != null && users.Length > 0 && users[0] is User self)
+                        lock (_cacheLock) StoreUserNoMinClobber(self);
+                }
+                catch { }
+            }
+            return ok;
+        }
+
+        public async Task<Message> SendPollAsync(
+            Peer peer,
+            string question,
+            IList<string> options,
+            bool isAnonymous,
+            bool multipleChoice,
+            bool isQuiz,
+            int correctIndex,
+            string quizSolution,
+            int replyToMsgId = 0)
+        {
+            if (peer == null || string.IsNullOrWhiteSpace(question) || options == null) return null;
+            var cleanOpts = options.Where(o => !string.IsNullOrWhiteSpace(o)).Select(o => o.Trim()).ToList();
+            if (cleanOpts.Count < 2) return null;
+
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            Poll.Flags pFlags = 0;
+            if (!isAnonymous) pFlags |= Poll.Flags.public_voters;
+            if (isQuiz) pFlags |= Poll.Flags.quiz;
+            else if (multipleChoice) pFlags |= Poll.Flags.multiple_choice;
+
+            var answers = new PollAnswerBase[cleanOpts.Count];
+            for (int i = 0; i < cleanOpts.Count; i++)
+            {
+                answers[i] = new PollAnswer
+                {
+                    text = new TextWithEntities { text = cleanOpts[i], entities = Array.Empty<MessageEntity>() },
+                    option = i.ToString(CultureInfo.InvariantCulture)
+                };
+            }
+
+            InputMediaPoll.Flags impFlags = 0;
+            int[] correctArr = null;
+            string solText = null;
+            MessageEntity[] solEnts = null;
+            if (isQuiz && correctIndex >= 0 && correctIndex < cleanOpts.Count)
+            {
+                impFlags |= InputMediaPoll.Flags.has_correct_answers;
+                correctArr = new[] { correctIndex };
+                if (!string.IsNullOrWhiteSpace(quizSolution))
+                {
+                    impFlags |= InputMediaPoll.Flags.has_solution;
+                    solText = quizSolution.Trim();
+                    solEnts = Array.Empty<MessageEntity>();
+                }
+            }
+
+            var media = new InputMediaPoll
+            {
+                flags = impFlags,
+                poll = new Poll
+                {
+                    id = BitConverter.ToInt64(Guid.NewGuid().ToByteArray(), 0),
+                    flags = pFlags,
+                    question = new TextWithEntities { text = question.Trim(), entities = Array.Empty<MessageEntity>() },
+                    answers = answers
+                },
+                correct_answers = correctArr,
+                solution = solText,
+                solution_entities = solEnts
+            };
+
+            var sent = await _client.SendMessageAsync(ToInputPeer(peer), string.Empty, media, reply_to_msg_id: replyToMsgId).ConfigureAwait(false);
             if (sent != null)
                 ApplySentMessageToCache(peer, sent);
             return sent;
@@ -2690,18 +3282,138 @@ namespace TelegramClient.UWP.Services
             return _mediaCacheFolder;
         }
 
+        private static StorageCategory ClassifyMediaCacheFile(string fileName)
+        {
+            if (string.IsNullOrEmpty(fileName)) return StorageCategory.Documents;
+            var lower = fileName.ToLowerInvariant();
+            if (lower.StartsWith("ph_", StringComparison.Ordinal))
+                return StorageCategory.Photos;
+            if (lower.StartsWith("av_", StringComparison.Ordinal) || lower.StartsWith("avb_", StringComparison.Ordinal)
+                || lower.StartsWith("st_", StringComparison.Ordinal) || lower.StartsWith("dt_", StringComparison.Ordinal))
+                return StorageCategory.AvatarsAndStickers;
+            if (lower.StartsWith("voc_", StringComparison.Ordinal) || lower.EndsWith(".mp3", StringComparison.Ordinal)
+                || lower.EndsWith(".wav", StringComparison.Ordinal) || lower.EndsWith(".ogg", StringComparison.Ordinal)
+                || lower.EndsWith(".m4a", StringComparison.Ordinal) || lower.EndsWith(".aac", StringComparison.Ordinal))
+                return StorageCategory.VoiceAndAudio;
+            if (lower.EndsWith(".mp4", StringComparison.Ordinal) || lower.EndsWith(".mov", StringComparison.Ordinal)
+                || lower.EndsWith(".wmv", StringComparison.Ordinal) || lower.EndsWith(".mkv", StringComparison.Ordinal)
+                || lower.EndsWith(".webm", StringComparison.Ordinal) || lower.EndsWith(".avi", StringComparison.Ordinal))
+                return StorageCategory.VideosAndGifs;
+            return StorageCategory.Documents;
+        }
+
+        private async Task<List<(string path, StorageCategory cat, FileInfo info)>> EnumerateAllCachedFilesAsync()
+        {
+            var list = new List<(string, StorageCategory, FileInfo)>();
+            try
+            {
+                var folder = await GetMediaCacheFolderAsync().ConfigureAwait(false);
+                foreach (var f in Directory.GetFiles(folder.Path))
+                {
+                    try { list.Add((f, ClassifyMediaCacheFile(Path.GetFileName(f)), new FileInfo(f))); } catch { }
+                }
+            }
+            catch { }
+
+            try
+            {
+                var gifDir = Path.Combine(ApplicationData.Current.LocalFolder.Path, "gif_cache");
+                if (Directory.Exists(gifDir))
+                {
+                    foreach (var f in Directory.GetFiles(gifDir))
+                    {
+                        try { list.Add((f, StorageCategory.VideosAndGifs, new FileInfo(f))); } catch { }
+                    }
+                }
+            }
+            catch { }
+
+            try
+            {
+                var tileDir = Path.Combine(ApplicationData.Current.LocalFolder.Path, "tile_avatars");
+                if (Directory.Exists(tileDir))
+                {
+                    foreach (var f in Directory.GetFiles(tileDir))
+                    {
+                        try { list.Add((f, StorageCategory.AvatarsAndStickers, new FileInfo(f))); } catch { }
+                    }
+                }
+            }
+            catch { }
+
+            return list;
+        }
+
+        public async Task<Dictionary<StorageCategory, StorageCategoryStats>> GetStorageBreakdownAsync()
+        {
+            var dict = new Dictionary<StorageCategory, StorageCategoryStats>();
+            foreach (StorageCategory c in Enum.GetValues(typeof(StorageCategory)))
+                dict[c] = new StorageCategoryStats { Category = c };
+
+            var files = await EnumerateAllCachedFilesAsync().ConfigureAwait(false);
+            foreach (var item in files)
+            {
+                var st = dict[item.cat];
+                st.FileCount++;
+                st.TotalBytes += item.info.Length;
+            }
+            return dict;
+        }
+
+        public async Task ClearStorageCategoriesAsync(ISet<StorageCategory> categories)
+        {
+            if (categories == null || categories.Count == 0) return;
+            var files = await EnumerateAllCachedFilesAsync().ConfigureAwait(false);
+            foreach (var item in files)
+            {
+                if (categories.Contains(item.cat))
+                {
+                    try { File.Delete(item.path); } catch { }
+                }
+            }
+            if (categories.Contains(StorageCategory.Photos) || categories.Contains(StorageCategory.AvatarsAndStickers))
+            {
+                lock (_pendingImages)
+                {
+                    _memoryImageCache.Clear();
+                    _memoryImageFifo.Clear();
+                }
+            }
+            if (categories.Contains(StorageCategory.AvatarsAndStickers))
+                UpdateTileAndBadge();
+        }
+
+        public async Task PruneExpiredCacheAsync()
+        {
+            int days = KeepMediaDays;
+            if (days <= 0) return;
+            try
+            {
+                var cutoffUtc = DateTime.UtcNow.AddDays(-days);
+                var files = await EnumerateAllCachedFilesAsync().ConfigureAwait(false);
+                foreach (var item in files)
+                {
+                    if (item.cat == StorageCategory.AvatarsAndStickers) continue;
+                    try
+                    {
+                        if (item.info.LastWriteTimeUtc < cutoffUtc)
+                            File.Delete(item.path);
+                    }
+                    catch { }
+                }
+            }
+            catch { }
+        }
+
         public async Task<(int fileCount, long totalBytes)> GetMediaCacheStatsAsync()
         {
             try
             {
-                var folder = await GetMediaCacheFolderAsync().ConfigureAwait(false);
-                var files = Directory.GetFiles(folder.Path);
+                var files = await EnumerateAllCachedFilesAsync().ConfigureAwait(false);
                 long total = 0;
-                foreach (var f in files)
-                {
-                    try { total += new FileInfo(f).Length; } catch { }
-                }
-                return (files.Length, total);
+                foreach (var item in files)
+                    total += item.info.Length;
+                return (files.Count, total);
             }
             catch
             {
@@ -2711,15 +3423,14 @@ namespace TelegramClient.UWP.Services
 
         public async Task ClearMediaCacheAsync()
         {
-            try
+            await ClearStorageCategoriesAsync(new HashSet<StorageCategory>
             {
-                var folder = await GetMediaCacheFolderAsync().ConfigureAwait(false);
-                foreach (var f in Directory.GetFiles(folder.Path))
-                {
-                    try { File.Delete(f); } catch { }
-                }
-            }
-            catch { }
+                StorageCategory.Photos,
+                StorageCategory.VideosAndGifs,
+                StorageCategory.VoiceAndAudio,
+                StorageCategory.Documents,
+                StorageCategory.AvatarsAndStickers
+            }).ConfigureAwait(false);
         }
 
         public Task<BitmapImage> LoadProfilePhotoAsync(IPeerInfo peerInfo, long photoId = 0, bool big = false)
@@ -2735,12 +3446,70 @@ namespace TelegramClient.UWP.Services
 
             string prefix = big ? "avb" : "av";
             string fileName = string.Format(CultureInfo.InvariantCulture, "{0}_{1}_{2}.jpg", prefix, peerInfo.ID, resolvedPhotoId);
-            return LoadOrFetchCachedImageAsync(fileName, async ms =>
+            return LoadProfilePhotoAndSyncTileAsync(peerInfo, resolvedPhotoId, big, fileName);
+        }
+
+        private async Task<BitmapImage> LoadProfilePhotoAndSyncTileAsync(IPeerInfo peerInfo, long resolvedPhotoId, bool big, string fileName)
+        {
+            var bmp = await LoadOrFetchCachedImageAsync(fileName, async ms =>
             {
                 if (_client == null) return false;
                 var type = await _client.DownloadProfilePhotoAsync(peerInfo, ms, big: big).ConfigureAwait(false);
                 return type != 0 && ms.Length > 0;
-            }, decodePixelWidth: big ? 160 : 88);
+            }, decodePixelWidth: big ? 160 : 88).ConfigureAwait(false);
+
+            if (!big && bmp != null)
+            {
+                bool hasUnread;
+                lock (_cacheLock)
+                    hasUnread = _dialogs.Any(d => d?.unread_count > 0 && d.peer != null && d.peer.ID == peerInfo.ID);
+                if (hasUnread)
+                    UpdateTileAndBadge();
+            }
+            return bmp;
+        }
+
+        public async Task<Uri> GetGifPlaybackUriAsync(Document doc)
+        {
+            if (doc == null || doc.id == 0 || doc.size > 6 * 1024 * 1024) return null;
+            string mime = doc.mime_type ?? string.Empty;
+            if (mime.IndexOf("mp4", StringComparison.OrdinalIgnoreCase) < 0) return null;
+
+            string gifDir = Path.Combine(ApplicationData.Current.LocalFolder.Path, "gif_cache");
+            Directory.CreateDirectory(gifDir);
+            string fileName = string.Format(CultureInfo.InvariantCulture, "gif_{0}.mp4", doc.id);
+            string finalPath = Path.Combine(gifDir, fileName);
+            if (File.Exists(finalPath) && new FileInfo(finalPath).Length > 0)
+                return new Uri("ms-appdata:///local/gif_cache/" + fileName);
+
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            string tmpPath = finalPath + ".tmp";
+            await _mediaDownloadGate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                if (File.Exists(finalPath) && new FileInfo(finalPath).Length > 0)
+                    return new Uri("ms-appdata:///local/gif_cache/" + fileName);
+
+                using (var fs = File.Create(tmpPath))
+                {
+                    await _client.DownloadFileAsync(doc, fs).ConfigureAwait(false);
+                }
+                if (File.Exists(tmpPath) && new FileInfo(tmpPath).Length > 0)
+                {
+                    if (File.Exists(finalPath)) File.Delete(finalPath);
+                    File.Move(tmpPath, finalPath);
+                    return new Uri("ms-appdata:///local/gif_cache/" + fileName);
+                }
+            }
+            catch
+            {
+                try { if (File.Exists(tmpPath)) File.Delete(tmpPath); } catch { }
+            }
+            finally
+            {
+                _mediaDownloadGate.Release();
+            }
+            return null;
         }
 
         public Task<BitmapImage> LoadPhotoAsync(Photo photo, bool fullRes = false)
@@ -3242,8 +4011,21 @@ namespace TelegramClient.UWP.Services
                     return Task.CompletedTask;
                 }
 
+                bool missingPeer = false;
+                if (updates is UpdateShortMessage usm)
+                {
+                    lock (_cacheLock) missingPeer = !_users.ContainsKey(usm.user_id);
+                }
+                else if (updates is UpdateShortChatMessage uscm)
+                {
+                    lock (_cacheLock) missingPeer = !_chats.ContainsKey(uscm.chat_id) || !_users.ContainsKey(uscm.from_id);
+                }
+
                 CacheUsersAndChats(updates.Users, updates.Chats);
                 ApplyUpdatesBatch(null, updates.UpdateList, fromDiffSync: false);
+
+                if (missingPeer && IsAuthorized)
+                    _ = Task.Run(async () => { try { await GetDialogsAsync(25).ConfigureAwait(false); } catch { } });
             }
             catch (Exception ex)
             {
@@ -3262,8 +4044,11 @@ namespace TelegramClient.UWP.Services
             var outboxReads = new List<(string peerKey, int maxId)>();
             var typingEvents = new List<(string peerKey, string text)>();
             var discardedCallIds = new HashSet<long>();
+            var transcriptions = new List<(Peer peer, int msgId, string text, bool pending)>();
             Peer scheduledPeerChanged = null;
             bool refreshAuth = false;
+            bool anyChannelUpdated = false;
+            bool playInAppSound = false;
 
             if (updateList != null)
             {
@@ -3286,6 +4071,7 @@ namespace TelegramClient.UWP.Services
                     newMsgs.Add(dm);
                     toastMsgs.Add(dm);
                     UpdateDialogOnIncomingMessage(dm);
+                    if (dm.Peer is PeerChannel) anyChannelUpdated = true;
                     if (dm.Peer is PeerUser spu && spu.user_id == 777000)
                         refreshAuth = true;
                     if (dm is MessageService msrv && msrv.action is MessageActionPhoneCall)
@@ -3306,11 +4092,16 @@ namespace TelegramClient.UWP.Services
                             newMsgs.Add(unm.message);
                             toastMsgs.Add(unm.message);
                             UpdateDialogOnIncomingMessage(unm.message);
+                            if (unm.message.Peer is PeerChannel) anyChannelUpdated = true;
                             if (unm.message.Peer is PeerUser nspu && nspu.user_id == 777000)
                                 refreshAuth = true;
                             if (unm.message is MessageService msrv2 && msrv2.action is MessageActionPhoneCall)
                                 DismissAllCallNotifications();
                             dialogsDirty = true;
+                            break;
+
+                        case UpdateTranscribedAudio uta when uta.peer != null && uta.msg_id > 0:
+                            transcriptions.Add((uta.peer, uta.msg_id, uta.text ?? string.Empty, uta.flags.HasFlag(UpdateTranscribedAudio.Flags.pending)));
                             break;
 
                         case UpdateEditMessage uem when uem.message != null:
@@ -3500,7 +4291,16 @@ namespace TelegramClient.UWP.Services
                 Execute.BeginOnUIThread(() => ScheduledMessagesUpdated?.Invoke(this, pCopy));
             }
 
-            if (newMsgs.Count > 0 || toastMsgs.Count > 0 || dialogsDirty || statusUsers.Count > 0 || outboxReads.Count > 0 || typingEvents.Count > 0)
+            if (transcriptions.Count > 0)
+            {
+                Execute.BeginOnUIThread(() =>
+                {
+                    foreach (var tr in transcriptions)
+                        TranscriptionUpdated?.Invoke(this, tr);
+                });
+            }
+
+            if (newMsgs.Count > 0 || toastMsgs.Count > 0 || dialogsDirty || statusUsers.Count > 0 || outboxReads.Count > 0 || typingEvents.Count > 0 || anyChannelUpdated)
             {
                 int syncPopupCount = 0;
                 foreach (var tm in toastMsgs)
@@ -3513,6 +4313,8 @@ namespace TelegramClient.UWP.Services
                         var msgPeerKey = GetPeerKey(full.Peer);
                         bool isSameChatOpen = Execute.IsForegroundApp && string.Equals(ActiveChatPeerKey, msgPeerKey, StringComparison.Ordinal);
                         bool isMuted = IsPeerMuted(full.Peer);
+                        if (!fromDiffSync && !isMuted && Execute.IsForegroundApp && InAppSoundsEnabled && SoundsEnabled)
+                            playInAppSound = true;
                         if (!NotificationsEnabled || isMuted || isSameChatOpen) continue;
 
                         bool firstTime;
@@ -3552,6 +4354,9 @@ namespace TelegramClient.UWP.Services
                     }
                 }
 
+                if (playInAppSound)
+                    RequestInAppSound();
+
                 Execute.BeginOnUIThread(() =>
                 {
                     foreach (var uid in statusUsers)
@@ -3565,6 +4370,9 @@ namespace TelegramClient.UWP.Services
 
                     foreach (var m in newMsgs)
                         MessageReceived?.Invoke(this, m);
+
+                    if (anyChannelUpdated)
+                        NewsFeedUpdated?.Invoke(this, EventArgs.Empty);
 
                     if (dialogsDirty)
                     {
@@ -3903,31 +4711,30 @@ namespace TelegramClient.UWP.Services
 
                     var wideGroup = !string.IsNullOrEmpty(avatarUri)
                         ? "<group>" +
-                          "<subgroup hint-weight='20'><image src='" + EscapeXml(avatarUri) + "' hint-crop='circle' hint-removeMargin='true'/></subgroup>" +
+                          "<subgroup hint-weight='24'><image src='" + EscapeXml(avatarUri) + "' hint-crop='circle' hint-removeMargin='true'/></subgroup>" +
                           "<subgroup>" +
                           "<text hint-style='base' hint-maxLines='1'>" + EscapeXml(title) + "</text>" +
-                          "<text hint-style='captionSubtle' hint-wrap='true' hint-maxLines='2'>" + EscapeXml(preview) + "</text>" +
+                          "<text hint-style='caption' hint-wrap='true' hint-maxLines='2'>" + EscapeXml(preview) + "</text>" +
                           "<text hint-style='captionSubtle' hint-maxLines='1'>" + EscapeXml(metaLine) + "</text>" +
                           "</subgroup>" +
                           "</group>"
                         : "<text hint-style='subtitle' hint-maxLines='1'>" + EscapeXml(title) + "</text>" +
-                          "<text hint-style='captionSubtle' hint-wrap='true' hint-maxLines='2'>" + EscapeXml(preview) + "</text>" +
+                          "<text hint-style='caption' hint-wrap='true' hint-maxLines='2'>" + EscapeXml(preview) + "</text>" +
                           "<text hint-style='captionSubtle' hint-maxLines='1'>" + EscapeXml(metaLine) + "</text>";
 
                     var xml =
                         "<tile><visual>" +
                         "<binding template='TileSmall' branding='none' hint-textStacking='center'>" +
-                        "<text hint-style='title' hint-align='center'>" + EscapeXml(smallCount) + "</text>" +
-                        "<text hint-style='captionSubtle' hint-align='center'>" + EscapeXml(AppResources.Get("TileNewShort", "new")) + "</text>" +
+                        "<text hint-style='subtitle' hint-align='center'>" + EscapeXml(smallCount) + "</text>" +
                         "</binding>" +
-                        "<binding template='TileMedium' branding='name' hint-displayName='Telegram'>" +
-                        "<text hint-style='caption' hint-maxLines='1'>" + EscapeXml(title) + "</text>" +
-                        "<text hint-style='captionSubtle' hint-wrap='true' hint-maxLines='3'>" + EscapeXml(preview) + "</text>" +
+                        "<binding template='TileMedium' branding='nameAndLogo' hint-displayName='Telegram Messenger'>" +
+                        "<text hint-style='body' hint-maxLines='1'>" + EscapeXml(title) + "</text>" +
+                        "<text hint-style='caption' hint-wrap='true' hint-maxLines='3'>" + EscapeXml(preview) + "</text>" +
                         "</binding>" +
-                        "<binding template='TileWide' branding='name' hint-displayName='Telegram'>" +
+                        "<binding template='TileWide' branding='nameAndLogo' hint-displayName='Telegram Messenger'>" +
                         wideGroup +
                         "</binding>" +
-                        "<binding template='TileLarge' branding='name' hint-displayName='Telegram'>" +
+                        "<binding template='TileLarge' branding='nameAndLogo' hint-displayName='Telegram Messenger'>" +
                         largeRowsXml +
                         "</binding>" +
                         "</visual></tile>";
@@ -3947,7 +4754,7 @@ namespace TelegramClient.UWP.Services
         private string BuildLargeTileDigestXml(List<(Dialog dlg, IPeerInfo with, MessageBase topMsg, bool isMuted, DateTime date)> ordered, int totalUnread, int unreadChatsCount)
         {
             var sb = new System.Text.StringBuilder();
-            int rows = Math.Min(3, ordered.Count);
+            int rows = Math.Min(4, ordered.Count);
             for (int r = 0; r < rows; r++)
             {
                 var item = ordered[r];
@@ -3967,7 +4774,7 @@ namespace TelegramClient.UWP.Services
                 sb.Append("<text hint-style='base' hint-maxLines='1'>");
                 sb.Append(EscapeXml(title));
                 sb.Append("</text>");
-                sb.Append("<text hint-style='captionSubtle' hint-maxLines='1'>");
+                sb.Append("<text hint-style='caption' hint-maxLines='1'>");
                 sb.Append(EscapeXml(preview));
                 sb.Append("</text>");
                 sb.Append("</subgroup></group>");
@@ -4065,7 +4872,7 @@ namespace TelegramClient.UWP.Services
                 var declineText = AppResources.Get("DeclineCall", "Decline");
                 var openText = AppResources.Get("OpenChat", "Open chat");
                 var audioXml = SoundsEnabled
-                    ? "<audio src='ms-winsoundevent:Notification.Looping.Call' loop='true'/>"
+                    ? "<audio src='ms-appx:///Assets/Sounds/voip_call.mp3' loop='true'/>"
                     : "<audio silent='true'/>";
 
                 var xml =
@@ -4158,6 +4965,10 @@ namespace TelegramClient.UWP.Services
                       "</actions>";
                 }
 
+                var toastAudioXml = SoundsEnabled
+                    ? "<audio src='ms-appx:///Assets/Sounds/" + EscapeXml(NotificationSoundFile) + "'/>"
+                    : "<audio silent='true'/>";
+
                 var xml =
                     "<toast launch='action=open&amp;peer=" + EscapeXml(peerKey) + "'>" +
                     "<visual><binding template='ToastGeneric'>" +
@@ -4166,7 +4977,7 @@ namespace TelegramClient.UWP.Services
                     "<text>" + EscapeXml(body) + "</text>" +
                     "</binding></visual>" +
                     actionsXml +
-                    (SoundsEnabled ? string.Empty : "<audio silent='true'/>") +
+                    toastAudioXml +
                     "</toast>";
 
                 string toastGroup = ClampToastKey(peerKey);

@@ -136,7 +136,7 @@ namespace Telegram.Background.UWP
                         "session_pathname" => sessionPath,
                         "device_model" => "Lumia Windows 10 Mobile",
                         "system_version" => "Windows 10 Mobile",
-                        "app_version" => "3.9.0.0",
+                        "app_version" => "3.9.1.0",
                         "lang_code" => langCode,
                         "system_lang_code" => langCode,
                         "lang_pack" => string.Empty,
@@ -424,6 +424,7 @@ namespace Telegram.Background.UWP
 
                     bool showPreview = GetBool(settings, "ShowNotificationPreview", true);
                     bool soundsEnabled = GetBool(settings, "SoundsEnabled", true);
+                    string soundFile = SanitizeSoundFile(GetString(settings, "NotificationSoundFile", "Default.wav"));
                     string langOverride = GetString(settings, "LanguageOverride", string.Empty);
 
                     // Fire at most 5 toasts in one wake cycle so we never flood the Action Center
@@ -438,7 +439,7 @@ namespace Telegram.Background.UWP
                     {
                         var m = toShow[i];
                         string pk = GetPeerKey(m.Peer);
-                        ShowBackgroundToast(m, pk, users, chats, selfId, showPreview, soundsEnabled, langOverride);
+                        ShowBackgroundToast(m, pk, users, chats, selfId, showPreview, soundsEnabled, soundFile, langOverride);
                         if (!lastNotifiedMap.TryGetValue(pk, out int cur) || m.id > cur)
                             lastNotifiedMap[pk] = m.id;
                     }
@@ -529,6 +530,22 @@ namespace Telegram.Background.UWP
             return false;
         }
 
+        private static string SanitizeSoundFile(string s)
+        {
+            switch ((s ?? string.Empty).Trim())
+            {
+                case "Sound1.wav":
+                case "Sound2.wav":
+                case "Sound3.wav":
+                case "Sound4.wav":
+                case "Sound5.wav":
+                case "Sound6.wav":
+                    return s.Trim();
+                default:
+                    return "Default.wav";
+            }
+        }
+
         private static void ShowBackgroundToast(
             Message msg,
             string peerKey,
@@ -537,6 +554,7 @@ namespace Telegram.Background.UWP
             long selfId,
             bool showPreview,
             bool soundsEnabled,
+            string soundFile,
             string langOverride)
         {
             try
@@ -577,6 +595,10 @@ namespace Telegram.Background.UWP
                         "</actions>";
                 }
 
+                string audioXml = soundsEnabled
+                    ? "<audio src='ms-appx:///Assets/Sounds/" + EscapeXml(soundFile) + "'/>"
+                    : "<audio silent='true'/>";
+
                 string xml =
                     "<toast launch='action=open&amp;peer=" + EscapeXml(peerKey) + "'>" +
                     "<visual><binding template='ToastGeneric'>" +
@@ -585,7 +607,7 @@ namespace Telegram.Background.UWP
                     "<text>" + EscapeXml(body) + "</text>" +
                     "</binding></visual>" +
                     actionsXml +
-                    (soundsEnabled ? string.Empty : "<audio silent='true'/>") +
+                    audioXml +
                     "</toast>";
 
                 var doc = new XmlDocument();
@@ -661,7 +683,7 @@ namespace Telegram.Background.UWP
                 string smallLabel = GetLoc("TileNewShort", "new", langOverride);
 
                 var largeSb = new StringBuilder();
-                int rows = Math.Min(3, ordered.Count);
+                int rows = Math.Min(4, ordered.Count);
                 for (int r = 0; r < rows; r++)
                 {
                     var it = ordered[r];
@@ -673,7 +695,7 @@ namespace Telegram.Background.UWP
                     if (!string.IsNullOrEmpty(rAv))
                         largeSb.Append("<subgroup hint-weight='18'><image src='").Append(EscapeXml(rAv)).Append("' hint-crop='circle' hint-removeMargin='true'/></subgroup>");
                     largeSb.Append("<subgroup><text hint-style='base' hint-maxLines='1'>").Append(EscapeXml(rTitle)).Append("</text>")
-                           .Append("<text hint-style='captionSubtle' hint-maxLines='1'>").Append(EscapeXml(rPrev)).Append("</text></subgroup></group>");
+                           .Append("<text hint-style='caption' hint-maxLines='1'>").Append(EscapeXml(rPrev)).Append("</text></subgroup></group>");
                 }
                 largeSb.Append("<text hint-style='captionSubtle' hint-maxLines='1'>")
                        .Append(EscapeXml(string.Format(CultureInfo.CurrentCulture, GetLoc("TileDigestFmt", "{0} unread in {1} chats", langOverride), totalUnread, unread.Count)))
@@ -692,28 +714,27 @@ namespace Telegram.Background.UWP
                     string avatarUri = GetCachedAvatarUri(entry.with);
 
                     string wideGroup = !string.IsNullOrEmpty(avatarUri)
-                        ? "<group><subgroup hint-weight='20'><image src='" + EscapeXml(avatarUri) + "' hint-crop='circle' hint-removeMargin='true'/></subgroup>" +
+                        ? "<group><subgroup hint-weight='24'><image src='" + EscapeXml(avatarUri) + "' hint-crop='circle' hint-removeMargin='true'/></subgroup>" +
                           "<subgroup><text hint-style='base' hint-maxLines='1'>" + EscapeXml(title) + "</text>" +
-                          "<text hint-style='captionSubtle' hint-wrap='true' hint-maxLines='2'>" + EscapeXml(preview) + "</text>" +
+                          "<text hint-style='caption' hint-wrap='true' hint-maxLines='2'>" + EscapeXml(preview) + "</text>" +
                           "<text hint-style='captionSubtle' hint-maxLines='1'>" + EscapeXml(metaLine) + "</text></subgroup></group>"
                         : "<text hint-style='subtitle' hint-maxLines='1'>" + EscapeXml(title) + "</text>" +
-                          "<text hint-style='captionSubtle' hint-wrap='true' hint-maxLines='2'>" + EscapeXml(preview) + "</text>" +
+                          "<text hint-style='caption' hint-wrap='true' hint-maxLines='2'>" + EscapeXml(preview) + "</text>" +
                           "<text hint-style='captionSubtle' hint-maxLines='1'>" + EscapeXml(metaLine) + "</text>";
 
                     string xml =
                         "<tile><visual>" +
                         "<binding template='TileSmall' branding='none' hint-textStacking='center'>" +
-                        "<text hint-style='title' hint-align='center'>" + EscapeXml(smallCount) + "</text>" +
-                        "<text hint-style='captionSubtle' hint-align='center'>" + EscapeXml(smallLabel) + "</text>" +
+                        "<text hint-style='subtitle' hint-align='center'>" + EscapeXml(smallCount) + "</text>" +
                         "</binding>" +
-                        "<binding template='TileMedium' branding='name' hint-displayName='Telegram'>" +
-                        "<text hint-style='caption' hint-maxLines='1'>" + EscapeXml(title) + "</text>" +
-                        "<text hint-style='captionSubtle' hint-wrap='true' hint-maxLines='3'>" + EscapeXml(preview) + "</text>" +
+                        "<binding template='TileMedium' branding='nameAndLogo' hint-displayName='Telegram Messenger'>" +
+                        "<text hint-style='body' hint-maxLines='1'>" + EscapeXml(title) + "</text>" +
+                        "<text hint-style='caption' hint-wrap='true' hint-maxLines='3'>" + EscapeXml(preview) + "</text>" +
                         "</binding>" +
-                        "<binding template='TileWide' branding='name' hint-displayName='Telegram'>" +
+                        "<binding template='TileWide' branding='nameAndLogo' hint-displayName='Telegram Messenger'>" +
                         wideGroup +
                         "</binding>" +
-                        "<binding template='TileLarge' branding='name' hint-displayName='Telegram'>" +
+                        "<binding template='TileLarge' branding='nameAndLogo' hint-displayName='Telegram Messenger'>" +
                         largeXml +
                         "</binding>" +
                         "</visual></tile>";

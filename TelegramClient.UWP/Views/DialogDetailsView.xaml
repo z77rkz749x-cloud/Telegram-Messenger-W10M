@@ -224,15 +224,11 @@
                     </ItemsPanelTemplate>
                 </ListView.ItemsPanel>
                 <ListView.Header>
-                    <Button x:Name="LoadEarlierButton"
-                            Content="Load earlier messages"
-                            res:Loc.Content="LoadEarlierMessages"
-                            HorizontalAlignment="Stretch"
-                            Height="34"
-                            Background="Transparent"
-                            Foreground="{StaticResource TelegramBlueBrush}"
-                            Visibility="Collapsed"
-                            Click="LoadEarlierButton_Click" />
+                    <ProgressBar x:Name="OlderHistorySpinner"
+                                 IsIndeterminate="True"
+                                 Height="4"
+                                 Margin="0,4"
+                                 Visibility="Collapsed" />
                 </ListView.Header>
                 <ListView.ItemContainerStyle>
                     <Style TargetType="ListViewItem">
@@ -404,6 +400,41 @@
                                                Visibility="{Binding PhotoImageVisibility}" />
                                     </Grid>
 
+                                    <!-- Multi-Photo Combined Album Grid (grouped_id) -->
+                                    <ItemsControl ItemsSource="{Binding AlbumItems}"
+                                                  Margin="0,2,0,4"
+                                                  Visibility="{Binding AlbumGridVisibility}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <VariableSizedWrapGrid MaximumRowsOrColumns="2"
+                                                                       Orientation="Horizontal"
+                                                                       ItemWidth="122"
+                                                                       ItemHeight="106" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Width="120" Height="104" Margin="1" Background="#1F888888" Tapped="AlbumSlot_Tapped">
+                                                    <ProgressBar IsIndeterminate="True"
+                                                                 VerticalAlignment="Center"
+                                                                 HorizontalAlignment="Center"
+                                                                 Width="48"
+                                                                 Foreground="{StaticResource TelegramBlueBrush}"
+                                                                 Visibility="{Binding LoadingVisibility}" />
+                                                    <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                                                    <Border Background="#99000000" Visibility="{Binding OverlayVisibility}">
+                                                        <TextBlock Text="{Binding OverlayText}"
+                                                                   FontSize="20"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="White"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center" />
+                                                    </Border>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
                                     <!-- Video / GIF / Round Video Media -->
                                     <Grid Margin="0,2,0,4"
                                           Visibility="{Binding VideoCardVisibility}"
@@ -416,11 +447,19 @@
                                                 <Image Source="{Binding MediaImage}"
                                                        Stretch="UniformToFill"
                                                        Visibility="{Binding VideoThumbVisibility}" />
+                                                <MediaElement Source="{Binding InlineVideoUri}"
+                                                              AutoPlay="True"
+                                                              IsLooping="True"
+                                                              IsMuted="True"
+                                                              Stretch="UniformToFill"
+                                                              IsHitTestVisible="False"
+                                                              Visibility="{Binding InlineGifPlayerVisibility}" />
                                                 <Border Width="48" Height="48"
                                                         CornerRadius="24"
                                                         Background="#99000000"
                                                         HorizontalAlignment="Center"
-                                                        VerticalAlignment="Center">
+                                                        VerticalAlignment="Center"
+                                                        Visibility="{Binding PlayOverlayVisibility}">
                                                     <TextBlock Text="&#xE768;"
                                                                FontFamily="Segoe MDL2 Assets"
                                                                FontSize="20"
@@ -467,12 +506,32 @@
                                                        VerticalAlignment="Center" />
                                         </Border>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding AudioTitle}"
-                                                       FontSize="14"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="{Binding TextForeground}"
-                                                       TextTrimming="CharacterEllipsis"
-                                                       MaxLines="1" />
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0"
+                                                           Text="{Binding AudioTitle}"
+                                                           FontSize="14"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{Binding TextForeground}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           MaxLines="1"
+                                                           VerticalAlignment="Center" />
+                                                <Button Grid.Column="1"
+                                                        Content="Аа"
+                                                        FontSize="11"
+                                                        FontWeight="SemiBold"
+                                                        Padding="6,2"
+                                                        Margin="6,0,0,0"
+                                                        Background="#221989CD"
+                                                        BorderBrush="{StaticResource TelegramBlueBrush}"
+                                                        BorderThickness="1"
+                                                        Foreground="{StaticResource TelegramBlueBrush}"
+                                                        Visibility="{Binding TranscribeButtonVisibility}"
+                                                        Click="TranscribeVoiceButton_Click" />
+                                            </Grid>
                                             <ItemsControl ItemsSource="{Binding WaveformBars}"
                                                           Margin="0,3,0,2"
                                                           Height="22"
@@ -493,6 +552,12 @@
                                                        Foreground="{Binding MetaForeground}"
                                                        TextTrimming="CharacterEllipsis"
                                                        MaxLines="1" />
+                                            <TextBlock Text="{Binding TranscribedText}"
+                                                       FontSize="13"
+                                                       Foreground="{Binding TextForeground}"
+                                                       TextWrapping="Wrap"
+                                                       Margin="0,4,0,0"
+                                                       Visibility="{Binding TranscribedVisibility}" />
                                             <ProgressBar Margin="0,4,0,0"
                                                          Maximum="100"
                                                          Value="{Binding DownloadProgress}"
@@ -622,6 +687,45 @@
                                                                        VerticalAlignment="Center" />
                                                         </Grid>
                                                     </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+
+                                    <!-- Interactive Checklist (To-Do) -->
+                                    <StackPanel Margin="0,4,0,2" Visibility="{Binding TodoCardVisibility}">
+                                        <TextBlock Text="{Binding TodoTitle}"
+                                                   FontSize="14"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{Binding TextForeground}"
+                                                   TextWrapping="Wrap"
+                                                   Margin="0,0,0,4" />
+                                        <ItemsControl ItemsSource="{Binding TodoItems}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Background="Transparent"
+                                                            Padding="0,4"
+                                                            Tapped="TodoItem_Tapped">
+                                                        <Grid Opacity="{Binding RowOpacity}">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="*" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0"
+                                                                       Text="{Binding CheckGlyph}"
+                                                                       FontFamily="Segoe MDL2 Assets"
+                                                                       FontSize="16"
+                                                                       Foreground="{StaticResource TelegramBlueBrush}"
+                                                                       VerticalAlignment="Center"
+                                                                       Margin="0,0,8,0" />
+                                                            <TextBlock Grid.Column="1"
+                                                                       Text="{Binding Title}"
+                                                                       FontSize="14"
+                                                                       Foreground="{ThemeResource AppForegroundBrush}"
+                                                                       TextWrapping="Wrap"
+                                                                       VerticalAlignment="Center" />
+                                                        </Grid>
+                                                    </Border>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
@@ -765,6 +869,39 @@
                     <Button Grid.Column="2" Content="&#xE711;" FontFamily="Segoe MDL2 Assets" Background="Transparent" BorderThickness="0" Padding="8,4" Click="CancelReplyButton_Click" />
                 </Grid>
             </Border>
+            <Border x:Name="PendingPhotosBar"
+                    Background="{ThemeResource AppSurfaceBrush}"
+                    BorderBrush="{ThemeResource AppDividerBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="8,6"
+                    Visibility="Collapsed">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="PendingPhotosItemsControl">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Width="64" Height="64" Margin="0,0,6,0" Background="#22888888">
+                                    <Image Source="{Binding Preview}" Stretch="UniformToFill" />
+                                    <Button HorizontalAlignment="Right"
+                                            VerticalAlignment="Top"
+                                            Width="22" Height="22"
+                                            Padding="0"
+                                            Background="#AA000000"
+                                            Foreground="White"
+                                            BorderThickness="0"
+                                            Click="RemovePendingPhotoButton_Click">
+                                        <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10" />
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
         </StackPanel>
 
         <!-- Row 6: Bottom Action Area (Mutually Exclusive) -->
@@ -830,6 +967,8 @@
                                 <MenuFlyoutItem x:Name="AttachPhotoItem" Text="Photo" res:Loc.Text="Photo" Click="AttachPhotoItem_Click" />
                                 <MenuFlyoutItem x:Name="AttachVideoItem" Text="Video" res:Loc.Text="Video" Click="AttachVideoItem_Click" />
                                 <MenuFlyoutItem x:Name="AttachFileItem" Text="Document" res:Loc.Text="Document" Click="AttachFileItem_Click" />
+                                <MenuFlyoutItem x:Name="AttachPollItem" Text="Poll" res:Loc.Text="Poll" Click="AttachPollItem_Click" />
+                                <MenuFlyoutItem x:Name="AttachChecklistItem" Text="Checklist" res:Loc.Text="ChecklistMenu" Click="AttachChecklistItem_Click" Visibility="Collapsed" />
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>

@@ -71,6 +71,140 @@
                 <Setter Property="Padding" Value="14,9" />
                 <Setter Property="FontWeight" Value="SemiBold" />
             </Style>
+
+            <Style TargetType="ToggleSwitch">
+                <Setter Property="Foreground" Value="{ThemeResource AppForegroundBrush}" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleSwitch">
+                            <Border Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}">
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver" />
+                                        <VisualState x:Name="Pressed">
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetName="OuterBorder" Storyboard.TargetProperty="Opacity" To="0.7" Duration="0" />
+                                            </Storyboard>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetName="SwitchRootGrid" Storyboard.TargetProperty="Opacity" To="0.4" Duration="0" />
+                                            </Storyboard>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                    <VisualStateGroup x:Name="ToggleStates">
+                                        <VisualState x:Name="Dragging" />
+                                        <VisualState x:Name="Off">
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetName="SwitchKnobBounds" Storyboard.TargetProperty="Opacity" To="0" Duration="0" />
+                                                <DoubleAnimation Storyboard.TargetName="KnobTranslateTransform" Storyboard.TargetProperty="X" To="0" Duration="0" />
+                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="OffContentPresenter" Storyboard.TargetProperty="Visibility">
+                                                    <DiscreteObjectKeyFrame KeyTime="0" Value="Visible" />
+                                                </ObjectAnimationUsingKeyFrames>
+                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="OnContentPresenter" Storyboard.TargetProperty="Visibility">
+                                                    <DiscreteObjectKeyFrame KeyTime="0" Value="Collapsed" />
+                                                </ObjectAnimationUsingKeyFrames>
+                                            </Storyboard>
+                                        </VisualState>
+                                        <VisualState x:Name="On">
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetName="SwitchKnobBounds" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                                                <DoubleAnimation Storyboard.TargetName="KnobTranslateTransform" Storyboard.TargetProperty="X" To="41" Duration="0" />
+                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="OffContentPresenter" Storyboard.TargetProperty="Visibility">
+                                                    <DiscreteObjectKeyFrame KeyTime="0" Value="Collapsed" />
+                                                </ObjectAnimationUsingKeyFrames>
+                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetName="OnContentPresenter" Storyboard.TargetProperty="Visibility">
+                                                    <DiscreteObjectKeyFrame KeyTime="0" Value="Visible" />
+                                                </ObjectAnimationUsingKeyFrames>
+                                            </Storyboard>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                                <Grid x:Name="SwitchRootGrid">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <ContentPresenter x:Name="HeaderContentPresenter"
+                                                      Grid.Row="0"
+                                                      Content="{TemplateBinding Header}"
+                                                      ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                                      Foreground="{ThemeResource AppForegroundBrush}"
+                                                      FontSize="15"
+                                                      Margin="0,0,0,4">
+                                        <ContentPresenter.Resources>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="TextWrapping" Value="Wrap" />
+                                            </Style>
+                                        </ContentPresenter.Resources>
+                                    </ContentPresenter>
+                                    <Grid Grid.Row="1" MinHeight="28" Background="Transparent">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ContentPresenter x:Name="OffContentPresenter"
+                                                          Grid.Column="0"
+                                                          Content="{TemplateBinding OffContent}"
+                                                          ContentTemplate="{TemplateBinding OffContentTemplate}"
+                                                          Foreground="{ThemeResource AppSubtleBrush}"
+                                                          FontSize="15"
+                                                          VerticalAlignment="Center"
+                                                          Margin="0,0,12,0" />
+                                        <ContentPresenter x:Name="OnContentPresenter"
+                                                          Grid.Column="0"
+                                                          Content="{TemplateBinding OnContent}"
+                                                          ContentTemplate="{TemplateBinding OnContentTemplate}"
+                                                          Foreground="{StaticResource TelegramBlueBrush}"
+                                                          FontSize="15"
+                                                          VerticalAlignment="Center"
+                                                          Margin="0,0,12,0"
+                                                          Visibility="Collapsed" />
+                                        <Grid x:Name="SwitchAreaGrid" Grid.Column="1" Width="54" Height="24" VerticalAlignment="Center">
+                                            <Rectangle x:Name="OuterBorder"
+                                                       Width="54" Height="20"
+                                                       Stroke="{ThemeResource AppForegroundBrush}"
+                                                       StrokeThickness="2"
+                                                       Fill="Transparent"
+                                                       VerticalAlignment="Center" />
+                                            <Rectangle x:Name="SwitchKnobBounds"
+                                                       Width="46" Height="12"
+                                                       Margin="4,0"
+                                                       Fill="{StaticResource TelegramBlueBrush}"
+                                                       Opacity="0"
+                                                       VerticalAlignment="Center" />
+                                            <Rectangle x:Name="SwitchKnob"
+                                                       Width="13" Height="24"
+                                                       HorizontalAlignment="Left"
+                                                       VerticalAlignment="Center"
+                                                       Fill="{ThemeResource AppForegroundBrush}"
+                                                       Stroke="{ThemeResource AppBackgroundBrush}"
+                                                       StrokeThickness="1">
+                                                <Rectangle.RenderTransform>
+                                                    <TranslateTransform x:Name="KnobTranslateTransform" />
+                                                </Rectangle.RenderTransform>
+                                            </Rectangle>
+                                        </Grid>
+                                        <Thumb x:Name="SwitchThumb" Grid.Column="0" Grid.ColumnSpan="2">
+                                            <Thumb.Template>
+                                                <ControlTemplate TargetType="Thumb">
+                                                    <Rectangle Fill="Transparent" />
+                                                </ControlTemplate>
+                                            </Thumb.Template>
+                                        </Thumb>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

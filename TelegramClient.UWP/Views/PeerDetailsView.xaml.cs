@@ -314,9 +314,14 @@ namespace TelegramClient.UWP.Views
             await LoadSharedMediaPageAsync(tab, reset: true);
         }
 
-        private async void LoadMoreMediaButton_Click(object sender, RoutedEventArgs e)
+        private void DetailsScrollViewer_ViewChanged(object sender, ScrollViewerViewChangedEventArgs e)
         {
-            await LoadSharedMediaPageAsync(_activeMediaTab, reset: false);
+            if (DetailsScrollViewer == null || !_hasMoreMedia || _loadingMedia) return;
+            if (DetailsScrollViewer.ScrollableHeight > 0 &&
+                DetailsScrollViewer.VerticalOffset >= DetailsScrollViewer.ScrollableHeight - 220)
+            {
+                _ = LoadSharedMediaPageAsync(_activeMediaTab, reset: false);
+            }
         }
 
         private void UpdateMediaTabStyles(string tab)
@@ -339,9 +344,12 @@ namespace TelegramClient.UWP.Views
             SharedMediaList.Visibility = isPhotos ? Visibility.Collapsed : Visibility.Visible;
         }
 
+        private bool _loadingMedia;
+
         private async System.Threading.Tasks.Task LoadSharedMediaPageAsync(string tab, bool reset)
         {
-            if (_peer == null) return;
+            if (_peer == null || _loadingMedia) return;
+            _loadingMedia = true;
             _activeMediaTab = tab ?? "photos";
             UpdateMediaTabStyles(_activeMediaTab);
 
@@ -352,7 +360,6 @@ namespace TelegramClient.UWP.Views
                 _sharedPhotos.Clear();
                 _sharedMediaList.Clear();
                 SharedMediaEmptyText.Visibility = Visibility.Collapsed;
-                LoadMoreMediaButton.Visibility = Visibility.Collapsed;
             }
 
             DetailsLoadingBar.Visibility = Visibility.Visible;
@@ -396,8 +403,6 @@ namespace TelegramClient.UWP.Views
                     }
                     SharedMediaEmptyText.Visibility = _sharedMediaList.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
                 }
-
-                LoadMoreMediaButton.Visibility = _hasMoreMedia ? Visibility.Visible : Visibility.Collapsed;
             }
             catch (Exception ex)
             {
@@ -405,6 +410,7 @@ namespace TelegramClient.UWP.Views
             }
             finally
             {
+                _loadingMedia = false;
                 DetailsLoadingBar.Visibility = Visibility.Collapsed;
             }
         }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using TL;
 using Page = Windows.UI.Xaml.Controls.Page;
@@ -9,6 +10,9 @@ using TelegramClient.UWP.Models;
 using TelegramClient.UWP.Resources;
 using TelegramClient.UWP.Services;
 using TelegramClient.UWP.Utils;
+using Windows.Storage;
+using Windows.Storage.Pickers;
+using Windows.UI;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Controls.Primitives;
@@ -22,6 +26,7 @@ namespace TelegramClient.UWP.Views
     {
         private readonly ObservableCollection<FolderTabItem> _folderTabs = new ObservableCollection<FolderTabItem>();
         private readonly ObservableCollection<DialogItem> _dialogs = new ObservableCollection<DialogItem>();
+        private readonly ObservableCollection<NewsFeedItem> _newsFeed = new ObservableCollection<NewsFeedItem>();
         private readonly ObservableCollection<ContactItem> _contacts = new ObservableCollection<ContactItem>();
         private readonly Dictionary<string, DialogItem> _dialogIndex = new Dictionary<string, DialogItem>();
         private readonly Dictionary<string, DispatcherTimer> _typingTimers = new Dictionary<string, DispatcherTimer>();
@@ -31,20 +36,29 @@ namespace TelegramClient.UWP.Views
         private readonly List<int> _currentPivotFilterIds = new List<int>();
         private int _loginAlertIndex;
         private int _activeFilterId; // 0 = All chats, otherwise folder id
+        private bool _showingNewsFeed;
         private bool _showingContacts;
         private bool _viewingArchive;
         private bool _loadedFromNetwork;
         private bool _loadingMoreDialogs;
         private bool _contactsLoaded;
+        private bool _newsFeedLoadedOnce;
+        private bool _loadingFeed;
+        private bool _feedUnmutedOnly;
+        private bool _newsFeedHasMore = true;
         private bool _suppressPivotSync;
         private ScrollViewer _dialogsScrollViewer;
+        private ScrollViewer _newsFeedScrollViewer;
         private DispatcherTimer _dialogsDebounceTimer;
+        private List<(Photo photo, ImageSource preview)> _feedViewerPhotos = new List<(Photo, ImageSource)>();
+        private int _feedViewerPhotoIndex = -1;
 
         public ShellView()
         {
             InitializeComponent();
             FolderTabsControl.ItemsSource = _folderTabs;
             DialogsListView.ItemsSource = _dialogs;
+            NewsFeedListView.ItemsSource = _newsFeed;
             ContactsListView.ItemsSource = _contacts;
             LoadLocalizedLabels();
             RebuildFolderTabs();
@@ -84,13 +98,18 @@ namespace TelegramClient.UWP.Views
             base.OnNavigatedTo(e);
             App.ActivePageBackHandler = () =>
             {
+                if (FeedPhotoOverlay.Visibility == Visibility.Visible)
+                {
+                    FeedPhotoOverlay.Visibility = Visibility.Collapsed;
+                    return true;
+                }
                 if (_viewingArchive)
                 {
                     _viewingArchive = false;
                     SyncDialogsInPlace();
                     return true;
                 }
-                if (_activeFilterId != 0 || _showingContacts)
+                if (_activeFilterId != 0 || _showingNewsFeed || _showingContacts)
                 {
                     SelectChatFolderTab(0);
                     return true;
@@ -109,6 +128,7 @@ namespace TelegramClient.UWP.Views
             svc.AuthorizationsUpdated += OnAuthorizationsUpdated;
             svc.DialogFiltersUpdated += OnDialogFiltersUpdated;
             svc.TypingStatusChanged += OnTypingStatusChanged;
+            svc.NewsFeedUpdated += OnNewsFeedUpdated;
 
             ConnectionBannerText.Text = svc.ConnectionStateText ?? string.Empty;
 
@@ -141,6 +161,8 @@ namespace TelegramClient.UWP.Views
             svc.AuthorizationsUpdated -= OnAuthorizationsUpdated;
             svc.DialogFiltersUpdated -= OnDialogFiltersUpdated;
             svc.TypingStatusChanged -= OnTypingStatusChanged;
+            svc.NewsFeedUpdated -= OnNewsFeedUpdated;
+            FeedPhotoOverlay.Visibility = Visibility.Collapsed;
             _dialogsDebounceTimer?.Stop();
         }
 
@@ -302,11 +324,12 @@ namespace TelegramClient.UWP.Views
         {
             var filters = TelegramAppService.Instance.GetCachedDialogFilters();
             bool isContactsActive = _showingContacts;
+            bool isFeedActive = _showingNewsFeed;
 
             var oldTabsById = new Dictionary<int, FolderTabItem>();
             foreach (var t in _folderTabs)
             {
-                if (!t.IsAllChats && !t.IsContacts)
+                if (!t.IsAllChats && !t.IsNewsFeed && !t.IsContacts)
                     oldTabsById[t.FilterId] = t;
             }
 
@@ -316,7 +339,7 @@ namespace TelegramClient.UWP.Views
                 FilterId = 0,
                 IsAllChats = true,
                 Title = AppResources.Get("Dialogs", "Chats").ToUpper(),
-                IsSelected = !isContactsActive && _activeFilterId == 0
+                IsSelected = !isContactsActive && !isFeedActive && _activeFilterId == 0
             });
 
             var newFilterTabs = new List<FolderTabItem>();
@@ -341,7 +364,7 @@ namespace TelegramClient.UWP.Views
                     FilterId = id,
                     Filter = f,
                     Title = title.Trim().ToUpper(),
-                    IsSelected = !isContactsActive && _activeFilterId == id
+                    IsSelected = !isContactsActive && !isFeedActive && _activeFilterId == id
                 };
                 if (oldTabsById.TryGetValue(id, out var existingTab))
                 {
@@ -351,6 +374,14 @@ namespace TelegramClient.UWP.Views
                 _folderTabs.Add(folderTab);
                 newFilterTabs.Add(folderTab);
             }
+
+            _folderTabs.Add(new FolderTabItem
+            {
+                FilterId = -100,
+                IsNewsFeed = true,
+                Title = AppResources.Get("NewsFeedUpper", "FEED").ToUpper(),
+                IsSelected = isFeedActive
+            });
 
             _folderTabs.Add(new FolderTabItem
             {
@@ -372,14 +403,14 @@ namespace TelegramClient.UWP.Views
 
         private void RebuildCustomPivotItems(List<FolderTabItem> folderTabs)
         {
-            if (MainPivot == null || ChatsPivotItem == null || ContactsPivotItem == null) return;
+            if (MainPivot == null || ChatsPivotItem == null || NewsFeedPivotItem == null || ContactsPivotItem == null) return;
             _suppressPivotSync = true;
             try
             {
                 for (int i = MainPivot.Items.Count - 1; i >= 0; i--)
                 {
                     var pItem = MainPivot.Items[i] as PivotItem;
-                    if (pItem != ChatsPivotItem && pItem != ContactsPivotItem)
+                    if (pItem != ChatsPivotItem && pItem != NewsFeedPivotItem && pItem != ContactsPivotItem)
                         MainPivot.Items.RemoveAt(i);
                 }
 
@@ -425,6 +456,12 @@ namespace TelegramClient.UWP.Views
                     MainPivot.SelectedItem = ContactsPivotItem;
                 return;
             }
+            if (_showingNewsFeed)
+            {
+                if (MainPivot.SelectedItem != NewsFeedPivotItem)
+                    MainPivot.SelectedItem = NewsFeedPivotItem;
+                return;
+            }
             if (_activeFilterId != 0)
             {
                 foreach (var obj in MainPivot.Items)
@@ -447,7 +484,7 @@ namespace TelegramClient.UWP.Views
             var all = svc.GetCachedDialogs();
             foreach (var tab in _folderTabs)
             {
-                if (tab.IsContacts) continue;
+                if (tab.IsContacts || tab.IsNewsFeed) continue;
                 int unreadChats = 0;
                 foreach (var d in all)
                 {
@@ -480,9 +517,19 @@ namespace TelegramClient.UWP.Views
             if (tab.IsContacts)
             {
                 _showingContacts = true;
+                _showingNewsFeed = false;
                 UpdateFolderTabSelection();
                 if (!_contactsLoaded)
                     LoadContactsAsync();
+                return;
+            }
+
+            if (tab.IsNewsFeed)
+            {
+                _showingNewsFeed = true;
+                _showingContacts = false;
+                UpdateFolderTabSelection();
+                LoadNewsFeedAsync(forceNetwork: !_newsFeedLoadedOnce);
                 return;
             }
 
@@ -493,6 +540,7 @@ namespace TelegramClient.UWP.Views
         {
             _activeFilterId = filterId;
             _viewingArchive = false;
+            _showingNewsFeed = false;
             _showingContacts = false;
             SelectPivotForCurrentState();
             UpdateFolderTabSelection();
@@ -508,13 +556,22 @@ namespace TelegramClient.UWP.Views
             if (selected == ContactsPivotItem)
             {
                 _showingContacts = true;
+                _showingNewsFeed = false;
                 UpdateFolderTabSelection();
                 if (!_contactsLoaded)
                     LoadContactsAsync();
             }
+            else if (selected == NewsFeedPivotItem)
+            {
+                _showingNewsFeed = true;
+                _showingContacts = false;
+                UpdateFolderTabSelection();
+                LoadNewsFeedAsync(forceNetwork: !_newsFeedLoadedOnce);
+            }
             else if (selected == ChatsPivotItem)
             {
                 _showingContacts = false;
+                _showingNewsFeed = false;
                 _activeFilterId = 0;
                 UpdateFolderTabSelection();
                 SyncDialogsInPlace();
@@ -522,6 +579,7 @@ namespace TelegramClient.UWP.Views
             else if (selected.Tag is int fid)
             {
                 _showingContacts = false;
+                _showingNewsFeed = false;
                 _activeFilterId = fid;
                 _viewingArchive = false;
                 UpdateFolderTabSelection();
@@ -532,11 +590,12 @@ namespace TelegramClient.UWP.Views
         private void UpdateFolderTabSelection()
         {
             bool isContacts = _showingContacts;
+            bool isFeed = _showingNewsFeed;
             int selectedIdx = -1;
             for (int i = 0; i < _folderTabs.Count; i++)
             {
                 var t = _folderTabs[i];
-                bool sel = isContacts ? t.IsContacts : (!t.IsContacts && t.FilterId == _activeFilterId);
+                bool sel = isContacts ? t.IsContacts : (isFeed ? t.IsNewsFeed : (!t.IsContacts && !t.IsNewsFeed && t.FilterId == _activeFilterId));
                 t.IsSelected = sel;
                 if (sel) selectedIdx = i;
             }
@@ -1276,6 +1335,9 @@ namespace TelegramClient.UWP.Views
                 RefreshLoginAlertBanner();
                 svc.UpdateTileAndBadge();
 
+                if (_showingNewsFeed)
+                    await LoadNewsFeedCoreAsync(forceNetwork: true);
+
                 if (_showingContacts)
                 {
                     var remote = await svc.GetContactsAsync();
@@ -1294,6 +1356,399 @@ namespace TelegramClient.UWP.Views
             {
                 LoadingBar.Visibility = Visibility.Collapsed;
             }
+        }
+
+        // --- News Feed (Channels Aggregated Stream) ---
+
+        private void OnNewsFeedUpdated(object sender, EventArgs e)
+        {
+            if (_showingNewsFeed)
+                PopulateNewsFeed(TelegramAppService.Instance.CollectCachedNewsFeed(_feedUnmutedOnly));
+        }
+
+        private void NewsFeedListView_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (_newsFeedScrollViewer != null) return;
+            _newsFeedScrollViewer = FindDescendant<ScrollViewer>(NewsFeedListView);
+            if (_newsFeedScrollViewer != null)
+                _newsFeedScrollViewer.ViewChanged += NewsFeedScrollViewer_ViewChanged;
+        }
+
+        private void NewsFeedScrollViewer_ViewChanged(object sender, ScrollViewerViewChangedEventArgs e)
+        {
+            if (_newsFeedScrollViewer == null || _loadingFeed || !_newsFeedHasMore) return;
+            if (_newsFeedScrollViewer.ScrollableHeight > 0 &&
+                _newsFeedScrollViewer.VerticalOffset >= _newsFeedScrollViewer.ScrollableHeight - 260)
+            {
+                LoadOlderNewsFeedAsync();
+            }
+        }
+
+        private void UpdateFeedFilterButtons()
+        {
+            var accent = PeerUiHelper.TelegramAccentBrush;
+            var idleBg = PeerUiHelper.GetThemeBrush("AppChromeBrush", Color.FromArgb(255, 40, 40, 40));
+            var idleFg = PeerUiHelper.GetThemeBrush("AppForegroundBrush", Colors.White);
+            var white = new SolidColorBrush(Colors.White);
+
+            if (FeedFilterAllButton != null)
+            {
+                FeedFilterAllButton.Background = !_feedUnmutedOnly ? accent : idleBg;
+                FeedFilterAllButton.Foreground = !_feedUnmutedOnly ? white : idleFg;
+            }
+            if (FeedFilterUnmutedButton != null)
+            {
+                FeedFilterUnmutedButton.Background = _feedUnmutedOnly ? accent : idleBg;
+                FeedFilterUnmutedButton.Foreground = _feedUnmutedOnly ? white : idleFg;
+            }
+        }
+
+        private void FeedFilterAllButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (!_feedUnmutedOnly) return;
+            _feedUnmutedOnly = false;
+            _newsFeedHasMore = true;
+            UpdateFeedFilterButtons();
+            LoadNewsFeedAsync(forceNetwork: false);
+        }
+
+        private void FeedFilterUnmutedButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_feedUnmutedOnly) return;
+            _feedUnmutedOnly = true;
+            _newsFeedHasMore = true;
+            UpdateFeedFilterButtons();
+            LoadNewsFeedAsync(forceNetwork: false);
+        }
+
+        private async void LoadNewsFeedAsync(bool forceNetwork)
+        {
+            await LoadNewsFeedCoreAsync(forceNetwork);
+        }
+
+        private async System.Threading.Tasks.Task LoadNewsFeedCoreAsync(bool forceNetwork)
+        {
+            if (_loadingFeed) return;
+            _loadingFeed = true;
+            UpdateFeedFilterButtons();
+
+            var svc = TelegramAppService.Instance;
+            var cached = svc.CollectCachedNewsFeed(_feedUnmutedOnly);
+            if (cached != null && cached.Count > 0)
+                PopulateNewsFeed(cached);
+
+            if (FeedLoadingBar != null) FeedLoadingBar.Visibility = Visibility.Visible;
+            try
+            {
+                var posts = await svc.FetchNewsFeedAsync(forceNetwork, _feedUnmutedOnly, 12);
+                _newsFeedLoadedOnce = true;
+                _newsFeedHasMore = posts != null && posts.Count >= 6;
+                PopulateNewsFeed(posts);
+            }
+            catch (Exception ex)
+            {
+                Log.Write("LoadNewsFeed error: " + ex.Message);
+            }
+            finally
+            {
+                _loadingFeed = false;
+                if (FeedLoadingBar != null) FeedLoadingBar.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private async void LoadOlderNewsFeedAsync()
+        {
+            if (_loadingFeed || !_newsFeedHasMore) return;
+            _loadingFeed = true;
+            if (FeedLoadingBar != null) FeedLoadingBar.Visibility = Visibility.Visible;
+            try
+            {
+                var (posts, fetchedAny) = await TelegramAppService.Instance.FetchOlderNewsFeedAsync(_feedUnmutedOnly);
+                if (!fetchedAny) _newsFeedHasMore = false;
+                PopulateNewsFeed(posts);
+            }
+            catch (Exception ex)
+            {
+                Log.Write("LoadOlderNewsFeed error: " + ex.Message);
+            }
+            finally
+            {
+                _loadingFeed = false;
+                if (FeedLoadingBar != null) FeedLoadingBar.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void PopulateNewsFeed(IList<Message> posts)
+        {
+            _newsFeed.Clear();
+            if (posts == null || posts.Count == 0)
+            {
+                if (EmptyFeedText != null) EmptyFeedText.Visibility = Visibility.Visible;
+                return;
+            }
+
+            if (EmptyFeedText != null) EmptyFeedText.Visibility = Visibility.Collapsed;
+            var svc = TelegramAppService.Instance;
+            var consumed = new HashSet<string>(StringComparer.Ordinal);
+            var albumGroups = new Dictionary<string, List<Message>>(StringComparer.Ordinal);
+            foreach (var p in posts)
+            {
+                if (p?.Peer == null || p.grouped_id == 0 || !(p.media is MessageMediaPhoto)) continue;
+                string gKey = TelegramAppService.GetPeerKey(p.Peer) + "|" + p.grouped_id.ToString(CultureInfo.InvariantCulture);
+                if (!albumGroups.TryGetValue(gKey, out var lst))
+                {
+                    lst = new List<Message>();
+                    albumGroups[gKey] = lst;
+                }
+                lst.Add(p);
+            }
+
+            foreach (var p in posts)
+            {
+                if (p?.Peer == null) continue;
+                var pk = TelegramAppService.GetPeerKey(p.Peer);
+                string gKey = pk + "|" + p.grouped_id.ToString(CultureInfo.InvariantCulture);
+                if (p.grouped_id != 0 && p.media is MessageMediaPhoto)
+                {
+                    if (!consumed.Add(gKey)) continue;
+                }
+
+                var ch = svc.GetPeerObject(p.Peer) as Channel;
+                string title = PeerUiHelper.GetTitle(ch, svc.CurrentUserId);
+                string timeText = PeerUiHelper.FormatShortTime(p.Date) + " · " + PeerUiHelper.FormatBubbleTime(p.Date);
+
+                Photo primaryPhoto = (p.media as MessageMediaPhoto)?.photo as Photo;
+                string caption = p.message ?? string.Empty;
+                ObservableCollection<AlbumPhotoSlot> albumSlots = null;
+                List<AlbumPhotoSlot> fullSlots = null;
+                List<int> albumIds = null;
+
+                if (p.grouped_id != 0 && albumGroups.TryGetValue(gKey, out var grp) && grp.Count > 1)
+                {
+                    var orderedGrp = grp.OrderBy(x => x.id).ToList();
+                    albumSlots = new ObservableCollection<AlbumPhotoSlot>();
+                    fullSlots = new List<AlbumPhotoSlot>(orderedGrp.Count);
+                    albumIds = new List<int>(orderedGrp.Count);
+                    foreach (var gm in orderedGrp)
+                    {
+                        albumIds.Add(gm.id);
+                        if (string.IsNullOrWhiteSpace(caption) && !string.IsNullOrWhiteSpace(gm.message))
+                            caption = gm.message;
+                        var ph = (gm.media as MessageMediaPhoto)?.photo as Photo;
+                        if (ph != null)
+                        {
+                            var slot = new AlbumPhotoSlot { MessageId = gm.id, Photo = ph };
+                            fullSlots.Add(slot);
+                            if (albumSlots.Count < 6) albumSlots.Add(slot);
+                        }
+                    }
+                    if (fullSlots.Count > 6 && albumSlots.Count >= 6)
+                        albumSlots[5].OverlayText = "+" + (fullSlots.Count - 5).ToString(CultureInfo.InvariantCulture);
+                }
+
+                string badge = null;
+                if (albumSlots == null && primaryPhoto == null && p.media != null && !(p.media is MessageMediaWebPage))
+                    badge = PeerUiHelper.FormatMediaTag(p.media);
+
+                var item = new NewsFeedItem
+                {
+                    ChannelPeer = p.Peer,
+                    Channel = ch,
+                    MessageId = p.id,
+                    GroupedId = p.grouped_id,
+                    AlbumMessageIds = albumIds,
+                    FullAlbumSlots = fullSlots,
+                    AlbumItems = albumSlots,
+                    RawMessage = p,
+                    ChannelTitle = title,
+                    Initials = PeerUiHelper.GetInitials(title),
+                    AvatarBrush = PeerUiHelper.GetAvatarBrush(p.Peer.ID),
+                    ChannelPhotoId = ch != null ? PeerUiHelper.GetPhotoId(ch) : 0,
+                    IsVerified = PeerUiHelper.IsVerified(ch),
+                    TimeText = timeText,
+                    Text = caption,
+                    PrimaryPhoto = primaryPhoto,
+                    MediaBadgeText = badge,
+                    ViewsText = (p.flags.HasFlag(Message.Flags.has_views) && p.views > 0) ? PeerUiHelper.FormatViews(p.views) : null
+                };
+                _newsFeed.Add(item);
+                _ = LoadFeedItemMediaAsync(item);
+            }
+        }
+
+        private async System.Threading.Tasks.Task LoadFeedItemMediaAsync(NewsFeedItem item)
+        {
+            if (item == null) return;
+            var svc = TelegramAppService.Instance;
+            if (item.Channel != null && item.ChannelPhotoId != 0)
+            {
+                var av = await svc.LoadProfilePhotoAsync(item.Channel, item.ChannelPhotoId);
+                if (av != null) item.ChannelAvatar = av;
+            }
+            if (item.AlbumItems != null && item.AlbumItems.Count > 1)
+            {
+                foreach (var slot in item.AlbumItems.ToList())
+                {
+                    if (slot?.Photo == null) continue;
+                    var st = await svc.CreateStrippedPhotoThumbAsync(slot.Photo);
+                    if (st != null && slot.Thumbnail == null) slot.Thumbnail = st;
+                    if (svc.AutoDownloadPhotos)
+                    {
+                        var full = await svc.LoadPhotoAsync(slot.Photo);
+                        if (full != null) slot.Thumbnail = full;
+                    }
+                }
+            }
+            else if (item.PrimaryPhoto != null)
+            {
+                var st = await svc.CreateStrippedPhotoThumbAsync(item.PrimaryPhoto);
+                if (st != null && item.PostImage == null) item.PostImage = st;
+                if (svc.AutoDownloadPhotos)
+                {
+                    var full = await svc.LoadPhotoAsync(item.PrimaryPhoto);
+                    if (full != null) item.PostImage = full;
+                }
+            }
+        }
+
+        private void FeedChannelHeader_Tapped(object sender, TappedRoutedEventArgs e)
+        {
+            var item = (sender as FrameworkElement)?.DataContext as NewsFeedItem;
+            OpenFeedChannel(item);
+        }
+
+        private void OpenFeedPostButton_Click(object sender, RoutedEventArgs e)
+        {
+            var item = (sender as FrameworkElement)?.DataContext as NewsFeedItem;
+            OpenFeedChannel(item);
+        }
+
+        private void OpenFeedChannel(NewsFeedItem item)
+        {
+            if (item?.ChannelPeer == null) return;
+            var svc = TelegramAppService.Instance;
+            svc.SelectedPeer = item.ChannelPeer;
+            svc.SelectedWith = item.Channel ?? svc.GetPeerObject(item.ChannelPeer);
+            Frame.Navigate(typeof(DialogDetailsView));
+        }
+
+        private List<(Photo photo, ImageSource preview)> CollectAllFeedPhotos()
+        {
+            var list = new List<(Photo, ImageSource)>();
+            foreach (var f in _newsFeed)
+            {
+                if (f.FullAlbumSlots != null && f.FullAlbumSlots.Count > 0)
+                {
+                    foreach (var s in f.FullAlbumSlots)
+                        if (s?.Photo != null) list.Add((s.Photo, s.Thumbnail));
+                }
+                else if (f.PrimaryPhoto != null)
+                {
+                    list.Add((f.PrimaryPhoto, f.PostImage));
+                }
+            }
+            return list;
+        }
+
+        private async void FeedPhoto_Tapped(object sender, TappedRoutedEventArgs e)
+        {
+            e.Handled = true;
+            var item = (sender as FrameworkElement)?.DataContext as NewsFeedItem;
+            if (item?.PrimaryPhoto == null) return;
+            _feedViewerPhotos = CollectAllFeedPhotos();
+            _feedViewerPhotoIndex = _feedViewerPhotos.FindIndex(x => x.photo.id == item.PrimaryPhoto.id);
+            if (_feedViewerPhotoIndex < 0)
+            {
+                _feedViewerPhotos.Insert(0, (item.PrimaryPhoto, item.PostImage));
+                _feedViewerPhotoIndex = 0;
+            }
+            await ShowFeedViewerPhotoAtIndexAsync(_feedViewerPhotoIndex);
+        }
+
+        private async void FeedAlbumSlot_Tapped(object sender, TappedRoutedEventArgs e)
+        {
+            e.Handled = true;
+            var slot = (sender as FrameworkElement)?.DataContext as AlbumPhotoSlot;
+            if (slot?.Photo == null) return;
+            _feedViewerPhotos = CollectAllFeedPhotos();
+            _feedViewerPhotoIndex = _feedViewerPhotos.FindIndex(x => x.photo.id == slot.Photo.id);
+            if (_feedViewerPhotoIndex < 0)
+            {
+                _feedViewerPhotos.Insert(0, (slot.Photo, slot.Thumbnail));
+                _feedViewerPhotoIndex = 0;
+            }
+            await ShowFeedViewerPhotoAtIndexAsync(_feedViewerPhotoIndex);
+        }
+
+        private async System.Threading.Tasks.Task ShowFeedViewerPhotoAtIndexAsync(int index)
+        {
+            if (_feedViewerPhotos == null || index < 0 || index >= _feedViewerPhotos.Count) return;
+            _feedViewerPhotoIndex = index;
+            var entry = _feedViewerPhotos[index];
+
+            FeedPhotoCounterText.Text = string.Format(CultureInfo.InvariantCulture, "{0} / {1}", index + 1, _feedViewerPhotos.Count);
+            PrevFeedPhotoButton.Visibility = index > 0 ? Visibility.Visible : Visibility.Collapsed;
+            NextFeedPhotoButton.Visibility = (index + 1) < _feedViewerPhotos.Count ? Visibility.Visible : Visibility.Collapsed;
+
+            if (entry.preview != null) FeedFullPhotoImage.Source = entry.preview;
+            FeedPhotoOverlay.Visibility = Visibility.Visible;
+
+            var full = await TelegramAppService.Instance.LoadPhotoAsync(entry.photo, fullRes: true);
+            if (full != null)
+            {
+                _feedViewerPhotos[index] = (entry.photo, full);
+                if (_feedViewerPhotoIndex == index)
+                    FeedFullPhotoImage.Source = full;
+            }
+        }
+
+        private async void PrevFeedPhotoButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_feedViewerPhotoIndex > 0)
+                await ShowFeedViewerPhotoAtIndexAsync(_feedViewerPhotoIndex - 1);
+        }
+
+        private async void NextFeedPhotoButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_feedViewerPhotos != null && _feedViewerPhotoIndex + 1 < _feedViewerPhotos.Count)
+                await ShowFeedViewerPhotoAtIndexAsync(_feedViewerPhotoIndex + 1);
+        }
+
+        private async void SaveFeedPhotoButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_feedViewerPhotoIndex < 0 || _feedViewerPhotoIndex >= _feedViewerPhotos.Count) return;
+            var photo = _feedViewerPhotos[_feedViewerPhotoIndex].photo;
+            if (photo == null) return;
+            var svc = TelegramAppService.Instance;
+            try
+            {
+                var path = await svc.GetCachedPhotoPathAsync(photo);
+                if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
+                var picker = new FileSavePicker
+                {
+                    SuggestedStartLocation = PickerLocationId.PicturesLibrary,
+                    SuggestedFileName = "photo_" + photo.id
+                };
+                picker.FileTypeChoices.Add("JPEG", new List<string> { ".jpg" });
+                svc.IsPickerOpen = true;
+                StorageFile dest;
+                try
+                {
+                    dest = await picker.PickSaveFileAsync();
+                }
+                finally
+                {
+                    svc.IsPickerOpen = false;
+                }
+                if (dest != null)
+                    await FileIO.WriteBytesAsync(dest, File.ReadAllBytes(path));
+            }
+            catch { }
+        }
+
+        private void CloseFeedPhotoButton_Click(object sender, RoutedEventArgs e)
+        {
+            FeedPhotoOverlay.Visibility = Visibility.Collapsed;
         }
 
         private void SettingsAppBarButton_Click(object sender, RoutedEventArgs e)
@@ -1316,7 +1771,7 @@ namespace TelegramClient.UWP.Views
             var dlg = new ContentDialog
             {
                 Title = AppResources.Get("AppName", "Telegram Messenger"),
-                Content = AppResources.Get("AboutDescriptionFull", "Version 3.9.0\n\nFast, synced and secure cloud messaging client for Windows 10 Mobile.\n\nTelegram created by Pavel Durov and Nikolai Durov (Telegram FZ-LLC, 2013).\nWindows Phone client by Evgeny Nadymov.\nWindows 10 Mobile Edition 3.9.0."),
+                Content = AppResources.Get("AboutDescriptionFull", "Telegram Messenger 3.9.1.0\n\nFast, synced, and secure cloud messaging service.\nOriginal Telegram created by Pavel Durov and Nikolai Durov (Telegram FZ-LLC, 2013).\nWindows Phone client by Evgeny Nadymov."),
                 PrimaryButtonText = AppResources.Get("Ok", "OK")
             };
             await UiDialogHelper.ShowSafeAsync(dlg);

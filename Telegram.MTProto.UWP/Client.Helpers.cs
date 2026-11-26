@@ -168,16 +168,20 @@ namespace WTelegram
 					peer_id = InputToPeer(peer)
 				};
 			int msgId = -1;
+			Message fallback = null;
 			foreach (var update in updates.UpdateList)
 			{
 				switch (update)
 				{
 					case UpdateMessageID updMsgId when updMsgId.random_id == random_id: msgId = updMsgId.id; break;
-					case UpdateNewMessage { message: Message message } when message.id == msgId: return message;
+					case UpdateNewMessage { message: Message message }:
+						fallback ??= message;
+						if (message.id == msgId) return message;
+						break;
 					case UpdateNewScheduledMessage { message: Message schedMsg } when schedMsg.id == msgId: return schedMsg;
 				}
 			}
-			return null;
+			return fallback;
 		}
 
 		/// <summary>Helper method to send an album (media group) of photos or documents more easily</summary>
@@ -272,9 +276,18 @@ namespace WTelegram
 			{
 				switch (update)
 				{
-					case UpdateMessageID updMsgId: msgIds[updMsgId.random_id - random_id] = updMsgId.id; break;
-					case UpdateNewMessage { message: Message message }: result[Array.IndexOf(msgIds, message.id)] = message; break;
-					case UpdateNewScheduledMessage { message: Message schedMsg }: result[Array.IndexOf(msgIds, schedMsg.id)] = schedMsg; break;
+					case UpdateMessageID updMsgId:
+						int idIdx = (int)(updMsgId.random_id - random_id);
+						if (idIdx >= 0 && idIdx < msgIds.Length) msgIds[idIdx] = updMsgId.id;
+						break;
+					case UpdateNewMessage { message: Message message }:
+						int idx = Array.IndexOf(msgIds, message.id);
+						if (idx >= 0) result[idx] = message;
+						break;
+					case UpdateNewScheduledMessage { message: Message schedMsg }:
+						int sIdx = Array.IndexOf(msgIds, schedMsg.id);
+						if (sIdx >= 0) result[sIdx] = schedMsg;
+						break;
 				}
 			}
 			return result;
@@ -300,9 +313,18 @@ namespace WTelegram
 			{
 				switch (update)
 				{
-					case UpdateMessageID updMsgId: msgIds[updMsgId.random_id - random_id] = updMsgId.id; break;
-					case UpdateNewMessage { message: Message message }: result[Array.IndexOf(msgIds, message.id)] = message; break;
-					case UpdateNewScheduledMessage { message: Message schedMsg }: result[Array.IndexOf(msgIds, schedMsg.id)] = schedMsg; break;
+					case UpdateMessageID updMsgId:
+						int idIdx = (int)(updMsgId.random_id - random_id);
+						if (idIdx >= 0 && idIdx < msgIds.Length) msgIds[idIdx] = updMsgId.id;
+						break;
+					case UpdateNewMessage { message: Message message }:
+						int idx = Array.IndexOf(msgIds, message.id);
+						if (idx >= 0) result[idx] = message;
+						break;
+					case UpdateNewScheduledMessage { message: Message schedMsg }:
+						int sIdx = Array.IndexOf(msgIds, schedMsg.id);
+						if (sIdx >= 0) result[sIdx] = schedMsg;
+						break;
 				}
 			}
 			return result;

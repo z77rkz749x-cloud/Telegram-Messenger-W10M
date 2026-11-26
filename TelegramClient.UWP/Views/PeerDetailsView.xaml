@@ -113,7 +113,7 @@
                      Background="Transparent"
                      Visibility="Collapsed" />
 
-        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+        <ScrollViewer x:Name="DetailsScrollViewer" Grid.Row="2" VerticalScrollBarVisibility="Auto" ViewChanged="DetailsScrollViewer_ViewChanged">
             <StackPanel Padding="0,8,0,28">
                 <!-- Bio / About -->
                 <Border x:Name="AboutCard"
@@ -311,18 +311,6 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-
-                    <Button x:Name="LoadMoreMediaButton"
-                            Content="Load more"
-                            res:Loc.Content="LoadMoreMedia"
-                            HorizontalAlignment="Stretch"
-                            Background="{ThemeResource AppChromeBrush}"
-                            Foreground="{StaticResource TelegramBlueBrush}"
-                            BorderThickness="0"
-                            Padding="12,10"
-                            Margin="4,10,4,0"
-                            Visibility="Collapsed"
-                            Click="LoadMoreMediaButton_Click" />
                 </StackPanel>
 
                 <!-- Members Section -->

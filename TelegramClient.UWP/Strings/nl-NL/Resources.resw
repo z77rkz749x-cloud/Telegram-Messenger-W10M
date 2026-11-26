@@ -3629,7 +3629,7 @@ We vragen hierom als je inlogt.</value>
     <value>Verbinding met alle websites verbreken</value>
   </data>
   <data name="LogOutAllApplicationsNote" xml:space="preserve">
-    <value />
+    <value></value>
   </data>
   <data name="LoggedInWithTelegram" xml:space="preserve">
     <value>Ingelogd met Telegram</value>
@@ -4257,10 +4257,10 @@ Je kunt je Telegram Passport resetten.</value>
     <value>Telegram Messenger is een snelle, gesynchroniseerde en veilige cloud-berichtenservice.
 
 Oorspronkelijke makers van Telegram:
-• Pavel Doerov en Nikolaj Doerov — oprichters van Telegram en ontwikkelaars van het MTProto-protocol, 2013.
+• Pavel Doerov en Nikolaj Doerov — oprichters en makers van Telegram, 2013.
 • Telegram Messenger LLP en Telegram FZ-LLC — oorspronkelijk platform, ontwerp en wereldwijde cloudinfrastructuur.
-• Evgeny Nadymov — maker van de oorspronkelijke Telegram-client voor Windows Phone.
-• Windows 10 Mobile-editie 3.9.0 — lichte pure-C# client met pushmeldingen op de achtergrond, interactieve meldingen, originele emoji en klassieke Metro-interface.</value>
+• Evgeny Nadymov — maker van de oorspronkelijke Telegram-app voor Windows Phone.
+• Windows 10 Mobile-editie 3.9.1.0 — snelle berichten, live pushmeldingen, samengevoegde fotoalbums, kanalen-nieuwsfeed, spraakberichten, bellen en klassiek Metro-ontwerp.</value>
   </data>
   <data name="PrivacyPolicyLabel" xml:space="preserve">
     <value>Privacybeleid</value>
@@ -4990,5 +4990,170 @@ Oorspronkelijke makers van Telegram:
   </data>
   <data name="VoiceRecordFailed" xml:space="preserve">
     <value>Opnemen van spraakbericht mislukt</value>
+  </data>
+  <data name="SwitchOn" xml:space="preserve">
+    <value>Aan</value>
+  </data>
+  <data name="SwitchOff" xml:space="preserve">
+    <value>Uit</value>
+  </data>
+  <data name="NewsFeedUpper" xml:space="preserve">
+    <value>FEED</value>
+  </data>
+  <data name="FeedAllChannels" xml:space="preserve">
+    <value>Alle kanalen</value>
+  </data>
+  <data name="FeedUnmutedOnly" xml:space="preserve">
+    <value>Met geluid</value>
+  </data>
+  <data name="FeedEmpty" xml:space="preserve">
+    <value>Nog geen recente berichten van geabonneerde kanalen.</value>
+  </data>
+  <data name="OpenInChannel" xml:space="preserve">
+    <value>Openen in kanaal</value>
+  </data>
+  <data name="InAppSoundsLabel" xml:space="preserve">
+    <value>Geluiden in de app</value>
+  </data>
+  <data name="NotificationSoundLabel" xml:space="preserve">
+    <value>Meldingsgeluid</value>
+  </data>
+  <data name="SoundDefault" xml:space="preserve">
+    <value>Standaard · Telegram</value>
+  </data>
+  <data name="SoundOptionFmt" xml:space="preserve">
+    <value>Signaal {0}</value>
+  </data>
+  <data name="AutoPlayGifsLabel" xml:space="preserve">
+    <value>GIF's automatisch afspelen</value>
+  </data>
+  <data name="StorageUsageTitle" xml:space="preserve">
+    <value>Opslaggebruik</value>
+  </data>
+  <data name="StorageBreakdownUpper" xml:space="preserve">
+    <value>GEGEVENS IN CACHE</value>
+  </data>
+  <data name="StorageUsageDesc" xml:space="preserve">
+    <value>Oudere gecachete media die niet recent zijn geopend worden automatisch verwijderd.</value>
+  </data>
+  <data name="KeepMediaLabel" xml:space="preserve">
+    <value>Media bewaren</value>
+  </data>
+  <data name="Keep3Days" xml:space="preserve">
+    <value>3 dagen</value>
+  </data>
+  <data name="Keep1Week" xml:space="preserve">
+    <value>1 week</value>
+  </data>
+  <data name="Keep1Month" xml:space="preserve">
+    <value>1 maand</value>
+  </data>
+  <data name="KeepForever" xml:space="preserve">
+    <value>Altijd</value>
+  </data>
+  <data name="CatPhotos" xml:space="preserve">
+    <value>Foto's</value>
+  </data>
+  <data name="CatVideosGifs" xml:space="preserve">
+    <value>Video's en GIF's</value>
+  </data>
+  <data name="CatVoiceAudio" xml:space="preserve">
+    <value>Spraak en audio</value>
+  </data>
+  <data name="CatDocuments" xml:space="preserve">
+    <value>Documenten</value>
+  </data>
+  <data name="CatAvatarsStickers" xml:space="preserve">
+    <value>Avatars en stickers</value>
+  </data>
+  <data name="ClearSelectedCache" xml:space="preserve">
+    <value>Geselecteerde wissen</value>
+  </data>
+  <data name="StorageEmptyLabel" xml:space="preserve">
+    <value>Opslagcache is leeg</value>
+  </data>
+  <data name="TelegramPremiumUpper" xml:space="preserve">
+    <value>TELEGRAM PREMIUM</value>
+  </data>
+  <data name="EmojiStatusLabel" xml:space="preserve">
+    <value>Emoji-status</value>
+  </data>
+  <data name="EmojiStatusActive" xml:space="preserve">
+    <value>Aangepaste emoji-status actief</value>
+  </data>
+  <data name="EmojiStatusNone" xml:space="preserve">
+    <value>Geen status</value>
+  </data>
+  <data name="ClearEmojiStatus" xml:space="preserve">
+    <value>Status wissen</value>
+  </data>
+  <data name="HideReadTimeLabel" xml:space="preserve">
+    <value>Leestijd verbergen</value>
+  </data>
+  <data name="RequirePremiumMsgLabel" xml:space="preserve">
+    <value>Alleen berichten van Premium</value>
+  </data>
+  <data name="TranscribeFailed" xml:space="preserve">
+    <value>Kan audio niet transcriberen</value>
+  </data>
+  <data name="TranscribingLabel" xml:space="preserve">
+    <value>Transcriberen...</value>
+  </data>
+  <data name="ChecklistMenu" xml:space="preserve">
+    <value>Controlelijst</value>
+  </data>
+  <data name="CreateChecklistTitle" xml:space="preserve">
+    <value>Nieuwe controlelijst</value>
+  </data>
+  <data name="ChecklistTitlePlaceholder" xml:space="preserve">
+    <value>Titel van controlelijst</value>
+  </data>
+  <data name="ChecklistItemPlaceholder" xml:space="preserve">
+    <value>Taakitem</value>
+  </data>
+  <data name="AddItemPlus" xml:space="preserve">
+    <value>+ Item toevoegen</value>
+  </data>
+  <data name="AllowOthersComplete" xml:space="preserve">
+    <value>Anderen mogen taken afvinken</value>
+  </data>
+  <data name="AllowOthersAppend" xml:space="preserve">
+    <value>Anderen mogen items toevoegen</value>
+  </data>
+  <data name="CreatePollTitle" xml:space="preserve">
+    <value>Nieuwe peiling</value>
+  </data>
+  <data name="PollQuestionPlaceholder" xml:space="preserve">
+    <value>Stel een vraag</value>
+  </data>
+  <data name="PollOptionPlaceholder" xml:space="preserve">
+    <value>Optie</value>
+  </data>
+  <data name="AddOptionPlus" xml:space="preserve">
+    <value>+ Optie toevoegen</value>
+  </data>
+  <data name="PollAnonymous" xml:space="preserve">
+    <value>Anoniem stemmen</value>
+  </data>
+  <data name="PollMultipleChoice" xml:space="preserve">
+    <value>Meerdere antwoorden</value>
+  </data>
+  <data name="PollQuizMode" xml:space="preserve">
+    <value>Quizmodus</value>
+  </data>
+  <data name="PollCorrectAnswer" xml:space="preserve">
+    <value>Juist antwoord</value>
+  </data>
+  <data name="PollExplanationPlaceholder" xml:space="preserve">
+    <value>Toelichting · optioneel</value>
+  </data>
+  <data name="CreateAction" xml:space="preserve">
+    <value>Maken</value>
+  </data>
+  <data name="ConnectedCleanStatus" xml:space="preserve">
+    <value>Verbonden</value>
+  </data>
+  <data name="AttachFailedFmt" xml:space="preserve">
+    <value>Kan media niet bijvoegen: {0}</value>
   </data>
 </root>

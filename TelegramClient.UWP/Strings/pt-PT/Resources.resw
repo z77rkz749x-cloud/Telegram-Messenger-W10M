@@ -3627,7 +3627,7 @@ Você deverá digitar a senha quando fizer o login.</value>
     <value>Desconectar todos os sites</value>
   </data>
   <data name="LogOutAllApplicationsNote" xml:space="preserve">
-    <value />
+    <value></value>
   </data>
   <data name="LoggedInWithTelegram" xml:space="preserve">
     <value>Logado com o Telegram</value>
@@ -4254,10 +4254,10 @@ You can reset your Telegram Passport.</value>
     <value>O Telegram Messenger é um serviço de mensagens na nuvem rápido, sincronizado e seguro.
 
 Criadores do Telegram original:
-• Pavel Durov e Nikolai Durov — fundadores do Telegram e criadores do protocolo MTProto, 2013.
+• Pavel Durov e Nikolai Durov — fundadores e criadores do Telegram, 2013.
 • Telegram Messenger LLP e Telegram FZ-LLC — plataforma original, design e infraestrutura global na nuvem.
-• Evgeny Nadymov — criador do cliente original do Telegram para Windows Phone.
-• Edição Windows 10 Mobile 3.9.0 — cliente leve em C# puro com sincronização push em segundo plano, notificações interativas, emojis originais e interface Metro clássica.</value>
+• Evgeny Nadymov — criador da aplicação original do Telegram para Windows Phone.
+• Edição Windows 10 Mobile 3.9.1.0 — mensagens rápidas, notificações push em tempo real, álbuns de fotos agrupados, feed de canais, reprodução de voz, chamadas e design Metro clássico.</value>
   </data>
   <data name="PrivacyPolicyLabel" xml:space="preserve">
     <value>Política de Privacidade</value>
@@ -4987,5 +4987,170 @@ Criadores do Telegram original:
   </data>
   <data name="VoiceRecordFailed" xml:space="preserve">
     <value>Não foi possível gravar a mensagem de voz</value>
+  </data>
+  <data name="SwitchOn" xml:space="preserve">
+    <value>Ligado</value>
+  </data>
+  <data name="SwitchOff" xml:space="preserve">
+    <value>Desligado</value>
+  </data>
+  <data name="NewsFeedUpper" xml:space="preserve">
+    <value>FEED</value>
+  </data>
+  <data name="FeedAllChannels" xml:space="preserve">
+    <value>Todos os canais</value>
+  </data>
+  <data name="FeedUnmutedOnly" xml:space="preserve">
+    <value>Com som</value>
+  </data>
+  <data name="FeedEmpty" xml:space="preserve">
+    <value>Ainda não há publicações recentes dos seus canais.</value>
+  </data>
+  <data name="OpenInChannel" xml:space="preserve">
+    <value>Abrir no canal</value>
+  </data>
+  <data name="InAppSoundsLabel" xml:space="preserve">
+    <value>Sons na aplicação</value>
+  </data>
+  <data name="NotificationSoundLabel" xml:space="preserve">
+    <value>Som de notificação</value>
+  </data>
+  <data name="SoundDefault" xml:space="preserve">
+    <value>Predefinido · Telegram</value>
+  </data>
+  <data name="SoundOptionFmt" xml:space="preserve">
+    <value>Alerta {0}</value>
+  </data>
+  <data name="AutoPlayGifsLabel" xml:space="preserve">
+    <value>Reproduzir GIFs automaticamente</value>
+  </data>
+  <data name="StorageUsageTitle" xml:space="preserve">
+    <value>Utilização de armazenamento</value>
+  </data>
+  <data name="StorageBreakdownUpper" xml:space="preserve">
+    <value>DADOS EM CACHE</value>
+  </data>
+  <data name="StorageUsageDesc" xml:space="preserve">
+    <value>Os ficheiros em cache mais antigos não abertos recentemente serão removidos automaticamente.</value>
+  </data>
+  <data name="KeepMediaLabel" xml:space="preserve">
+    <value>Guardar multimédia</value>
+  </data>
+  <data name="Keep3Days" xml:space="preserve">
+    <value>3 dias</value>
+  </data>
+  <data name="Keep1Week" xml:space="preserve">
+    <value>1 semana</value>
+  </data>
+  <data name="Keep1Month" xml:space="preserve">
+    <value>1 mês</value>
+  </data>
+  <data name="KeepForever" xml:space="preserve">
+    <value>Sempre</value>
+  </data>
+  <data name="CatPhotos" xml:space="preserve">
+    <value>Fotografias</value>
+  </data>
+  <data name="CatVideosGifs" xml:space="preserve">
+    <value>Vídeos e GIFs</value>
+  </data>
+  <data name="CatVoiceAudio" xml:space="preserve">
+    <value>Voz e áudio</value>
+  </data>
+  <data name="CatDocuments" xml:space="preserve">
+    <value>Documentos</value>
+  </data>
+  <data name="CatAvatarsStickers" xml:space="preserve">
+    <value>Avatares e stickers</value>
+  </data>
+  <data name="ClearSelectedCache" xml:space="preserve">
+    <value>Limpar selecionados</value>
+  </data>
+  <data name="StorageEmptyLabel" xml:space="preserve">
+    <value>A cache está vazia</value>
+  </data>
+  <data name="TelegramPremiumUpper" xml:space="preserve">
+    <value>TELEGRAM PREMIUM</value>
+  </data>
+  <data name="EmojiStatusLabel" xml:space="preserve">
+    <value>Estado de emoji</value>
+  </data>
+  <data name="EmojiStatusActive" xml:space="preserve">
+    <value>Estado de emoji ativo</value>
+  </data>
+  <data name="EmojiStatusNone" xml:space="preserve">
+    <value>Sem estado</value>
+  </data>
+  <data name="ClearEmojiStatus" xml:space="preserve">
+    <value>Remover estado</value>
+  </data>
+  <data name="HideReadTimeLabel" xml:space="preserve">
+    <value>Ocultar hora de leitura</value>
+  </data>
+  <data name="RequirePremiumMsgLabel" xml:space="preserve">
+    <value>Mensagens apenas de Premium</value>
+  </data>
+  <data name="TranscribeFailed" xml:space="preserve">
+    <value>Não foi possível transcrever o áudio</value>
+  </data>
+  <data name="TranscribingLabel" xml:space="preserve">
+    <value>A transcrever...</value>
+  </data>
+  <data name="ChecklistMenu" xml:space="preserve">
+    <value>Lista de tarefas</value>
+  </data>
+  <data name="CreateChecklistTitle" xml:space="preserve">
+    <value>Nova lista de tarefas</value>
+  </data>
+  <data name="ChecklistTitlePlaceholder" xml:space="preserve">
+    <value>Título da lista</value>
+  </data>
+  <data name="ChecklistItemPlaceholder" xml:space="preserve">
+    <value>Item da tarefa</value>
+  </data>
+  <data name="AddItemPlus" xml:space="preserve">
+    <value>+ Adicionar item</value>
+  </data>
+  <data name="AllowOthersComplete" xml:space="preserve">
+    <value>Permitir que outros marquem tarefas</value>
+  </data>
+  <data name="AllowOthersAppend" xml:space="preserve">
+    <value>Permitir que outros adicionem itens</value>
+  </data>
+  <data name="CreatePollTitle" xml:space="preserve">
+    <value>Nova sondagem</value>
+  </data>
+  <data name="PollQuestionPlaceholder" xml:space="preserve">
+    <value>Faça uma pergunta</value>
+  </data>
+  <data name="PollOptionPlaceholder" xml:space="preserve">
+    <value>Opção</value>
+  </data>
+  <data name="AddOptionPlus" xml:space="preserve">
+    <value>+ Adicionar opção</value>
+  </data>
+  <data name="PollAnonymous" xml:space="preserve">
+    <value>Votação anónima</value>
+  </data>
+  <data name="PollMultipleChoice" xml:space="preserve">
+    <value>Múltiplas escolhas</value>
+  </data>
+  <data name="PollQuizMode" xml:space="preserve">
+    <value>Modo questionário</value>
+  </data>
+  <data name="PollCorrectAnswer" xml:space="preserve">
+    <value>Resposta correta</value>
+  </data>
+  <data name="PollExplanationPlaceholder" xml:space="preserve">
+    <value>Explicação · opcional</value>
+  </data>
+  <data name="CreateAction" xml:space="preserve">
+    <value>Criar</value>
+  </data>
+  <data name="ConnectedCleanStatus" xml:space="preserve">
+    <value>Ligado</value>
+  </data>
+  <data name="AttachFailedFmt" xml:space="preserve">
+    <value>Não foi possível anexar o ficheiro: {0}</value>
   </data>
 </root>

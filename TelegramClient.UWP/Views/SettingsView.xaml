@@ -46,7 +46,10 @@
                                 </Ellipse>
                             </Grid>
                             <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                <TextBlock x:Name="ProfileNameText" Text="Account" FontSize="22" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="ProfileNameText" Text="Account" FontSize="22" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" MaxWidth="210" />
+                                    <TextBlock x:Name="PremiumStarBadge" Text="★" FontSize="17" Foreground="{StaticResource TelegramBlueBrush}" VerticalAlignment="Center" Margin="6,2,0,0" Visibility="Collapsed" />
+                                </StackPanel>
                                 <TextBlock Text="online" res:Loc.Text="OnlineLower" FontSize="14" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,2,0,0" />
                                 <TextBlock x:Name="ProfileSubText" Text="" FontSize="13" Foreground="{ThemeResource AppSubtleBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" MaxLines="1" />
                             </StackPanel>
@@ -91,11 +94,42 @@
 
                     <Border Height="1" Background="{ThemeResource AppDividerBrush}" Margin="0,4,0,14" />
 
+                    <!-- Telegram Premium (hidden for non-Premium accounts) -->
+                    <StackPanel x:Name="PremiumSectionPanel" Visibility="Collapsed" Margin="0,0,0,14">
+                        <TextBlock Text="TELEGRAM PREMIUM" res:Loc.UpperText="TelegramPremiumUpper" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,8" />
+                        <Button x:Name="EmojiStatusButton"
+                                Style="{StaticResource TelegramMetroOutlineButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Left"
+                                Margin="0,0,0,10"
+                                Click="EmojiStatusButton_Click">
+                            <StackPanel>
+                                <TextBlock Text="Emoji Status" res:Loc.Text="EmojiStatusLabel" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" />
+                                <TextBlock x:Name="EmojiStatusSubText" Text="No status" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" />
+                            </StackPanel>
+                        </Button>
+                        <ToggleSwitch x:Name="HideReadTimeSwitch" Header="Hide Last Read Time" res:Loc.Header="HideReadTimeLabel" Margin="0,0,0,8" Toggled="HideReadTimeSwitch_Toggled" />
+                        <ToggleSwitch x:Name="RequirePremiumMsgSwitch" Header="Messages from Premium only" res:Loc.Header="RequirePremiumMsgLabel" Margin="0,0,0,4" Toggled="RequirePremiumMsgSwitch_Toggled" />
+                    </StackPanel>
+
+                    <Border x:Name="PremiumDivider" Height="1" Background="{ThemeResource AppDividerBrush}" Margin="0,0,0,14" Visibility="Collapsed" />
+
                     <!-- Notifications & Sounds -->
                     <StackPanel Margin="0,0,0,14">
                         <TextBlock Text="NOTIFICATIONS" res:Loc.Text="NotificationsUpper" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,8" />
                         <ToggleSwitch x:Name="NotificationsSwitch" Header="Notifications &amp; Quick Reply" res:Loc.Header="NotificationsQuickReply" Margin="0,0,0,8" Toggled="NotificationsSwitch_Toggled" />
                         <ToggleSwitch x:Name="SoundsSwitch" Header="Notification Sounds" res:Loc.Header="NotificationSounds" Margin="0,0,0,8" Toggled="SoundsSwitch_Toggled" />
+                        <ToggleSwitch x:Name="InAppSoundsSwitch" Header="In-App Sounds" res:Loc.Header="InAppSoundsLabel" Margin="0,0,0,8" Toggled="InAppSoundsSwitch_Toggled" />
+                        <TextBlock Text="Notification Sound" res:Loc.Text="NotificationSoundLabel" FontSize="15" Foreground="{ThemeResource AppForegroundBrush}" Margin="0,2,0,4" />
+                        <ComboBox x:Name="NotificationSoundComboBox" HorizontalAlignment="Stretch" Margin="0,0,0,10" SelectionChanged="NotificationSoundComboBox_SelectionChanged">
+                            <ComboBoxItem Tag="Default.wav" Content="Default · Telegram" res:Loc.Content="SoundDefault" />
+                            <ComboBoxItem Tag="Sound1.wav" Content="Alert 1" />
+                            <ComboBoxItem Tag="Sound2.wav" Content="Alert 2" />
+                            <ComboBoxItem Tag="Sound3.wav" Content="Alert 3" />
+                            <ComboBoxItem Tag="Sound4.wav" Content="Alert 4" />
+                            <ComboBoxItem Tag="Sound5.wav" Content="Alert 5" />
+                            <ComboBoxItem Tag="Sound6.wav" Content="Alert 6" />
+                        </ComboBox>
                         <ToggleSwitch x:Name="PreviewSwitch" Header="Show Message Preview" res:Loc.Header="ShowMessagePreview" Margin="0,0,0,8" Toggled="PreviewSwitch_Toggled" />
                         <ToggleSwitch x:Name="LiveTileSwitch" Header="Live Tile &amp; Unread Badge" res:Loc.Header="LiveTileBadge" Margin="0,0,0,8" Toggled="LiveTileSwitch_Toggled" />
                         <ToggleSwitch x:Name="ContactJoinedSwitch" Header="Contact joined Telegram" res:Loc.Header="ContactJoinedNotify" Margin="0,0,0,10" Toggled="ContactJoinedSwitch_Toggled" />
@@ -237,8 +271,10 @@
                         <TextBlock Text="DATA &amp; STORAGE" res:Loc.Text="DataStorageUpper" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,8" />
                         <ToggleSwitch x:Name="AutoDownloadPhotosSwitch" Header="Auto-download photos" res:Loc.Header="AutoDownloadPhotos" Margin="0,0,0,8" Toggled="AutoDownloadPhotosSwitch_Toggled" />
                         <ToggleSwitch x:Name="AutoDownloadVoiceSwitch" Header="Auto-download voice messages" res:Loc.Header="AutoDownloadVoice" Margin="0,0,0,8" Toggled="AutoDownloadVoiceSwitch_Toggled" />
-                        <ToggleSwitch x:Name="SaveToGallerySwitch" Header="Save viewed photos to Pictures" res:Loc.Header="SaveToGalleryLabel" Margin="0,0,0,10" Toggled="SaveToGallerySwitch_Toggled" />
+                        <ToggleSwitch x:Name="SaveToGallerySwitch" Header="Save viewed photos to Pictures" res:Loc.Header="SaveToGalleryLabel" Margin="0,0,0,8" Toggled="SaveToGallerySwitch_Toggled" />
+                        <ToggleSwitch x:Name="AutoPlayGifsSwitch" Header="Auto-Play GIFs" res:Loc.Header="AutoPlayGifsLabel" Margin="0,0,0,10" Toggled="AutoPlayGifsSwitch_Toggled" />
                         <TextBlock x:Name="CacheStatsText" Text="Calculating cache size..." res:Loc.Text="CalculatingCacheSize" FontSize="14" Foreground="{ThemeResource AppSubtleBrush}" Margin="0,0,0,10" />
+                        <Button x:Name="OpenStorageManagerButton" Content="Storage Usage" res:Loc.Content="StorageUsageTitle" HorizontalAlignment="Stretch" Style="{StaticResource TelegramMetroOutlineButtonStyle}" Margin="0,0,0,8" Click="OpenStorageManagerButton_Click" />
                         <Button x:Name="ClearCacheButton" Content="Clear media cache" res:Loc.Content="ClearMediaCache" HorizontalAlignment="Stretch" Style="{StaticResource TelegramMetroOutlineButtonStyle}" Click="ClearCacheButton_Click" />
                     </StackPanel>
 
@@ -278,10 +314,10 @@
                     <StackPanel Margin="0,0,0,18">
                         <TextBlock Text="ABOUT" res:Loc.Text="AboutUpper" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,6" />
                         <TextBlock Text="Telegram Messenger" FontSize="18" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" Margin="0,0,0,2" />
-                        <TextBlock x:Name="AboutVersionText" Text="Version 3.9.0" FontSize="14" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,8" />
+                        <TextBlock x:Name="AboutVersionText" Text="Version 3.9.1.0" FontSize="14" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,8" />
                         <TextBlock x:Name="AboutDescriptionText"
                                    res:Loc.Text="AboutDescriptionFull"
-                                   Text="Telegram Messenger is a fast, synced, and secure cloud messaging service. Original Telegram created by Pavel Durov and Nikolai Durov (Telegram FZ-LLC, 2013)."
+                                   Text="Telegram Messenger is a fast, synced, and secure cloud messaging service originally created by Pavel Durov and Nikolai Durov at Telegram FZ-LLC in 2013."
                                    FontSize="13"
                                    Foreground="{ThemeResource AppSubtleBrush}"
                                    TextWrapping="Wrap" />

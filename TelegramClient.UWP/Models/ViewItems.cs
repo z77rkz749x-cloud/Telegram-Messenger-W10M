@@ -6,6 +6,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using TL;
 using TelegramClient.UWP.Resources;
+using Windows.Storage;
 using Windows.UI;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Media;
@@ -34,7 +35,8 @@ namespace TelegramClient.UWP.Models
         Audio,
         Document,
         WebPage,
-        Poll
+        Poll,
+        Todo
     }
 
     public static class PeerUiHelper
@@ -270,6 +272,9 @@ namespace TelegramClient.UWP.Models
             if (media is MessageMediaPoll poll && poll.poll?.question != null && !string.IsNullOrEmpty(poll.poll.question.text))
                 return AppResources.Get("Poll", "Poll") + " · " + poll.poll.question.text;
             if (media is MessageMediaPoll) return AppResources.Get("Poll", "Poll");
+            if (media is MessageMediaToDo mtd && mtd.todo?.title != null && !string.IsNullOrEmpty(mtd.todo.title.text))
+                return AppResources.Get("ChecklistMenu", "Checklist") + " · " + mtd.todo.title.text;
+            if (media is MessageMediaToDo) return AppResources.Get("ChecklistMenu", "Checklist");
             if (media is MessageMediaDice dice) return string.IsNullOrEmpty(dice.emoticon) ? "🎲" : dice.emoticon;
             if (media is MessageMediaGame mg && mg.game != null) return mg.game.title ?? AppResources.Get("Media", "Media");
             if (media is MessageMediaInvoice mi) return mi.title ?? AppResources.Get("Media", "Media");
@@ -927,12 +932,54 @@ namespace TelegramClient.UWP.Models
         public Visibility WaveformVisibility => MediaKind == MessageMediaKind.Voice && WaveformBars != null && WaveformBars.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         public double MessageFontSize { get; set; } = 15.0;
+        public long GroupedId { get; set; }
+        public System.Collections.Generic.List<int> AlbumMessageIds { get; set; }
+        public System.Collections.Generic.List<AlbumPhotoSlot> FullAlbumSlots { get; set; }
+        public ObservableCollection<AlbumPhotoSlot> AlbumItems { get; set; }
+        public Visibility AlbumGridVisibility => AlbumItems != null && AlbumItems.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+
+        private Uri _inlineVideoUri;
+        public Uri InlineVideoUri
+        {
+            get => _inlineVideoUri;
+            set
+            {
+                if (_inlineVideoUri != value)
+                {
+                    _inlineVideoUri = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(InlineGifPlayerVisibility));
+                    RaisePropertyChanged(nameof(PlayOverlayVisibility));
+                }
+            }
+        }
+        public Visibility InlineGifPlayerVisibility => MediaKind == MessageMediaKind.Gif && _inlineVideoUri != null ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility PlayOverlayVisibility => InlineGifPlayerVisibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+
+        public bool ShowTranscribeButton { get; set; }
+        public Visibility TranscribeButtonVisibility => ShowTranscribeButton && MediaKind == MessageMediaKind.Voice ? Visibility.Visible : Visibility.Collapsed;
+
+        private string _transcribedText;
+        public string TranscribedText
+        {
+            get => _transcribedText;
+            set
+            {
+                if (_transcribedText != value)
+                {
+                    _transcribedText = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(TranscribedVisibility));
+                }
+            }
+        }
+        public Visibility TranscribedVisibility => !string.IsNullOrWhiteSpace(_transcribedText) ? Visibility.Visible : Visibility.Collapsed;
 
         public string PlayGlyph => _isPlaying ? "\uE769" : "\uE768";
 
-        public Visibility PhotoCardVisibility => MediaKind == MessageMediaKind.Photo ? Visibility.Visible : Visibility.Collapsed;
-        public Visibility PhotoLoadingVisibility => MediaKind == MessageMediaKind.Photo && _mediaImage == null ? Visibility.Visible : Visibility.Collapsed;
-        public Visibility PhotoImageVisibility => MediaKind == MessageMediaKind.Photo && _mediaImage != null ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility PhotoCardVisibility => MediaKind == MessageMediaKind.Photo && AlbumGridVisibility != Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility PhotoLoadingVisibility => PhotoCardVisibility == Visibility.Visible && _mediaImage == null ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility PhotoImageVisibility => PhotoCardVisibility == Visibility.Visible && _mediaImage != null ? Visibility.Visible : Visibility.Collapsed;
         public Visibility StickerImageVisibility => IsSticker && _mediaImage != null ? Visibility.Visible : Visibility.Collapsed;
         public Visibility StickerFallbackVisibility => IsSticker && _mediaImage == null ? Visibility.Visible : Visibility.Collapsed;
 
@@ -960,6 +1007,126 @@ namespace TelegramClient.UWP.Models
         public string PollMetaText { get; set; }
         public ObservableCollection<PollOptionItem> PollOptions { get; set; }
         public Visibility PollVisibility => PollOptions != null && PollOptions.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        // Checklist (To-Do)
+        public string TodoTitle { get; set; }
+        public ObservableCollection<TodoRowItem> TodoItems { get; set; }
+        public Visibility TodoCardVisibility => TodoItems != null && TodoItems.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    public class AlbumPhotoSlot : NotifyBase
+    {
+        public int MessageId { get; set; }
+        public Photo Photo { get; set; }
+        public string OverlayText { get; set; }
+        public Visibility OverlayVisibility => !string.IsNullOrEmpty(OverlayText) ? Visibility.Visible : Visibility.Collapsed;
+
+        private ImageSource _thumbnail;
+        public ImageSource Thumbnail
+        {
+            get => _thumbnail;
+            set
+            {
+                if (_thumbnail != value)
+                {
+                    _thumbnail = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(LoadingVisibility));
+                }
+            }
+        }
+        public Visibility LoadingVisibility => _thumbnail == null ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    public class TodoRowItem : NotifyBase
+    {
+        public int MessageId { get; set; }
+        public int ItemId { get; set; }
+        public string Title { get; set; }
+        public bool CanToggle { get; set; }
+
+        private bool _isCompleted;
+        public bool IsCompleted
+        {
+            get => _isCompleted;
+            set
+            {
+                if (_isCompleted != value)
+                {
+                    _isCompleted = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(CheckGlyph));
+                    RaisePropertyChanged(nameof(RowOpacity));
+                }
+            }
+        }
+
+        public string CheckGlyph => _isCompleted ? "\uE73A" : "\uE739";
+        public double RowOpacity => _isCompleted ? 0.6 : 1.0;
+    }
+
+    public class PendingPhotoAttachment
+    {
+        public StorageFile File { get; set; }
+        public byte[] JpegBytes { get; set; }
+        public ImageSource Preview { get; set; }
+    }
+
+    public class NewsFeedItem : NotifyBase
+    {
+        public Peer ChannelPeer { get; set; }
+        public Channel Channel { get; set; }
+        public int MessageId { get; set; }
+        public long GroupedId { get; set; }
+        public System.Collections.Generic.List<int> AlbumMessageIds { get; set; }
+        public System.Collections.Generic.List<AlbumPhotoSlot> FullAlbumSlots { get; set; }
+        public Message RawMessage { get; set; }
+
+        public string ChannelTitle { get; set; }
+        public string Initials { get; set; }
+        public SolidColorBrush AvatarBrush { get; set; }
+        public long ChannelPhotoId { get; set; }
+        public bool IsVerified { get; set; }
+        public Visibility VerifiedVisibility => IsVerified ? Visibility.Visible : Visibility.Collapsed;
+        public string TimeText { get; set; }
+        public string Text { get; set; }
+        public Visibility TextVisibility => string.IsNullOrWhiteSpace(Text) ? Visibility.Collapsed : Visibility.Visible;
+        public Photo PrimaryPhoto { get; set; }
+
+        private ImageSource _channelAvatar;
+        public ImageSource ChannelAvatar
+        {
+            get => _channelAvatar;
+            set
+            {
+                _channelAvatar = value;
+                RaisePropertyChanged();
+                RaisePropertyChanged(nameof(ChannelAvatarVisibility));
+                RaisePropertyChanged(nameof(InitialsVisibility));
+            }
+        }
+        public Visibility ChannelAvatarVisibility => _channelAvatar != null ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility InitialsVisibility => _channelAvatar == null ? Visibility.Visible : Visibility.Collapsed;
+
+        private ImageSource _postImage;
+        public ImageSource PostImage
+        {
+            get => _postImage;
+            set
+            {
+                _postImage = value;
+                RaisePropertyChanged();
+                RaisePropertyChanged(nameof(PostImageVisibility));
+            }
+        }
+        public ObservableCollection<AlbumPhotoSlot> AlbumItems { get; set; }
+        public Visibility AlbumVisibility => AlbumItems != null && AlbumItems.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility PostImageVisibility => PrimaryPhoto != null && AlbumVisibility != Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
+
+        public string ViewsText { get; set; }
+        public Visibility ViewsVisibility => string.IsNullOrEmpty(ViewsText) ? Visibility.Collapsed : Visibility.Visible;
+        public string MediaBadgeText { get; set; }
+        public Visibility MediaBadgeVisibility => string.IsNullOrEmpty(MediaBadgeText) ? Visibility.Collapsed : Visibility.Visible;
     }
 
     public class WaveformBarItem
@@ -1002,6 +1169,7 @@ namespace TelegramClient.UWP.Models
 
         public int FilterId { get; set; }
         public bool IsAllChats { get; set; }
+        public bool IsNewsFeed { get; set; }
         public bool IsContacts { get; set; }
         public DialogFilterBase Filter { get; set; }
         public string Title { get; set; }

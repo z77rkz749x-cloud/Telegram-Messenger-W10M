@@ -424,6 +424,222 @@
                 </Grid>
             </PivotItem>
 
+            <PivotItem x:Name="NewsFeedPivotItem" Margin="0">
+                <Grid x:Name="NewsFeedPanel">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="12,8,12,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="FeedFilterAllButton"
+                                Grid.Column="0"
+                                Content="All channels"
+                                res:Loc.Content="FeedAllChannels"
+                                Background="{StaticResource TelegramBlueBrush}"
+                                Foreground="White"
+                                BorderThickness="0"
+                                HorizontalAlignment="Stretch"
+                                Padding="8,7"
+                                Click="FeedFilterAllButton_Click" />
+                        <Button x:Name="FeedFilterUnmutedButton"
+                                Grid.Column="2"
+                                Content="Unmuted"
+                                res:Loc.Content="FeedUnmutedOnly"
+                                Background="{ThemeResource AppChromeBrush}"
+                                Foreground="{ThemeResource AppForegroundBrush}"
+                                BorderThickness="0"
+                                HorizontalAlignment="Stretch"
+                                Padding="8,7"
+                                Click="FeedFilterUnmutedButton_Click" />
+                    </Grid>
+
+                    <ProgressBar x:Name="FeedLoadingBar"
+                                 Grid.Row="1"
+                                 IsIndeterminate="True"
+                                 Foreground="{StaticResource TelegramBlueBrush}"
+                                 Background="Transparent"
+                                 Visibility="Collapsed" />
+
+                    <ListView x:Name="NewsFeedListView"
+                              Grid.Row="2"
+                              SelectionMode="None"
+                              ShowsScrollingPlaceholders="False"
+                              Loaded="NewsFeedListView_Loaded">
+                        <ListView.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <ItemsStackPanel />
+                            </ItemsPanelTemplate>
+                        </ListView.ItemsPanel>
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="0" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{ThemeResource AppSurfaceBrush}"
+                                        BorderBrush="{ThemeResource AppDividerBrush}"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="12,10"
+                                        Margin="0,0,0,6">
+                                    <StackPanel>
+                                        <Grid Background="Transparent" Tapped="FeedChannelHeader_Tapped">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Grid Grid.Column="0" Width="40" Height="40" Margin="0,0,10,0">
+                                                <Ellipse Width="40" Height="40" Fill="{Binding AvatarBrush}" />
+                                                <TextBlock Text="{Binding Initials}"
+                                                           FontSize="15"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="White"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"
+                                                           Visibility="{Binding InitialsVisibility}" />
+                                                <Ellipse Width="40" Height="40" Visibility="{Binding ChannelAvatarVisibility}">
+                                                    <Ellipse.Fill>
+                                                        <ImageBrush ImageSource="{Binding ChannelAvatar}" Stretch="UniformToFill" />
+                                                    </Ellipse.Fill>
+                                                </Ellipse>
+                                            </Grid>
+
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding ChannelTitle}"
+                                                               FontSize="15"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{ThemeResource AppForegroundBrush}"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               MaxLines="1" />
+                                                    <Image Source="ms-appx:///Assets/Images/W10M/ic_verification_2x.png"
+                                                           Width="14" Height="14" Margin="5,2,0,0"
+                                                           Visibility="{Binding VerifiedVisibility}" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding TimeText}"
+                                                           FontSize="12"
+                                                           Foreground="{ThemeResource AppSubtleBrush}" />
+                                            </StackPanel>
+
+                                            <TextBlock Grid.Column="2"
+                                                       Text="&#xE76C;"
+                                                       FontFamily="Segoe MDL2 Assets"
+                                                       FontSize="13"
+                                                       Foreground="{ThemeResource AppSubtleBrush}"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+
+                                        <Image Source="{Binding PostImage}"
+                                               Stretch="Uniform"
+                                               MaxHeight="280"
+                                               Margin="0,8,0,0"
+                                               Visibility="{Binding PostImageVisibility}"
+                                               Tapped="FeedPhoto_Tapped" />
+
+                                        <ItemsControl ItemsSource="{Binding AlbumItems}"
+                                                      Margin="0,8,0,0"
+                                                      Visibility="{Binding AlbumVisibility}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <VariableSizedWrapGrid MaximumRowsOrColumns="2"
+                                                                           Orientation="Horizontal"
+                                                                           ItemWidth="154"
+                                                                           ItemHeight="120" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Width="152" Height="118" Margin="1" Background="#1F888888" Tapped="FeedAlbumSlot_Tapped">
+                                                        <ProgressBar IsIndeterminate="True"
+                                                                     VerticalAlignment="Center"
+                                                                     HorizontalAlignment="Center"
+                                                                     Width="48"
+                                                                     Foreground="{StaticResource TelegramBlueBrush}"
+                                                                     Visibility="{Binding LoadingVisibility}" />
+                                                        <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                                                        <Border Background="#99000000" Visibility="{Binding OverlayVisibility}">
+                                                            <TextBlock Text="{Binding OverlayText}"
+                                                                       FontSize="20"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="White"
+                                                                       HorizontalAlignment="Center"
+                                                                       VerticalAlignment="Center" />
+                                                        </Border>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
+                                        <Border Background="{ThemeResource AppChromeBrush}"
+                                                Padding="8,4"
+                                                Margin="0,8,0,0"
+                                                HorizontalAlignment="Left"
+                                                Visibility="{Binding MediaBadgeVisibility}">
+                                            <TextBlock Text="{Binding MediaBadgeText}"
+                                                       FontSize="12"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{StaticResource TelegramBlueBrush}" />
+                                        </Border>
+
+                                        <TextBlock Text="{Binding Text}"
+                                                   FontSize="14"
+                                                   Foreground="{ThemeResource AppForegroundBrush}"
+                                                   TextWrapping="Wrap"
+                                                   MaxLines="10"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Margin="0,8,0,0"
+                                                   Visibility="{Binding TextVisibility}" />
+
+                                        <Grid Margin="0,8,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding ViewsVisibility}">
+                                                <TextBlock Text="&#xE890;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" VerticalAlignment="Center" Margin="0,1,4,0" />
+                                                <TextBlock Text="{Binding ViewsText}" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                            <Button Grid.Column="1"
+                                                    Content="Open in channel"
+                                                    res:Loc.Content="OpenInChannel"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    Foreground="{StaticResource TelegramBlueBrush}"
+                                                    FontSize="12"
+                                                    FontWeight="SemiBold"
+                                                    Padding="6,2"
+                                                    Click="OpenFeedPostButton_Click" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <TextBlock x:Name="EmptyFeedText"
+                               Grid.Row="2"
+                               Text="No channel posts yet"
+                               res:Loc.Text="FeedEmpty"
+                               FontSize="15"
+                               Foreground="{ThemeResource AppSubtleBrush}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap"
+                               Margin="24"
+                               Visibility="Collapsed" />
+                </Grid>
+            </PivotItem>
+
             <PivotItem x:Name="ContactsPivotItem" Margin="0">
                 <Grid x:Name="ContactsPanel">
                     <Grid.RowDefinitions>
@@ -542,6 +758,79 @@
                 </Grid>
             </PivotItem>
         </Pivot>
+
+        <!-- Fullscreen Feed Photo Viewer Overlay -->
+        <Grid x:Name="FeedPhotoOverlay"
+              Grid.RowSpan="2"
+              Background="#F2000000"
+              Visibility="Collapsed">
+            <ScrollViewer ZoomMode="Enabled"
+                          MinZoomFactor="1"
+                          MaxZoomFactor="4"
+                          HorizontalScrollMode="Auto"
+                          VerticalScrollMode="Auto"
+                          HorizontalScrollBarVisibility="Hidden"
+                          VerticalScrollBarVisibility="Hidden">
+                <Image x:Name="FeedFullPhotoImage" Stretch="Uniform" />
+            </ScrollViewer>
+
+            <Border Background="#88000000"
+                    Padding="12,6"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Margin="12"
+                    CornerRadius="3">
+                <TextBlock x:Name="FeedPhotoCounterText"
+                           Text=""
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Foreground="White" />
+            </Border>
+
+            <Button x:Name="PrevFeedPhotoButton"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    Margin="8,0,0,0"
+                    Width="44" Height="56"
+                    Background="#77000000"
+                    Foreground="White"
+                    BorderThickness="0"
+                    Visibility="Collapsed"
+                    Click="PrevFeedPhotoButton_Click">
+                <TextBlock Text="&#xE76B;" FontFamily="Segoe MDL2 Assets" FontSize="20" />
+            </Button>
+
+            <Button x:Name="NextFeedPhotoButton"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Margin="0,0,8,0"
+                    Width="44" Height="56"
+                    Background="#77000000"
+                    Foreground="White"
+                    BorderThickness="0"
+                    Visibility="Collapsed"
+                    Click="NextFeedPhotoButton_Click">
+                <TextBlock Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="20" />
+            </Button>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12">
+                <Button Content="Save"
+                        res:Loc.Content="Save"
+                        Background="#99000000"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Padding="12,8"
+                        Margin="0,0,8,0"
+                        Click="SaveFeedPhotoButton_Click" />
+                <Button Content="&#xE711;"
+                        FontFamily="Segoe MDL2 Assets"
+                        Background="#99000000"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Padding="12,8"
+                        Click="CloseFeedPhotoButton_Click" />
+            </StackPanel>
+        </Grid>
     </Grid>
 
     <Page.BottomAppBar>

@@ -3626,7 +3626,7 @@
     <value>Отключить все сайты</value>
   </data>
   <data name="LogOutAllApplicationsNote" xml:space="preserve">
-    <value />
+    <value></value>
   </data>
   <data name="LoggedInWithTelegram" xml:space="preserve">
     <value>Авторизованные сайты</value>
@@ -4251,10 +4251,10 @@
     <value>Telegram Messenger — быстрый, синхронизируемый и надёжный облачный мессенджер.
 
 Создатели оригинального Telegram:
-• Павел Дуров и Николай Дуров — основатели и создатели оригинального Telegram и протокола MTProto, 2013 год.
-• Telegram Messenger LLP и Telegram FZ-LLC — оригинальная платформа, архитектура и мировая облачная инфраструктура Telegram.
+• Павел Дуров и Николай Дуров — основатели и создатели Telegram, 2013 год.
+• Telegram Messenger LLP и Telegram FZ-LLC — оригинальная платформа, дизайн и мировая облачная инфраструктура Telegram.
 • Евгений Надымов — автор оригинального клиента Telegram для Windows Phone.
-• Издание для Windows 10 Mobile, версия 3.9.0 — лёгкий клиент на чистом C# с фоновыми push-уведомлениями, интерактивными ответами, оригинальными эмодзи и классическим интерфейсом Metro.</value>
+• Издание для Windows 10 Mobile, версия 3.9.1.0 — быстрый обмен сообщениями, мгновенные push-уведомления, объединённые фотоальбомы, лента новостей каналов, голосовые сообщения, звонки и классический интерфейс Metro.</value>
   </data>
   <data name="PrivacyPolicyLabel" xml:space="preserve">
     <value>Политика конфиденциальности</value>
@@ -4984,5 +4984,170 @@
   </data>
   <data name="VoiceRecordFailed" xml:space="preserve">
     <value>Не удалось записать голосовое сообщение</value>
+  </data>
+  <data name="SwitchOn" xml:space="preserve">
+    <value>Вкл.</value>
+  </data>
+  <data name="SwitchOff" xml:space="preserve">
+    <value>Выкл.</value>
+  </data>
+  <data name="NewsFeedUpper" xml:space="preserve">
+    <value>ЛЕНТА</value>
+  </data>
+  <data name="FeedAllChannels" xml:space="preserve">
+    <value>Все каналы</value>
+  </data>
+  <data name="FeedUnmutedOnly" xml:space="preserve">
+    <value>Со звуком</value>
+  </data>
+  <data name="FeedEmpty" xml:space="preserve">
+    <value>Пока нет свежих публикаций из ваших каналов.</value>
+  </data>
+  <data name="OpenInChannel" xml:space="preserve">
+    <value>Открыть в канале</value>
+  </data>
+  <data name="InAppSoundsLabel" xml:space="preserve">
+    <value>Звуки в приложении</value>
+  </data>
+  <data name="NotificationSoundLabel" xml:space="preserve">
+    <value>Звук уведомлений</value>
+  </data>
+  <data name="SoundDefault" xml:space="preserve">
+    <value>По умолчанию · Telegram</value>
+  </data>
+  <data name="SoundOptionFmt" xml:space="preserve">
+    <value>Сигнал {0}</value>
+  </data>
+  <data name="AutoPlayGifsLabel" xml:space="preserve">
+    <value>Автовоспроизведение GIF</value>
+  </data>
+  <data name="StorageUsageTitle" xml:space="preserve">
+    <value>Использование памяти</value>
+  </data>
+  <data name="StorageBreakdownUpper" xml:space="preserve">
+    <value>КЭШ ПО КАТЕГОРИЯМ</value>
+  </data>
+  <data name="StorageUsageDesc" xml:space="preserve">
+    <value>Давно не открывавшиеся фото, видео и файлы из кэша будут удаляться автоматически.</value>
+  </data>
+  <data name="KeepMediaLabel" xml:space="preserve">
+    <value>Хранить медиа</value>
+  </data>
+  <data name="Keep3Days" xml:space="preserve">
+    <value>3 дня</value>
+  </data>
+  <data name="Keep1Week" xml:space="preserve">
+    <value>1 неделя</value>
+  </data>
+  <data name="Keep1Month" xml:space="preserve">
+    <value>1 месяц</value>
+  </data>
+  <data name="KeepForever" xml:space="preserve">
+    <value>Всегда</value>
+  </data>
+  <data name="CatPhotos" xml:space="preserve">
+    <value>Фотографии</value>
+  </data>
+  <data name="CatVideosGifs" xml:space="preserve">
+    <value>Видео и GIF</value>
+  </data>
+  <data name="CatVoiceAudio" xml:space="preserve">
+    <value>Голосовые и аудио</value>
+  </data>
+  <data name="CatDocuments" xml:space="preserve">
+    <value>Документы</value>
+  </data>
+  <data name="CatAvatarsStickers" xml:space="preserve">
+    <value>Аватары и стикеры</value>
+  </data>
+  <data name="ClearSelectedCache" xml:space="preserve">
+    <value>Очистить выбранное</value>
+  </data>
+  <data name="StorageEmptyLabel" xml:space="preserve">
+    <value>Кэш памяти пуст</value>
+  </data>
+  <data name="TelegramPremiumUpper" xml:space="preserve">
+    <value>TELEGRAM PREMIUM</value>
+  </data>
+  <data name="EmojiStatusLabel" xml:space="preserve">
+    <value>Эмодзи-статус</value>
+  </data>
+  <data name="EmojiStatusActive" xml:space="preserve">
+    <value>Установлен эмодзи-статус</value>
+  </data>
+  <data name="EmojiStatusNone" xml:space="preserve">
+    <value>Без статуса</value>
+  </data>
+  <data name="ClearEmojiStatus" xml:space="preserve">
+    <value>Убрать статус</value>
+  </data>
+  <data name="HideReadTimeLabel" xml:space="preserve">
+    <value>Скрывать время прочтения</value>
+  </data>
+  <data name="RequirePremiumMsgLabel" xml:space="preserve">
+    <value>Сообщения только от Premium</value>
+  </data>
+  <data name="TranscribeFailed" xml:space="preserve">
+    <value>Не удалось расшифровать аудио</value>
+  </data>
+  <data name="TranscribingLabel" xml:space="preserve">
+    <value>Расшифровка...</value>
+  </data>
+  <data name="ChecklistMenu" xml:space="preserve">
+    <value>Список задач</value>
+  </data>
+  <data name="CreateChecklistTitle" xml:space="preserve">
+    <value>Новый список задач</value>
+  </data>
+  <data name="ChecklistTitlePlaceholder" xml:space="preserve">
+    <value>Название списка</value>
+  </data>
+  <data name="ChecklistItemPlaceholder" xml:space="preserve">
+    <value>Пункт списка</value>
+  </data>
+  <data name="AddItemPlus" xml:space="preserve">
+    <value>+ Добавить пункт</value>
+  </data>
+  <data name="AllowOthersComplete" xml:space="preserve">
+    <value>Разрешить другим отмечать пункты</value>
+  </data>
+  <data name="AllowOthersAppend" xml:space="preserve">
+    <value>Разрешить другим добавлять пункты</value>
+  </data>
+  <data name="CreatePollTitle" xml:space="preserve">
+    <value>Новый опрос</value>
+  </data>
+  <data name="PollQuestionPlaceholder" xml:space="preserve">
+    <value>Задайте вопрос</value>
+  </data>
+  <data name="PollOptionPlaceholder" xml:space="preserve">
+    <value>Вариант ответа</value>
+  </data>
+  <data name="AddOptionPlus" xml:space="preserve">
+    <value>+ Добавить вариант</value>
+  </data>
+  <data name="PollAnonymous" xml:space="preserve">
+    <value>Анонимное голосование</value>
+  </data>
+  <data name="PollMultipleChoice" xml:space="preserve">
+    <value>Несколько ответов</value>
+  </data>
+  <data name="PollQuizMode" xml:space="preserve">
+    <value>Режим викторины</value>
+  </data>
+  <data name="PollCorrectAnswer" xml:space="preserve">
+    <value>Правильный ответ</value>
+  </data>
+  <data name="PollExplanationPlaceholder" xml:space="preserve">
+    <value>Пояснение · необязательно</value>
+  </data>
+  <data name="CreateAction" xml:space="preserve">
+    <value>Создать</value>
+  </data>
+  <data name="ConnectedCleanStatus" xml:space="preserve">
+    <value>Подключено</value>
+  </data>
+  <data name="AttachFailedFmt" xml:space="preserve">
+    <value>Не удалось прикрепить файл: {0}</value>
   </data>
 </root>

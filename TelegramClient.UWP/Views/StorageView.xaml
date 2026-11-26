@@ -1,0 +1,185 @@
+<Page
+    x:Class="TelegramClient.UWP.Views.StorageView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:res="using:TelegramClient.UWP.Resources"
+    Background="{ThemeResource AppBackgroundBrush}">
+
+    <Grid Background="{ThemeResource AppBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Background="{StaticResource TelegramBlueBrush}" Height="52">
+            <Grid Padding="4,0,12,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0" Style="{StaticResource TelegramHeaderButtonStyle}" Width="44" Height="44" Click="BackButton_Click">
+                    <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="18" />
+                </Button>
+                <TextBlock Grid.Column="1" Text="STORAGE USAGE" res:Loc.UpperText="StorageUsageTitle" Foreground="#FFFFFFFF" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,0,0" />
+                <Button Grid.Column="2" Style="{StaticResource TelegramHeaderButtonStyle}" Width="44" Height="44" Click="RefreshButton_Click">
+                    <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="16" />
+                </Button>
+            </Grid>
+            <ProgressBar x:Name="LoadingBar"
+                         IsIndeterminate="True"
+                         Foreground="White"
+                         Background="Transparent"
+                         Height="2"
+                         VerticalAlignment="Bottom"
+                         Visibility="Collapsed" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Padding="16,14,16,32" MaxWidth="540">
+
+                <!-- Total Summary & Proportional Bar -->
+                <Border Background="{ThemeResource AppSurfaceBrush}"
+                        BorderBrush="{ThemeResource AppDividerBrush}"
+                        BorderThickness="1"
+                        Padding="14,12"
+                        Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock x:Name="TotalSizeText"
+                                   Text="0 B"
+                                   FontSize="28"
+                                   FontWeight="Bold"
+                                   Foreground="{ThemeResource AppForegroundBrush}" />
+                        <TextBlock x:Name="TotalFilesText"
+                                   Text="Storage cache is empty"
+                                   FontSize="12"
+                                   Foreground="{ThemeResource AppSubtleBrush}"
+                                   Margin="0,2,0,12" />
+                        <Grid Height="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition x:Name="PhotosCol" Width="0*" />
+                                <ColumnDefinition x:Name="VideosCol" Width="0*" />
+                                <ColumnDefinition x:Name="VoiceCol" Width="0*" />
+                                <ColumnDefinition x:Name="DocsCol" Width="0*" />
+                                <ColumnDefinition x:Name="AvatarsCol" Width="0*" />
+                                <ColumnDefinition x:Name="EmptyCol" Width="1*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="#FF1989CD" />
+                            <Border Grid.Column="1" Background="#FF8E44AD" />
+                            <Border Grid.Column="2" Background="#FF27AE60" />
+                            <Border Grid.Column="3" Background="#FFE67E22" />
+                            <Border Grid.Column="4" Background="#FF16A085" />
+                            <Border Grid.Column="5" Background="{ThemeResource AppDividerBrush}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Keep Media Auto-Prune -->
+                <TextBlock Text="KEEP MEDIA" res:Loc.UpperText="KeepMediaLabel" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,6" />
+                <ComboBox x:Name="KeepMediaComboBox" HorizontalAlignment="Stretch" Margin="0,0,0,6" SelectionChanged="KeepMediaComboBox_SelectionChanged">
+                    <ComboBoxItem Tag="3" Content="3 days" res:Loc.Content="Keep3Days" />
+                    <ComboBoxItem Tag="7" Content="1 week" res:Loc.Content="Keep1Week" />
+                    <ComboBoxItem Tag="30" Content="1 month" res:Loc.Content="Keep1Month" />
+                    <ComboBoxItem Tag="0" Content="Forever" res:Loc.Content="KeepForever" />
+                </ComboBox>
+                <TextBlock Text="Older cached media not opened recently will be removed automatically."
+                           res:Loc.Text="StorageUsageDesc"
+                           FontSize="12"
+                           Foreground="{ThemeResource AppSubtleBrush}"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,18" />
+
+                <!-- Breakdown by Category -->
+                <TextBlock Text="CACHED DATA" res:Loc.UpperText="StorageBreakdownUpper" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,8" />
+
+                <Border Background="{ThemeResource AppSurfaceBrush}" BorderBrush="{ThemeResource AppDividerBrush}" BorderThickness="1" Padding="12,10" Margin="0,0,0,8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Width="6" Height="34" Background="#FF1989CD" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Photos" res:Loc.Text="CatPhotos" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" />
+                            <TextBlock x:Name="PhotosSubText" Text="0 B" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="PhotosSwitch" Grid.Column="2" IsOn="True" OnContent="" OffContent="" HorizontalAlignment="Right" VerticalAlignment="Center" Toggled="CategorySwitch_Toggled" />
+                    </Grid>
+                </Border>
+
+                <Border Background="{ThemeResource AppSurfaceBrush}" BorderBrush="{ThemeResource AppDividerBrush}" BorderThickness="1" Padding="12,10" Margin="0,0,0,8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Width="6" Height="34" Background="#FF8E44AD" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Videos &amp; GIFs" res:Loc.Text="CatVideosGifs" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" />
+                            <TextBlock x:Name="VideosSubText" Text="0 B" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="VideosSwitch" Grid.Column="2" IsOn="True" OnContent="" OffContent="" HorizontalAlignment="Right" VerticalAlignment="Center" Toggled="CategorySwitch_Toggled" />
+                    </Grid>
+                </Border>
+
+                <Border Background="{ThemeResource AppSurfaceBrush}" BorderBrush="{ThemeResource AppDividerBrush}" BorderThickness="1" Padding="12,10" Margin="0,0,0,8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Width="6" Height="34" Background="#FF27AE60" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Voice &amp; Audio" res:Loc.Text="CatVoiceAudio" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" />
+                            <TextBlock x:Name="VoiceSubText" Text="0 B" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="VoiceSwitch" Grid.Column="2" IsOn="True" OnContent="" OffContent="" HorizontalAlignment="Right" VerticalAlignment="Center" Toggled="CategorySwitch_Toggled" />
+                    </Grid>
+                </Border>
+
+                <Border Background="{ThemeResource AppSurfaceBrush}" BorderBrush="{ThemeResource AppDividerBrush}" BorderThickness="1" Padding="12,10" Margin="0,0,0,8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Width="6" Height="34" Background="#FFE67E22" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Documents" res:Loc.Text="CatDocuments" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" />
+                            <TextBlock x:Name="DocsSubText" Text="0 B" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="DocsSwitch" Grid.Column="2" IsOn="True" OnContent="" OffContent="" HorizontalAlignment="Right" VerticalAlignment="Center" Toggled="CategorySwitch_Toggled" />
+                    </Grid>
+                </Border>
+
+                <Border Background="{ThemeResource AppSurfaceBrush}" BorderBrush="{ThemeResource AppDividerBrush}" BorderThickness="1" Padding="12,10" Margin="0,0,0,16">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Width="6" Height="34" Background="#FF16A085" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Avatars &amp; Stickers" res:Loc.Text="CatAvatarsStickers" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" />
+                            <TextBlock x:Name="AvatarsSubText" Text="0 B" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="AvatarsSwitch" Grid.Column="2" IsOn="True" OnContent="" OffContent="" HorizontalAlignment="Right" VerticalAlignment="Center" Toggled="CategorySwitch_Toggled" />
+                    </Grid>
+                </Border>
+
+                <Button x:Name="ClearSelectedButton"
+                        Content="Clear Selected"
+                        res:Loc.Content="ClearSelectedCache"
+                        Style="{StaticResource TelegramPrimaryButtonStyle}"
+                        HorizontalAlignment="Stretch"
+                        Click="ClearSelectedButton_Click" />
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

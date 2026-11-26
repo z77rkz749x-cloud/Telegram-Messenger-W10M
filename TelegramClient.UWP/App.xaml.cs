@@ -16,6 +16,7 @@ using Windows.UI.Core;
 using Windows.UI.ViewManagement;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
+using Windows.UI.Xaml.Controls.Primitives;
 using Windows.UI.Xaml.Media;
 using Windows.UI.Xaml.Navigation;
 using TelegramClient.UWP.Services;
@@ -32,6 +33,9 @@ namespace TelegramClient.UWP
         private ExtendedExecutionSession _bgSession;
         private bool _memoryWatcherHooked;
         private bool _bgRequested;
+        private bool _soundHooked;
+        private Popup _soundPopup;
+        private MediaElement _soundPlayer;
 
         public App()
         {
@@ -72,6 +76,11 @@ namespace TelegramClient.UWP
 
             ConfigureWindowAndChrome();
             TelegramAppService.Instance.EnsureStarted();
+            if (!_soundHooked)
+            {
+                _soundHooked = true;
+                TelegramAppService.Instance.PlaySoundRequested += OnPlaySoundRequested;
+            }
             if (!_memoryWatcherHooked)
             {
                 _memoryWatcherHooked = true;
@@ -534,6 +543,38 @@ namespace TelegramClient.UWP
             Execute.IsForegroundApp = true;
             Execute.UIDispatcher = Window.Current.Dispatcher;
             TelegramAppService.Instance.OnResuming();
+        }
+
+        private void OnPlaySoundRequested(object sender, string soundFile)
+        {
+            Execute.BeginOnUIThread(() =>
+            {
+                try
+                {
+                    if (Window.Current?.Content == null) return;
+                    if (_soundPlayer == null)
+                    {
+                        _soundPlayer = new MediaElement
+                        {
+                            AutoPlay = true,
+                            Width = 0,
+                            Height = 0
+                        };
+                        _soundPopup = new Popup
+                        {
+                            Width = 0,
+                            Height = 0,
+                            IsHitTestVisible = false,
+                            Child = _soundPlayer
+                        };
+                    }
+                    _soundPopup.IsOpen = true;
+                    _soundPlayer.Stop();
+                    _soundPlayer.Source = new Uri("ms-appx:///Assets/Sounds/" + (string.IsNullOrEmpty(soundFile) ? "Default.wav" : soundFile));
+                    _soundPlayer.Play();
+                }
+                catch { }
+            });
         }
 
         private void OnUnhandledException(object sender, Windows.UI.Xaml.UnhandledExceptionEventArgs e)
