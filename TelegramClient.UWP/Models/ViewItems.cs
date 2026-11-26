@@ -54,9 +54,25 @@ namespace TelegramClient.UWP.Models
         {
             try
             {
-                if (Application.Current != null && Application.Current.Resources.ContainsKey(key))
+                if (Application.Current != null)
                 {
-                    if (Application.Current.Resources[key] is Brush b)
+                    bool isLight = false;
+                    if (Window.Current?.Content is FrameworkElement root && root.RequestedTheme != ElementTheme.Default)
+                        isLight = root.RequestedTheme == ElementTheme.Light;
+                    else
+                        isLight = Application.Current.RequestedTheme == ApplicationTheme.Light;
+
+                    string dictKey = isLight ? "Light" : "Default";
+                    if (Application.Current.Resources.ThemeDictionaries != null
+                        && Application.Current.Resources.ThemeDictionaries.TryGetValue(dictKey, out var tdObj)
+                        && tdObj is ResourceDictionary td
+                        && td.TryGetValue(key, out var val)
+                        && val is Brush tb)
+                    {
+                        return tb;
+                    }
+
+                    if (Application.Current.Resources.ContainsKey(key) && Application.Current.Resources[key] is Brush b)
                         return b;
                 }
             }
@@ -416,14 +432,18 @@ namespace TelegramClient.UWP.Models
         public bool IsSavedMessages { get; set; }
         public bool IsOnline { get; set; }
 
+        public Brush RowBackground => IsPinned
+            ? PeerUiHelper.GetThemeBrush("PinnedRowBrush", Color.FromArgb(255, 21, 21, 21))
+            : new SolidColorBrush(Colors.Transparent);
+
         public Visibility ChannelIconVisibility => IsChannel ? Visibility.Visible : Visibility.Collapsed;
         public Visibility GroupIconVisibility => IsGroup ? Visibility.Visible : Visibility.Collapsed;
         public Visibility VerifiedVisibility => IsVerified ? Visibility.Visible : Visibility.Collapsed;
         public Visibility OnlineDotVisibility => IsOnline ? Visibility.Visible : Visibility.Collapsed;
 
         public Brush BadgeBrush => IsMuted
-            ? new SolidColorBrush(Color.FromArgb(255, 102, 102, 102))
-            : new SolidColorBrush(Color.FromArgb(255, 16, 132, 199));
+            ? new SolidColorBrush(Color.FromArgb(255, 120, 120, 125))
+            : new SolidColorBrush(Color.FromArgb(255, 25, 137, 205));
 
         public string StatusGlyph { get; set; }
         public Visibility StatusGlyphVisibility => string.IsNullOrEmpty(StatusGlyph) ? Visibility.Collapsed : Visibility.Visible;
@@ -513,15 +533,35 @@ namespace TelegramClient.UWP.Models
         public HorizontalAlignment StickerAlignment => IsOut ? HorizontalAlignment.Right : HorizontalAlignment.Left;
 
         public Thickness BubbleMargin => IsChannelPost
-            ? new Thickness(12, 2, 12, 3)
-            : (IsOut ? new Thickness(56, 2, 8, 2) : new Thickness(8, 2, 56, 2));
+            ? new Thickness(10, 2, 10, 4)
+            : (IsOut ? new Thickness(48, 2, 6, 2) : new Thickness(6, 2, 48, 2));
 
         public Visibility TailInVisibility => !IsOut && !IsChannelPost && BubbleVisibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
         public Visibility TailOutVisibility => IsOut && !IsChannelPost && BubbleVisibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
 
         public Brush BubbleBackground { get; set; }
+        public Brush BubbleBorder { get; set; }
         public Brush TextForeground { get; set; }
         public Brush MetaForeground { get; set; }
+
+        private bool _isFailed;
+        public bool IsFailed
+        {
+            get => _isFailed;
+            set
+            {
+                _isFailed = value;
+                RaisePropertyChanged();
+                RaisePropertyChanged(nameof(FailedVisibility));
+                RaisePropertyChanged(nameof(StatusBrush));
+            }
+        }
+
+        public Visibility FailedVisibility => _isFailed ? Visibility.Visible : Visibility.Collapsed;
+        public string FailedText { get; set; } = "Tap to retry";
+        public Brush StatusBrush => _isFailed
+            ? new SolidColorBrush(Color.FromArgb(255, 229, 57, 53))
+            : new SolidColorBrush(Color.FromArgb(255, 25, 137, 205));
 
         public string SenderName { get; set; }
         public Visibility SenderVisibility { get; set; }

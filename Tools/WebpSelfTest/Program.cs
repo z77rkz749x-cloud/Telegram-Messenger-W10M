@@ -30,8 +30,53 @@ namespace WebpSelfTest
                 "UklGRiYFAABXRUJQVlA4WAoAAAASAAAADwAACwAAQU5JTQYAAACAgID/AgBBTk1GtAMAAAAAAAAAAA8AAAsAACgAAABWUDhMnAMAAC8PwAIQ/wVnAYBL6WofQxekFByJthRNLlFDHYRXn+AhRBEYQS0SFEIR8RiyRHB5DDp4CiLncHD4hvegPNDzMT3Ac1EUBM9BnosInpMiXAX4byXf9zv/c463LtAiFFFQEgVCcSFdKrEjRUHiGcIgiNIyorxt1023y+ILCE46OAsugoPgG/gI4gu4CFcBaDvNEdtLmtrmQpa2XNo6XHBozRqcWrt0qlN3/QDBH/AbnFz8AQfByUEEISA8QOTNgxcoKF4wgZhEotEYtmGYAI0GLIoLYd3OslMmQJ8fzDokEqr4mIIhwBlCsOEaX2TQsOwxUkAyhOGTZ/ZtciiBiB6rjjSJQn6JscbJyDkOwqz7VzFa9SaPPYhtt0QOWdHX/mQkKKYsSz5qU3EDP5GUvaukjuHIMQCwJgjPthFFmCsT8lhRpI04xNFBw6aUpg09ISKE0ywQk2MwIoauohSQmflP58zRmSn4mgHRP7gccxY3R+URyZUKFkFIjmo/zsiSab9nGWjEuaRNIfqPVSyHuEMHAjHql5qGa4ubfA/W6f7lhM4XwQTZ4GHegcZn3N5BHhWF8wZfED6J6aHEnZQHzIb/mvXpJTDz6VOZu/JI+suF8O6s2DI94WHp13u7WLh4jzJtKfDbcKR7k33YxVLWs9J1B2lLI1ysF6RcvJDhuBnO7hDWA91BfeNrE1GnaMxOa+lnRhinstpYNEzDnbJPQWTQ0tzf0+RX1uuImq5ebft5mooC0Sm8fIBmY2mxDmwZktPlaahvExq2vT6SqA6NUe4gbFVTCJEHTdxw9GCYSwbKXWQ/SHe9Z6Lx7dRLG8VjJP330N9zL3dl1+hoj4qLDTqcn4we+RXGZJnEjVjjwlVtZD6Fms9WTOzq+YFmcN8nXzs8i/f375W0HaAPHvuxySl5VIHfu5p3/cgnX8EbjngF7PhdLRsXva/78IPLN+zJbQPEAAAIJrZt27Zt27btmm3bto03I/ofi7vXnzCq2OgzS2mIn7v9o4c/DEth8+sFJPDb5fbcC4jA0zhdKi7u//F4fboMThEZvBYZA/19s7c03pzPlFs9OiEZ+n6xOZvWU5+ptjuUHDzw+XRtMiSnqzrZbZLQUb/3h8tjcdFF7aUxWj4R8nG1s9BaGJpQ0ZgXzsYCns42ZnobsgIyauvSg5BftwcrE4PdNSnBuU2VSRGv51vzQ6MDHeWxkSVtxVHxJ6tT/SPDfS0FYYlVndmBqUFOTUY+AQAAAgAAAQAABwAABQAAUAAAAVZQOEwmAQAALwdAARB/wUQBwCgfsAliEj9gPxDBn4hgEoPN4gM02ER8gtWiwZXllSMurA7WNsbK9g+mDQAEGWxYNDiDc8pm1XmKXqDRYrFRGJETCIwL+IDGSEQGD9BpvMBCAK0wTzbY5Msf9GUymuwc8y6Td4Uuk+RJkidRkpQkjFSBpq3qeKH7FPUZGBAJNlIgnlapNqdEFp+qGnrtopkmETOJ0GUdIwSZHiICfhnh3THRm2cHb/jVc75bKbFYd+kGkN4V1hSF/mwc01lE4zNK6Yzf7sI85h/VXsUZpEtXy7HezWeU3TT45HhvZHh0/77Vr8yPxSNPcqW8pzQIAIMAAMsmb9v+bET0P8b9516A80LKsncdiNH4mfPKSXhMUVnQb+u7sM7uJUmboI0B",
                 16, 12, expectTransparent: false);
 
-            Console.WriteLine("All WebP + PNG self-tests passed.");
+            VerifyOpusRoundTrip();
+
+            Console.WriteLine("All WebP + PNG + Opus self-tests passed.");
             return 0;
+        }
+
+        private static void VerifyOpusRoundTrip()
+        {
+            const int sampleRate = 16000;
+            const int numSamples = sampleRate; // 1.0 second
+            byte[] wav = new byte[44 + numSamples * 2];
+            using (var ms = new MemoryStream(wav))
+            using (var bw = new BinaryWriter(ms, System.Text.Encoding.ASCII, true))
+            {
+                bw.Write(new[] { 'R', 'I', 'F', 'F' });
+                bw.Write(36 + numSamples * 2);
+                bw.Write(new[] { 'W', 'A', 'V', 'E' });
+                bw.Write(new[] { 'f', 'm', 't', ' ' });
+                bw.Write(16);
+                bw.Write((short)1);
+                bw.Write((short)1);
+                bw.Write(sampleRate);
+                bw.Write(sampleRate * 2);
+                bw.Write((short)2);
+                bw.Write((short)16);
+                bw.Write(new[] { 'd', 'a', 't', 'a' });
+                bw.Write(numSamples * 2);
+                for (int i = 0; i < numSamples; i++)
+                {
+                    short s = (short)(14000.0 * Math.Sin(2.0 * Math.PI * 440.0 * i / sampleRate));
+                    bw.Write(s);
+                }
+            }
+
+            var (ogg, dur, waveform) = OpusWavEncoder.EncodeWavBytesToOggOpus(wav);
+            if (ogg == null || ogg.Length < 40 || ogg[0] != 'O' || ogg[1] != 'g' || ogg[2] != 'g' || ogg[3] != 'S')
+                throw new Exception("Opus encoder failed OggS check");
+            if (dur != 1)
+                throw new Exception("Opus encoder duration mismatch: " + dur);
+            if (waveform == null || waveform.Length != 63)
+                throw new Exception("Opus waveform length mismatch");
+
+            byte[] decodedWav = OpusWavDecoder.DecodeOggOpusToWavBytes(ogg);
+            if (decodedWav == null || decodedWav.Length < 1000 || decodedWav[0] != 'R' || decodedWav[8] != 'W')
+                throw new Exception("Opus decoder failed WAV round-trip");
+
+            Console.WriteLine($"OK opus-roundtrip: ogg={ogg.Length} bytes, dur={dur}s, waveform={waveform.Length} bytes, decodedWav={decodedWav.Length} bytes");
         }
 
         private static void Verify(string name, string base64, int expectedW, int expectedH, bool expectTransparent)

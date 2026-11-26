@@ -1,7 +1,12 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Reflection;
+using System.Threading.Tasks;
 using Windows.ApplicationModel;
 using Windows.ApplicationModel.Activation;
+using Windows.ApplicationModel.ExtendedExecution;
+using Windows.Foundation;
 using Windows.Foundation.Metadata;
 using Windows.Globalization;
 using Windows.UI;
@@ -9,6 +14,7 @@ using Windows.UI.Core;
 using Windows.UI.ViewManagement;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
+using Windows.UI.Xaml.Media;
 using Windows.UI.Xaml.Navigation;
 using TelegramClient.UWP.Services;
 using TelegramClient.UWP.Utils;
@@ -20,6 +26,8 @@ namespace TelegramClient.UWP
     {
         public static Func<bool> ActivePageBackHandler { get; set; }
         public static event EventHandler VisibleBoundsUpdated;
+
+        private ExtendedExecutionSession _bgSession;
 
         public App()
         {
@@ -43,7 +51,7 @@ namespace TelegramClient.UWP
             catch { }
         }
 
-        protected override void OnLaunched(LaunchActivatedEventArgs e)
+        private Frame EnsureInitializedShellFrame(bool useSplashBridgeBackground)
         {
             Execute.UIDispatcher = Window.Current.Dispatcher;
             Execute.IsForegroundApp = true;
@@ -59,16 +67,32 @@ namespace TelegramClient.UWP
             catch { }
 
             ConfigureWindowAndChrome();
-
             TelegramAppService.Instance.EnsureStarted();
 
             Frame rootFrame = Window.Current.Content as Frame;
             if (rootFrame == null)
             {
                 rootFrame = new Frame();
+                if (useSplashBridgeBackground)
+                {
+                    rootFrame.Background = new SolidColorBrush(Color.FromArgb(255, 44, 165, 224));
+                    NavigatedEventHandler clearBg = null;
+                    clearBg = (s, args) =>
+                    {
+                        rootFrame.Navigated -= clearBg;
+                        rootFrame.Background = null;
+                    };
+                    rootFrame.Navigated += clearBg;
+                }
                 rootFrame.NavigationFailed += OnNavigationFailed;
                 Window.Current.Content = rootFrame;
             }
+            return rootFrame;
+        }
+
+        protected override void OnLaunched(LaunchActivatedEventArgs e)
+        {
+            Frame rootFrame = EnsureInitializedShellFrame(useSplashBridgeBackground: true);
 
             if (e.PrelaunchActivated == false)
             {
@@ -90,6 +114,95 @@ namespace TelegramClient.UWP
             UpdateBackButtonVisibility(rootFrame);
         }
 
+        protected override async void OnActivated(IActivatedEventArgs args)
+        {
+            Frame rootFrame = EnsureInitializedShellFrame(useSplashBridgeBackground: false);
+            var svc = TelegramAppService.Instance;
+
+            if (rootFrame.Content == null)
+            {
+                rootFrame.Navigate(svc.IsAuthorized ? typeof(ShellView) : typeof(StartupView));
+            }
+            Window.Current.Activate();
+            UpdateBackButtonVisibility(rootFrame);
+
+            if (args is ToastNotificationActivatedEventArgs toastArgs && svc.IsAuthorized)
+            {
+                try
+                {
+                    var query = ParseQueryString(toastArgs.Argument);
+                    query.TryGetValue("action", out var action);
+                    query.TryGetValue("peer", out var peerKey);
+                    query.TryGetValue("msgId", out var msgIdStr);
+                    int.TryParse(msgIdStr, NumberStyles.Integer, CultureInfo.InvariantCulture, out int msgId);
+
+                    var peer = svc.ParsePeerKey(peerKey);
+                    if (peer == null) return;
+
+                    if (svc.GetPeerObject(peer) == null)
+                    {
+                        try { await svc.GetDialogsAsync(40); } catch { }
+                    }
+
+                    if (string.Equals(action, "reply", StringComparison.OrdinalIgnoreCase)
+                        && toastArgs.UserInput != null
+                        && toastArgs.UserInput.TryGetValue("tbReply", out var rawReply)
+                        && rawReply is string replyStr
+                        && !string.IsNullOrWhiteSpace(replyStr))
+                    {
+                        try
+                        {
+                            await svc.SendTextMessageAsync(peer, replyStr.Trim(), msgId);
+                        }
+                        catch (Exception sendEx)
+                        {
+                            Log.Write("Toast Quick Reply failed: " + sendEx.Message);
+                        }
+                    }
+
+                    svc.ClearToastsForPeer(peer);
+                    if (msgId > 0) svc.ReadHistoryAsync(peer, msgId);
+
+                    svc.SelectedPeer = peer;
+                    svc.SelectedWith = svc.GetPeerObject(peer);
+
+                    var activeKey = svc.ActiveChatPeerKey;
+                    if (!string.Equals(activeKey, svc.GetPeerKey(peer), StringComparison.Ordinal))
+                    {
+                        rootFrame.Navigate(typeof(DialogDetailsView));
+                        UpdateBackButtonVisibility(rootFrame);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Write("OnActivated Toast error: " + ex);
+                }
+            }
+        }
+
+        private static Dictionary<string, string> ParseQueryString(string raw)
+        {
+            var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (string.IsNullOrWhiteSpace(raw)) return dict;
+            var cleaned = raw.TrimStart('?');
+            try
+            {
+                var decoder = new WwwFormUrlDecoder(cleaned);
+                foreach (var entry in decoder)
+                    dict[entry.Name] = entry.Value;
+            }
+            catch
+            {
+                foreach (var part in cleaned.Split('&'))
+                {
+                    var kv = part.Split(new[] { '=' }, 2);
+                    if (kv.Length == 2)
+                        dict[Uri.UnescapeDataString(kv[0])] = Uri.UnescapeDataString(kv[1]);
+                }
+            }
+            return dict;
+        }
+
         private void ConfigureWindowAndChrome()
         {
             try
@@ -98,10 +211,11 @@ namespace TelegramClient.UWP
                 // Critical for Windows 10 Mobile (Lumia 950): resizes root XAML frame cleanly when
                 // the bottom software navigation bar is swiped up/down.
                 appView.SetDesiredBoundsMode(ApplicationViewBoundsMode.UseVisible);
-                appView.VisibleBoundsChanged += (s, args) => UpdateLayoutBounds();
+                appView.VisibleBoundsChanged -= OnVisibleBoundsChanged;
+                appView.VisibleBoundsChanged += OnVisibleBoundsChanged;
 
-                var telegramBlue = Color.FromArgb(255, 16, 132, 199);
-                var telegramBlueDark = Color.FromArgb(255, 13, 108, 163);
+                var telegramBlue = Color.FromArgb(255, 25, 137, 205);
+                var telegramBlueDark = Color.FromArgb(255, 18, 111, 168);
                 var titleBar = appView.TitleBar;
                 if (titleBar != null)
                 {
@@ -128,6 +242,11 @@ namespace TelegramClient.UWP
             {
                 Log.Write("ConfigureWindowAndChrome error: " + ex);
             }
+        }
+
+        private static void OnVisibleBoundsChanged(ApplicationView sender, object args)
+        {
+            UpdateLayoutBounds();
         }
 
         private static void UpdateLayoutBounds()
@@ -215,14 +334,59 @@ namespace TelegramClient.UWP
             e.Handled = true;
         }
 
-        private void OnSuspending(object sender, SuspendingEventArgs e)
+        private void DisposeExtendedSession()
+        {
+            if (_bgSession != null)
+            {
+                try { _bgSession.Dispose(); } catch { }
+                _bgSession = null;
+            }
+        }
+
+        private async void OnSuspending(object sender, SuspendingEventArgs e)
         {
             var deferral = e.SuspendingOperation.GetDeferral();
             try
             {
                 Execute.IsForegroundApp = false;
                 TelegramAppService.Instance.UpdateTileAndBadge();
-                TelegramAppService.Instance.OnSuspending();
+
+                DisposeExtendedSession();
+
+                bool keepAlive = false;
+                if (TelegramAppService.Instance.IsAuthorized && TelegramAppService.Instance.NotificationsEnabled)
+                {
+                    try
+                    {
+                        var session = new ExtendedExecutionSession
+                        {
+                            Reason = ExtendedExecutionReason.Unspecified,
+                            Description = "Telegram incoming messages"
+                        };
+                        session.Revoked += (s, args) =>
+                        {
+                            try { TelegramAppService.Instance.UpdateTileAndBadge(); } catch { }
+                            try { TelegramAppService.Instance.OnSuspending(false); } catch { }
+                            DisposeExtendedSession();
+                        };
+                        var res = await session.RequestExtensionAsync();
+                        if (res == ExtendedExecutionResult.Allowed)
+                        {
+                            _bgSession = session;
+                            keepAlive = true;
+                        }
+                        else
+                        {
+                            session.Dispose();
+                        }
+                    }
+                    catch
+                    {
+                        keepAlive = false;
+                    }
+                }
+
+                TelegramAppService.Instance.OnSuspending(keepAlive);
             }
             catch { }
             finally
@@ -233,8 +397,10 @@ namespace TelegramClient.UWP
 
         private void OnResuming(object sender, object e)
         {
+            DisposeExtendedSession();
             Execute.IsForegroundApp = true;
             Execute.UIDispatcher = Window.Current.Dispatcher;
+            TelegramAppService.Instance.OnResuming();
         }
 
         private void OnUnhandledException(object sender, Windows.UI.Xaml.UnhandledExceptionEventArgs e)

@@ -8,10 +8,11 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="{StaticResource TelegramBlueBrush}" Height="56" Padding="4,0,12,0">
+        <Border Grid.Row="0" Background="{StaticResource TelegramBlueBrush}" Height="52" Padding="4,0,16,0">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -20,27 +21,34 @@
                 <Button Grid.Column="0" Style="{StaticResource TelegramHeaderButtonStyle}" Width="44" Height="44" Click="BackButton_Click">
                     <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="18" />
                 </Button>
-                <TextBox x:Name="QueryBox"
-                         Grid.Column="1"
-                         VerticalAlignment="Center"
-                         BorderThickness="0"
-                         Background="#26FFFFFF"
-                         Foreground="White"
-                         PlaceholderText="Search chats or @username"
-                         TextChanged="QueryBox_TextChanged"
-                         KeyDown="QueryBox_KeyDown" />
+                <TextBlock Grid.Column="1" Text="SEARCH" FontSize="19" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" Margin="4,0,0,0" />
             </Grid>
         </Border>
 
+        <StackPanel Grid.Row="1" Padding="14,10,14,8">
+            <TextBlock Text="Chats, channels and contacts"
+                       FontSize="14"
+                       Foreground="{ThemeResource AppSubtleBrush}"
+                       Margin="0,0,0,6" />
+            <TextBox x:Name="QueryBox"
+                     BorderBrush="{StaticResource TelegramBlueBrush}"
+                     BorderThickness="2"
+                     FontSize="16"
+                     Padding="8,7"
+                     PlaceholderText="Search chats or @username"
+                     TextChanged="QueryBox_TextChanged"
+                     KeyDown="QueryBox_KeyDown" />
+        </StackPanel>
+
         <ProgressBar x:Name="SearchLoadingBar"
-                     Grid.Row="1"
+                     Grid.Row="2"
                      IsIndeterminate="True"
                      Foreground="{StaticResource TelegramBlueBrush}"
                      Background="Transparent"
                      Visibility="Collapsed" />
 
         <ListView x:Name="ResultsListView"
-                  Grid.Row="2"
+                  Grid.Row="3"
                   IsItemClickEnabled="True"
                   SelectionMode="None"
                   ItemClick="ResultsListView_ItemClick">
@@ -52,7 +60,7 @@
             </ListView.ItemContainerStyle>
             <ListView.ItemTemplate>
                 <DataTemplate>
-                    <Grid Padding="12,8">
+                    <Grid Padding="14,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />

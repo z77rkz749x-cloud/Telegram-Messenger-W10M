@@ -62,7 +62,7 @@
                         </Ellipse>
                         <Ellipse x:Name="OnlineDot"
                                  Width="15" Height="15"
-                                 Fill="#FF34C759"
+                                 Fill="{StaticResource TelegramBlueBrush}"
                                  Stroke="{StaticResource TelegramBlueBrush}"
                                  StrokeThickness="2"
                                  HorizontalAlignment="Right"

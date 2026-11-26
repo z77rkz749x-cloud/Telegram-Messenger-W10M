@@ -25,6 +25,8 @@ namespace TelegramClient.UWP.Views
         private List<User> _allContacts = new List<User>();
         private bool _loadedFromNetwork;
         private bool _contactsLoaded;
+        private Peer _bannerPeer;
+        private DispatcherTimer _bannerTimer;
 
         public ShellView()
         {
@@ -43,6 +45,19 @@ namespace TelegramClient.UWP.Views
             SettingsAppBarButton.Label = AppResources.Get("Settings", "Settings");
             SavedMessagesButton.Label = AppResources.Get("SavedMessages", "Saved Messages");
             AboutMenuButton.Label = AppResources.Get("AboutApp", "About");
+            RefreshThemeMenuLabel();
+        }
+
+        private bool IsCurrentlyDarkTheme()
+        {
+            if (Window.Current?.Content is FrameworkElement root && root.RequestedTheme != ElementTheme.Default)
+                return root.RequestedTheme == ElementTheme.Dark;
+            return Application.Current.RequestedTheme == ApplicationTheme.Dark;
+        }
+
+        private void RefreshThemeMenuLabel()
+        {
+            ThemeToggleMenuButton.Label = IsCurrentlyDarkTheme() ? "Theme: Dark (switch to Light)" : "Theme: Light (switch to Dark)";
         }
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -56,6 +71,7 @@ namespace TelegramClient.UWP.Views
             svc.ConnectionStateChanged += OnConnectionStateChanged;
             svc.DialogsUpdated += OnDialogsUpdated;
             svc.UserStatusUpdated += OnUserStatusUpdated;
+            svc.InAppNotificationRequested += OnInAppNotificationRequested;
             ConnectionBannerText.Text = svc.ConnectionStateText ?? string.Empty;
 
             RebuildDialogsFromCache();
@@ -73,6 +89,66 @@ namespace TelegramClient.UWP.Views
             svc.ConnectionStateChanged -= OnConnectionStateChanged;
             svc.DialogsUpdated -= OnDialogsUpdated;
             svc.UserStatusUpdated -= OnUserStatusUpdated;
+            svc.InAppNotificationRequested -= OnInAppNotificationRequested;
+            _bannerTimer?.Stop();
+        }
+
+        private void OnInAppNotificationRequested(object sender, Message msg)
+        {
+            if (msg?.Peer == null) return;
+            var svc = TelegramAppService.Instance;
+            var chatObj = svc.GetPeerObject(msg.Peer);
+            var title = chatObj != null ? PeerUiHelper.GetTitle(chatObj, svc.CurrentUserId) : "Telegram";
+            var body = PeerUiHelper.FormatMessagePreview(msg);
+            if (PeerUiHelper.IsGroup(chatObj) && msg.from_id != null)
+            {
+                var u = svc.GetPeerObject(msg.from_id) as User;
+                if (u != null && !string.IsNullOrEmpty(u.first_name))
+                    body = u.first_name + ": " + body;
+            }
+
+            _bannerPeer = msg.Peer;
+            BannerTitleText.Text = title;
+            BannerBodyText.Text = body;
+            InAppBanner.Visibility = Visibility.Visible;
+
+            if (_bannerTimer == null)
+            {
+                _bannerTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4.5) };
+                _bannerTimer.Tick += (s, a) =>
+                {
+                    _bannerTimer.Stop();
+                    InAppBanner.Visibility = Visibility.Collapsed;
+                };
+            }
+            _bannerTimer.Stop();
+            _bannerTimer.Start();
+        }
+
+        private void InAppBanner_Tapped(object sender, TappedRoutedEventArgs e)
+        {
+            if (_bannerPeer == null) return;
+            InAppBanner.Visibility = Visibility.Collapsed;
+            _bannerTimer?.Stop();
+            TelegramAppService.Instance.SelectedPeer = _bannerPeer;
+            TelegramAppService.Instance.SelectedWith = TelegramAppService.Instance.GetPeerObject(_bannerPeer);
+            Frame.Navigate(typeof(DialogDetailsView));
+        }
+
+        private void DismissInAppBanner_Click(object sender, RoutedEventArgs e)
+        {
+            _bannerTimer?.Stop();
+            InAppBanner.Visibility = Visibility.Collapsed;
+        }
+
+        private void ThemeToggleMenuButton_Click(object sender, RoutedEventArgs e)
+        {
+            bool nextDark = !IsCurrentlyDarkTheme();
+            TelegramAppService.Instance.AppThemePreference = nextDark ? "Dark" : "Light";
+            if (Window.Current?.Content is FrameworkElement root)
+                root.RequestedTheme = nextDark ? ElementTheme.Dark : ElementTheme.Light;
+            RefreshThemeMenuLabel();
+            RebuildDialogsFromCache();
         }
 
         private void OnConnectionStateChanged(object sender, string text)
@@ -503,7 +579,7 @@ namespace TelegramClient.UWP.Views
             var dlg = new ContentDialog
             {
                 Title = "Telegram W10M",
-                Content = "Version 3.5.2.0\nPure C# UWP (MinVersion 10.0.10240.0)\nMTProto 2.0 Layer " + Layer.Version + "\nPure-C# WebP Stickers & Opus Voice Codecs",
+                Content = "Version 3.5.3.0\nPure C# UWP (MinVersion 10.0.10240.0)\nMTProto 2.0 Layer " + Layer.Version + "\nPure-C# WebP Stickers & Opus Voice Codecs",
                 PrimaryButtonText = AppResources.Get("Ok", "OK")
             };
             await dlg.ShowAsync();

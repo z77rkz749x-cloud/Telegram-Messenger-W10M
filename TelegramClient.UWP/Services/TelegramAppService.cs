@@ -36,6 +36,7 @@ namespace TelegramClient.UWP.Services
         private readonly Dictionary<string, Dictionary<int, MessageBase>> _messagesByPeer = new Dictionary<string, Dictionary<int, MessageBase>>();
         private readonly Dictionary<string, Task<BitmapImage>> _pendingImages = new Dictionary<string, Task<BitmapImage>>();
         private readonly Dictionary<string, Task<string>> _pendingFiles = new Dictionary<string, Task<string>>();
+        private readonly Dictionary<string, string> _drafts = new Dictionary<string, string>();
 
         private Client _client;
         private bool _started;
@@ -64,11 +65,35 @@ namespace TelegramClient.UWP.Services
 
         public Peer SelectedPeer { get; set; }
         public IPeerInfo SelectedWith { get; set; }
+        public string ActiveChatPeerKey { get; set; }
 
         public event EventHandler<string> ConnectionStateChanged;
         public event EventHandler DialogsUpdated;
         public event EventHandler<MessageBase> MessageReceived;
         public event EventHandler<long> UserStatusUpdated;
+        public event EventHandler<Message> InAppNotificationRequested;
+        public event EventHandler<(string peerKey, int maxId)> OutboxReadUpdated;
+
+        public string GetDraft(Peer peer)
+        {
+            if (peer == null) return string.Empty;
+            var key = GetPeerKey(peer);
+            lock (_cacheLock)
+            {
+                return _drafts.TryGetValue(key, out var text) ? text : string.Empty;
+            }
+        }
+
+        public void SetDraft(Peer peer, string text)
+        {
+            if (peer == null) return;
+            var key = GetPeerKey(peer);
+            lock (_cacheLock)
+            {
+                if (string.IsNullOrWhiteSpace(text)) _drafts.Remove(key);
+                else _drafts[key] = text;
+            }
+        }
 
         public string SessionFilePath => Path.Combine(ApplicationData.Current.LocalFolder.Path, "WTelegram.session");
 
@@ -177,7 +202,7 @@ namespace TelegramClient.UWP.Services
                 case "session_pathname": return SessionFilePath;
                 case "device_model": return "Lumia Windows 10 Mobile";
                 case "system_version": return "Windows 10 Mobile";
-                case "app_version": return "3.5.2.0";
+                case "app_version": return "3.5.3.0";
                 case "lang_code": return langCode;
                 case "system_lang_code": return langCode;
                 case "lang_pack": return string.Empty;
@@ -319,11 +344,39 @@ namespace TelegramClient.UWP.Services
             }
         }
 
-        public void OnSuspending()
+        public void OnSuspending(bool keepAliveForExtendedExecution = false)
         {
+            if (keepAliveForExtendedExecution)
+            {
+                Log.Write("App suspending with ExtendedExecution keepalive active.");
+                return;
+            }
             try
             {
                 _ = _client?.DisposeAsync();
+            }
+            catch { }
+        }
+
+        public void OnResuming()
+        {
+            try
+            {
+                if (_client == null || !_client.IsConnected)
+                    _ = EnsureConnectedAndResumeAsync();
+
+                if (IsAuthorized)
+                {
+                    _ = Task.Run(async () =>
+                    {
+                        try
+                        {
+                            await GetDialogsAsync(40).ConfigureAwait(false);
+                            Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
+                        }
+                        catch { }
+                    });
+                }
             }
             catch { }
         }
@@ -646,23 +699,54 @@ namespace TelegramClient.UWP.Services
             }
         }
 
+        public void CachePeerObject(IPeerInfo peerObj)
+        {
+            if (peerObj == null) return;
+            lock (_cacheLock)
+            {
+                if (peerObj is User u) _users[u.id] = u;
+                else if (peerObj is ChatBase cb) _chats[cb.ID] = cb;
+            }
+        }
+
+        public Peer ParsePeerKey(string peerKey)
+        {
+            if (string.IsNullOrWhiteSpace(peerKey)) return null;
+            if (peerKey.StartsWith("u:", StringComparison.Ordinal) && long.TryParse(peerKey.Substring(2), NumberStyles.Integer, CultureInfo.InvariantCulture, out var uid))
+                return new PeerUser { user_id = uid };
+            if (peerKey.StartsWith("c:", StringComparison.Ordinal) && long.TryParse(peerKey.Substring(2), NumberStyles.Integer, CultureInfo.InvariantCulture, out var cid))
+                return new PeerChat { chat_id = cid };
+            if (peerKey.StartsWith("ch:", StringComparison.Ordinal) && long.TryParse(peerKey.Substring(3), NumberStyles.Integer, CultureInfo.InvariantCulture, out var chid))
+                return new PeerChannel { channel_id = chid };
+            return null;
+        }
+
+        public bool IsPeerMuted(Peer peer)
+        {
+            var dlg = GetDialog(peer);
+            var ns = dlg?.notify_settings;
+            if (ns == null) return false;
+            return (ns.flags.HasFlag(PeerNotifySettings.Flags.has_silent) && ns.silent)
+                || (ns.flags.HasFlag(PeerNotifySettings.Flags.has_mute_until) && ns.mute_until > DateTime.UtcNow);
+        }
+
         public InputPeer ToInputPeer(Peer peer)
         {
             if (peer == null) return null;
             if (peer is PeerUser pu)
             {
                 if (pu.user_id == CurrentUserId) return InputPeer.Self;
-                var u = GetUser(pu.user_id);
+                var u = GetUser(pu.user_id) ?? (SelectedWith is User su && su.id == pu.user_id ? su : null);
                 return u != null ? u.ToInputPeer() : new InputPeerUser(pu.user_id, 0);
             }
             if (peer is PeerChat pc)
             {
-                var c = GetChat(pc.chat_id);
+                var c = GetChat(pc.chat_id) ?? (SelectedWith is ChatBase sc && sc.ID == pc.chat_id ? sc : null);
                 return c != null ? c.ToInputPeer() : new InputPeerChat(pc.chat_id);
             }
             if (peer is PeerChannel pch)
             {
-                var ch = GetChat(pch.channel_id);
+                var ch = GetChat(pch.channel_id) ?? (SelectedWith is ChatBase sch && sch.ID == pch.channel_id ? sch : null);
                 return ch != null ? ch.ToInputPeer() : new InputPeerChannel(pch.channel_id, 0);
             }
             return null;
@@ -862,6 +946,54 @@ namespace TelegramClient.UWP.Services
             return sent;
         }
 
+        public async Task<Message> SendVoiceMessageAsync(Peer peer, byte[] oggBytes, int durationSec, byte[] waveform, int replyToMsgId = 0)
+        {
+            if (peer == null || oggBytes == null || oggBytes.Length == 0) return null;
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var inputPeer = ToInputPeer(peer);
+            InputFileBase uploaded;
+            using (var ms = new MemoryStream(oggBytes, false))
+            {
+                uploaded = await _client.UploadFileAsync(ms, "voice_" + DateTime.UtcNow.Ticks + ".ogg").ConfigureAwait(false);
+            }
+
+            var audioFlags = DocumentAttributeAudio.Flags.voice;
+            if (waveform != null && waveform.Length > 0)
+                audioFlags |= DocumentAttributeAudio.Flags.has_waveform;
+
+            var audioAttr = new DocumentAttributeAudio
+            {
+                flags = audioFlags,
+                duration = Math.Max(1, durationSec),
+                waveform = waveform
+            };
+
+            var media = new InputMediaUploadedDocument
+            {
+                file = uploaded,
+                mime_type = "audio/ogg",
+                attributes = new DocumentAttribute[] { audioAttr }
+            };
+
+            var sent = await _client.SendMessageAsync(inputPeer, string.Empty, media, reply_to_msg_id: replyToMsgId).ConfigureAwait(false);
+            if (sent != null)
+                ApplySentMessageToCache(peer, sent);
+            return sent;
+        }
+
+        public async void SendTypingActionAsync(Peer peer, bool recordingVoice = false)
+        {
+            if (peer == null || _client == null || !_client.IsConnected) return;
+            try
+            {
+                SendMessageAction action = recordingVoice
+                    ? (SendMessageAction)new SendMessageRecordAudioAction()
+                    : new SendMessageTypingAction();
+                await _client.Messages_SetTyping(ToInputPeer(peer), action).ConfigureAwait(false);
+            }
+            catch { }
+        }
+
         public async Task<bool> EditMessageAsync(Peer peer, int messageId, string text)
         {
             await EnsureConnectedAsync().ConfigureAwait(false);
@@ -1022,15 +1154,27 @@ namespace TelegramClient.UWP.Services
 
         private void ApplySentMessageToCache(Peer peer, Message sent)
         {
+            var effectivePeer = sent.peer_id ?? peer;
             if (sent.peer_id == null && peer != null) sent.peer_id = peer;
             CacheMessages(new[] { (MessageBase)sent });
-            var key = GetPeerKey(sent.peer_id ?? peer);
+            var key = GetPeerKey(effectivePeer);
             lock (_cacheLock)
             {
                 var dlg = _dialogs.FirstOrDefault(d => GetPeerKey(d.peer) == key);
                 if (dlg != null)
+                {
                     dlg.top_message = sent.ID;
+                }
+                else if (effectivePeer != null)
+                {
+                    _dialogs.Insert(0, new Dialog
+                    {
+                        peer = effectivePeer,
+                        top_message = sent.ID
+                    });
+                }
             }
+            UpdateTileAndBadge();
             Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
         }
 
@@ -1521,6 +1665,7 @@ namespace TelegramClient.UWP.Services
                 bool dialogsDirty = false;
                 var newMsgs = new List<MessageBase>();
                 var statusUsers = new List<long>();
+                var outboxReads = new List<(string peerKey, int maxId)>();
 
                 foreach (var upd in updates.UpdateList)
                 {
@@ -1561,7 +1706,21 @@ namespace TelegramClient.UWP.Services
 
                         case UpdateReadHistoryOutbox urho:
                             UpdateDialogReadOutbox(urho.peer, urho.max_id);
+                            if (urho.peer != null)
+                                outboxReads.Add((GetPeerKey(urho.peer), urho.max_id));
                             dialogsDirty = true;
+                            break;
+
+                        case UpdateReadChannelOutbox urco:
+                            var chPeer = new PeerChannel { channel_id = urco.channel_id };
+                            UpdateDialogReadOutbox(chPeer, urco.max_id);
+                            outboxReads.Add((GetPeerKey(chPeer), urco.max_id));
+                            dialogsDirty = true;
+                            break;
+
+                        case UpdateDialogPinned:
+                        case UpdatePinnedDialogs:
+                            _ = Task.Run(async () => { try { await GetDialogsAsync(40).ConfigureAwait(false); } catch { } });
                             break;
 
                         case UpdateUserStatus uus:
@@ -1577,18 +1736,38 @@ namespace TelegramClient.UWP.Services
                     }
                 }
 
-                if (newMsgs.Count > 0 || dialogsDirty || statusUsers.Count > 0)
+                if (newMsgs.Count > 0 || dialogsDirty || statusUsers.Count > 0 || outboxReads.Count > 0)
                 {
                     Execute.BeginOnUIThread(() =>
                     {
                         foreach (var uid in statusUsers)
                             UserStatusUpdated?.Invoke(this, uid);
 
+                        foreach (var ro in outboxReads)
+                            OutboxReadUpdated?.Invoke(this, ro);
+
                         foreach (var m in newMsgs)
                         {
                             MessageReceived?.Invoke(this, m);
-                            if (m is Message full && !full.flags.HasFlag(Message.Flags.out_) && !Execute.IsForegroundApp && NotificationsEnabled)
-                                ShowToastForMessage(full);
+                            if (m is Message full && !full.flags.HasFlag(Message.Flags.out_))
+                            {
+                                bool fromSelf = full.from_id is PeerUser fpu && fpu.user_id == CurrentUserId;
+                                if (fromSelf || full.Peer == null) continue;
+
+                                var msgPeerKey = GetPeerKey(full.Peer);
+                                bool isMuted = IsPeerMuted(full.Peer);
+                                if (NotificationsEnabled && !isMuted)
+                                {
+                                    if (!Execute.IsForegroundApp || !string.Equals(ActiveChatPeerKey, msgPeerKey, StringComparison.Ordinal))
+                                    {
+                                        ShowToastForMessage(full);
+                                    }
+                                    if (Execute.IsForegroundApp && !string.Equals(ActiveChatPeerKey, msgPeerKey, StringComparison.Ordinal))
+                                    {
+                                        InAppNotificationRequested?.Invoke(this, full);
+                                    }
+                                }
+                            }
                         }
                         if (dialogsDirty)
                         {
@@ -1663,6 +1842,15 @@ namespace TelegramClient.UWP.Services
                     dlg.top_message = msg.ID;
                     if (!isOut) dlg.unread_count++;
                 }
+                else
+                {
+                    _dialogs.Insert(0, new Dialog
+                    {
+                        peer = msg.Peer,
+                        top_message = msg.ID,
+                        unread_count = isOut ? 0 : 1
+                    });
+                }
             }
         }
 
@@ -1720,59 +1908,213 @@ namespace TelegramClient.UWP.Services
 
         // --- Live Tile, Badge, Toast ---
 
+        private static string ClampToastKey(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "tg";
+            return s.Length <= 16 ? s : s.Substring(0, 16);
+        }
+
+        private string GetOrCopyTileAvatarUri(IPeerInfo peerInfo)
+        {
+            if (peerInfo == null) return null;
+            try
+            {
+                long photoId = PeerUiHelper.GetPhotoId(peerInfo);
+                if (photoId == 0) return null;
+
+                string fileName = string.Format(CultureInfo.InvariantCulture, "av_{0}_{1}.jpg", peerInfo.ID, photoId);
+                string srcPath = Path.Combine(ApplicationData.Current.LocalCacheFolder.Path, "media_cache", fileName);
+                if (!File.Exists(srcPath)) return null;
+
+                string destDir = Path.Combine(ApplicationData.Current.LocalFolder.Path, "tile_avatars");
+                Directory.CreateDirectory(destDir);
+                string destPath = Path.Combine(destDir, fileName);
+                if (!File.Exists(destPath))
+                    File.Copy(srcPath, destPath, true);
+
+                return "ms-appdata:///local/tile_avatars/" + fileName;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
         public void UpdateTileAndBadge()
         {
             try
             {
                 if (!LiveTileEnabled) return;
+
                 int totalUnread = 0;
-                Dialog latestUnread = null;
+                var unreadSnapshots = new List<(Dialog dlg, IPeerInfo with, MessageBase topMsg, bool isMuted, DateTime date)>();
+
                 lock (_cacheLock)
                 {
                     foreach (var d in _dialogs)
                     {
-                        if (d.unread_count > 0)
-                        {
-                            totalUnread += d.unread_count;
-                            if (latestUnread == null) latestUnread = d;
-                        }
+                        if (d?.peer == null || d.unread_count <= 0) continue;
+                        totalUnread += d.unread_count;
+
+                        IPeerInfo with = d.peer is PeerUser pUser && _users.TryGetValue(pUser.user_id, out var usr) ? usr
+                             : (d.peer is PeerChat pc && _chats.TryGetValue(pc.chat_id, out var ch) ? ch
+                             : (d.peer is PeerChannel pch && _chats.TryGetValue(pch.channel_id, out var chn) ? chn : null));
+
+                        MessageBase topMsg = null;
+                        var key = GetPeerKey(d.peer);
+                        if (_messagesByPeer.TryGetValue(key, out var map))
+                            map.TryGetValue(d.top_message, out topMsg);
+
+                        bool isMuted = d.notify_settings != null
+                            && ((d.notify_settings.flags.HasFlag(PeerNotifySettings.Flags.has_silent) && d.notify_settings.silent)
+                             || (d.notify_settings.flags.HasFlag(PeerNotifySettings.Flags.has_mute_until) && d.notify_settings.mute_until > DateTime.UtcNow));
+
+                        DateTime dt = topMsg != null ? topMsg.Date : DateTime.MinValue;
+                        unreadSnapshots.Add((d, with, topMsg, isMuted, dt));
                     }
                 }
 
-                var badgeXml = BadgeUpdateManager.GetTemplateContent(BadgeTemplateType.BadgeNumber);
-                var badgeElement = (XmlElement)badgeXml.SelectSingleNode("/badge");
-                if (badgeElement != null)
+                var badgeUpdater = BadgeUpdateManager.CreateBadgeUpdaterForApplication();
+                if (totalUnread > 0)
                 {
-                    badgeElement.SetAttribute("value", totalUnread.ToString(CultureInfo.InvariantCulture));
-                    BadgeUpdateManager.CreateBadgeUpdaterForApplication().Update(new BadgeNotification(badgeXml));
-                }
-
-                if (latestUnread != null)
-                {
-                    var with = GetPeerObject(latestUnread.peer);
-                    var topMsg = GetCachedMessage(latestUnread.peer, latestUnread.top_message);
-                    var title = PeerUiHelper.GetTitle(with, CurrentUserId);
-                    var preview = PeerUiHelper.FormatMessagePreview(topMsg);
-                    var xml = "<tile><visual>" +
-                              "<binding template='TileMedium'>" +
-                              "<text hint-style='base'>" + EscapeXml(title) + "</text>" +
-                              "<text hint-style='captionSubtle' hint-wrap='true'>" + EscapeXml(preview) + "</text>" +
-                              "</binding>" +
-                              "<binding template='TileWide'>" +
-                              "<text hint-style='subtitle'>" + EscapeXml(title) + "</text>" +
-                              "<text hint-style='bodySubtle' hint-wrap='true'>" + EscapeXml(preview) + "</text>" +
-                              "</binding>" +
-                              "</visual></tile>";
-                    var doc = new XmlDocument();
-                    doc.LoadXml(xml);
-                    TileUpdateManager.CreateTileUpdaterForApplication().Update(new TileNotification(doc));
+                    var badgeXml = BadgeUpdateManager.GetTemplateContent(BadgeTemplateType.BadgeNumber);
+                    var badgeElement = (XmlElement)badgeXml.SelectSingleNode("/badge");
+                    if (badgeElement != null)
+                    {
+                        badgeElement.SetAttribute("value", totalUnread.ToString(CultureInfo.InvariantCulture));
+                        badgeUpdater.Update(new BadgeNotification(badgeXml));
+                    }
                 }
                 else
                 {
-                    TileUpdateManager.CreateTileUpdaterForApplication().Clear();
+                    badgeUpdater.Clear();
+                }
+
+                var tileUpdater = TileUpdateManager.CreateTileUpdaterForApplication();
+                tileUpdater.EnableNotificationQueue(true);
+                tileUpdater.Clear();
+
+                if (unreadSnapshots.Count == 0)
+                    return;
+
+                var ordered = unreadSnapshots
+                    .OrderBy(x => x.isMuted ? 1 : 0)
+                    .ThenByDescending(x => x.date)
+                    .Take(5)
+                    .ToList();
+
+                string largeRowsXml = BuildLargeTileDigestXml(ordered, totalUnread, unreadSnapshots.Count);
+                string smallCount = totalUnread > 99 ? "99+" : totalUnread.ToString(CultureInfo.InvariantCulture);
+
+                // Push oldest-to-newest so newest (index 0) is shown immediately first on Start screen.
+                for (int i = ordered.Count - 1; i >= 0; i--)
+                {
+                    var entry = ordered[i];
+                    var title = PeerUiHelper.GetTitle(entry.with, CurrentUserId);
+                    var preview = FormatTileMessagePreview(entry.topMsg, entry.with);
+                    if (string.IsNullOrWhiteSpace(preview)) preview = "New message";
+                    var timeStr = entry.date != DateTime.MinValue ? PeerUiHelper.FormatShortTime(entry.date) : string.Empty;
+                    var metaLine = string.IsNullOrEmpty(timeStr)
+                        ? string.Format(CultureInfo.InvariantCulture, "{0} unread", entry.dlg.unread_count)
+                        : string.Format(CultureInfo.InvariantCulture, "{0} • {1} unread", timeStr, entry.dlg.unread_count);
+                    var avatarUri = GetOrCopyTileAvatarUri(entry.with);
+
+                    var mediumGroup = !string.IsNullOrEmpty(avatarUri)
+                        ? "<group>" +
+                          "<subgroup hint-weight='28'><image src='" + EscapeXml(avatarUri) + "' hint-crop='circle' hint-removeMargin='true'/></subgroup>" +
+                          "<subgroup><text hint-style='base' hint-maxLines='1'>" + EscapeXml(title) + "</text><text hint-style='captionSubtle' hint-maxLines='1'>" + EscapeXml(metaLine) + "</text></subgroup>" +
+                          "</group>"
+                        : "<text hint-style='base' hint-maxLines='1'>" + EscapeXml(title) + "</text>" +
+                          "<text hint-style='captionSubtle' hint-maxLines='1'>" + EscapeXml(metaLine) + "</text>";
+
+                    var wideGroup = !string.IsNullOrEmpty(avatarUri)
+                        ? "<group>" +
+                          "<subgroup hint-weight='22'><image src='" + EscapeXml(avatarUri) + "' hint-crop='circle' hint-removeMargin='true'/></subgroup>" +
+                          "<subgroup>" +
+                          "<text hint-style='base' hint-maxLines='1'>" + EscapeXml(title) + "</text>" +
+                          "<text hint-style='captionSubtle' hint-wrap='true' hint-maxLines='2'>" + EscapeXml(preview) + "</text>" +
+                          "<text hint-style='captionSubtle' hint-maxLines='1'>" + EscapeXml(metaLine) + "</text>" +
+                          "</subgroup>" +
+                          "</group>"
+                        : "<text hint-style='subtitle' hint-maxLines='1'>" + EscapeXml(title) + "</text>" +
+                          "<text hint-style='bodySubtle' hint-wrap='true' hint-maxLines='2'>" + EscapeXml(preview) + "</text>" +
+                          "<text hint-style='captionSubtle' hint-maxLines='1'>" + EscapeXml(metaLine) + "</text>";
+
+                    var xml =
+                        "<tile><visual>" +
+                        "<binding template='TileSmall' branding='none' hint-textStacking='center'>" +
+                        "<text hint-style='title' hint-align='center'>" + EscapeXml(smallCount) + "</text>" +
+                        "<text hint-style='captionSubtle' hint-align='center'>new</text>" +
+                        "</binding>" +
+                        "<binding template='TileMedium' branding='nameAndLogo'>" +
+                        mediumGroup +
+                        "<text hint-style='captionSubtle' hint-wrap='true' hint-maxLines='2'>" + EscapeXml(preview) + "</text>" +
+                        "</binding>" +
+                        "<binding template='TileWide' branding='nameAndLogo'>" +
+                        wideGroup +
+                        "</binding>" +
+                        "<binding template='TileLarge' branding='nameAndLogo'>" +
+                        largeRowsXml +
+                        "</binding>" +
+                        "</visual></tile>";
+
+                    var doc = new XmlDocument();
+                    doc.LoadXml(xml);
+                    var notif = new TileNotification(doc) { Tag = "t" + i };
+                    tileUpdater.Update(notif);
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Log.Write("UpdateTileAndBadge warning: " + ex.Message);
+            }
+        }
+
+        private string BuildLargeTileDigestXml(List<(Dialog dlg, IPeerInfo with, MessageBase topMsg, bool isMuted, DateTime date)> ordered, int totalUnread, int unreadChatsCount)
+        {
+            var sb = new System.Text.StringBuilder();
+            int rows = Math.Min(3, ordered.Count);
+            for (int r = 0; r < rows; r++)
+            {
+                var item = ordered[r];
+                var title = PeerUiHelper.GetTitle(item.with, CurrentUserId);
+                var preview = FormatTileMessagePreview(item.topMsg, item.with);
+                if (string.IsNullOrWhiteSpace(preview)) preview = "New message";
+                var avatarUri = GetOrCopyTileAvatarUri(item.with);
+
+                sb.Append("<group>");
+                if (!string.IsNullOrEmpty(avatarUri))
+                {
+                    sb.Append("<subgroup hint-weight='18'><image src='");
+                    sb.Append(EscapeXml(avatarUri));
+                    sb.Append("' hint-crop='circle' hint-removeMargin='true'/></subgroup>");
+                }
+                sb.Append("<subgroup>");
+                sb.Append("<text hint-style='base' hint-maxLines='1'>");
+                sb.Append(EscapeXml(title));
+                sb.Append("</text>");
+                sb.Append("<text hint-style='captionSubtle' hint-maxLines='1'>");
+                sb.Append(EscapeXml(preview));
+                sb.Append("</text>");
+                sb.Append("</subgroup></group>");
+            }
+
+            sb.Append("<text hint-style='captionSubtle' hint-maxLines='1'>");
+            sb.Append(EscapeXml(string.Format(CultureInfo.InvariantCulture, "{0} unread in {1} chats", totalUnread, unreadChatsCount)));
+            sb.Append("</text>");
+            return sb.ToString();
+        }
+
+        private string FormatTileMessagePreview(MessageBase topMsg, IPeerInfo chatObj)
+        {
+            var body = PeerUiHelper.FormatMessagePreview(topMsg);
+            if (topMsg is Message m && m.From != null && PeerUiHelper.IsGroup(chatObj))
+            {
+                var senderObj = GetPeerObject(m.From);
+                if (senderObj is User su && !string.IsNullOrEmpty(su.first_name))
+                    return su.first_name + ": " + body;
+            }
+            return body;
         }
 
         public void ClearTileAndBadge()
@@ -1785,27 +2127,74 @@ namespace TelegramClient.UWP.Services
             catch { }
         }
 
+        public void ClearToastsForPeer(Peer peer)
+        {
+            if (peer == null) return;
+            try
+            {
+                ToastNotificationManager.History.RemoveGroup(ClampToastKey(GetPeerKey(peer)));
+            }
+            catch { }
+        }
+
         private void ShowToastForMessage(Message msg)
         {
             try
             {
-                var fromPeer = msg.from_id ?? msg.peer_id;
-                var senderObj = GetPeerObject(fromPeer);
-                var sender = senderObj != null ? PeerUiHelper.GetTitle(senderObj, CurrentUserId) : "Telegram";
+                var chatPeer = msg.Peer;
+                if (chatPeer == null) return;
+
+                var peerKey = GetPeerKey(chatPeer);
+                var chatObj = GetPeerObject(chatPeer);
+                var title = chatObj != null ? PeerUiHelper.GetTitle(chatObj, CurrentUserId) : "Telegram";
                 var body = PeerUiHelper.FormatMessagePreview(msg);
                 if (string.IsNullOrWhiteSpace(body)) return;
 
-                var xml = "<toast><visual><binding template='ToastGeneric'>" +
-                          "<text>" + EscapeXml(sender) + "</text>" +
-                          "<text>" + EscapeXml(body) + "</text>" +
-                          "</binding></visual>" +
-                          (SoundsEnabled ? string.Empty : "<audio silent='true'/>") +
-                          "</toast>";
+                if (PeerUiHelper.IsGroup(chatObj) && msg.from_id != null)
+                {
+                    var senderObj = GetPeerObject(msg.from_id);
+                    if (senderObj is User su && !string.IsNullOrEmpty(su.first_name))
+                        body = su.first_name + ": " + body;
+                }
+
+                var avatarUri = GetOrCopyTileAvatarUri(chatObj ?? GetPeerObject(msg.from_id));
+                var imgXml = !string.IsNullOrEmpty(avatarUri)
+                    ? "<image placement='appLogoOverride' hint-crop='circle' src='" + EscapeXml(avatarUri) + "'/>"
+                    : string.Empty;
+
+                bool canReply = PeerUiHelper.CanSendMessages(chatObj, chatPeer);
+                var actionsXml = canReply
+                    ? "<actions>" +
+                      "<input id='tbReply' type='text' placeHolderContent='Reply...'/>" +
+                      "<action content='Send' arguments='action=reply&amp;peer=" + EscapeXml(peerKey) + "&amp;msgId=" + msg.id.ToString(CultureInfo.InvariantCulture) + "' activationType='foreground' hint-inputId='tbReply'/>" +
+                      "</actions>"
+                    : string.Empty;
+
+                var xml =
+                    "<toast launch='action=open&amp;peer=" + EscapeXml(peerKey) + "'>" +
+                    "<visual><binding template='ToastGeneric'>" +
+                    imgXml +
+                    "<text>" + EscapeXml(title) + "</text>" +
+                    "<text>" + EscapeXml(body) + "</text>" +
+                    "</binding></visual>" +
+                    actionsXml +
+                    (SoundsEnabled ? string.Empty : "<audio silent='true'/>") +
+                    "</toast>";
+
                 var doc = new XmlDocument();
                 doc.LoadXml(xml);
-                ToastNotificationManager.CreateToastNotifier().Show(new ToastNotification(doc));
+                var toast = new ToastNotification(doc)
+                {
+                    Group = ClampToastKey(peerKey),
+                    Tag = (msg.id & 0x7FFFFFFF).ToString(CultureInfo.InvariantCulture),
+                    SuppressPopup = Execute.IsForegroundApp
+                };
+                ToastNotificationManager.CreateToastNotifier().Show(toast);
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Log.Write("ShowToastForMessage warning: " + ex.Message);
+            }
         }
 
         private static string EscapeXml(string s)

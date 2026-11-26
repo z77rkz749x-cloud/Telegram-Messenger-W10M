@@ -41,7 +41,7 @@ namespace TelegramClient.UWP.Views
             SessionsButton.Content = AppResources.Get("Sessions", "Active Sessions");
             LogOutButton.Content = AppResources.Get("LogOut", "Log Out").ToUpper();
             AboutVersionText.Text = string.Format(
-                "Version 3.5.2.0 • Pure C# UWP (MinVersion 10.0.10240.0)\nMTProto 2.0 Layer {0} • WebP Stickers & Opus Audio Codecs",
+                "Version 3.5.3.0 • Pure C# UWP (MinVersion 10.0.10240.0)\nMTProto 2.0 Layer {0} • WebP Stickers & Opus Audio Codecs",
                 Layer.Version);
 
             var me = svc.CurrentUser;
@@ -199,6 +199,20 @@ namespace TelegramClient.UWP.Views
                 TelegramAppService.Instance.UpdateTileAndBadge();
         }
 
+        private async void TestLiveTileButton_Click(object sender, RoutedEventArgs e)
+        {
+            TelegramAppService.Instance.LiveTileEnabled = true;
+            LiveTileSwitch.IsOn = true;
+            TelegramAppService.Instance.UpdateTileAndBadge();
+            var dlg = new ContentDialog
+            {
+                Title = "Live Tile",
+                Content = "Live Tile queue & unread badge refreshed.",
+                PrimaryButtonText = AppResources.Get("Ok", "OK")
+            };
+            await dlg.ShowAsync();
+        }
+
         private void SoundsSwitch_Toggled(object sender, RoutedEventArgs e)
         {
             if (_initializing) return;
@@ -257,7 +271,7 @@ namespace TelegramClient.UWP.Views
         {
             var svc = TelegramAppService.Instance;
             var sb = new StringBuilder();
-            sb.AppendLine("Version: 3.5.2.0 | Initialized: " + svc.IsInitialized);
+            sb.AppendLine("Version: 3.5.3.0 | Initialized: " + svc.IsInitialized);
             sb.AppendLine("Authorized: " + svc.IsAuthorized + " | UserId: " + svc.CurrentUserId);
             sb.AppendLine("Transport: " + svc.GetTransportInfo());
             sb.AppendLine("--- Recent Logs ---");

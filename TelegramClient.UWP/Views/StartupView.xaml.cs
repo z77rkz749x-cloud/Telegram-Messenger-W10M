@@ -57,7 +57,7 @@ namespace TelegramClient.UWP.Views
             {
                 if (dots[i] != null)
                 {
-                    dots[i].Background = (i == idx) ? ActiveDotBrush : InactiveDotBrush;
+                    dots[i].Fill = (i == idx) ? ActiveDotBrush : InactiveDotBrush;
                 }
             }
         }

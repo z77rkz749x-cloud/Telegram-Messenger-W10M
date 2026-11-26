@@ -88,29 +88,24 @@
             </Border>
         </FlipView>
 
-        <Grid Grid.Row="1" Margin="24,4,24,18" Height="3">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <Border x:Name="Dot0" Grid.Column="0" Background="#FF2CA5E0" Margin="2,0" />
-            <Border x:Name="Dot1" Grid.Column="1" Background="#44888888" Margin="2,0" />
-            <Border x:Name="Dot2" Grid.Column="2" Background="#44888888" Margin="2,0" />
-            <Border x:Name="Dot3" Grid.Column="3" Background="#44888888" Margin="2,0" />
-            <Border x:Name="Dot4" Grid.Column="4" Background="#44888888" Margin="2,0" />
-            <Border x:Name="Dot5" Grid.Column="5" Background="#44888888" Margin="2,0" />
-        </Grid>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,22">
+            <Ellipse x:Name="Dot0" Width="8" Height="8" Fill="#FF2CA5E0" Margin="6,0" />
+            <Ellipse x:Name="Dot1" Width="8" Height="8" Fill="#55888888" Margin="6,0" />
+            <Ellipse x:Name="Dot2" Width="8" Height="8" Fill="#55888888" Margin="6,0" />
+            <Ellipse x:Name="Dot3" Width="8" Height="8" Fill="#55888888" Margin="6,0" />
+            <Ellipse x:Name="Dot4" Width="8" Height="8" Fill="#55888888" Margin="6,0" />
+            <Ellipse x:Name="Dot5" Width="8" Height="8" Fill="#55888888" Margin="6,0" />
+        </StackPanel>
 
-        <Border Grid.Row="2" Background="{ThemeResource AppChromeBrush}" Padding="20,16,20,24">
+        <Border Grid.Row="2" Background="#FF2CA5E0">
             <Button x:Name="StartMessagingButton"
                     HorizontalAlignment="Stretch"
-                    Height="48"
+                    Height="52"
                     FontSize="16"
-                    Style="{StaticResource TelegramPrimaryButtonStyle}"
+                    FontWeight="SemiBold"
+                    Foreground="White"
+                    Background="Transparent"
+                    BorderThickness="0"
                     Click="StartMessagingButton_Click" />
         </Border>
     </Grid>
