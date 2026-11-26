@@ -427,7 +427,7 @@
     <value>Имя</value>
   </data>
   <data name="LastName" xml:space="preserve">
-    <value>Фамилия (не обязательно)</value>
+    <value>Фамилия</value>
   </data>
   <data name="YourName" xml:space="preserve">
     <value>Ваше имя</value>
@@ -481,7 +481,7 @@
     <value>Облачный</value>
   </data>
   <data name="CloudBasedMessage" xml:space="preserve">
-    <value>Переписываться в  **Telegram** можно
+    <value>Переписываться в **Telegram** можно
 с любого количества разных устройств.</value>
   </data>
   <data name="TelegramDialedYourNumber" xml:space="preserve">
@@ -4175,7 +4175,7 @@
     <value>Загрузите сканы заверенного перевода для своего коммунального счёта.</value>
   </data>
   <data name="PassportAddTranslationPassportRegistrationInfo" xml:space="preserve">
-    <value>агрузите сканы заверенного перевода для страницы паспорта с пропиской.</value>
+    <value>Загрузите сканы заверенного перевода для страницы паспорта с пропиской.</value>
   </data>
   <data name="PassportAddTranslationTemporaryRegistrationInfo" xml:space="preserve">
     <value>Загрузите сканы заверенного перевода для документа о временной прописке.</value>
@@ -4248,13 +4248,13 @@
     <value>Версия {0}</value>
   </data>
   <data name="AboutDescriptionFull" xml:space="preserve">
-    <value>Telegram Messenger — быстрый, синхронизируемый и безопасный облачный мессенджер.
+    <value>Telegram Messenger — быстрый, синхронизируемый и надёжный облачный мессенджер.
 
 Создатели оригинального Telegram:
-• Павел Дуров и Николай Дуров — основатели и физические создатели оригинального Telegram и протокола MTProto (2013 год).
-• Telegram Messenger LLP / Telegram FZ-LLC — оригинальная платформа, архитектура и облачная инфраструктура Telegram.
-• Евгений Надымов (Evgeny Nadymov) — автор оригинального клиента Telegram для Windows Phone.
-• Издание для Windows 10 Mobile (3.8.0) — облегчённый клиент на чистом C# с системными уведомлениями, оригинальными эмодзи и классическим интерфейсом Metro.</value>
+• Павел Дуров и Николай Дуров — основатели и создатели оригинального Telegram и протокола MTProto, 2013 год.
+• Telegram Messenger LLP и Telegram FZ-LLC — оригинальная платформа, архитектура и мировая облачная инфраструктура Telegram.
+• Евгений Надымов — автор оригинального клиента Telegram для Windows Phone.
+• Издание для Windows 10 Mobile, версия 3.9.0 — лёгкий клиент на чистом C# с фоновыми push-уведомлениями, интерактивными ответами, оригинальными эмодзи и классическим интерфейсом Metro.</value>
   </data>
   <data name="PrivacyPolicyLabel" xml:space="preserve">
     <value>Политика конфиденциальности</value>
@@ -4539,7 +4539,7 @@
     <value>Язык</value>
   </data>
   <data name="SystemDefaultLang" xml:space="preserve">
-    <value>По умолчанию (система)</value>
+    <value>Системный язык</value>
   </data>
   <data name="PrivacySecurityUpper" xml:space="preserve">
     <value>КОНФИДЕНЦИАЛЬНОСТЬ</value>
@@ -4714,5 +4714,275 @@
   </data>
   <data name="Translate" xml:space="preserve">
     <value>Перевести</value>
+  </data>
+  <data name="AddContactAction" xml:space="preserve">
+    <value>Добавить контакт</value>
+  </data>
+  <data name="AddContactPlus" xml:space="preserve">
+    <value>+ Добавить контакт</value>
+  </data>
+  <data name="ArchiveMuteUnknown" xml:space="preserve">
+    <value>Архивировать и выключать звук от незнакомых</value>
+  </data>
+  <data name="AutoDownloadVoice" xml:space="preserve">
+    <value>Автозагрузка голосовых сообщений</value>
+  </data>
+  <data name="ChangeProfilePhoto" xml:space="preserve">
+    <value>Сменить фото профиля</value>
+  </data>
+  <data name="ChannelLower" xml:space="preserve">
+    <value>канал</value>
+  </data>
+  <data name="ClosedPoll" xml:space="preserve">
+    <value>Опрос завершён</value>
+  </data>
+  <data name="ConfirmDeleteContactFmt" xml:space="preserve">
+    <value>Удалить {0} из ваших контактов Telegram?</value>
+  </data>
+  <data name="ContactJoinedNotify" xml:space="preserve">
+    <value>Контакт присоединился к Telegram</value>
+  </data>
+  <data name="ContactNotRegistered" xml:space="preserve">
+    <value>Этот номер телефона не зарегистрирован в Telegram</value>
+  </data>
+  <data name="ContactsUpper" xml:space="preserve">
+    <value>КОНТАКТЫ</value>
+  </data>
+  <data name="DeleteContactAction" xml:space="preserve">
+    <value>Удалить контакт</value>
+  </data>
+  <data name="EditContactAction" xml:space="preserve">
+    <value>Изменить контакт</value>
+  </data>
+  <data name="EditedLabel" xml:space="preserve">
+    <value>изменено</value>
+  </data>
+  <data name="EditingMessage" xml:space="preserve">
+    <value>Редактирование сообщения</value>
+  </data>
+  <data name="ForwardedFromFmt" xml:space="preserve">
+    <value>Переслано от {0}</value>
+  </data>
+  <data name="GroupDefault" xml:space="preserve">
+    <value>группа</value>
+  </data>
+  <data name="LoadMoreMedia" xml:space="preserve">
+    <value>Загрузить ещё</value>
+  </data>
+  <data name="ManageStickersLabel" xml:space="preserve">
+    <value>Наборы стикеров</value>
+  </data>
+  <data name="MediaTabFiles" xml:space="preserve">
+    <value>Файлы</value>
+  </data>
+  <data name="MediaTabLinks" xml:space="preserve">
+    <value>Ссылки</value>
+  </data>
+  <data name="MediaTabPhotos" xml:space="preserve">
+    <value>Фото</value>
+  </data>
+  <data name="MediaTabVideos" xml:space="preserve">
+    <value>Видео</value>
+  </data>
+  <data name="MediaTabVoice" xml:space="preserve">
+    <value>Голосовые</value>
+  </data>
+  <data name="MembersOnlineCountFmt" xml:space="preserve">
+    <value>{0} участников, {1} в сети</value>
+  </data>
+  <data name="MessageTextPlaceholder" xml:space="preserve">
+    <value>Сообщение...</value>
+  </data>
+  <data name="MicPermissionDenied" xml:space="preserve">
+    <value>Доступ к микрофону запрещён</value>
+  </data>
+  <data name="NoSharedMedia" xml:space="preserve">
+    <value>В этом разделе пока пусто</value>
+  </data>
+  <data name="NoStickerPacks" xml:space="preserve">
+    <value>Установленных наборов стикеров нет</value>
+  </data>
+  <data name="Poll" xml:space="preserve">
+    <value>Опрос</value>
+  </data>
+  <data name="PollVotesFmt" xml:space="preserve">
+    <value>{0} · голосов: {1}</value>
+  </data>
+  <data name="PresetIn1Hour" xml:space="preserve">
+    <value>Через 1 час</value>
+  </data>
+  <data name="PresetIn30Min" xml:space="preserve">
+    <value>Через 30 минут</value>
+  </data>
+  <data name="PresetTodayEvening" xml:space="preserve">
+    <value>Сегодня в 20:00</value>
+  </data>
+  <data name="PresetTomorrowEvening" xml:space="preserve">
+    <value>Завтра в 20:00</value>
+  </data>
+  <data name="PresetTomorrowMorning" xml:space="preserve">
+    <value>Завтра в 09:00</value>
+  </data>
+  <data name="PrivacyCalls" xml:space="preserve">
+    <value>Звонки</value>
+  </data>
+  <data name="PrivacyForwards" xml:space="preserve">
+    <value>Пересылка сообщений</value>
+  </data>
+  <data name="PrivacyInvites" xml:space="preserve">
+    <value>Группы и каналы</value>
+  </data>
+  <data name="PrivacyPhoneNumber" xml:space="preserve">
+    <value>Номер телефона</value>
+  </data>
+  <data name="PrivateNoteHeader" xml:space="preserve">
+    <value>ЛИЧНАЯ ЗАМЕТКА</value>
+  </data>
+  <data name="PrivateNoteHint" xml:space="preserve">
+    <value>Эту заметку видите только вы</value>
+  </data>
+  <data name="QuizLabel" xml:space="preserve">
+    <value>Викторина</value>
+  </data>
+  <data name="ReconnectNow" xml:space="preserve">
+    <value>Переподключить</value>
+  </data>
+  <data name="ReminderTextPlaceholder" xml:space="preserve">
+    <value>Текст напоминания...</value>
+  </data>
+  <data name="RemindersCountFmt" xml:space="preserve">
+    <value>Напоминаний: {0}</value>
+  </data>
+  <data name="RemindersTitle" xml:space="preserve">
+    <value>Напоминания</value>
+  </data>
+  <data name="RemovedLabel" xml:space="preserve">
+    <value>Удалён</value>
+  </data>
+  <data name="RepliedMessageFallback" xml:space="preserve">
+    <value>Сообщение</value>
+  </data>
+  <data name="ReplyToFmt" xml:space="preserve">
+    <value>Ответ: {0}</value>
+  </data>
+  <data name="ResetNotificationsConfirm" xml:space="preserve">
+    <value>Все настройки уведомлений сброшены</value>
+  </data>
+  <data name="RoleAdmin" xml:space="preserve">
+    <value>Админ</value>
+  </data>
+  <data name="RoleOwner" xml:space="preserve">
+    <value>Владелец</value>
+  </data>
+  <data name="SaveMediaMenu" xml:space="preserve">
+    <value>Сохранить медиа</value>
+  </data>
+  <data name="SaveToGalleryLabel" xml:space="preserve">
+    <value>Сохранять фото в галерею</value>
+  </data>
+  <data name="ScheduleAction" xml:space="preserve">
+    <value>Запланировать</value>
+  </data>
+  <data name="ScheduleFailed" xml:space="preserve">
+    <value>Не удалось запланировать сообщение</value>
+  </data>
+  <data name="ScheduledCountFmt" xml:space="preserve">
+    <value>Отложенных: {0}</value>
+  </data>
+  <data name="ScheduledMessagesTitle" xml:space="preserve">
+    <value>Отложенные сообщения</value>
+  </data>
+  <data name="SendNowAction" xml:space="preserve">
+    <value>Отправить сейчас</value>
+  </data>
+  <data name="ServiceAddedFmt" xml:space="preserve">
+    <value>{0} приглашает {1}</value>
+  </data>
+  <data name="ServiceCall" xml:space="preserve">
+    <value>Звонок</value>
+  </data>
+  <data name="ServiceChannelCreate" xml:space="preserve">
+    <value>Создан канал «{0}»</value>
+  </data>
+  <data name="ServiceChatCreate" xml:space="preserve">
+    <value>{0} создаёт группу «{1}»</value>
+  </data>
+  <data name="ServiceContactSignUp" xml:space="preserve">
+    <value>{0} теперь в Telegram</value>
+  </data>
+  <data name="ServiceDeletePhoto" xml:space="preserve">
+    <value>{0} удаляет фото чата</value>
+  </data>
+  <data name="ServiceEditPhoto" xml:space="preserve">
+    <value>{0} обновляет фото чата</value>
+  </data>
+  <data name="ServiceEditTitle" xml:space="preserve">
+    <value>{0} меняет название на «{1}»</value>
+  </data>
+  <data name="ServiceGroupCall" xml:space="preserve">
+    <value>Групповой звонок</value>
+  </data>
+  <data name="ServiceHistoryCleared" xml:space="preserve">
+    <value>История очищена</value>
+  </data>
+  <data name="ServiceJoinedFmt" xml:space="preserve">
+    <value>{0} вступает в группу</value>
+  </data>
+  <data name="ServiceJoinedLink" xml:space="preserve">
+    <value>Участник вступил по пригласительной ссылке</value>
+  </data>
+  <data name="ServiceLeftFmt" xml:space="preserve">
+    <value>{0} покидает группу</value>
+  </data>
+  <data name="ServicePinned" xml:space="preserve">
+    <value>Сообщение закреплено</value>
+  </data>
+  <data name="ServiceUserJoined" xml:space="preserve">
+    <value>Новый участник в группе</value>
+  </data>
+  <data name="ServiceUserJoinedLinkFmt" xml:space="preserve">
+    <value>{0} вступает по пригласительной ссылке</value>
+  </data>
+  <data name="ServiceUserPinnedFmt" xml:space="preserve">
+    <value>{0} закрепляет сообщение</value>
+  </data>
+  <data name="SetReminderTitle" xml:space="preserve">
+    <value>Создать напоминание</value>
+  </data>
+  <data name="SharedMediaUpper" xml:space="preserve">
+    <value>ОБЩИЕ МЕДИА</value>
+  </data>
+  <data name="SortByName" xml:space="preserve">
+    <value>По имени</value>
+  </data>
+  <data name="SortByNameShort" xml:space="preserve">
+    <value>По имени</value>
+  </data>
+  <data name="SortByOnline" xml:space="preserve">
+    <value>По сети</value>
+  </data>
+  <data name="SortByOnlineShort" xml:space="preserve">
+    <value>По активности</value>
+  </data>
+  <data name="SortContactsLabel" xml:space="preserve">
+    <value>Сортировка контактов</value>
+  </data>
+  <data name="TapToRetry" xml:space="preserve">
+    <value>Нажмите, чтобы повторить</value>
+  </data>
+  <data name="ThemeLabel" xml:space="preserve">
+    <value>Тема оформления</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>Системная</value>
+  </data>
+  <data name="TranslateUnavailable" xml:space="preserve">
+    <value>Перевод сейчас недоступен</value>
+  </data>
+  <data name="UserDefault" xml:space="preserve">
+    <value>Пользователь</value>
+  </data>
+  <data name="VoiceRecordFailed" xml:space="preserve">
+    <value>Не удалось записать голосовое сообщение</value>
   </data>
 </root>

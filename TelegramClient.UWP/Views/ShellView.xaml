@@ -36,7 +36,7 @@
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"
                            Visibility="{Binding SavedIconVisibility}" />
-                    <Ellipse Width="52" Height="52">
+                    <Ellipse Width="52" Height="52" Visibility="{Binding AvatarImageVisibility}">
                         <Ellipse.Fill>
                             <ImageBrush ImageSource="{Binding AvatarImage}" Stretch="UniformToFill" />
                         </Ellipse.Fill>
@@ -428,12 +428,38 @@
                 <Grid x:Name="ContactsPanel">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
+                    <Grid Grid.Row="0" Margin="12,8,12,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="AddContactButton"
+                                Grid.Column="0"
+                                Content="+ Add Contact"
+                                res:Loc.Content="AddContactPlus"
+                                Style="{StaticResource TelegramMetroOutlineButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Padding="8,7"
+                                Click="AddContactButton_Click" />
+                        <Button x:Name="SortContactsButton"
+                                Grid.Column="2"
+                                Content="Sort: Name"
+                                Background="{ThemeResource AppChromeBrush}"
+                                Foreground="{ThemeResource AppForegroundBrush}"
+                                BorderThickness="0"
+                                HorizontalAlignment="Stretch"
+                                Padding="8,7"
+                                Click="SortContactsButton_Click" />
+                    </Grid>
+
                     <TextBox x:Name="ContactFilterBox"
-                             Grid.Row="0"
-                             Margin="12,8,12,4"
+                             Grid.Row="1"
+                             Margin="12,6,12,4"
                              PlaceholderText="Filter contacts..."
                              res:Loc.Placeholder="FilterContactsPlaceholder"
                              BorderBrush="{StaticResource TelegramBlueBrush}"
@@ -441,7 +467,7 @@
                              TextChanged="ContactFilterBox_TextChanged" />
 
                     <ListView x:Name="ContactsListView"
-                              Grid.Row="1"
+                              Grid.Row="2"
                               IsItemClickEnabled="True"
                               SelectionMode="None"
                               ItemClick="ContactsListView_ItemClick">
@@ -453,7 +479,10 @@
                         </ListView.ItemContainerStyle>
                         <ListView.ItemTemplate>
                             <DataTemplate>
-                                <Grid Padding="12,8">
+                                <Grid Padding="12,8"
+                                      Background="Transparent"
+                                      Holding="ContactRow_Holding"
+                                      RightTapped="ContactRow_RightTapped">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
@@ -468,7 +497,7 @@
                                                    HorizontalAlignment="Center"
                                                    VerticalAlignment="Center"
                                                    Visibility="{Binding InitialsVisibility}" />
-                                        <Ellipse Width="46" Height="46">
+                                        <Ellipse Width="46" Height="46" Visibility="{Binding AvatarImageVisibility}">
                                             <Ellipse.Fill>
                                                 <ImageBrush ImageSource="{Binding AvatarImage}" Stretch="UniformToFill" />
                                             </Ellipse.Fill>
@@ -502,7 +531,7 @@
                     </ListView>
 
                     <TextBlock x:Name="EmptyContactsText"
-                               Grid.Row="1"
+                               Grid.Row="2"
                                Text="No contacts found"
                                res:Loc.Text="NoContactsFound"
                                FontSize="15"

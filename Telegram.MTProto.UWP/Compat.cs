@@ -206,6 +206,10 @@ namespace WTelegram
 
 		public async Task ConnectAsync(string host, int port, CancellationToken ct = default)
 		{
+			using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+			timeoutCts.CancelAfter(8000);
+			var effectiveCt = timeoutCts.Token;
+
 			var socket = new StreamSocket();
 			try
 			{
@@ -215,12 +219,30 @@ namespace WTelegram
 
 			if (Socks5Enabled && !string.IsNullOrWhiteSpace(Socks5Host) && Socks5Port > 0)
 			{
-				await socket.ConnectAsync(new HostName(Socks5Host.Trim()), Socks5Port.ToString(CultureInfo.InvariantCulture))
-					.AsTask(ct).ConfigureAwait(false);
+				try
+				{
+					await socket.ConnectAsync(new HostName(Socks5Host.Trim()), Socks5Port.ToString(CultureInfo.InvariantCulture))
+						.AsTask(effectiveCt).ConfigureAwait(false);
+				}
+				catch (OperationCanceledException oce) when (!ct.IsCancellationRequested)
+				{
+					socket.Dispose();
+					throw new TimeoutException($"Timeout connecting to SOCKS5 proxy {Socks5Host}:{Socks5Port}", oce);
+				}
+				catch
+				{
+					socket.Dispose();
+					throw;
+				}
 				var netStream = new UwpNetworkStream(socket);
 				try
 				{
-					await PerformSocks5HandshakeAsync(netStream, host, port, ct).ConfigureAwait(false);
+					await PerformSocks5HandshakeAsync(netStream, host, port, effectiveCt).ConfigureAwait(false);
+				}
+				catch (OperationCanceledException oce) when (!ct.IsCancellationRequested)
+				{
+					netStream.Dispose();
+					throw new TimeoutException($"Timeout during SOCKS5 handshake to {host}:{port}", oce);
 				}
 				catch
 				{
@@ -236,7 +258,12 @@ namespace WTelegram
 				try
 				{
 					await socket.ConnectAsync(new HostName(host), port.ToString(CultureInfo.InvariantCulture))
-						.AsTask(ct).ConfigureAwait(false);
+						.AsTask(effectiveCt).ConfigureAwait(false);
+				}
+				catch (OperationCanceledException oce) when (!ct.IsCancellationRequested)
+				{
+					socket.Dispose();
+					throw new TimeoutException($"Timeout connecting to {host}:{port}", oce);
 				}
 				catch
 				{

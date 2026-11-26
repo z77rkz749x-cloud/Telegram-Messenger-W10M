@@ -29,7 +29,7 @@ namespace WTelegram
 		/// <summary>Telegram configuration, obtained at connection time</summary>
 		public Config TLConfig { get; private set; }
 		/// <summary>Number of automatic reconnections on connection/reactor failure</summary>
-		public int MaxAutoReconnects { get; set; } = 5;
+		public int MaxAutoReconnects { get; set; } = 20;
 		/// <summary>Number of attempts in case of wrong verification_code or password</summary>
 		public int MaxCodePwdAttempts { get; set; } = 3;
 		/// <summary>Number of seconds under which an error 420 FLOOD_WAIT_X will not be raised and your request will instead be auto-retried after the delay</summary>
@@ -380,7 +380,7 @@ namespace WTelegram
 						if (_reactorReconnects == 0)
 							throw;
 #pragma warning disable CA2016
-						await Task.Delay(5000);
+						await Task.Delay(1200);
 #pragma warning restore CA2016
 						if (_networkStream == null) return; // Dispose has been called in-between
 						await ConnectAsync(); // start a new reactor after 5 secs
@@ -842,9 +842,26 @@ namespace WTelegram
 		/// <returns>Most methods of this class are async (Task), so please use <see langword="await"/></returns>
 		public async Task ConnectAsync(bool quickResume = false)
 		{
+			Task connectingTask;
 			lock (this)
-				_connecting ??= DoConnectAsync(quickResume);
-			await _connecting;
+			{
+				if (_connecting != null && (_connecting.IsFaulted || _connecting.IsCanceled || (_connecting.IsCompleted && !IsConnected)))
+					_connecting = null;
+				connectingTask = _connecting ??= DoConnectAsync(quickResume);
+			}
+			try
+			{
+				await connectingTask;
+			}
+			catch
+			{
+				lock (this)
+				{
+					if (ReferenceEquals(_connecting, connectingTask))
+						_connecting = null;
+				}
+				throw;
+			}
 		}
 
 		private IEnumerable<DcOption> GetDcOptions(int dcId, DcOption.Flags flags) => !flags.HasFlag(DcOption.Flags.media_only)

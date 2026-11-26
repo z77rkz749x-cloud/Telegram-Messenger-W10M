@@ -427,7 +427,7 @@
     <value>Voornaam</value>
   </data>
   <data name="LastName" xml:space="preserve">
-    <value>Achternaam (optioneel)</value>
+    <value>Achternaam</value>
   </data>
   <data name="YourName" xml:space="preserve">
     <value>Je naam</value>
@@ -4256,11 +4256,11 @@ Je kunt je Telegram Passport resetten.</value>
   <data name="AboutDescriptionFull" xml:space="preserve">
     <value>Telegram Messenger is een snelle, gesynchroniseerde en veilige cloud-berichtenservice.
 
-Oorspronkelijke makers en bijdragers:
-• Pavel Doerov en Nikolaj Doerov — oprichters van Telegram en ontwikkelaars van het MTProto-protocol (2013).
-• Telegram Messenger LLP / Telegram FZ-LLC — oorspronkelijk platform, ontwerp en cloudinfrastructuur.
+Oorspronkelijke makers van Telegram:
+• Pavel Doerov en Nikolaj Doerov — oprichters van Telegram en ontwikkelaars van het MTProto-protocol, 2013.
+• Telegram Messenger LLP en Telegram FZ-LLC — oorspronkelijk platform, ontwerp en wereldwijde cloudinfrastructuur.
 • Evgeny Nadymov — maker van de oorspronkelijke Telegram-client voor Windows Phone.
-• Windows 10 Mobile-editie (3.8.0) — lichte pure-C# client met systeemmeldingen, originele emoji en klassieke Metro-interface.</value>
+• Windows 10 Mobile-editie 3.9.0 — lichte pure-C# client met pushmeldingen op de achtergrond, interactieve meldingen, originele emoji en klassieke Metro-interface.</value>
   </data>
   <data name="PrivacyPolicyLabel" xml:space="preserve">
     <value>Privacybeleid</value>
@@ -4545,7 +4545,7 @@ Oorspronkelijke makers en bijdragers:
     <value>Taal</value>
   </data>
   <data name="SystemDefaultLang" xml:space="preserve">
-    <value>Systeemstandaard</value>
+    <value>Systeemtaal</value>
   </data>
   <data name="PrivacySecurityUpper" xml:space="preserve">
     <value>PRIVACY EN BEVEILIGING</value>
@@ -4720,5 +4720,275 @@ Oorspronkelijke makers en bijdragers:
   </data>
   <data name="Translate" xml:space="preserve">
     <value>Vertalen</value>
+  </data>
+  <data name="AddContactAction" xml:space="preserve">
+    <value>Contact toevoegen</value>
+  </data>
+  <data name="AddContactPlus" xml:space="preserve">
+    <value>+ Contact toevoegen</value>
+  </data>
+  <data name="ArchiveMuteUnknown" xml:space="preserve">
+    <value>Onbekende chats archiveren en dempen</value>
+  </data>
+  <data name="AutoDownloadVoice" xml:space="preserve">
+    <value>Spraakberichten automatisch downloaden</value>
+  </data>
+  <data name="ChangeProfilePhoto" xml:space="preserve">
+    <value>Profielfoto wijzigen</value>
+  </data>
+  <data name="ChannelLower" xml:space="preserve">
+    <value>kanaal</value>
+  </data>
+  <data name="ClosedPoll" xml:space="preserve">
+    <value>Gesloten peiling</value>
+  </data>
+  <data name="ConfirmDeleteContactFmt" xml:space="preserve">
+    <value>{0} verwijderen uit je Telegram-contacten?</value>
+  </data>
+  <data name="ContactJoinedNotify" xml:space="preserve">
+    <value>Contact is lid geworden van Telegram</value>
+  </data>
+  <data name="ContactNotRegistered" xml:space="preserve">
+    <value>Dit telefoonnummer is niet geregistreerd op Telegram</value>
+  </data>
+  <data name="ContactsUpper" xml:space="preserve">
+    <value>CONTACTEN</value>
+  </data>
+  <data name="DeleteContactAction" xml:space="preserve">
+    <value>Contact verwijderen</value>
+  </data>
+  <data name="EditContactAction" xml:space="preserve">
+    <value>Contact bewerken</value>
+  </data>
+  <data name="EditedLabel" xml:space="preserve">
+    <value>bewerkt</value>
+  </data>
+  <data name="EditingMessage" xml:space="preserve">
+    <value>Bericht bewerken</value>
+  </data>
+  <data name="ForwardedFromFmt" xml:space="preserve">
+    <value>Doorgestuurd van {0}</value>
+  </data>
+  <data name="GroupDefault" xml:space="preserve">
+    <value>groep</value>
+  </data>
+  <data name="LoadMoreMedia" xml:space="preserve">
+    <value>Meer laden</value>
+  </data>
+  <data name="ManageStickersLabel" xml:space="preserve">
+    <value>Stickersets</value>
+  </data>
+  <data name="MediaTabFiles" xml:space="preserve">
+    <value>Bestanden</value>
+  </data>
+  <data name="MediaTabLinks" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="MediaTabPhotos" xml:space="preserve">
+    <value>Foto's</value>
+  </data>
+  <data name="MediaTabVideos" xml:space="preserve">
+    <value>Video's</value>
+  </data>
+  <data name="MediaTabVoice" xml:space="preserve">
+    <value>Spraak</value>
+  </data>
+  <data name="MembersOnlineCountFmt" xml:space="preserve">
+    <value>{0} leden, {1} online</value>
+  </data>
+  <data name="MessageTextPlaceholder" xml:space="preserve">
+    <value>Bericht...</value>
+  </data>
+  <data name="MicPermissionDenied" xml:space="preserve">
+    <value>Toegang tot microfoon geweigerd</value>
+  </data>
+  <data name="NoSharedMedia" xml:space="preserve">
+    <value>Nog geen media in deze categorie</value>
+  </data>
+  <data name="NoStickerPacks" xml:space="preserve">
+    <value>Geen stickersets geïnstalleerd</value>
+  </data>
+  <data name="Poll" xml:space="preserve">
+    <value>Peiling</value>
+  </data>
+  <data name="PollVotesFmt" xml:space="preserve">
+    <value>{0} · {1} stemmen</value>
+  </data>
+  <data name="PresetIn1Hour" xml:space="preserve">
+    <value>Over 1 uur</value>
+  </data>
+  <data name="PresetIn30Min" xml:space="preserve">
+    <value>Over 30 minuten</value>
+  </data>
+  <data name="PresetTodayEvening" xml:space="preserve">
+    <value>Vandaag om 20:00</value>
+  </data>
+  <data name="PresetTomorrowEvening" xml:space="preserve">
+    <value>Morgen om 20:00</value>
+  </data>
+  <data name="PresetTomorrowMorning" xml:space="preserve">
+    <value>Morgen om 09:00</value>
+  </data>
+  <data name="PrivacyCalls" xml:space="preserve">
+    <value>Oproepen</value>
+  </data>
+  <data name="PrivacyForwards" xml:space="preserve">
+    <value>Doorgestuurde berichten</value>
+  </data>
+  <data name="PrivacyInvites" xml:space="preserve">
+    <value>Groepen en kanalen</value>
+  </data>
+  <data name="PrivacyPhoneNumber" xml:space="preserve">
+    <value>Telefoonnummer</value>
+  </data>
+  <data name="PrivateNoteHeader" xml:space="preserve">
+    <value>PERSOONLIJKE NOTITIE</value>
+  </data>
+  <data name="PrivateNoteHint" xml:space="preserve">
+    <value>Alleen zichtbaar voor jou</value>
+  </data>
+  <data name="QuizLabel" xml:space="preserve">
+    <value>Quiz</value>
+  </data>
+  <data name="ReconnectNow" xml:space="preserve">
+    <value>Opnieuw verbinden</value>
+  </data>
+  <data name="ReminderTextPlaceholder" xml:space="preserve">
+    <value>Tekst van herinnering...</value>
+  </data>
+  <data name="RemindersCountFmt" xml:space="preserve">
+    <value>{0} herinneringen</value>
+  </data>
+  <data name="RemindersTitle" xml:space="preserve">
+    <value>Herinneringen</value>
+  </data>
+  <data name="RemovedLabel" xml:space="preserve">
+    <value>Verwijderd</value>
+  </data>
+  <data name="RepliedMessageFallback" xml:space="preserve">
+    <value>Bericht</value>
+  </data>
+  <data name="ReplyToFmt" xml:space="preserve">
+    <value>Antwoord aan {0}</value>
+  </data>
+  <data name="ResetNotificationsConfirm" xml:space="preserve">
+    <value>Alle meldingsinstellingen zijn hersteld</value>
+  </data>
+  <data name="RoleAdmin" xml:space="preserve">
+    <value>Beheerder</value>
+  </data>
+  <data name="RoleOwner" xml:space="preserve">
+    <value>Eigenaar</value>
+  </data>
+  <data name="SaveMediaMenu" xml:space="preserve">
+    <value>Media opslaan</value>
+  </data>
+  <data name="SaveToGalleryLabel" xml:space="preserve">
+    <value>Foto's opslaan in galerij</value>
+  </data>
+  <data name="ScheduleAction" xml:space="preserve">
+    <value>Plannen</value>
+  </data>
+  <data name="ScheduleFailed" xml:space="preserve">
+    <value>Plannen van bericht mislukt</value>
+  </data>
+  <data name="ScheduledCountFmt" xml:space="preserve">
+    <value>{0} gepland</value>
+  </data>
+  <data name="ScheduledMessagesTitle" xml:space="preserve">
+    <value>Geplande berichten</value>
+  </data>
+  <data name="SendNowAction" xml:space="preserve">
+    <value>Nu verzenden</value>
+  </data>
+  <data name="ServiceAddedFmt" xml:space="preserve">
+    <value>{0} heeft {1} toegevoegd</value>
+  </data>
+  <data name="ServiceCall" xml:space="preserve">
+    <value>Oproep</value>
+  </data>
+  <data name="ServiceChannelCreate" xml:space="preserve">
+    <value>Kanaal '{0}' aangemaakt</value>
+  </data>
+  <data name="ServiceChatCreate" xml:space="preserve">
+    <value>{0} heeft '{1}' aangemaakt</value>
+  </data>
+  <data name="ServiceContactSignUp" xml:space="preserve">
+    <value>{0} gebruikt nu Telegram</value>
+  </data>
+  <data name="ServiceDeletePhoto" xml:space="preserve">
+    <value>{0} heeft de groepsfoto verwijderd</value>
+  </data>
+  <data name="ServiceEditPhoto" xml:space="preserve">
+    <value>{0} heeft de groepsfoto gewijzigd</value>
+  </data>
+  <data name="ServiceEditTitle" xml:space="preserve">
+    <value>{0} heeft de titel gewijzigd in '{1}'</value>
+  </data>
+  <data name="ServiceGroupCall" xml:space="preserve">
+    <value>Groepsgesprek</value>
+  </data>
+  <data name="ServiceHistoryCleared" xml:space="preserve">
+    <value>Geschiedenis gewist</value>
+  </data>
+  <data name="ServiceJoinedFmt" xml:space="preserve">
+    <value>{0} is lid geworden</value>
+  </data>
+  <data name="ServiceJoinedLink" xml:space="preserve">
+    <value>Lid geworden via uitnodigingslink</value>
+  </data>
+  <data name="ServiceLeftFmt" xml:space="preserve">
+    <value>{0} heeft de groep verlaten</value>
+  </data>
+  <data name="ServicePinned" xml:space="preserve">
+    <value>Bericht vastgezet</value>
+  </data>
+  <data name="ServiceUserJoined" xml:space="preserve">
+    <value>Lid geworden van de groep</value>
+  </data>
+  <data name="ServiceUserJoinedLinkFmt" xml:space="preserve">
+    <value>{0} is lid geworden via uitnodigingslink</value>
+  </data>
+  <data name="ServiceUserPinnedFmt" xml:space="preserve">
+    <value>{0} heeft een bericht vastgezet</value>
+  </data>
+  <data name="SetReminderTitle" xml:space="preserve">
+    <value>Herinnering instellen</value>
+  </data>
+  <data name="SharedMediaUpper" xml:space="preserve">
+    <value>GEDEELDE MEDIA</value>
+  </data>
+  <data name="SortByName" xml:space="preserve">
+    <value>Sortering: Naam</value>
+  </data>
+  <data name="SortByNameShort" xml:space="preserve">
+    <value>Op naam</value>
+  </data>
+  <data name="SortByOnline" xml:space="preserve">
+    <value>Sortering: Online</value>
+  </data>
+  <data name="SortByOnlineShort" xml:space="preserve">
+    <value>Op activiteit</value>
+  </data>
+  <data name="SortContactsLabel" xml:space="preserve">
+    <value>Contacten sorteren</value>
+  </data>
+  <data name="TapToRetry" xml:space="preserve">
+    <value>Tik om opnieuw te proberen</value>
+  </data>
+  <data name="ThemeLabel" xml:space="preserve">
+    <value>Thema</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>Systeem</value>
+  </data>
+  <data name="TranslateUnavailable" xml:space="preserve">
+    <value>Vertaling is momenteel niet beschikbaar</value>
+  </data>
+  <data name="UserDefault" xml:space="preserve">
+    <value>Gebruiker</value>
+  </data>
+  <data name="VoiceRecordFailed" xml:space="preserve">
+    <value>Opnemen van spraakbericht mislukt</value>
   </data>
 </root>

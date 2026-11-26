@@ -2541,6 +2541,10 @@
       <Project>{B8E1C2D4-9012-4F55-9A34-7D1E8B2C4F10}</Project>
       <Name>Telegram.MTProto.UWP</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Telegram.Background.UWP\Telegram.Background.UWP.csproj">
+      <Project>{C9F23A18-7B44-4E82-9D11-8A4E6C3B5F30}</Project>
+      <Name>Telegram.Background.UWP</Name>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NETCore.UniversalWindowsPlatform">

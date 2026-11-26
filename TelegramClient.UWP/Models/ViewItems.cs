@@ -50,6 +50,12 @@ namespace TelegramClient.UWP.Models
             Color.FromArgb(255, 225, 102, 147)
         };
 
+        private static readonly SolidColorBrush[] PaletteBrushes = Palette.Select(c => new SolidColorBrush(c)).ToArray();
+        public static readonly SolidColorBrush TelegramAccentBrush = new SolidColorBrush(Color.FromArgb(255, 25, 137, 205));
+        public static readonly SolidColorBrush MutedBadgeBrush = new SolidColorBrush(Color.FromArgb(255, 120, 120, 125));
+        public static readonly SolidColorBrush TransparentBrush = new SolidColorBrush(Colors.Transparent);
+        public static readonly SolidColorBrush ErrorRedBrush = new SolidColorBrush(Color.FromArgb(255, 229, 57, 53));
+
         public static Brush GetThemeBrush(string key, Color fallback)
         {
             try
@@ -83,11 +89,11 @@ namespace TelegramClient.UWP.Models
         public static SolidColorBrush GetAvatarBrush(long id, bool isSavedMessages = false)
         {
             if (isSavedMessages)
-                return new SolidColorBrush(Color.FromArgb(255, 16, 132, 199));
+                return PaletteBrushes[5];
 
             var mix = unchecked((uint)(id ^ (id >> 32)));
-            var idx = (int)(mix % (uint)Palette.Length);
-            return new SolidColorBrush(Palette[idx]);
+            var idx = (int)(mix % (uint)PaletteBrushes.Length);
+            return PaletteBrushes[idx];
         }
 
         public static string GetInitials(string name, bool isSavedMessages = false)
@@ -260,16 +266,16 @@ namespace TelegramClient.UWP.Models
             if (media is MessageMediaContact mc) return string.IsNullOrWhiteSpace(mc.first_name) ? AppResources.Get("Contact", "Contact") : (AppResources.Get("Contact", "Contact") + " · " + mc.first_name);
             if (media is MessageMediaWebPage wp && wp.webpage is WebPage w && !string.IsNullOrEmpty(w.title))
                 return w.title;
-            if (media is MessageMediaWebPage) return "Link";
+            if (media is MessageMediaWebPage) return AppResources.Get("Link", "Link");
             if (media is MessageMediaPoll poll && poll.poll?.question != null && !string.IsNullOrEmpty(poll.poll.question.text))
-                return "Poll · " + poll.poll.question.text;
-            if (media is MessageMediaPoll) return "Poll";
-            if (media is MessageMediaDice dice) return string.IsNullOrEmpty(dice.emoticon) ? "Dice" : dice.emoticon;
-            if (media is MessageMediaGame mg && mg.game != null) return mg.game.title ?? "Game";
-            if (media is MessageMediaInvoice mi) return mi.title ?? "Invoice";
-            if (media is MessageMediaStory) return "Story";
-            if (media is MessageMediaUnsupported) return "Media";
-            return "Media";
+                return AppResources.Get("Poll", "Poll") + " · " + poll.poll.question.text;
+            if (media is MessageMediaPoll) return AppResources.Get("Poll", "Poll");
+            if (media is MessageMediaDice dice) return string.IsNullOrEmpty(dice.emoticon) ? "🎲" : dice.emoticon;
+            if (media is MessageMediaGame mg && mg.game != null) return mg.game.title ?? AppResources.Get("Media", "Media");
+            if (media is MessageMediaInvoice mi) return mi.title ?? AppResources.Get("Media", "Media");
+            if (media is MessageMediaStory) return AppResources.Get("Media", "Media");
+            if (media is MessageMediaUnsupported) return AppResources.Get("Media", "Media");
+            return AppResources.Get("Media", "Media");
         }
 
         public static ObservableCollection<WaveformBarItem> DecodeWaveformBars(byte[] raw, int targetBars = 24)
@@ -310,34 +316,41 @@ namespace TelegramClient.UWP.Models
 
         public static string FormatServiceAction(MessageAction action, Func<long, string> resolveUser = null, string actorName = null)
         {
-            string who = string.IsNullOrWhiteSpace(actorName) ? "User" : actorName;
-            if (action is MessageActionChatCreate cc) return string.Format("{0} created \"{1}\"", who, cc.title ?? "group");
-            if (action is MessageActionChatEditTitle et) return string.Format("{0} changed title to \"{1}\"", who, et.title ?? "");
-            if (action is MessageActionChatEditPhoto) return who + " updated chat photo";
-            if (action is MessageActionChatDeletePhoto) return who + " removed chat photo";
+            string who = string.IsNullOrWhiteSpace(actorName) ? AppResources.Get("UserDefault", "User") : actorName;
+            if (action is MessageActionChatCreate cc) return AppResources.Format("ServiceChatCreate", "{0} created \"{1}\"", who, cc.title ?? AppResources.Get("GroupDefault", "group"));
+            if (action is MessageActionChatEditTitle et) return AppResources.Format("ServiceEditTitle", "{0} changed title to \"{1}\"", who, et.title ?? "");
+            if (action is MessageActionChatEditPhoto) return AppResources.Format("ServiceEditPhoto", "{0} updated chat photo", who);
+            if (action is MessageActionChatDeletePhoto) return AppResources.Format("ServiceDeletePhoto", "{0} removed chat photo", who);
             if (action is MessageActionChatAddUser au)
             {
                 if (au.users != null && au.users.Length > 0 && resolveUser != null)
                 {
                     var names = string.Join(", ", au.users.Select(id => resolveUser(id)));
-                    return string.IsNullOrEmpty(actorName) ? (names + " joined") : string.Format("{0} added {1}", who, names);
+                    return string.IsNullOrEmpty(actorName)
+                        ? AppResources.Format("ServiceJoinedFmt", "{0} joined", names)
+                        : AppResources.Format("ServiceAddedFmt", "{0} added {1}", who, names);
                 }
-                return "User joined";
+                return AppResources.Get("ServiceUserJoined", "User joined");
             }
             if (action is MessageActionChatDeleteUser du)
             {
-                var leftName = resolveUser != null ? resolveUser(du.user_id) : "User";
-                return leftName + " left the group";
+                var leftName = resolveUser != null ? resolveUser(du.user_id) : AppResources.Get("UserDefault", "User");
+                return AppResources.Format("ServiceLeftFmt", "{0} left the group", leftName);
             }
             if (action is MessageActionChatJoinedByLink || action is MessageActionChatJoinedByRequest)
-                return string.IsNullOrEmpty(actorName) ? "Joined via invite link" : (who + " joined via invite link");
-            if (action is MessageActionChannelCreate chc) return string.Format("Channel \"{0}\" created", chc.title ?? "");
-            if (action is MessageActionPinMessage) return string.IsNullOrEmpty(actorName) ? "Pinned message" : (who + " pinned a message");
-            if (action is MessageActionPhoneCall) return "Call";
-            if (action is MessageActionGroupCall) return "Group call";
-            if (action is MessageActionHistoryClear) return "History cleared";
-            if (action is MessageActionContactSignUp) return who + " joined Telegram";
-            return "Service message";
+                return string.IsNullOrEmpty(actorName)
+                    ? AppResources.Get("ServiceJoinedLink", "Joined via invite link")
+                    : AppResources.Format("ServiceUserJoinedLinkFmt", "{0} joined via invite link", who);
+            if (action is MessageActionChannelCreate chc) return AppResources.Format("ServiceChannelCreate", "Channel \"{0}\" created", chc.title ?? "");
+            if (action is MessageActionPinMessage)
+                return string.IsNullOrEmpty(actorName)
+                    ? AppResources.Get("ServicePinned", "Pinned message")
+                    : AppResources.Format("ServiceUserPinnedFmt", "{0} pinned a message", who);
+            if (action is MessageActionPhoneCall) return AppResources.Get("ServiceCall", "Call");
+            if (action is MessageActionGroupCall) return AppResources.Get("ServiceGroupCall", "Group call");
+            if (action is MessageActionHistoryClear) return AppResources.Get("ServiceHistoryCleared", "History cleared");
+            if (action is MessageActionContactSignUp) return AppResources.Format("ServiceContactSignUp", "{0} joined Telegram", who);
+            return AppResources.Get("ServiceMessage", "Service message");
         }
 
         public static string FormatFileSize(long bytes)
@@ -379,10 +392,11 @@ namespace TelegramClient.UWP.Models
             {
                 var dt = dtUtc.Kind == DateTimeKind.Utc ? dtUtc.ToLocalTime() : dtUtc;
                 var today = DateTime.Now.Date;
-                if (dt.Date == today) return "Today";
-                if (dt.Date == today.AddDays(-1)) return "Yesterday";
-                if (dt.Year == today.Year) return dt.ToString("d MMMM");
-                return dt.ToString("d MMMM yyyy");
+                if (dt.Date == today) return AppResources.Get("Today", "Today");
+                if (dt.Date == today.AddDays(-1)) return AppResources.Get("Yesterday", "Yesterday");
+                var culture = AppResources.GetCurrentCulture();
+                if (dt.Year == today.Year) return dt.ToString("d MMMM", culture);
+                return dt.ToString("d MMMM yyyy", culture);
             }
             catch
             {
@@ -397,9 +411,10 @@ namespace TelegramClient.UWP.Models
             {
                 var dt = dtUtc.Kind == DateTimeKind.Utc ? dtUtc.ToLocalTime() : dtUtc;
                 var now = DateTime.Now;
-                if (dt.Date == now.Date) return dt.ToString("HH:mm");
-                if ((now.Date - dt.Date).TotalDays < 7) return dt.ToString("ddd");
-                return dt.ToString("dd.MM.yy");
+                var culture = AppResources.GetCurrentCulture();
+                if (dt.Date == now.Date) return dt.ToString("HH:mm", CultureInfo.InvariantCulture);
+                if ((now.Date - dt.Date).TotalDays < 7) return dt.ToString("ddd", culture);
+                return dt.ToString("dd.MM.yy", CultureInfo.InvariantCulture);
             }
             catch
             {
@@ -510,7 +525,7 @@ namespace TelegramClient.UWP.Models
 
         public string DisplayPreview => !string.IsNullOrEmpty(_typingText) ? _typingText : _preview;
         public Brush DisplayPreviewBrush => !string.IsNullOrEmpty(_typingText)
-            ? new SolidColorBrush(Color.FromArgb(255, 25, 137, 205))
+            ? PeerUiHelper.TelegramAccentBrush
             : PeerUiHelper.GetThemeBrush("AppSubtleBrush", Color.FromArgb(255, 142, 142, 147));
 
         private string _timeText;
@@ -593,7 +608,7 @@ namespace TelegramClient.UWP.Models
 
         public Brush RowBackground => _isPinned
             ? PeerUiHelper.GetThemeBrush("PinnedRowBrush", Color.FromArgb(255, 21, 21, 21))
-            : new SolidColorBrush(Colors.Transparent);
+            : PeerUiHelper.TransparentBrush;
 
         public Visibility ChannelIconVisibility => IsChannel ? Visibility.Visible : Visibility.Collapsed;
         public Visibility GroupIconVisibility => IsGroup ? Visibility.Visible : Visibility.Collapsed;
@@ -601,8 +616,8 @@ namespace TelegramClient.UWP.Models
         public Visibility OnlineDotVisibility => _isOnline ? Visibility.Visible : Visibility.Collapsed;
 
         public Brush BadgeBrush => _isMuted
-            ? new SolidColorBrush(Color.FromArgb(255, 120, 120, 125))
-            : new SolidColorBrush(Color.FromArgb(255, 25, 137, 205));
+            ? PeerUiHelper.MutedBadgeBrush
+            : PeerUiHelper.TelegramAccentBrush;
 
         private string _statusGlyph;
         public string StatusGlyph
@@ -634,12 +649,14 @@ namespace TelegramClient.UWP.Models
                 {
                     _avatarImage = value;
                     RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(AvatarImageVisibility));
                     RaisePropertyChanged(nameof(InitialsVisibility));
                     RaisePropertyChanged(nameof(LettersVisibility));
                 }
             }
         }
 
+        public Visibility AvatarImageVisibility => _avatarImage != null ? Visibility.Visible : Visibility.Collapsed;
         public Visibility InitialsVisibility => _avatarImage == null ? Visibility.Visible : Visibility.Collapsed;
         public Visibility LettersVisibility => _avatarImage == null && !IsSavedMessages ? Visibility.Visible : Visibility.Collapsed;
         public Visibility SavedIconVisibility => IsSavedMessages ? Visibility.Visible : Visibility.Collapsed;
@@ -668,10 +685,12 @@ namespace TelegramClient.UWP.Models
             {
                 _avatarImage = value;
                 RaisePropertyChanged();
+                RaisePropertyChanged(nameof(AvatarImageVisibility));
                 RaisePropertyChanged(nameof(InitialsVisibility));
             }
         }
 
+        public Visibility AvatarImageVisibility => _avatarImage != null ? Visibility.Visible : Visibility.Collapsed;
         public Visibility InitialsVisibility => _avatarImage == null ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -761,10 +780,10 @@ namespace TelegramClient.UWP.Models
         }
 
         public Visibility FailedVisibility => _isFailed ? Visibility.Visible : Visibility.Collapsed;
-        public string FailedText { get; set; } = "Tap to retry";
+        public string FailedText { get; set; } = AppResources.Get("TapToRetry", "Tap to retry");
         public Brush StatusBrush => _isFailed
-            ? new SolidColorBrush(Color.FromArgb(255, 229, 57, 53))
-            : new SolidColorBrush(Color.FromArgb(255, 25, 137, 205));
+            ? PeerUiHelper.ErrorRedBrush
+            : PeerUiHelper.TelegramAccentBrush;
 
         public string SenderName { get; set; }
         public Visibility SenderVisibility { get; set; }
@@ -957,6 +976,11 @@ namespace TelegramClient.UWP.Models
 
     public class ReactionChipItem
     {
+        private static readonly SolidColorBrush ChosenBgBrush = new SolidColorBrush(Color.FromArgb(90, 25, 137, 205));
+        private static readonly SolidColorBrush UnchosenBgBrush = new SolidColorBrush(Color.FromArgb(40, 128, 128, 128));
+        private static readonly SolidColorBrush ChosenBorderBrush = new SolidColorBrush(Color.FromArgb(255, 25, 137, 205));
+        private static readonly SolidColorBrush UnchosenBorderBrush = new SolidColorBrush(Color.FromArgb(90, 128, 128, 128));
+
         public int MessageId { get; set; }
         public string Emoji { get; set; }
         public int Count { get; set; }
@@ -967,16 +991,15 @@ namespace TelegramClient.UWP.Models
         public ImageSource EmojiBitmap => TelegramClient.UWP.Utils.EmojiHelper.GetEmojiBitmapForString(Emoji, jumbo: false);
         public Visibility EmojiImageVisibility => EmojiBitmap != null ? Visibility.Visible : Visibility.Collapsed;
         public Visibility EmojiFallbackVisibility => EmojiBitmap == null ? Visibility.Visible : Visibility.Collapsed;
-        public Brush ChipBackground => IsChosen
-            ? new SolidColorBrush(Color.FromArgb(90, 25, 137, 205))
-            : new SolidColorBrush(Color.FromArgb(40, 128, 128, 128));
-        public Brush ChipBorder => IsChosen
-            ? new SolidColorBrush(Color.FromArgb(255, 25, 137, 205))
-            : new SolidColorBrush(Color.FromArgb(90, 128, 128, 128));
+        public Brush ChipBackground => IsChosen ? ChosenBgBrush : UnchosenBgBrush;
+        public Brush ChipBorder => IsChosen ? ChosenBorderBrush : UnchosenBorderBrush;
     }
 
     public class FolderTabItem : NotifyBase
     {
+        private static readonly SolidColorBrush SelectedTitleBrush = new SolidColorBrush(Colors.White);
+        private static readonly SolidColorBrush UnselectedTitleBrush = new SolidColorBrush(Color.FromArgb(165, 255, 255, 255));
+
         public int FilterId { get; set; }
         public bool IsAllChats { get; set; }
         public bool IsContacts { get; set; }
@@ -1009,9 +1032,7 @@ namespace TelegramClient.UWP.Models
             }
         }
 
-        public Brush TitleForeground => _isSelected
-            ? new SolidColorBrush(Colors.White)
-            : new SolidColorBrush(Color.FromArgb(165, 255, 255, 255));
+        public Brush TitleForeground => _isSelected ? SelectedTitleBrush : UnselectedTitleBrush;
         public Visibility IndicatorVisibility => _isSelected ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -1069,6 +1090,27 @@ namespace TelegramClient.UWP.Models
         }
     }
 
+    public class SharedMediaItem : NotifyBase
+    {
+        public int MessageId { get; set; }
+        public Message RawMessage { get; set; }
+        public Photo Photo { get; set; }
+        public Document Document { get; set; }
+        public string TabKind { get; set; }
+        public string Title { get; set; }
+        public string Subtitle { get; set; }
+        public string DateText { get; set; }
+        public string Url { get; set; }
+        public string DurationText { get; set; }
+
+        private ImageSource _thumbnail;
+        public ImageSource Thumbnail
+        {
+            get => _thumbnail;
+            set { _thumbnail = value; RaisePropertyChanged(); }
+        }
+    }
+
     public class MemberItem : NotifyBase
     {
         public UserBase User { get; set; }
@@ -1087,10 +1129,12 @@ namespace TelegramClient.UWP.Models
             {
                 _avatarImage = value;
                 RaisePropertyChanged();
+                RaisePropertyChanged(nameof(AvatarImageVisibility));
                 RaisePropertyChanged(nameof(InitialsVisibility));
             }
         }
 
+        public Visibility AvatarImageVisibility => _avatarImage != null ? Visibility.Visible : Visibility.Collapsed;
         public Visibility InitialsVisibility => _avatarImage == null ? Visibility.Visible : Visibility.Collapsed;
     }
 }

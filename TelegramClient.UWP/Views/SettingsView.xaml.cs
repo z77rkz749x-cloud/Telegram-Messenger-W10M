@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using TL;
 using Page = Windows.UI.Xaml.Controls.Page;
@@ -9,9 +10,11 @@ using TelegramClient.UWP.Resources;
 using TelegramClient.UWP.Services;
 using TelegramClient.UWP.Utils;
 using Windows.Globalization;
+using Windows.Storage.Pickers;
 using Windows.UI;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
+using Windows.UI.Xaml.Input;
 using Windows.UI.Xaml.Media;
 using Windows.UI.Xaml.Navigation;
 
@@ -37,38 +40,26 @@ namespace TelegramClient.UWP.Views
             var svc = TelegramAppService.Instance;
 
             Loc.RefreshTree(this);
-            AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.8.0");
+            AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.0");
             RefreshProfileHeaderUi(svc);
 
-            DarkThemeSwitch.IsOn = RequestedTheme == ElementTheme.Dark
-                                   || (RequestedTheme == ElementTheme.Default && Application.Current.RequestedTheme == ApplicationTheme.Dark);
+            SelectComboByTag(ThemeComboBox, svc.AppThemePreference ?? "System");
             NotificationsSwitch.IsOn = svc.NotificationsEnabled;
             LiveTileSwitch.IsOn = svc.LiveTileEnabled;
             SoundsSwitch.IsOn = svc.SoundsEnabled;
             PreviewSwitch.IsOn = svc.ShowNotificationPreview;
             SendByEnterSwitch.IsOn = svc.SendByEnter;
             AutoDownloadPhotosSwitch.IsOn = svc.AutoDownloadPhotos;
+            AutoDownloadVoiceSwitch.IsOn = svc.AutoDownloadVoice;
+            SaveToGallerySwitch.IsOn = svc.SavePhotosToGallery;
+            SelectComboByTag(ContactSortComboBox, svc.ContactSortByOnline ? "Online" : "Name");
+            TransportStatusText.Text = svc.GetTransportInfo();
 
             int targetFont = (int)Math.Round(svc.MessageFontSize);
-            foreach (ComboBoxItem item in FontSizeComboBox.Items)
-            {
-                if (string.Equals(item.Tag as string, targetFont.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal))
-                {
-                    FontSizeComboBox.SelectedItem = item;
-                    break;
-                }
-            }
+            SelectComboByTag(FontSizeComboBox, targetFont.ToString(CultureInfo.InvariantCulture));
             if (FontSizeComboBox.SelectedIndex < 0) FontSizeComboBox.SelectedIndex = 1;
 
-            var lang = svc.LanguageOverride;
-            foreach (ComboBoxItem item in LanguageComboBox.Items)
-            {
-                if (string.Equals(item.Tag as string ?? string.Empty, lang, StringComparison.OrdinalIgnoreCase))
-                {
-                    LanguageComboBox.SelectedItem = item;
-                    break;
-                }
-            }
+            SelectComboByTag(LanguageComboBox, svc.LanguageOverride ?? string.Empty);
             if (LanguageComboBox.SelectedIndex < 0) LanguageComboBox.SelectedIndex = 0;
 
             MtProxyBox.Text = svc.MtProxyUrl ?? string.Empty;
@@ -83,30 +74,38 @@ namespace TelegramClient.UWP.Views
 
             RefreshCacheStatsAsync();
             RefreshDevicesSummaryAsync();
-            LoadPrivacySettingsAsync();
+            LoadPrivacyAndNotificationSettingsAsync();
 
             var me = svc.CurrentUser;
             if (me != null)
             {
                 try
                 {
-                    var photoId = PeerUiHelper.GetPhotoId(me);
-                    if (photoId != 0)
-                    {
-                        var bmp = await svc.LoadProfilePhotoAsync(me, photoId, big: true);
-                        if (bmp != null)
-                        {
-                            ProfileAvatarBrush.ImageSource = bmp;
-                            ProfileInitials.Visibility = Visibility.Collapsed;
-                        }
-                    }
-
+                    await RefreshMyAvatarImageAsync(me);
                     var fullMe = await svc.GetFullUserAsync(me);
                     if (fullMe?.full_user != null && !string.IsNullOrEmpty(fullMe.full_user.about))
                         BioTextBox.Text = fullMe.full_user.about;
                 }
                 catch { }
             }
+        }
+
+        private async System.Threading.Tasks.Task RefreshMyAvatarImageAsync(User me)
+        {
+            if (me == null) return;
+            var photoId = PeerUiHelper.GetPhotoId(me);
+            if (photoId != 0)
+            {
+                var bmp = await TelegramAppService.Instance.LoadProfilePhotoAsync(me, photoId, big: true);
+                if (bmp != null)
+                {
+                    ProfileAvatarBrush.ImageSource = bmp;
+                    ProfileInitials.Visibility = Visibility.Collapsed;
+                    return;
+                }
+            }
+            ProfileAvatarBrush.ImageSource = null;
+            ProfileInitials.Visibility = Visibility.Visible;
         }
 
         private void RefreshProfileHeaderUi(TelegramAppService svc)
@@ -133,17 +132,34 @@ namespace TelegramClient.UWP.Views
             }
         }
 
-        private async void LoadPrivacySettingsAsync()
+        private async void LoadPrivacyAndNotificationSettingsAsync()
         {
             _privacyLoading = true;
             try
             {
                 var svc = TelegramAppService.Instance;
-                var lastSeen = await svc.GetPrivacyModeAsync(InputPrivacyKey.StatusTimestamp);
-                SelectComboByTag(LastSeenComboBox, lastSeen);
+                var pairs = new (ComboBox box, InputPrivacyKey key)[]
+                {
+                    (PhonePrivacyComboBox, InputPrivacyKey.PhoneNumber),
+                    (LastSeenComboBox, InputPrivacyKey.StatusTimestamp),
+                    (ProfilePhotoComboBox, InputPrivacyKey.ProfilePhoto),
+                    (ForwardsPrivacyComboBox, InputPrivacyKey.Forwards),
+                    (CallsPrivacyComboBox, InputPrivacyKey.PhoneCall),
+                    (InvitesPrivacyComboBox, InputPrivacyKey.ChatInvite)
+                };
 
-                var photo = await svc.GetPrivacyModeAsync(InputPrivacyKey.ProfilePhoto);
-                SelectComboByTag(ProfilePhotoComboBox, photo);
+                foreach (var p in pairs)
+                {
+                    try
+                    {
+                        var mode = await svc.GetPrivacyModeAsync(p.key);
+                        SelectComboByTag(p.box, mode);
+                    }
+                    catch { }
+                }
+
+                try { ArchiveMuteUnknownSwitch.IsOn = await svc.GetGlobalArchiveAndMuteAsync(); } catch { }
+                try { ContactJoinedSwitch.IsOn = await svc.GetContactJoinedNotifyAsync(); } catch { }
             }
             catch { }
             finally
@@ -154,13 +170,55 @@ namespace TelegramClient.UWP.Views
 
         private static void SelectComboByTag(ComboBox combo, string tag)
         {
+            if (combo == null) return;
             foreach (ComboBoxItem item in combo.Items)
             {
-                if (string.Equals(item.Tag as string, tag, StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(item.Tag as string ?? string.Empty, tag ?? string.Empty, StringComparison.OrdinalIgnoreCase))
                 {
                     combo.SelectedItem = item;
                     return;
                 }
+            }
+        }
+
+        private void ProfileAvatar_Tapped(object sender, TappedRoutedEventArgs e)
+        {
+            ChangeAvatarButton_Click(sender, e);
+        }
+
+        private async void ChangeAvatarButton_Click(object sender, RoutedEventArgs e)
+        {
+            var svc = TelegramAppService.Instance;
+            try
+            {
+                var picker = new FileOpenPicker
+                {
+                    ViewMode = PickerViewMode.Thumbnail,
+                    SuggestedStartLocation = PickerLocationId.PicturesLibrary
+                };
+                picker.FileTypeFilter.Add(".jpg");
+                picker.FileTypeFilter.Add(".jpeg");
+                picker.FileTypeFilter.Add(".png");
+
+                var file = await picker.PickSingleFileAsync();
+                if (file == null) return;
+
+                ChangeAvatarButton.IsEnabled = false;
+                using (var stream = await file.OpenStreamForReadAsync())
+                {
+                    await svc.UploadMyProfilePhotoAsync(stream, file.Name);
+                }
+                RefreshProfileHeaderUi(svc);
+                await RefreshMyAvatarImageAsync(svc.CurrentUser);
+            }
+            catch (Exception ex)
+            {
+                var err = new ContentDialog { Title = AppResources.Get("ErrorTitle", "Error"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") };
+                await UiDialogHelper.ShowSafeAsync(err);
+            }
+            finally
+            {
+                ChangeAvatarButton.IsEnabled = true;
             }
         }
 
@@ -281,7 +339,7 @@ namespace TelegramClient.UWP.Views
                     DevicesSummaryText.Text = unconfirmed == 1
                         ? AppResources.Get("PendingLoginsOne", "1 new login needs confirmation")
                         : AppResources.Format("PendingLoginsMany", "{0} new logins need confirmation", unconfirmed);
-                    DevicesSummaryText.Foreground = new SolidColorBrush(Color.FromArgb(255, 229, 57, 53));
+                    DevicesSummaryText.Foreground = PeerUiHelper.ErrorRedBrush;
                 }
                 else if (auths != null && auths.Count > 0)
                 {
@@ -294,14 +352,18 @@ namespace TelegramClient.UWP.Views
             catch { }
         }
 
-        private async void LastSeenComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private async void PrivacyComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (_initializing || _privacyLoading) return;
-            var tag = (LastSeenComboBox.SelectedItem as ComboBoxItem)?.Tag as string;
-            if (string.IsNullOrEmpty(tag)) return;
+            var combo = sender as ComboBox;
+            var keyTag = combo?.Tag as string;
+            var modeTag = (combo?.SelectedItem as ComboBoxItem)?.Tag as string;
+            if (string.IsNullOrEmpty(keyTag) || string.IsNullOrEmpty(modeTag)) return;
+
+            if (!Enum.TryParse(keyTag, out InputPrivacyKey key)) return;
             try
             {
-                await TelegramAppService.Instance.SetPrivacyModeAsync(InputPrivacyKey.StatusTimestamp, tag);
+                await TelegramAppService.Instance.SetPrivacyModeAsync(key, modeTag);
             }
             catch (Exception ex)
             {
@@ -310,19 +372,150 @@ namespace TelegramClient.UWP.Views
             }
         }
 
-        private async void ProfilePhotoComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private async void ArchiveMuteUnknownSwitch_Toggled(object sender, RoutedEventArgs e)
         {
             if (_initializing || _privacyLoading) return;
-            var tag = (ProfilePhotoComboBox.SelectedItem as ComboBoxItem)?.Tag as string;
-            if (string.IsNullOrEmpty(tag)) return;
             try
             {
-                await TelegramAppService.Instance.SetPrivacyModeAsync(InputPrivacyKey.ProfilePhoto, tag);
+                await TelegramAppService.Instance.SetGlobalArchiveAndMuteAsync(ArchiveMuteUnknownSwitch.IsOn);
+            }
+            catch { }
+        }
+
+        private async void ContactJoinedSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing || _privacyLoading) return;
+            try
+            {
+                await TelegramAppService.Instance.SetContactJoinedNotifyAsync(ContactJoinedSwitch.IsOn);
+            }
+            catch { }
+        }
+
+        private async void ResetNotificationsButton_Click(object sender, RoutedEventArgs e)
+        {
+            var confirm = new ContentDialog
+            {
+                Title = AppResources.Get("ResetAllNotifications", "Reset all notifications"),
+                Content = AppResources.Get("ResetNotificationsConfirm", "Reset all custom chat and channel notification exceptions to defaults?"),
+                PrimaryButtonText = AppResources.Get("Ok", "OK"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+            if (await UiDialogHelper.ShowSafeAsync(confirm) != ContentDialogResult.Primary) return;
+
+            ResetNotificationsButton.IsEnabled = false;
+            try
+            {
+                await TelegramAppService.Instance.ResetAllNotificationsAsync();
+            }
+            catch { }
+            finally
+            {
+                ResetNotificationsButton.IsEnabled = true;
+            }
+        }
+
+        private async void StickersManagerButton_Click(object sender, RoutedEventArgs e)
+        {
+            StickersManagerButton.IsEnabled = false;
+            try
+            {
+                var svc = TelegramAppService.Instance;
+                var sets = await svc.GetInstalledStickerSetsAsync();
+                if (sets == null || sets.Length == 0)
+                {
+                    await UiDialogHelper.ShowSafeAsync(new ContentDialog
+                    {
+                        Title = AppResources.Get("ManageStickersLabel", "Sticker packs"),
+                        Content = AppResources.Get("NoStickerPacks", "No sticker packs installed."),
+                        PrimaryButtonText = AppResources.Get("Ok", "OK")
+                    });
+                    return;
+                }
+
+                var panel = new StackPanel();
+                foreach (var st in sets)
+                {
+                    if (st == null) continue;
+                    var row = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                    var titleTb = new TextBlock { Text = st.title ?? st.short_name ?? "Stickers", FontSize = 15, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+                    Grid.SetColumn(titleTb, 0);
+
+                    var captured = st;
+                    var rmBtn = new Button { Content = AppResources.Get("Delete", "Delete"), Padding = new Thickness(10, 4, 10, 4) };
+                    rmBtn.Click += async (s, a) =>
+                    {
+                        rmBtn.IsEnabled = false;
+                        try
+                        {
+                            await svc.RemoveStickerSetAsync(captured);
+                            rmBtn.Content = AppResources.Get("RemovedLabel", "Removed");
+                        }
+                        catch
+                        {
+                            rmBtn.IsEnabled = true;
+                        }
+                    };
+                    Grid.SetColumn(rmBtn, 1);
+
+                    row.Children.Add(titleTb);
+                    row.Children.Add(rmBtn);
+                    panel.Children.Add(row);
+                }
+
+                await UiDialogHelper.ShowSafeAsync(new ContentDialog
+                {
+                    Title = AppResources.Get("ManageStickersLabel", "Sticker packs"),
+                    Content = new ScrollViewer { Content = panel, MaxHeight = 320 },
+                    PrimaryButtonText = AppResources.Get("Close", "Close")
+                });
+            }
+            finally
+            {
+                StickersManagerButton.IsEnabled = true;
+            }
+        }
+
+        private async void SettingsAddContactButton_Click(object sender, RoutedEventArgs e)
+        {
+            var phoneBox = new TextBox { Header = AppResources.Get("PhoneNumber", "Phone number"), PlaceholderText = "+...", InputScope = new InputScope { Names = { new InputScopeName(InputScopeNameValue.TelephoneNumber) } }, Margin = new Thickness(0, 0, 0, 8) };
+            var firstBox = new TextBox { Header = AppResources.Get("FirstName", "First name"), Margin = new Thickness(0, 0, 0, 8) };
+            var lastBox = new TextBox { Header = AppResources.Get("LastName", "Last name") };
+            var stack = new StackPanel();
+            stack.Children.Add(phoneBox);
+            stack.Children.Add(firstBox);
+            stack.Children.Add(lastBox);
+
+            var dlg = new ContentDialog
+            {
+                Title = AppResources.Get("AddContactAction", "Add Contact"),
+                Content = stack,
+                PrimaryButtonText = AppResources.Get("Save", "Save"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+
+            if (await UiDialogHelper.ShowSafeAsync(dlg) != ContentDialogResult.Primary) return;
+            if (string.IsNullOrWhiteSpace(phoneBox.Text) || string.IsNullOrWhiteSpace(firstBox.Text)) return;
+
+            try
+            {
+                var imported = await TelegramAppService.Instance.ImportPhoneContactAsync(phoneBox.Text, firstBox.Text, lastBox.Text);
+                if (imported == null)
+                {
+                    await UiDialogHelper.ShowSafeAsync(new ContentDialog
+                    {
+                        Title = AppResources.Get("AddContactAction", "Add Contact"),
+                        Content = AppResources.Get("ContactNotRegistered", "This user is not registered on Telegram or could not be found."),
+                        PrimaryButtonText = AppResources.Get("Ok", "OK")
+                    });
+                }
             }
             catch (Exception ex)
             {
-                var dlg = new ContentDialog { Title = AppResources.Get("PrivacyTitle", "Privacy"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") };
-                await UiDialogHelper.ShowSafeAsync(dlg);
+                await UiDialogHelper.ShowSafeAsync(new ContentDialog { Title = AppResources.Get("ErrorTitle", "Error"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") });
             }
         }
 
@@ -341,9 +534,6 @@ namespace TelegramClient.UWP.Views
                 }
 
                 var panel = new StackPanel();
-                var list = new List<Button>();
-                ContentDialog dlg = null;
-
                 foreach (var pb in blocked)
                 {
                     if (pb?.peer_id == null) continue;
@@ -377,26 +567,36 @@ namespace TelegramClient.UWP.Views
                     row.Children.Add(nameTb);
                     row.Children.Add(btn);
                     panel.Children.Add(row);
-                    list.Add(btn);
                 }
 
-                var sv = new ScrollViewer { Content = panel, MaxHeight = 320 };
-                dlg = new ContentDialog
+                await UiDialogHelper.ShowSafeAsync(new ContentDialog
                 {
                     Title = AppResources.Get("BlockedUsers", "Blocked users"),
-                    Content = sv,
-                    PrimaryButtonText = AppResources.Get("Ok", "Close")
-                };
-                await UiDialogHelper.ShowSafeAsync(dlg);
+                    Content = new ScrollViewer { Content = panel, MaxHeight = 320 },
+                    PrimaryButtonText = AppResources.Get("Close", "Close")
+                });
             }
             catch (Exception ex)
             {
-                var dlg = new ContentDialog { Title = AppResources.Get("BlockedUsers", "Blocked users"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") };
-                await UiDialogHelper.ShowSafeAsync(dlg);
+                await UiDialogHelper.ShowSafeAsync(new ContentDialog { Title = AppResources.Get("BlockedUsers", "Blocked users"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") });
             }
             finally
             {
                 BlockedUsersButton.IsEnabled = true;
+            }
+        }
+
+        private async void ReconnectNowButton_Click(object sender, RoutedEventArgs e)
+        {
+            ReconnectNowButton.IsEnabled = false;
+            try
+            {
+                await TelegramAppService.Instance.ForceRefreshAsync();
+                TransportStatusText.Text = TelegramAppService.Instance.GetTransportInfo();
+            }
+            finally
+            {
+                ReconnectNowButton.IsEnabled = true;
             }
         }
 
@@ -405,16 +605,15 @@ namespace TelegramClient.UWP.Views
             var svc = TelegramAppService.Instance;
             svc.SetMtProxyUrl(MtProxyBox.Text);
 
-            int port;
-            if (!int.TryParse(ProxyPortBox.Text, out port) || port <= 0) port = 1080;
+            if (!int.TryParse(ProxyPortBox.Text, out int port) || port <= 0) port = 1080;
             svc.SetSocks5Proxy(Socks5Switch.IsOn, ProxyHostBox.Text, port, ProxyUserBox.Text, ProxyPassBox.Password);
-            var dlg = new ContentDialog
+            TransportStatusText.Text = svc.GetTransportInfo();
+            await UiDialogHelper.ShowSafeAsync(new ContentDialog
             {
                 Title = AppResources.Get("ProxyTitle", "Proxy"),
                 Content = AppResources.Get("ProxyApplied", "Proxy settings applied."),
                 PrimaryButtonText = AppResources.Get("Ok", "OK")
-            };
-            await UiDialogHelper.ShowSafeAsync(dlg);
+            });
         }
 
         private async void ClearCacheButton_Click(object sender, RoutedEventArgs e)
@@ -431,19 +630,28 @@ namespace TelegramClient.UWP.Views
             }
         }
 
-        private void DarkThemeSwitch_Toggled(object sender, RoutedEventArgs e)
+        private void ThemeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (_initializing) return;
-            var isDark = DarkThemeSwitch.IsOn;
-            TelegramAppService.Instance.AppThemePreference = isDark ? "Dark" : "Light";
+            var tag = (ThemeComboBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "System";
+            TelegramAppService.Instance.AppThemePreference = tag;
             if (Window.Current.Content is FrameworkElement root)
-                root.RequestedTheme = isDark ? ElementTheme.Dark : ElementTheme.Light;
+            {
+                if (string.Equals(tag, "Dark", StringComparison.OrdinalIgnoreCase))
+                    root.RequestedTheme = ElementTheme.Dark;
+                else if (string.Equals(tag, "Light", StringComparison.OrdinalIgnoreCase))
+                    root.RequestedTheme = ElementTheme.Light;
+                else
+                    root.RequestedTheme = ElementTheme.Default;
+            }
         }
 
         private void NotificationsSwitch_Toggled(object sender, RoutedEventArgs e)
         {
             if (_initializing) return;
             TelegramAppService.Instance.NotificationsEnabled = NotificationsSwitch.IsOn;
+            if (NotificationsSwitch.IsOn)
+                _ = App.RegisterBackgroundTasksAsync();
         }
 
         private void LiveTileSwitch_Toggled(object sender, RoutedEventArgs e)
@@ -478,6 +686,25 @@ namespace TelegramClient.UWP.Views
             TelegramAppService.Instance.AutoDownloadPhotos = AutoDownloadPhotosSwitch.IsOn;
         }
 
+        private void AutoDownloadVoiceSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing) return;
+            TelegramAppService.Instance.AutoDownloadVoice = AutoDownloadVoiceSwitch.IsOn;
+        }
+
+        private void SaveToGallerySwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing) return;
+            TelegramAppService.Instance.SavePhotosToGallery = SaveToGallerySwitch.IsOn;
+        }
+
+        private void ContactSortComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_initializing) return;
+            var tag = (ContactSortComboBox.SelectedItem as ComboBoxItem)?.Tag as string;
+            TelegramAppService.Instance.ContactSortByOnline = string.Equals(tag, "Online", StringComparison.OrdinalIgnoreCase);
+        }
+
         private void FontSizeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (_initializing) return;
@@ -497,10 +724,11 @@ namespace TelegramClient.UWP.Views
                 ApplicationLanguages.PrimaryLanguageOverride = tag;
                 AppResources.Reset();
                 Loc.RefreshTree(this);
-                AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.8.0");
+                AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.0");
                 RefreshProfileHeaderUi(TelegramAppService.Instance);
                 RefreshCacheStatsAsync();
                 RefreshDevicesSummaryAsync();
+                TransportStatusText.Text = TelegramAppService.Instance.GetTransportInfo();
             }
             catch { }
         }

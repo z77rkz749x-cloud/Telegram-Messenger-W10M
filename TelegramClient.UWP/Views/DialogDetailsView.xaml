@@ -4,9 +4,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:utils="using:TelegramClient.UWP.Utils"
     xmlns:res="using:TelegramClient.UWP.Resources"
+    SizeChanged="Page_SizeChanged"
     Background="{ThemeResource AppBackgroundBrush}">
 
-    <Grid Background="{ThemeResource AppBackgroundBrush}">
+    <Grid x:Name="RootGrid" Background="{ThemeResource AppBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -219,7 +220,7 @@
                       Loaded="MessagesListView_Loaded">
                 <ListView.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <ItemsStackPanel ItemsUpdatingScrollMode="KeepLastItemInView" VerticalAlignment="Bottom" />
+                        <ItemsStackPanel />
                     </ItemsPanelTemplate>
                 </ListView.ItemsPanel>
                 <ListView.Header>
@@ -795,16 +796,27 @@
                                Width="24" Height="24" />
                     </Button>
 
-                    <TextBox x:Name="MessageBoxInput"
-                             Grid.Column="1"
-                             MaxHeight="96"
-                             TextWrapping="Wrap"
-                             BorderThickness="0"
-                             Background="Transparent"
-                             VerticalAlignment="Center"
-                             Padding="4,6"
-                             TextChanged="MessageBoxInput_TextChanged"
-                             KeyDown="MessageBoxInput_KeyDown" />
+                    <Border Grid.Column="1"
+                            CornerRadius="4"
+                            BorderThickness="1"
+                            BorderBrush="#33888888"
+                            Padding="6,1"
+                            Margin="2,2"
+                            VerticalAlignment="Center">
+                        <TextBox x:Name="MessageBoxInput"
+                                 AcceptsReturn="True"
+                                 InputScope="Chat"
+                                 IsSpellCheckEnabled="True"
+                                 IsTextPredictionEnabled="True"
+                                 MaxHeight="104"
+                                 TextWrapping="Wrap"
+                                 BorderThickness="0"
+                                 Background="Transparent"
+                                 VerticalAlignment="Center"
+                                 Padding="2,5"
+                                 TextChanged="MessageBoxInput_TextChanged"
+                                 KeyDown="MessageBoxInput_KeyDown" />
+                    </Border>
 
                     <Button x:Name="AttachButton"
                             Grid.Column="2"
@@ -1122,7 +1134,7 @@
         <!-- Row 8: Dynamic SIP / W10M NavBar Spacer -->
         <Border x:Name="KeyboardSpacer" Grid.Row="8" Height="0" />
 
-        <!-- Fullscreen Zoomable Photo Overlay -->
+        <!-- Fullscreen Zoomable Multi-Photo Overlay -->
         <Grid x:Name="PhotoViewerOverlay"
               Grid.RowSpan="9"
               Background="#F2000000"
@@ -1136,6 +1148,46 @@
                           VerticalScrollBarVisibility="Hidden">
                 <Image x:Name="FullScreenPhotoImage" Stretch="Uniform" />
             </ScrollViewer>
+
+            <Border Background="#88000000"
+                    Padding="12,6"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Margin="12"
+                    CornerRadius="3">
+                <TextBlock x:Name="PhotoCounterText"
+                           Text=""
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Foreground="White" />
+            </Border>
+
+            <Button x:Name="PrevPhotoButton"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    Margin="8,0,0,0"
+                    Width="44" Height="56"
+                    Background="#77000000"
+                    Foreground="White"
+                    BorderThickness="0"
+                    Visibility="Collapsed"
+                    Click="PrevPhotoButton_Click">
+                <TextBlock Text="&#xE76B;" FontFamily="Segoe MDL2 Assets" FontSize="20" />
+            </Button>
+
+            <Button x:Name="NextPhotoButton"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Margin="0,0,8,0"
+                    Width="44" Height="56"
+                    Background="#77000000"
+                    Foreground="White"
+                    BorderThickness="0"
+                    Visibility="Collapsed"
+                    Click="NextPhotoButton_Click">
+                <TextBlock Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="20" />
+            </Button>
+
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12">
                 <Button Content="Save"
                         res:Loc.Content="Save"

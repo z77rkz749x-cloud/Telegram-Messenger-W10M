@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
+using System.IO;
 using System.Linq;
 using TL;
 using Page = Windows.UI.Xaml.Controls.Page;
@@ -8,27 +11,42 @@ using TelegramClient.UWP.Resources;
 using TelegramClient.UWP.Services;
 using TelegramClient.UWP.Utils;
 using Windows.ApplicationModel.DataTransfer;
+using Windows.Storage;
+using Windows.Storage.Pickers;
+using Windows.Storage.Streams;
+using Windows.System;
+using Windows.UI;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Input;
+using Windows.UI.Xaml.Media;
 using Windows.UI.Xaml.Navigation;
 
 namespace TelegramClient.UWP.Views
 {
     public sealed partial class PeerDetailsView : Page
     {
-        private readonly ObservableCollection<SharedPhotoItem> _sharedPhotos = new ObservableCollection<SharedPhotoItem>();
+        private readonly ObservableCollection<SharedMediaItem> _sharedPhotos = new ObservableCollection<SharedMediaItem>();
+        private readonly ObservableCollection<SharedMediaItem> _sharedMediaList = new ObservableCollection<SharedMediaItem>();
         private readonly ObservableCollection<MemberItem> _members = new ObservableCollection<MemberItem>();
         private Peer _peer;
         private IPeerInfo _with;
         private bool _suppressMuteEvent;
         private bool _isBlocked;
         private string _shareLink;
+        private string _contactNoteText = string.Empty;
+        private string _activeMediaTab = "photos";
+        private int _mediaMinId;
+        private bool _hasMoreMedia;
+        private int _viewerPhotoIndex = -1;
+        private Photo _viewerPhoto;
+        private IRandomAccessStream _activeMediaStream;
 
         public PeerDetailsView()
         {
             InitializeComponent();
-            SharedPhotosList.ItemsSource = _sharedPhotos;
+            SharedPhotosGrid.ItemsSource = _sharedPhotos;
+            SharedMediaList.ItemsSource = _sharedMediaList;
             MembersList.ItemsSource = _members;
         }
 
@@ -39,6 +57,11 @@ namespace TelegramClient.UWP.Views
             Loc.RefreshTree(this);
             App.ActivePageBackHandler = () =>
             {
+                if (VideoViewerOverlay.Visibility == Visibility.Visible)
+                {
+                    CloseVideoViewer();
+                    return true;
+                }
                 if (PhotoViewerOverlay.Visibility == Visibility.Visible)
                 {
                     PhotoViewerOverlay.Visibility = Visibility.Collapsed;
@@ -63,6 +86,10 @@ namespace TelegramClient.UWP.Views
             VerifiedHeaderIcon.Visibility = PeerUiHelper.IsVerified(_with) ? Visibility.Visible : Visibility.Collapsed;
             OnlineDot.Visibility = !isSaved && PeerUiHelper.IsOnline(_with) ? Visibility.Visible : Visibility.Collapsed;
 
+            NoteCard.Visibility = Visibility.Collapsed;
+            AddEditContactButton.Visibility = Visibility.Collapsed;
+            DeleteContactButton.Visibility = Visibility.Collapsed;
+
             if (isSaved)
             {
                 HeaderTitleText.Text = AppResources.Get("SavedMessagesUpper", "SAVED MESSAGES");
@@ -86,7 +113,13 @@ namespace TelegramClient.UWP.Views
                     PhoneText.Text = "+" + u.phone;
                     PhoneCard.Visibility = Visibility.Visible;
                 }
-                if (!isSaved) BlockButton.Visibility = Visibility.Visible;
+                if (!u.IsBot)
+                {
+                    NoteCard.Visibility = Visibility.Visible;
+                    RefreshNoteDisplay();
+                }
+                RefreshContactButtons(u);
+                BlockButton.Visibility = Visibility.Visible;
             }
             else if (_with is Channel ch)
             {
@@ -135,6 +168,7 @@ namespace TelegramClient.UWP.Views
                     MuteToggle.IsOn = muted;
                     _suppressMuteEvent = false;
                 }
+                SharedMediaSection.Visibility = Visibility.Visible;
             }
 
             if (!isSaved)
@@ -154,6 +188,38 @@ namespace TelegramClient.UWP.Views
             LoadFullDetailsAndMediaAsync();
         }
 
+        protected override void OnNavigatedFrom(NavigationEventArgs e)
+        {
+            base.OnNavigatedFrom(e);
+            App.ActivePageBackHandler = null;
+            CloseVideoViewer();
+            try { VoicePlayerElement.Stop(); VoicePlayerElement.Source = null; } catch { }
+            if (_activeMediaStream != null)
+            {
+                try { _activeMediaStream.Dispose(); } catch { }
+                _activeMediaStream = null;
+            }
+        }
+
+        private void RefreshNoteDisplay()
+        {
+            bool hasNote = !string.IsNullOrWhiteSpace(_contactNoteText);
+            NoteText.Text = _contactNoteText ?? string.Empty;
+            NoteText.Visibility = hasNote ? Visibility.Visible : Visibility.Collapsed;
+            NoteEmptyHint.Visibility = hasNote ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        private void RefreshContactButtons(User u)
+        {
+            if (u == null) return;
+            bool isContact = u.flags.HasFlag(User.Flags.contact) || u.flags.HasFlag(User.Flags.mutual_contact);
+            AddEditContactButton.Visibility = Visibility.Visible;
+            AddEditContactButton.Content = isContact
+                ? AppResources.Get("EditContactAction", "Edit Contact")
+                : AppResources.Get("AddContactAction", "Add Contact");
+            DeleteContactButton.Visibility = isContact ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         private async void LoadFullDetailsAndMediaAsync()
         {
             var svc = TelegramAppService.Instance;
@@ -169,6 +235,11 @@ namespace TelegramClient.UWP.Views
                         {
                             AboutText.Text = fullUser.full_user.about;
                             AboutCard.Visibility = Visibility.Visible;
+                        }
+                        if (fullUser.full_user.note != null && !string.IsNullOrEmpty(fullUser.full_user.note.text))
+                        {
+                            _contactNoteText = fullUser.full_user.note.text;
+                            RefreshNoteDisplay();
                         }
                         _isBlocked = fullUser.full_user.flags.HasFlag(UserFull.Flags.blocked);
                         BlockButton.Content = _isBlocked
@@ -211,7 +282,7 @@ namespace TelegramClient.UWP.Views
                             {
                                 var user = svc.GetUser(p.UserId);
                                 if (user == null) continue;
-                                string role = p is ChatParticipantCreator ? "owner" : (p is ChatParticipantAdmin ? "admin" : PeerUiHelper.FormatUserStatus(user));
+                                string role = p is ChatParticipantCreator ? AppResources.Get("RoleOwner", "owner") : (p is ChatParticipantAdmin ? AppResources.Get("RoleAdmin", "admin") : PeerUiHelper.FormatUserStatus(user));
                                 AddMemberItem(user, role);
                             }
                             if (_members.Count > 0)
@@ -222,27 +293,459 @@ namespace TelegramClient.UWP.Views
 
                 if (_peer != null)
                 {
-                    var media = await svc.GetSharedPhotosAsync(_peer, 0, 24);
-                    if (media?.Messages != null)
-                    {
-                        _sharedPhotos.Clear();
-                        foreach (var m in media.Messages.OfType<Message>())
-                        {
-                            if (m.media is MessageMediaPhoto mmp && mmp.photo is Photo ph)
-                            {
-                                var sp = new SharedPhotoItem { MessageId = m.id, Photo = ph };
-                                _sharedPhotos.Add(sp);
-                                _ = LoadSharedThumbAsync(sp);
-                            }
-                        }
-                        if (_sharedPhotos.Count > 0)
-                            SharedPhotosSection.Visibility = Visibility.Visible;
-                    }
+                    await LoadSharedMediaPageAsync("photos", reset: true);
                 }
             }
             catch (Exception ex)
             {
                 Log.Write("PeerDetails LoadFullDetails error: " + ex.Message);
+            }
+            finally
+            {
+                DetailsLoadingBar.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private async void MediaTab_Click(object sender, RoutedEventArgs e)
+        {
+            var tab = (sender as FrameworkElement)?.Tag as string;
+            if (string.IsNullOrEmpty(tab) || tab == _activeMediaTab) return;
+            await LoadSharedMediaPageAsync(tab, reset: true);
+        }
+
+        private async void LoadMoreMediaButton_Click(object sender, RoutedEventArgs e)
+        {
+            await LoadSharedMediaPageAsync(_activeMediaTab, reset: false);
+        }
+
+        private void UpdateMediaTabStyles(string tab)
+        {
+            var accent = PeerUiHelper.TelegramAccentBrush;
+            var idleBg = PeerUiHelper.GetThemeBrush("AppChromeBrush", Color.FromArgb(255, 40, 40, 40));
+            var idleFg = PeerUiHelper.GetThemeBrush("AppForegroundBrush", Colors.White);
+            var white = new SolidColorBrush(Colors.White);
+
+            Button[] btns = { TabPhotosBtn, TabVideosBtn, TabFilesBtn, TabLinksBtn, TabVoiceBtn };
+            foreach (var b in btns)
+            {
+                bool active = string.Equals(b.Tag as string, tab, StringComparison.Ordinal);
+                b.Background = active ? accent : idleBg;
+                b.Foreground = active ? white : idleFg;
+            }
+
+            bool isPhotos = string.Equals(tab, "photos", StringComparison.Ordinal);
+            SharedPhotosGrid.Visibility = isPhotos ? Visibility.Visible : Visibility.Collapsed;
+            SharedMediaList.Visibility = isPhotos ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        private async System.Threading.Tasks.Task LoadSharedMediaPageAsync(string tab, bool reset)
+        {
+            if (_peer == null) return;
+            _activeMediaTab = tab ?? "photos";
+            UpdateMediaTabStyles(_activeMediaTab);
+
+            if (reset)
+            {
+                _mediaMinId = 0;
+                _hasMoreMedia = false;
+                _sharedPhotos.Clear();
+                _sharedMediaList.Clear();
+                SharedMediaEmptyText.Visibility = Visibility.Collapsed;
+                LoadMoreMediaButton.Visibility = Visibility.Collapsed;
+            }
+
+            DetailsLoadingBar.Visibility = Visibility.Visible;
+            try
+            {
+                var res = await TelegramAppService.Instance.GetSharedMediaAsync(_peer, _activeMediaTab, reset ? 0 : _mediaMinId, 36);
+                var msgs = res?.Messages?.OfType<Message>().ToList() ?? new List<Message>();
+                if (msgs.Count > 0)
+                {
+                    int minId = msgs.Min(m => m.id);
+                    _mediaMinId = minId;
+                    _hasMoreMedia = msgs.Count >= 30;
+                }
+                else
+                {
+                    _hasMoreMedia = false;
+                }
+
+                if (_activeMediaTab == "photos")
+                {
+                    foreach (var m in msgs)
+                    {
+                        if (m.media is MessageMediaPhoto mmp && mmp.photo is Photo ph)
+                        {
+                            var sp = new SharedMediaItem { MessageId = m.id, RawMessage = m, Photo = ph, TabKind = "photos" };
+                            _sharedPhotos.Add(sp);
+                            _ = LoadSharedPhotoThumbAsync(sp);
+                        }
+                    }
+                    SharedMediaEmptyText.Visibility = _sharedPhotos.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+                }
+                else
+                {
+                    foreach (var m in msgs)
+                    {
+                        var item = BuildSharedMediaListItem(m, _activeMediaTab);
+                        if (item == null) continue;
+                        _sharedMediaList.Add(item);
+                        if (item.Document != null && _activeMediaTab == "videos")
+                            _ = LoadSharedDocThumbAsync(item);
+                    }
+                    SharedMediaEmptyText.Visibility = _sharedMediaList.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+                }
+
+                LoadMoreMediaButton.Visibility = _hasMoreMedia ? Visibility.Visible : Visibility.Collapsed;
+            }
+            catch (Exception ex)
+            {
+                Log.Write("LoadSharedMediaPage error: " + ex.Message);
+            }
+            finally
+            {
+                DetailsLoadingBar.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private static SharedMediaItem BuildSharedMediaListItem(Message m, string tab)
+        {
+            if (m == null) return null;
+            string dateText = PeerUiHelper.FormatShortTime(m.Date);
+
+            if (tab == "links")
+            {
+                string url = null;
+                if (m.media is MessageMediaWebPage wp && wp.webpage is WebPage w) url = w.url;
+                if (string.IsNullOrEmpty(url) && !string.IsNullOrEmpty(m.message))
+                {
+                    var tokens = m.message.Split(new[] { ' ', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries);
+                    url = tokens.FirstOrDefault(t => t.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                                                  || t.StartsWith("https://", StringComparison.OrdinalIgnoreCase));
+                }
+                string title = (m.media is MessageMediaWebPage wp2 && wp2.webpage is WebPage w2 && !string.IsNullOrEmpty(w2.title))
+                    ? w2.title : (url ?? AppResources.Get("Link", "Link"));
+                return new SharedMediaItem
+                {
+                    MessageId = m.id,
+                    RawMessage = m,
+                    TabKind = "links",
+                    Title = title,
+                    Subtitle = url ?? m.message,
+                    Url = url,
+                    DateText = dateText
+                };
+            }
+
+            var doc = (m.media as MessageMediaDocument)?.document as Document;
+            if (doc == null) return null;
+
+            string sizeText = PeerUiHelper.FormatFileSize(doc.size);
+            var fnAttr = doc.attributes?.OfType<DocumentAttributeFilename>().FirstOrDefault();
+            var vidAttr = doc.attributes?.OfType<DocumentAttributeVideo>().FirstOrDefault();
+            var audAttr = doc.attributes?.OfType<DocumentAttributeAudio>().FirstOrDefault();
+
+            string name = !string.IsNullOrWhiteSpace(fnAttr?.file_name) ? fnAttr.file_name : ("file_" + doc.id);
+            string sub = sizeText;
+            if (tab == "videos" && vidAttr != null)
+            {
+                string dur = PeerUiHelper.FormatDuration(vidAttr.duration);
+                sub = string.IsNullOrEmpty(sizeText) ? dur : (dur + " · " + sizeText);
+            }
+            else if (tab == "voice" && audAttr != null)
+            {
+                name = audAttr.flags.HasFlag(DocumentAttributeAudio.Flags.voice)
+                    ? AppResources.Get("VoiceMessage", "Voice message")
+                    : (!string.IsNullOrWhiteSpace(audAttr.title) ? audAttr.title : name);
+                string dur = PeerUiHelper.FormatDuration(audAttr.duration);
+                sub = string.IsNullOrEmpty(sizeText) ? dur : (dur + " · " + sizeText);
+            }
+
+            return new SharedMediaItem
+            {
+                MessageId = m.id,
+                RawMessage = m,
+                Document = doc,
+                TabKind = tab,
+                Title = name,
+                Subtitle = sub,
+                DateText = dateText
+            };
+        }
+
+        private async System.Threading.Tasks.Task LoadSharedPhotoThumbAsync(SharedMediaItem sp)
+        {
+            if (sp?.Photo == null) return;
+            var bmp = await TelegramAppService.Instance.LoadPhotoAsync(sp.Photo);
+            if (bmp != null) sp.Thumbnail = bmp;
+        }
+
+        private async System.Threading.Tasks.Task LoadSharedDocThumbAsync(SharedMediaItem item)
+        {
+            if (item?.Document == null) return;
+            var bmp = await TelegramAppService.Instance.LoadDocumentThumbAsync(item.Document);
+            if (bmp != null) item.Thumbnail = bmp;
+        }
+
+        private async void SharedPhotoGrid_ItemClick(object sender, ItemClickEventArgs e)
+        {
+            var sp = e.ClickedItem as SharedMediaItem;
+            if (sp?.Photo == null) return;
+            int idx = _sharedPhotos.IndexOf(sp);
+            if (idx < 0) idx = 0;
+            await ShowPhotoAtIndexAsync(idx);
+        }
+
+        private async System.Threading.Tasks.Task ShowPhotoAtIndexAsync(int index)
+        {
+            if (index < 0 || index >= _sharedPhotos.Count) return;
+            _viewerPhotoIndex = index;
+            var item = _sharedPhotos[index];
+            _viewerPhoto = item.Photo;
+
+            PhotoCounterText.Text = string.Format(CultureInfo.InvariantCulture, "{0} / {1}", index + 1, _sharedPhotos.Count);
+            PrevPhotoButton.Visibility = index > 0 ? Visibility.Visible : Visibility.Collapsed;
+            NextPhotoButton.Visibility = (index + 1) < _sharedPhotos.Count ? Visibility.Visible : Visibility.Collapsed;
+
+            if (item.Thumbnail != null)
+                FullScreenPhotoImage.Source = item.Thumbnail;
+            PhotoViewerOverlay.Visibility = Visibility.Visible;
+
+            if (item.Photo != null)
+            {
+                var full = await TelegramAppService.Instance.LoadPhotoAsync(item.Photo, fullRes: true);
+                if (full != null && _viewerPhotoIndex == index)
+                    FullScreenPhotoImage.Source = full;
+            }
+        }
+
+        private async void PrevPhotoButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_viewerPhotoIndex > 0)
+                await ShowPhotoAtIndexAsync(_viewerPhotoIndex - 1);
+        }
+
+        private async void NextPhotoButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_viewerPhotoIndex + 1 < _sharedPhotos.Count)
+                await ShowPhotoAtIndexAsync(_viewerPhotoIndex + 1);
+        }
+
+        private async void SaveViewerPhoto_Click(object sender, RoutedEventArgs e)
+        {
+            if (_viewerPhoto == null) return;
+            try
+            {
+                var path = await TelegramAppService.Instance.GetCachedPhotoPathAsync(_viewerPhoto);
+                if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
+                var picker = new FileSavePicker
+                {
+                    SuggestedStartLocation = PickerLocationId.PicturesLibrary,
+                    SuggestedFileName = "photo_" + _viewerPhoto.id
+                };
+                picker.FileTypeChoices.Add("JPEG", new List<string> { ".jpg" });
+                var dest = await picker.PickSaveFileAsync();
+                if (dest != null)
+                    await FileIO.WriteBytesAsync(dest, File.ReadAllBytes(path));
+            }
+            catch { }
+        }
+
+        private async void SharedMediaRow_Tapped(object sender, TappedRoutedEventArgs e)
+        {
+            var item = (sender as FrameworkElement)?.DataContext as SharedMediaItem;
+            if (item == null) return;
+
+            if (item.TabKind == "links" && !string.IsNullOrEmpty(item.Url))
+            {
+                try
+                {
+                    if (Uri.TryCreate(item.Url, UriKind.Absolute, out var uri))
+                        await Launcher.LaunchUriAsync(uri);
+                }
+                catch { }
+                return;
+            }
+
+            if (item.Document == null) return;
+            DetailsLoadingBar.Visibility = Visibility.Visible;
+            try
+            {
+                if (item.TabKind == "voice")
+                {
+                    var (path, mime) = await TelegramAppService.Instance.GetVoiceOrAudioFileAsync(item.Document);
+                    if (!string.IsNullOrEmpty(path))
+                    {
+                        var f = await StorageFile.GetFileFromPathAsync(path);
+                        _activeMediaStream?.Dispose();
+                        _activeMediaStream = await f.OpenAsync(FileAccessMode.Read);
+                        VoicePlayerElement.SetSource(_activeMediaStream, mime);
+                        VoicePlayerElement.Play();
+                    }
+                    return;
+                }
+
+                string ext = Path.GetExtension(item.Title ?? string.Empty);
+                if (string.IsNullOrEmpty(ext)) ext = item.TabKind == "videos" ? ".mp4" : ".bin";
+                string filePath = await TelegramAppService.Instance.GetDocumentFileAsync(item.Document, ext);
+                if (string.IsNullOrEmpty(filePath)) return;
+
+                var file = await StorageFile.GetFileFromPathAsync(filePath);
+                if (item.TabKind == "videos")
+                {
+                    _activeMediaStream?.Dispose();
+                    _activeMediaStream = await file.OpenAsync(FileAccessMode.Read);
+                    VideoViewerOverlay.Visibility = Visibility.Visible;
+                    FullScreenVideoPlayer.SetSource(_activeMediaStream, string.IsNullOrEmpty(item.Document.mime_type) ? "video/mp4" : item.Document.mime_type);
+                    FullScreenVideoPlayer.Play();
+                }
+                else
+                {
+                    await Launcher.LaunchFileAsync(file);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("SharedMediaRow_Tapped error: " + ex.Message);
+            }
+            finally
+            {
+                DetailsLoadingBar.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void CloseVideoViewer_Click(object sender, RoutedEventArgs e)
+        {
+            CloseVideoViewer();
+        }
+
+        private void CloseVideoViewer()
+        {
+            try { FullScreenVideoPlayer.Stop(); } catch { }
+            try { FullScreenVideoPlayer.Source = null; } catch { }
+            if (_activeMediaStream != null)
+            {
+                try { _activeMediaStream.Dispose(); } catch { }
+                _activeMediaStream = null;
+            }
+            VideoViewerOverlay.Visibility = Visibility.Collapsed;
+        }
+
+        private async void EditContactNoteButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(_with is User u)) return;
+
+            var noteBox = new TextBox
+            {
+                Text = _contactNoteText ?? string.Empty,
+                PlaceholderText = AppResources.Get("PrivateNoteHint", "Only visible to you"),
+                AcceptsReturn = true,
+                TextWrapping = TextWrapping.Wrap,
+                MaxLength = 128,
+                Height = 96
+            };
+
+            var dlg = new ContentDialog
+            {
+                Title = AppResources.Get("PrivateNoteHeader", "Private note"),
+                Content = noteBox,
+                PrimaryButtonText = AppResources.Get("Save", "Save"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+
+            if (await UiDialogHelper.ShowSafeAsync(dlg) != ContentDialogResult.Primary) return;
+
+            string updated = (noteBox.Text ?? string.Empty).Trim();
+            DetailsLoadingBar.Visibility = Visibility.Visible;
+            try
+            {
+                await TelegramAppService.Instance.UpdateContactNoteAsync(u, updated);
+                _contactNoteText = updated;
+                RefreshNoteDisplay();
+            }
+            catch (Exception ex)
+            {
+                Log.Write("UpdateContactNoteAsync error: " + ex.Message);
+            }
+            finally
+            {
+                DetailsLoadingBar.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private async void AddEditContactButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(_with is User u)) return;
+
+            var firstBox = new TextBox { Header = AppResources.Get("FirstName", "First name"), Text = u.first_name ?? string.Empty, Margin = new Thickness(0, 0, 0, 8) };
+            var lastBox = new TextBox { Header = AppResources.Get("LastName", "Last name"), Text = u.last_name ?? string.Empty, Margin = new Thickness(0, 0, 0, 8) };
+            var noteBox = new TextBox { Header = AppResources.Get("PrivateNoteHeader", "Private note"), Text = _contactNoteText ?? string.Empty, AcceptsReturn = true, MaxLength = 128 };
+            var stack = new StackPanel();
+            stack.Children.Add(firstBox);
+            stack.Children.Add(lastBox);
+            stack.Children.Add(noteBox);
+
+            bool isContact = u.flags.HasFlag(User.Flags.contact) || u.flags.HasFlag(User.Flags.mutual_contact);
+            var dlg = new ContentDialog
+            {
+                Title = isContact ? AppResources.Get("EditContactAction", "Edit Contact") : AppResources.Get("AddContactAction", "Add Contact"),
+                Content = stack,
+                PrimaryButtonText = AppResources.Get("Save", "Save"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+
+            if (await UiDialogHelper.ShowSafeAsync(dlg) != ContentDialogResult.Primary) return;
+            string fn = (firstBox.Text ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(fn)) return;
+            string ln = (lastBox.Text ?? string.Empty).Trim();
+            string nt = (noteBox.Text ?? string.Empty).Trim();
+
+            DetailsLoadingBar.Visibility = Visibility.Visible;
+            try
+            {
+                await TelegramAppService.Instance.AddOrEditContactAsync(u, fn, ln, u.phone ?? string.Empty, false, nt);
+                _contactNoteText = nt;
+                DisplayNameText.Text = PeerUiHelper.GetTitle(u, TelegramAppService.Instance.CurrentUserId);
+                RefreshNoteDisplay();
+                RefreshContactButtons(u);
+            }
+            catch (Exception ex)
+            {
+                Log.Write("AddOrEditContact error: " + ex.Message);
+            }
+            finally
+            {
+                DetailsLoadingBar.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private async void DeleteContactButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(_with is User u)) return;
+
+            var dlg = new ContentDialog
+            {
+                Title = AppResources.Get("DeleteContactAction", "Delete Contact"),
+                Content = new TextBlock
+                {
+                    Text = AppResources.Format("ConfirmDeleteContactFmt", "Remove {0} from your Telegram contacts?", PeerUiHelper.GetTitle(u, TelegramAppService.Instance.CurrentUserId)),
+                    TextWrapping = TextWrapping.Wrap
+                },
+                PrimaryButtonText = AppResources.Get("Delete", "Delete"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+
+            if (await UiDialogHelper.ShowSafeAsync(dlg) != ContentDialogResult.Primary) return;
+
+            DetailsLoadingBar.Visibility = Visibility.Visible;
+            try
+            {
+                await TelegramAppService.Instance.DeleteContactAsync(u);
+                RefreshContactButtons(u);
+            }
+            catch (Exception ex)
+            {
+                Log.Write("DeleteContact error: " + ex.Message);
             }
             finally
             {
@@ -263,8 +766,8 @@ namespace TelegramClient.UWP.Views
                     string role = null;
                     if (p is ChannelParticipant cp) uid = cp.user_id;
                     else if (p is ChannelParticipantSelf cps) uid = cps.user_id;
-                    else if (p is ChannelParticipantCreator cpc) { uid = cpc.user_id; role = string.IsNullOrEmpty(cpc.rank) ? "owner" : cpc.rank; }
-                    else if (p is ChannelParticipantAdmin cpa) { uid = cpa.user_id; role = string.IsNullOrEmpty(cpa.rank) ? "admin" : cpa.rank; }
+                    else if (p is ChannelParticipantCreator cpc) { uid = cpc.user_id; role = string.IsNullOrEmpty(cpc.rank) ? AppResources.Get("RoleOwner", "owner") : cpc.rank; }
+                    else if (p is ChannelParticipantAdmin cpa) { uid = cpa.user_id; role = string.IsNullOrEmpty(cpa.rank) ? AppResources.Get("RoleAdmin", "admin") : cpa.rank; }
                     if (uid == 0) continue;
 
                     var u = TelegramAppService.Instance.GetUser(uid);
@@ -302,24 +805,6 @@ namespace TelegramClient.UWP.Views
             if (m.PhotoId == 0 || m.User == null) return;
             var bmp = await TelegramAppService.Instance.LoadProfilePhotoAsync(m.User, m.PhotoId);
             if (bmp != null) m.AvatarImage = bmp;
-        }
-
-        private async System.Threading.Tasks.Task LoadSharedThumbAsync(SharedPhotoItem sp)
-        {
-            var bmp = await TelegramAppService.Instance.LoadPhotoAsync(sp.Photo);
-            if (bmp != null) sp.Thumbnail = bmp;
-        }
-
-        private async void SharedPhoto_Tapped(object sender, TappedRoutedEventArgs e)
-        {
-            var sp = (sender as FrameworkElement)?.DataContext as SharedPhotoItem;
-            if (sp?.Photo == null) return;
-            var bmp = sp.Thumbnail ?? await TelegramAppService.Instance.LoadPhotoAsync(sp.Photo);
-            if (bmp != null)
-            {
-                FullScreenPhotoImage.Source = bmp;
-                PhotoViewerOverlay.Visibility = Visibility.Visible;
-            }
         }
 
         private void ClosePhotoViewer_Click(object sender, RoutedEventArgs e)

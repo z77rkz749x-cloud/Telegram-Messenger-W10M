@@ -54,6 +54,15 @@ namespace TelegramClient.UWP.Views
         {
             Loc.RefreshTree(this);
             RefreshThemeMenuLabel();
+            RefreshSortContactsLabel();
+        }
+
+        private void RefreshSortContactsLabel()
+        {
+            if (SortContactsButton == null) return;
+            SortContactsButton.Content = TelegramAppService.Instance.ContactSortByOnline
+                ? AppResources.Get("SortByOnline", "Sort: Online")
+                : AppResources.Get("SortByName", "Sort: Name");
         }
 
         private bool IsCurrentlyDarkTheme()
@@ -92,6 +101,8 @@ namespace TelegramClient.UWP.Views
             LoadLocalizedLabels();
 
             var svc = TelegramAppService.Instance;
+            if (svc.IsAuthorized)
+                _ = App.RegisterBackgroundTasksAsync();
             svc.ConnectionStateChanged += OnConnectionStateChanged;
             svc.DialogsUpdated += OnDialogsUpdated;
             svc.UserStatusUpdated += OnUserStatusUpdated;
@@ -972,13 +983,18 @@ namespace TelegramClient.UWP.Views
 
         private void ApplyContactsFilter()
         {
-            var selfId = TelegramAppService.Instance.CurrentUserId;
+            var svc = TelegramAppService.Instance;
+            var selfId = svc.CurrentUserId;
+            bool sortOnline = svc.ContactSortByOnline;
             var filter = (ContactFilterBox.Text ?? string.Empty).Trim();
             _contacts.Clear();
 
-            foreach (var u in _allContacts
-                .Where(x => x != null && x.id != selfId && x.IsActive)
-                .OrderBy(x => PeerUiHelper.GetTitle(x, selfId)))
+            IEnumerable<User> seq = _allContacts.Where(x => x != null && x.id != selfId && x.IsActive);
+            seq = sortOnline
+                ? seq.OrderByDescending(x => PeerUiHelper.IsOnline(x) ? 1 : 0).ThenBy(x => PeerUiHelper.GetTitle(x, selfId))
+                : seq.OrderBy(x => PeerUiHelper.GetTitle(x, selfId));
+
+            foreach (var u in seq)
             {
                 var fullName = PeerUiHelper.GetTitle(u, selfId);
                 var uname = u.MainUsername ?? string.Empty;
@@ -1007,6 +1023,120 @@ namespace TelegramClient.UWP.Views
             }
 
             EmptyContactsText.Visibility = _contacts.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private async void AddContactButton_Click(object sender, RoutedEventArgs e)
+        {
+            var phoneBox = new TextBox { Header = AppResources.Get("PhoneNumber", "Phone number"), PlaceholderText = "+...", InputScope = new InputScope { Names = { new InputScopeName(InputScopeNameValue.TelephoneNumber) } }, Margin = new Thickness(0, 0, 0, 8) };
+            var firstBox = new TextBox { Header = AppResources.Get("FirstName", "First name"), Margin = new Thickness(0, 0, 0, 8) };
+            var lastBox = new TextBox { Header = AppResources.Get("LastName", "Last name") };
+            var stack = new StackPanel();
+            stack.Children.Add(phoneBox);
+            stack.Children.Add(firstBox);
+            stack.Children.Add(lastBox);
+
+            var dlg = new ContentDialog
+            {
+                Title = AppResources.Get("AddContactAction", "Add Contact"),
+                Content = stack,
+                PrimaryButtonText = AppResources.Get("Save", "Save"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+
+            if (await UiDialogHelper.ShowSafeAsync(dlg) != ContentDialogResult.Primary) return;
+            string phone = (phoneBox.Text ?? string.Empty).Trim();
+            string fn = (firstBox.Text ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(phone) || string.IsNullOrEmpty(fn)) return;
+
+            LoadingBar.Visibility = Visibility.Visible;
+            try
+            {
+                var imported = await TelegramAppService.Instance.ImportPhoneContactAsync(phone, fn, lastBox.Text);
+                LoadContactsAsync();
+                if (imported == null)
+                {
+                    var notFoundDlg = new ContentDialog
+                    {
+                        Title = AppResources.Get("AddContactAction", "Add Contact"),
+                        Content = new TextBlock { Text = AppResources.Get("ContactNotRegistered", "This user is not registered on Telegram or could not be found."), TextWrapping = TextWrapping.Wrap },
+                        PrimaryButtonText = AppResources.Get("Ok", "OK")
+                    };
+                    await UiDialogHelper.ShowSafeAsync(notFoundDlg);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("ImportPhoneContact error: " + ex.Message);
+            }
+            finally
+            {
+                LoadingBar.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void SortContactsButton_Click(object sender, RoutedEventArgs e)
+        {
+            var svc = TelegramAppService.Instance;
+            svc.ContactSortByOnline = !svc.ContactSortByOnline;
+            RefreshSortContactsLabel();
+            ApplyContactsFilter();
+        }
+
+        private void ContactRow_Holding(object sender, HoldingRoutedEventArgs e)
+        {
+            if (e.HoldingState == Windows.UI.Input.HoldingState.Started)
+                ShowContactContextMenu(sender as FrameworkElement);
+        }
+
+        private void ContactRow_RightTapped(object sender, RightTappedRoutedEventArgs e)
+        {
+            ShowContactContextMenu(sender as FrameworkElement);
+        }
+
+        private void ShowContactContextMenu(FrameworkElement anchor)
+        {
+            var item = anchor?.DataContext as ContactItem;
+            if (item?.User == null) return;
+
+            var menu = new MenuFlyout();
+            var chatItem = new MenuFlyoutItem { Text = AppResources.Get("OpenChat", "Open chat") };
+            chatItem.Click += (s, a) =>
+            {
+                TelegramAppService.Instance.SelectedPeer = new PeerUser { user_id = item.User.ID };
+                TelegramAppService.Instance.SelectedWith = item.User;
+                Frame.Navigate(typeof(DialogDetailsView));
+            };
+            menu.Items.Add(chatItem);
+
+            var infoItem = new MenuFlyoutItem { Text = AppResources.Get("Info", "Info") };
+            infoItem.Click += (s, a) =>
+            {
+                TelegramAppService.Instance.SelectedPeer = new PeerUser { user_id = item.User.ID };
+                TelegramAppService.Instance.SelectedWith = item.User;
+                Frame.Navigate(typeof(PeerDetailsView));
+            };
+            menu.Items.Add(infoItem);
+
+            var delItem = new MenuFlyoutItem { Text = AppResources.Get("DeleteContactAction", "Delete Contact") };
+            delItem.Click += async (s, a) =>
+            {
+                try
+                {
+                    LoadingBar.Visibility = Visibility.Visible;
+                    await TelegramAppService.Instance.DeleteContactAsync(item.User);
+                    _allContacts.RemoveAll(u => u.id == item.User.ID);
+                    ApplyContactsFilter();
+                }
+                catch { }
+                finally
+                {
+                    LoadingBar.Visibility = Visibility.Collapsed;
+                }
+            };
+            menu.Items.Add(delItem);
+
+            FlyoutBase.SetAttachedFlyout(anchor, menu);
+            menu.ShowAt(anchor);
         }
 
         private void ContactFilterBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -1132,10 +1262,38 @@ namespace TelegramClient.UWP.Views
             Frame.Navigate(typeof(SearchView));
         }
 
-        private void RefreshAppBarButton_Click(object sender, RoutedEventArgs e)
+        private async void RefreshAppBarButton_Click(object sender, RoutedEventArgs e)
         {
-            if (_showingContacts) LoadContactsAsync();
-            else RefreshAllSilentAsync();
+            var svc = TelegramAppService.Instance;
+            LoadingBar.Visibility = Visibility.Visible;
+            try
+            {
+                await svc.ForceRefreshAsync();
+                try { await svc.RefreshDialogFiltersAsync(); } catch { }
+                try { await svc.RefreshAuthorizationsAsync(); } catch { }
+                RebuildFolderTabs();
+                SyncDialogsInPlace();
+                RefreshLoginAlertBanner();
+                svc.UpdateTileAndBadge();
+
+                if (_showingContacts)
+                {
+                    var remote = await svc.GetContactsAsync();
+                    if (remote?.users != null)
+                    {
+                        _allContacts = remote.users.Values.ToList();
+                        ApplyContactsFilter();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("RefreshAppBarButton error: " + ex.Message);
+            }
+            finally
+            {
+                LoadingBar.Visibility = Visibility.Collapsed;
+            }
         }
 
         private void SettingsAppBarButton_Click(object sender, RoutedEventArgs e)
@@ -1158,7 +1316,7 @@ namespace TelegramClient.UWP.Views
             var dlg = new ContentDialog
             {
                 Title = AppResources.Get("AppName", "Telegram Messenger"),
-                Content = AppResources.Get("AboutDescriptionFull", "Version 3.8.0\n\nFast, synced and secure cloud messaging client for Windows 10 Mobile.\n\nOriginal Telegram created by Pavel Durov and Nikolai Durov (Telegram FZ-LLC, 2013).\nWindows Phone client by Evgeny Nadymov.\nWindows 10 Mobile edition 3.8.0."),
+                Content = AppResources.Get("AboutDescriptionFull", "Version 3.9.0\n\nFast, synced and secure cloud messaging client for Windows 10 Mobile.\n\nTelegram created by Pavel Durov and Nikolai Durov (Telegram FZ-LLC, 2013).\nWindows Phone client by Evgeny Nadymov.\nWindows 10 Mobile Edition 3.9.0."),
                 PrimaryButtonText = AppResources.Get("Ok", "OK")
             };
             await UiDialogHelper.ShowSafeAsync(dlg);

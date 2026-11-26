@@ -427,7 +427,7 @@
     <value>Vorname</value>
   </data>
   <data name="LastName" xml:space="preserve">
-    <value>Nachname (Optional)</value>
+    <value>Nachname</value>
   </data>
   <data name="YourName" xml:space="preserve">
     <value>Dein Name</value>
@@ -4255,11 +4255,11 @@ Du kannst dein Telegram Passport zurücksetzen.</value>
   <data name="AboutDescriptionFull" xml:space="preserve">
     <value>Telegram Messenger ist ein schneller, synchronisierter und sicherer Cloud-Messenger.
 
-Urheber und Entwickler von Telegram:
-• Pawel Durow und Nikolai Durow — Gründer von Telegram und Entwickler des MTProto-Protokolls (2013).
-• Telegram Messenger LLP / Telegram FZ-LLC — Originalplattform, Architektur und Infrastruktur.
-• Jewgeni Nadymow (Evgeny Nadymov) — ursprünglicher Telegram-Client für Windows Phone.
-• Windows 10 Mobile Edition (3.8.0) — leichte, reine C#-Clientversion mit nativen Systembenachrichtigungen, originalen Emoji und Metro-Oberfläche.</value>
+Urheber und Entwickler des originalen Telegram:
+• Pawel Durow und Nikolai Durow — Gründer von Telegram und Entwickler des MTProto-Protokolls, 2013.
+• Telegram Messenger LLP und Telegram FZ-LLC — Originalplattform, Architektur und Cloud-Infrastruktur.
+• Jewgeni Nadymow — ursprünglicher Autor des Telegram-Clients für Windows Phone.
+• Windows 10 Mobile Edition 3.9.0 — leichter reiner C#-Client mit Hintergrund-Push, interaktiven Benachrichtigungen, originalen Emoji und klassischer Metro-Oberfläche.</value>
   </data>
   <data name="PrivacyPolicyLabel" xml:space="preserve">
     <value>Datenschutzerklärung</value>
@@ -4719,5 +4719,275 @@ Urheber und Entwickler von Telegram:
   </data>
   <data name="Translate" xml:space="preserve">
     <value>Übersetzen</value>
+  </data>
+  <data name="AddContactAction" xml:space="preserve">
+    <value>Kontakt hinzufügen</value>
+  </data>
+  <data name="AddContactPlus" xml:space="preserve">
+    <value>+ Kontakt hinzufügen</value>
+  </data>
+  <data name="ArchiveMuteUnknown" xml:space="preserve">
+    <value>Neue Chats von Unbekannten archivieren</value>
+  </data>
+  <data name="AutoDownloadVoice" xml:space="preserve">
+    <value>Sprachnachrichten automatisch laden</value>
+  </data>
+  <data name="ChangeProfilePhoto" xml:space="preserve">
+    <value>Profilbild ändern</value>
+  </data>
+  <data name="ChannelLower" xml:space="preserve">
+    <value>Kanal</value>
+  </data>
+  <data name="ClosedPoll" xml:space="preserve">
+    <value>Geschlossene Umfrage</value>
+  </data>
+  <data name="ConfirmDeleteContactFmt" xml:space="preserve">
+    <value>{0} wirklich aus deinen Telegram-Kontakten entfernen?</value>
+  </data>
+  <data name="ContactJoinedNotify" xml:space="preserve">
+    <value>Kontakt ist Telegram beigetreten</value>
+  </data>
+  <data name="ContactNotRegistered" xml:space="preserve">
+    <value>Diese Telefonnummer ist nicht bei Telegram registriert</value>
+  </data>
+  <data name="ContactsUpper" xml:space="preserve">
+    <value>KONTAKTE</value>
+  </data>
+  <data name="DeleteContactAction" xml:space="preserve">
+    <value>Kontakt löschen</value>
+  </data>
+  <data name="EditContactAction" xml:space="preserve">
+    <value>Kontakt bearbeiten</value>
+  </data>
+  <data name="EditedLabel" xml:space="preserve">
+    <value>bearbeitet</value>
+  </data>
+  <data name="EditingMessage" xml:space="preserve">
+    <value>Nachricht bearbeiten</value>
+  </data>
+  <data name="ForwardedFromFmt" xml:space="preserve">
+    <value>Weitergeleitet von {0}</value>
+  </data>
+  <data name="GroupDefault" xml:space="preserve">
+    <value>Gruppe</value>
+  </data>
+  <data name="LoadMoreMedia" xml:space="preserve">
+    <value>Mehr laden</value>
+  </data>
+  <data name="ManageStickersLabel" xml:space="preserve">
+    <value>Sticker-Pakete</value>
+  </data>
+  <data name="MediaTabFiles" xml:space="preserve">
+    <value>Dateien</value>
+  </data>
+  <data name="MediaTabLinks" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="MediaTabPhotos" xml:space="preserve">
+    <value>Fotos</value>
+  </data>
+  <data name="MediaTabVideos" xml:space="preserve">
+    <value>Videos</value>
+  </data>
+  <data name="MediaTabVoice" xml:space="preserve">
+    <value>Sprache</value>
+  </data>
+  <data name="MembersOnlineCountFmt" xml:space="preserve">
+    <value>{0} Mitglieder, {1} online</value>
+  </data>
+  <data name="MessageTextPlaceholder" xml:space="preserve">
+    <value>Nachricht...</value>
+  </data>
+  <data name="MicPermissionDenied" xml:space="preserve">
+    <value>Zugriff auf das Mikrofon verweigert</value>
+  </data>
+  <data name="NoSharedMedia" xml:space="preserve">
+    <value>Noch keine geteilten Medien</value>
+  </data>
+  <data name="NoStickerPacks" xml:space="preserve">
+    <value>Keine Sticker-Pakete installiert</value>
+  </data>
+  <data name="Poll" xml:space="preserve">
+    <value>Umfrage</value>
+  </data>
+  <data name="PollVotesFmt" xml:space="preserve">
+    <value>{0} · {1} Stimmen</value>
+  </data>
+  <data name="PresetIn1Hour" xml:space="preserve">
+    <value>In 1 Stunde</value>
+  </data>
+  <data name="PresetIn30Min" xml:space="preserve">
+    <value>In 30 Minuten</value>
+  </data>
+  <data name="PresetTodayEvening" xml:space="preserve">
+    <value>Heute um 20:00</value>
+  </data>
+  <data name="PresetTomorrowEvening" xml:space="preserve">
+    <value>Morgen um 20:00</value>
+  </data>
+  <data name="PresetTomorrowMorning" xml:space="preserve">
+    <value>Morgen um 09:00</value>
+  </data>
+  <data name="PrivacyCalls" xml:space="preserve">
+    <value>Anrufe</value>
+  </data>
+  <data name="PrivacyForwards" xml:space="preserve">
+    <value>Weitergeleitete Nachrichten</value>
+  </data>
+  <data name="PrivacyInvites" xml:space="preserve">
+    <value>Gruppen und Kanäle</value>
+  </data>
+  <data name="PrivacyPhoneNumber" xml:space="preserve">
+    <value>Telefonnummer</value>
+  </data>
+  <data name="PrivateNoteHeader" xml:space="preserve">
+    <value>PERSÖNLICHE NOTIZ</value>
+  </data>
+  <data name="PrivateNoteHint" xml:space="preserve">
+    <value>Nur für dich sichtbar</value>
+  </data>
+  <data name="QuizLabel" xml:space="preserve">
+    <value>Quiz</value>
+  </data>
+  <data name="ReconnectNow" xml:space="preserve">
+    <value>Neu verbinden</value>
+  </data>
+  <data name="ReminderTextPlaceholder" xml:space="preserve">
+    <value>Erinnerungstext...</value>
+  </data>
+  <data name="RemindersCountFmt" xml:space="preserve">
+    <value>{0} Erinnerungen</value>
+  </data>
+  <data name="RemindersTitle" xml:space="preserve">
+    <value>Erinnerungen</value>
+  </data>
+  <data name="RemovedLabel" xml:space="preserve">
+    <value>Entfernt</value>
+  </data>
+  <data name="RepliedMessageFallback" xml:space="preserve">
+    <value>Nachricht</value>
+  </data>
+  <data name="ReplyToFmt" xml:space="preserve">
+    <value>Antwort an {0}</value>
+  </data>
+  <data name="ResetNotificationsConfirm" xml:space="preserve">
+    <value>Alle Benachrichtigungseinstellungen zurückgesetzt</value>
+  </data>
+  <data name="RoleAdmin" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="RoleOwner" xml:space="preserve">
+    <value>Inhaber</value>
+  </data>
+  <data name="SaveMediaMenu" xml:space="preserve">
+    <value>Medien speichern</value>
+  </data>
+  <data name="SaveToGalleryLabel" xml:space="preserve">
+    <value>Fotos in Galerie speichern</value>
+  </data>
+  <data name="ScheduleAction" xml:space="preserve">
+    <value>Planen</value>
+  </data>
+  <data name="ScheduleFailed" xml:space="preserve">
+    <value>Nachricht konnte nicht geplant werden</value>
+  </data>
+  <data name="ScheduledCountFmt" xml:space="preserve">
+    <value>{0} geplant</value>
+  </data>
+  <data name="ScheduledMessagesTitle" xml:space="preserve">
+    <value>Geplante Nachrichten</value>
+  </data>
+  <data name="SendNowAction" xml:space="preserve">
+    <value>Jetzt senden</value>
+  </data>
+  <data name="ServiceAddedFmt" xml:space="preserve">
+    <value>{0} hat {1} hinzugefügt</value>
+  </data>
+  <data name="ServiceCall" xml:space="preserve">
+    <value>Anruf</value>
+  </data>
+  <data name="ServiceChannelCreate" xml:space="preserve">
+    <value>Kanal „{0}“ erstellt</value>
+  </data>
+  <data name="ServiceChatCreate" xml:space="preserve">
+    <value>{0} hat „{1}“ erstellt</value>
+  </data>
+  <data name="ServiceContactSignUp" xml:space="preserve">
+    <value>{0} ist jetzt bei Telegram</value>
+  </data>
+  <data name="ServiceDeletePhoto" xml:space="preserve">
+    <value>{0} hat das Chatbild entfernt</value>
+  </data>
+  <data name="ServiceEditPhoto" xml:space="preserve">
+    <value>{0} hat das Chatbild aktualisiert</value>
+  </data>
+  <data name="ServiceEditTitle" xml:space="preserve">
+    <value>{0} hat den Namen in „{1}“ geändert</value>
+  </data>
+  <data name="ServiceGroupCall" xml:space="preserve">
+    <value>Gruppenanruf</value>
+  </data>
+  <data name="ServiceHistoryCleared" xml:space="preserve">
+    <value>Verlauf geleert</value>
+  </data>
+  <data name="ServiceJoinedFmt" xml:space="preserve">
+    <value>{0} ist beigetreten</value>
+  </data>
+  <data name="ServiceJoinedLink" xml:space="preserve">
+    <value>Über Einladungslink beigetreten</value>
+  </data>
+  <data name="ServiceLeftFmt" xml:space="preserve">
+    <value>{0} hat die Gruppe verlassen</value>
+  </data>
+  <data name="ServicePinned" xml:space="preserve">
+    <value>Nachricht angeheftet</value>
+  </data>
+  <data name="ServiceUserJoined" xml:space="preserve">
+    <value>Neues Mitglied beigetreten</value>
+  </data>
+  <data name="ServiceUserJoinedLinkFmt" xml:space="preserve">
+    <value>{0} ist per Einladungslink beigetreten</value>
+  </data>
+  <data name="ServiceUserPinnedFmt" xml:space="preserve">
+    <value>{0} hat eine Nachricht angeheftet</value>
+  </data>
+  <data name="SetReminderTitle" xml:space="preserve">
+    <value>Erinnerung erstellen</value>
+  </data>
+  <data name="SharedMediaUpper" xml:space="preserve">
+    <value>GETEILTE MEDIEN</value>
+  </data>
+  <data name="SortByName" xml:space="preserve">
+    <value>Sortierung: Name</value>
+  </data>
+  <data name="SortByNameShort" xml:space="preserve">
+    <value>Nach Name</value>
+  </data>
+  <data name="SortByOnline" xml:space="preserve">
+    <value>Sortierung: Aktivität</value>
+  </data>
+  <data name="SortByOnlineShort" xml:space="preserve">
+    <value>Nach Aktivität</value>
+  </data>
+  <data name="SortContactsLabel" xml:space="preserve">
+    <value>Kontakte sortieren</value>
+  </data>
+  <data name="TapToRetry" xml:space="preserve">
+    <value>Tippen zum Wiederholen</value>
+  </data>
+  <data name="ThemeLabel" xml:space="preserve">
+    <value>Design</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="TranslateUnavailable" xml:space="preserve">
+    <value>Übersetzung derzeit nicht verfügbar</value>
+  </data>
+  <data name="UserDefault" xml:space="preserve">
+    <value>Benutzer</value>
+  </data>
+  <data name="VoiceRecordFailed" xml:space="preserve">
+    <value>Sprachnachricht konnte nicht aufgenommen werden</value>
   </data>
 </root>

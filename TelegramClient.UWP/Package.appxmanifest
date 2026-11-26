@@ -8,7 +8,7 @@
   <Identity
     Name="TelegramMetroW10M"
     Publisher="CN=TelegramMetroW10M"
-    Version="3.8.0.0" />
+    Version="3.9.0.0" />
 
   <mp:PhoneIdentity
     PhoneProductId="d8a7e5c2-4b61-4d9f-9a2e-7b5e9c1d4a01"
@@ -50,6 +50,15 @@
           <uap:Rotation Preference="portrait" />
         </uap:InitialRotationPreference>
       </uap:VisualElements>
+      <Extensions>
+        <Extension Category="windows.backgroundTasks" EntryPoint="Telegram.Background.UWP.TelegramPushTask">
+          <BackgroundTasks>
+            <Task Type="systemEvent" />
+            <Task Type="timer" />
+            <Task Type="pushNotification" />
+          </BackgroundTasks>
+        </Extension>
+      </Extensions>
     </Application>
   </Applications>
 

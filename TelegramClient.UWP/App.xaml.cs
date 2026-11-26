@@ -80,7 +80,7 @@ namespace TelegramClient.UWP
             if (!_bgRequested)
             {
                 _bgRequested = true;
-                _ = RequestBackgroundAccessOnceAsync();
+                _ = RegisterBackgroundTasksAsync();
             }
 
             Frame rootFrame = Window.Current.Content as Frame;
@@ -211,13 +211,75 @@ namespace TelegramClient.UWP
             }
         }
 
-        private static async Task RequestBackgroundAccessOnceAsync()
+        public static async Task RegisterBackgroundTasksAsync()
         {
+            const string entryPoint = "Telegram.Background.UWP.TelegramPushTask";
             try
             {
                 await BackgroundExecutionManager.RequestAccessAsync();
             }
             catch { }
+
+            try
+            {
+                if (!TelegramAppService.Instance.NotificationsEnabled)
+                    return;
+
+                EnsureTaskRegistered("TelegramPushTimerTask", entryPoint, new TimeTrigger(15, false), requireInternet: true);
+                EnsureTaskRegistered("TelegramPushNetTask", entryPoint, new SystemTrigger(SystemTriggerType.InternetAvailable, false), requireInternet: false);
+                EnsureTaskRegistered("TelegramPushNetChangeTask", entryPoint, new SystemTrigger(SystemTriggerType.NetworkStateChange, false), requireInternet: false);
+                EnsureTaskRegistered("TelegramPushUserPresentTask", entryPoint, new SystemTrigger(SystemTriggerType.UserPresent, false), requireInternet: true);
+                EnsureTaskRegistered("TelegramPushToastActionTask", entryPoint, new ToastNotificationActionTrigger(), requireInternet: false);
+
+                try
+                {
+                    var sockReg = EnsureTaskRegistered("TelegramPushSocketTask", entryPoint, new SocketActivityTrigger(), requireInternet: false);
+                    if (sockReg != null)
+                        SettingsHelper.SetValue("SocketTaskId", sockReg.TaskId.ToString());
+                }
+                catch { }
+
+                try
+                {
+                    EnsureTaskRegistered("TelegramPushWnsTask", entryPoint, new PushNotificationTrigger(), requireInternet: false);
+                }
+                catch { }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("RegisterBackgroundTasksAsync warning: " + ex.Message);
+            }
+        }
+
+        private static IBackgroundTaskRegistration EnsureTaskRegistered(
+            string name,
+            string entryPoint,
+            IBackgroundTrigger trigger,
+            bool requireInternet)
+        {
+            try
+            {
+                foreach (var kv in BackgroundTaskRegistration.AllTasks)
+                {
+                    if (string.Equals(kv.Value.Name, name, StringComparison.Ordinal))
+                        return kv.Value;
+                }
+
+                var builder = new BackgroundTaskBuilder
+                {
+                    Name = name,
+                    TaskEntryPoint = entryPoint
+                };
+                builder.SetTrigger(trigger);
+                if (requireInternet)
+                    builder.AddCondition(new SystemCondition(SystemConditionType.InternetAvailable));
+                return builder.Register();
+            }
+            catch (Exception ex)
+            {
+                Log.Write("EnsureTaskRegistered(" + name + ") skipped: " + ex.Message);
+                return null;
+            }
         }
 
         private static void OnAppMemoryUsageIncreased(object sender, object e)
@@ -434,10 +496,10 @@ namespace TelegramClient.UWP
                             Reason = ExtendedExecutionReason.Unspecified,
                             Description = "Telegram incoming messages"
                         };
-                        session.Revoked += (s, args) =>
+                        session.Revoked += async (s, args) =>
                         {
                             try { TelegramAppService.Instance.UpdateTileAndBadge(); } catch { }
-                            try { TelegramAppService.Instance.OnSuspending(false); } catch { }
+                            try { await TelegramAppService.Instance.OnSuspendingAsync(false); } catch { }
                             DisposeExtendedSession();
                         };
                         var res = await session.RequestExtensionAsync();
@@ -457,7 +519,7 @@ namespace TelegramClient.UWP
                     }
                 }
 
-                TelegramAppService.Instance.OnSuspending(keepAlive);
+                await TelegramAppService.Instance.OnSuspendingAsync(keepAlive);
             }
             catch { }
             finally

@@ -176,6 +176,12 @@ namespace TelegramClient.UWP.Resources
             if (node is PivotItem pivotItem && pivotItem.Content is DependencyObject pivotContent)
                 RefreshNode(pivotContent, visited);
 
+            if (node is ComboBox comboBox)
+            {
+                foreach (var item in comboBox.Items.OfType<DependencyObject>())
+                    RefreshNode(item, visited);
+            }
+
             int count = VisualTreeHelper.GetChildrenCount(node);
             for (int i = 0; i < count; i++)
                 RefreshNode(VisualTreeHelper.GetChild(node, i), visited);
