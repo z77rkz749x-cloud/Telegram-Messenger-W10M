@@ -66,7 +66,9 @@ namespace TelegramClient.UWP.Views
 
         private void PopulateFromCache()
         {
-            var list = TelegramAppService.Instance.GetCachedAuthorizations();
+            var svc = TelegramAppService.Instance;
+            var list = svc.GetCachedAuthorizations();
+            var unconfirmedHashes = new System.Collections.Generic.HashSet<long>(svc.GetUnconfirmedAuthorizations().Select(x => x.hash));
             _pending.Clear();
             _others.Clear();
 
@@ -81,7 +83,7 @@ namespace TelegramClient.UWP.Views
                     continue;
                 }
 
-                bool unconfirmed = a.flags.HasFlag(Authorization.Flags.unconfirmed);
+                bool unconfirmed = unconfirmedHashes.Contains(a.hash);
                 var item = BuildItem(a, false, unconfirmed);
                 if (unconfirmed) _pending.Add(item);
                 _others.Add(item);
@@ -123,6 +125,9 @@ namespace TelegramClient.UWP.Views
             string when = FormatSessionTime(a.date_active != default(DateTime) ? a.date_active : a.date_created);
             string locLine = string.IsNullOrEmpty(loc) ? when : (loc + " • " + when);
 
+            string platVer = string.Concat(a.platform ?? "", " ", a.system_version ?? "").Trim();
+            string appVer = string.Concat(a.app_name ?? "Telegram", " ", a.app_version ?? "").Trim();
+
             return new DeviceSessionItem
             {
                 Hash = a.hash,
@@ -131,8 +136,7 @@ namespace TelegramClient.UWP.Views
                 IsUnconfirmed = isUnconfirmed,
                 PlatformGlyph = glyph,
                 DeviceTitle = string.IsNullOrWhiteSpace(a.device_model) ? (a.platform ?? "Telegram Device") : a.device_model,
-                AppSubtitle = string.Format(CultureInfo.InvariantCulture, "{0} {1} ({2} {3})",
-                    a.app_name ?? "Telegram", a.app_version ?? "", a.platform ?? "", a.system_version ?? "").Replace("()", "").Trim(),
+                AppSubtitle = string.IsNullOrEmpty(platVer) ? appVer : string.Format(CultureInfo.InvariantCulture, "{0} · {1}", appVer, platVer),
                 LocationLine = locLine
             };
         }
@@ -144,7 +148,7 @@ namespace TelegramClient.UWP.Views
             var ip = (a.ip ?? string.Empty).Trim();
             var parts = new[] { country, region }.Where(x => !string.IsNullOrEmpty(x)).ToArray();
             var geo = string.Join(", ", parts);
-            if (!string.IsNullOrEmpty(geo) && !string.IsNullOrEmpty(ip)) return geo + " (" + ip + ")";
+            if (!string.IsNullOrEmpty(geo) && !string.IsNullOrEmpty(ip)) return geo + " · " + ip;
             return !string.IsNullOrEmpty(geo) ? geo : ip;
         }
 
@@ -172,6 +176,8 @@ namespace TelegramClient.UWP.Views
             catch (Exception ex)
             {
                 Log.Write("ConfirmAuthorization error: " + ex.Message);
+                var dlg = new ContentDialog { Title = "Devices", Content = ex.Message, PrimaryButtonText = "OK" };
+                await dlg.ShowAsync();
             }
             finally
             {

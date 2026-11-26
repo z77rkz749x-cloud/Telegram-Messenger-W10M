@@ -907,6 +907,8 @@ namespace TelegramClient.UWP.Models
         public ObservableCollection<WaveformBarItem> WaveformBars { get; set; }
         public Visibility WaveformVisibility => MediaKind == MessageMediaKind.Voice && WaveformBars != null && WaveformBars.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
+        public double MessageFontSize { get; set; } = 15.0;
+
         public string PlayGlyph => _isPlaying ? "\uE769" : "\uE768";
 
         public Visibility PhotoCardVisibility => MediaKind == MessageMediaKind.Photo ? Visibility.Visible : Visibility.Collapsed;

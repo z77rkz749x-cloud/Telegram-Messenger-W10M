@@ -8,15 +8,15 @@
   <Identity
     Name="TelegramMetroW10M"
     Publisher="CN=TelegramMetroW10M"
-    Version="3.6.1.0" />
+    Version="3.7.0.0" />
 
   <mp:PhoneIdentity
     PhoneProductId="d8a7e5c2-4b61-4d9f-9a2e-7b5e9c1d4a01"
     PhonePublisherId="00000000-0000-0000-0000-000000000000" />
 
   <Properties>
-    <DisplayName>Telegram</DisplayName>
-    <PublisherDisplayName>Telegram W10M</PublisherDisplayName>
+    <DisplayName>Telegram Messenger</DisplayName>
+    <PublisherDisplayName>Telegram Messenger</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
 
@@ -33,7 +33,7 @@
       Executable="TelegramClient.UWP.exe"
       EntryPoint="TelegramClient.UWP.App">
       <uap:VisualElements
-        DisplayName="Telegram"
+        DisplayName="Telegram Messenger"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png"
         Description="Telegram for Windows 10 Mobile"

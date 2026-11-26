@@ -104,6 +104,7 @@
                         <MenuFlyout>
                             <MenuFlyoutItem x:Name="MenuInfoItem" Text="Info" Click="MenuInfoItem_Click" />
                             <MenuFlyoutItem x:Name="MenuSearchItem" Text="Search" Click="MenuSearchItem_Click" />
+                            <MenuFlyoutItem x:Name="MenuScheduleItem" Text="Schedule message" Click="MenuScheduleItem_Click" />
                             <MenuFlyoutItem x:Name="MenuMuteItem" Text="Mute / Unmute" Click="MenuMuteItem_Click" />
                             <MenuFlyoutItem x:Name="MenuRefreshItem" Text="Refresh" Click="RefreshChatButton_Click" />
                         </MenuFlyout>
@@ -168,8 +169,44 @@
             </Grid>
         </Border>
 
-        <!-- Row 3: Reserved -->
-        <Grid Grid.Row="3" />
+        <!-- Row 3: Scheduled Messages / Reminders Strip -->
+        <Border x:Name="ScheduledMessagesBanner"
+                Grid.Row="3"
+                Background="{ThemeResource AppSurfaceBrush}"
+                BorderBrush="{ThemeResource AppDividerBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="10,6"
+                Visibility="Collapsed"
+                Tapped="ScheduledMessagesBanner_Tapped">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="&#xE823;"
+                           FontFamily="Segoe MDL2 Assets"
+                           FontSize="14"
+                           Foreground="{StaticResource TelegramBlueBrush}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0" />
+                <TextBlock x:Name="ScheduledBannerText"
+                           Grid.Column="1"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource TelegramBlueBrush}"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           MaxLines="1" />
+                <TextBlock Grid.Column="2"
+                           Text="&#xE76C;"
+                           FontFamily="Segoe MDL2 Assets"
+                           FontSize="12"
+                           Foreground="{ThemeResource AppSubtleBrush}"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </Border>
 
         <!-- Row 4: Messages ListView + In-App Notification Overlay -->
         <Grid Grid.Row="4">
@@ -347,7 +384,7 @@
                                     </Border>
 
                                     <!-- Photo Media + Loading Placeholder -->
-                                    <Grid Margin="0,2,0,4" Visibility="{Binding PhotoCardVisibility}">
+                                    <Grid Margin="0,2,0,4" Visibility="{Binding PhotoCardVisibility}" Tapped="MessageImage_Tapped">
                                         <Border Width="220" Height="148"
                                                 Background="#1F888888"
                                                 Visibility="{Binding PhotoLoadingVisibility}">
@@ -360,8 +397,7 @@
                                                Stretch="Uniform"
                                                MaxWidth="256"
                                                MaxHeight="280"
-                                               Visibility="{Binding PhotoImageVisibility}"
-                                               Tapped="MessageImage_Tapped" />
+                                               Visibility="{Binding PhotoImageVisibility}" />
                                     </Grid>
 
                                     <!-- Video / GIF / Round Video Media -->
@@ -502,7 +538,7 @@
 
                                     <!-- Rich Message Text (Bold/Italic/Links/Quotes/Tap-to-Reveal Spoilers) -->
                                     <TextBlock utils:RichTextHelper.SourceItem="{Binding}"
-                                               FontSize="15"
+                                               FontSize="{Binding MessageFontSize}"
                                                Foreground="{Binding TextForeground}"
                                                TextWrapping="Wrap"
                                                Visibility="{Binding TextVisibility}" />
@@ -804,7 +840,9 @@
                                 BorderThickness="0"
                                 Padding="6"
                                 Visibility="Collapsed"
-                                Click="SendButton_Click">
+                                Click="SendButton_Click"
+                                Holding="SendButton_Holding"
+                                RightTapped="SendButton_RightTapped">
                             <Image Source="ms-appx:///Assets/Images/W10M/ic_send_2x.png" Width="24" Height="24" />
                         </Button>
                     </Grid>

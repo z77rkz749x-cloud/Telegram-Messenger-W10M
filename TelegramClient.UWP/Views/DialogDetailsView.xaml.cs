@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using TL;
@@ -79,6 +80,7 @@ namespace TelegramClient.UWP.Views
         private int _voiceReplyId;
         private Peer _bannerPeer;
         private DispatcherTimer _bannerTimer;
+        private IList<MessageBase> _scheduledMessages = new List<MessageBase>();
 
         public DialogDetailsView()
         {
@@ -114,8 +116,11 @@ namespace TelegramClient.UWP.Views
             svc.InAppNotificationRequested += OnInAppNotificationRequested;
             svc.TypingStatusChanged += OnTypingStatusChanged;
             svc.ActiveChatRefreshRequested += OnActiveChatRefreshRequested;
+            svc.ScheduledMessagesUpdated += OnScheduledMessagesUpdated;
 
             _hasMoreOlderHistory = true;
+            _scheduledMessages = new List<MessageBase>();
+            ScheduledMessagesBanner.Visibility = Visibility.Collapsed;
             MessageBoxInput.Text = svc.GetDraft(_peer) ?? string.Empty;
             UpdateSendOrMicButton();
 
@@ -124,6 +129,7 @@ namespace TelegramClient.UWP.Views
             LoadCachedHistory();
             FetchRemoteHistoryAsync();
             LoadPinnedMessageAsync();
+            _ = LoadScheduledCountAsync();
         }
 
         protected override void OnNavigatedFrom(NavigationEventArgs e)
@@ -144,6 +150,7 @@ namespace TelegramClient.UWP.Views
             svc.InAppNotificationRequested -= OnInAppNotificationRequested;
             svc.TypingStatusChanged -= OnTypingStatusChanged;
             svc.ActiveChatRefreshRequested -= OnActiveChatRefreshRequested;
+            svc.ScheduledMessagesUpdated -= OnScheduledMessagesUpdated;
 
             _bannerTimer?.Stop();
             _typingSubtitleTimer?.Stop();
@@ -322,6 +329,7 @@ namespace TelegramClient.UWP.Views
 
             bool needJoin = PeerUiHelper.NeedJoinPeer(_with);
             bool canSend = PeerUiHelper.CanSendMessages(_with, _peer);
+            MenuScheduleItem.Visibility = canSend ? Visibility.Visible : Visibility.Collapsed;
 
             var dlg = svc.GetDialog(_peer);
             _isMuted = false;
@@ -445,7 +453,7 @@ namespace TelegramClient.UWP.Views
         private async void FetchRemoteHistoryAsync(bool silent = false)
         {
             if (_peer == null) return;
-            bool showBar = !silent || _messages.Count == 0;
+            bool showBar = !silent && _messages.Count == 0;
             if (showBar) HistoryLoadingBar.Visibility = Visibility.Visible;
             try
             {
@@ -518,7 +526,6 @@ namespace TelegramClient.UWP.Views
             if (firstReal == null) return;
 
             _loadingOlder = true;
-            HistoryLoadingBar.Visibility = Visibility.Visible;
             int anchorId = firstReal.MessageId;
             try
             {
@@ -547,7 +554,6 @@ namespace TelegramClient.UWP.Views
             finally
             {
                 _loadingOlder = false;
-                HistoryLoadingBar.Visibility = Visibility.Collapsed;
             }
         }
 
@@ -1017,7 +1023,7 @@ namespace TelegramClient.UWP.Views
                 else if (msg.media is MessageMediaGeo geo && geo.geo is GeoPoint gp)
                 {
                     if (string.IsNullOrWhiteSpace(text))
-                        text = string.Format("Location ({0:F4}, {1:F4})", gp.lat, gp.lon);
+                        text = string.Format("Location · {0:F4}, {1:F4}", gp.lat, gp.lon);
                 }
                 else if (msg.media is MessageMediaContact contact)
                 {
@@ -1109,7 +1115,8 @@ namespace TelegramClient.UWP.Views
                 WebPageDescription = wpDesc,
                 PollQuestion = pollQ,
                 PollMetaText = pollMeta,
-                PollOptions = pollOpts
+                PollOptions = pollOpts,
+                MessageFontSize = svc.MessageFontSize
             };
         }
 
@@ -1126,9 +1133,12 @@ namespace TelegramClient.UWP.Views
                     if (thumb != null && item.MediaImage == null)
                         item.MediaImage = thumb;
                 }
-                var full = await svc.LoadPhotoAsync(item.PhotoMedia);
-                if (full != null)
-                    item.MediaImage = full;
+                if (svc.AutoDownloadPhotos)
+                {
+                    var full = await svc.LoadPhotoAsync(item.PhotoMedia);
+                    if (full != null)
+                        item.MediaImage = full;
+                }
             }
             else if (item.DocumentMedia != null)
             {
@@ -1211,6 +1221,8 @@ namespace TelegramClient.UWP.Views
             _hasMoreOlderHistory = true;
             _typingSubtitleTimer?.Stop();
             PinnedMessageBanner.Visibility = Visibility.Collapsed;
+            _scheduledMessages = new List<MessageBase>();
+            ScheduledMessagesBanner.Visibility = Visibility.Collapsed;
             MessageBoxInput.Text = svc.GetDraft(_peer) ?? string.Empty;
             UpdateSendOrMicButton();
 
@@ -1219,6 +1231,7 @@ namespace TelegramClient.UWP.Views
             LoadCachedHistory();
             FetchRemoteHistoryAsync();
             LoadPinnedMessageAsync();
+            _ = LoadScheduledCountAsync();
         }
 
         private void DismissInAppBanner_Click(object sender, RoutedEventArgs e)
@@ -1337,9 +1350,11 @@ namespace TelegramClient.UWP.Views
             MicButton.Visibility = showSend ? Visibility.Collapsed : Visibility.Visible;
         }
 
+        private DateTime _suppressNextSendClickUntilUtc;
+
         private void MessageBoxInput_KeyDown(object sender, KeyRoutedEventArgs e)
         {
-            if (e.Key == VirtualKey.Enter)
+            if (e.Key == VirtualKey.Enter && TelegramAppService.Instance.SendByEnter)
             {
                 e.Handled = true;
                 SendCurrentText();
@@ -1348,7 +1363,304 @@ namespace TelegramClient.UWP.Views
 
         private void SendButton_Click(object sender, RoutedEventArgs e)
         {
+            if (DateTime.UtcNow < _suppressNextSendClickUntilUtc) return;
             SendCurrentText();
+        }
+
+        private void SendButton_Holding(object sender, HoldingRoutedEventArgs e)
+        {
+            if (e.HoldingState == Windows.UI.Input.HoldingState.Started)
+            {
+                e.Handled = true;
+                _suppressNextSendClickUntilUtc = DateTime.UtcNow.AddSeconds(1.5);
+                ShowScheduleDialogAsync();
+            }
+        }
+
+        private void SendButton_RightTapped(object sender, RightTappedRoutedEventArgs e)
+        {
+            e.Handled = true;
+            _suppressNextSendClickUntilUtc = DateTime.UtcNow.AddSeconds(1.5);
+            ShowScheduleDialogAsync();
+        }
+
+        private void MenuScheduleItem_Click(object sender, RoutedEventArgs e)
+        {
+            ShowScheduleDialogAsync();
+        }
+
+        private void OnScheduledMessagesUpdated(object sender, Peer peer)
+        {
+            if (_peer == null || peer == null) return;
+            if (TelegramAppService.GetPeerKey(_peer) == TelegramAppService.GetPeerKey(peer))
+                _ = LoadScheduledCountAsync();
+        }
+
+        private async System.Threading.Tasks.Task LoadScheduledCountAsync()
+        {
+            if (_peer == null || !PeerUiHelper.CanSendMessages(_with, _peer))
+            {
+                _scheduledMessages = new List<MessageBase>();
+                ScheduledMessagesBanner.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            string expectedKey = TelegramAppService.GetPeerKey(_peer);
+            try
+            {
+                var list = await TelegramAppService.Instance.GetScheduledHistoryAsync(_peer);
+                if (_peer == null || TelegramAppService.GetPeerKey(_peer) != expectedKey) return;
+                _scheduledMessages = list ?? new List<MessageBase>();
+                int n = _scheduledMessages.Count;
+                if (n > 0)
+                {
+                    bool isSaved = _peer is PeerUser spu && spu.user_id == TelegramAppService.Instance.CurrentUserId;
+                    ScheduledBannerText.Text = isSaved
+                        ? (n == 1 ? "1 reminder" : string.Format(CultureInfo.InvariantCulture, "{0} reminders", n))
+                        : (n == 1 ? "1 scheduled message" : string.Format(CultureInfo.InvariantCulture, "{0} scheduled messages", n));
+                    ScheduledMessagesBanner.Visibility = Visibility.Visible;
+                }
+                else
+                {
+                    ScheduledMessagesBanner.Visibility = Visibility.Collapsed;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("LoadScheduledCountAsync warning: " + ex.Message);
+            }
+        }
+
+        private async void ShowScheduleDialogAsync()
+        {
+            if (_peer == null || !PeerUiHelper.CanSendMessages(_with, _peer)) return;
+
+            var svc = TelegramAppService.Instance;
+            bool isSaved = _peer is PeerUser spu && spu.user_id == svc.CurrentUserId;
+            string initialText = (MessageBoxInput.Text ?? string.Empty).Trim();
+
+            var now = DateTime.Now;
+            var defaultLocal = now.AddMinutes(30);
+            var eveningLocal = now.Date.AddHours(20);
+            if (eveningLocal <= now.AddMinutes(5))
+                eveningLocal = eveningLocal.AddDays(1);
+            var tomorrowMorning = now.Date.AddDays(1).AddHours(9);
+
+            var msgBox = new TextBox
+            {
+                PlaceholderText = isSaved ? "Reminder text" : "Message text",
+                Text = initialText,
+                AcceptsReturn = true,
+                TextWrapping = TextWrapping.Wrap,
+                MaxHeight = 88,
+                Margin = new Thickness(0, 0, 0, 10)
+            };
+
+            var datePicker = new DatePicker
+            {
+                Date = new DateTimeOffset(defaultLocal.Date),
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                Margin = new Thickness(0, 4, 0, 6)
+            };
+            var timePicker = new TimePicker
+            {
+                Time = defaultLocal.TimeOfDay,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                Margin = new Thickness(0, 0, 0, 4)
+            };
+
+            void ApplyPreset(DateTime localDt)
+            {
+                datePicker.Date = new DateTimeOffset(localDt.Date);
+                timePicker.Time = localDt.TimeOfDay;
+            }
+
+            var presetGrid = new Grid { Margin = new Thickness(0, 0, 0, 6) };
+            presetGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            presetGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            presetGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            presetGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+            Button MakePresetButton(string label, DateTime target, int row, int col)
+            {
+                var btn = new Button
+                {
+                    Content = label,
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    FontSize = 13,
+                    Padding = new Thickness(8, 6, 8, 6),
+                    Margin = new Thickness(col == 0 ? 0 : 4, 0, col == 0 ? 4 : 0, 6)
+                };
+                btn.Click += (s, a) => ApplyPreset(target);
+                Grid.SetRow(btn, row);
+                Grid.SetColumn(btn, col);
+                return btn;
+            }
+
+            presetGrid.Children.Add(MakePresetButton("In 30 min", now.AddMinutes(30), 0, 0));
+            presetGrid.Children.Add(MakePresetButton("In 1 hour", now.AddHours(1), 0, 1));
+            presetGrid.Children.Add(MakePresetButton(eveningLocal.Date == now.Date ? "Today 20:00" : "Tomorrow 20:00", eveningLocal, 1, 0));
+            presetGrid.Children.Add(MakePresetButton("Tomorrow 09:00", tomorrowMorning, 1, 1));
+
+            var panel = new StackPanel();
+            panel.Children.Add(msgBox);
+            panel.Children.Add(presetGrid);
+            panel.Children.Add(datePicker);
+            panel.Children.Add(timePicker);
+
+            var dlg = new ContentDialog
+            {
+                Title = isSaved ? "Set reminder" : "Schedule message",
+                Content = new ScrollViewer { MaxHeight = 380, Content = panel },
+                PrimaryButtonText = "Schedule",
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+
+            if (await dlg.ShowAsync() != ContentDialogResult.Primary) return;
+
+            string textToSend = (msgBox.Text ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(textToSend)) return;
+
+            var chosenDate = datePicker.Date.LocalDateTime.Date;
+            var localTarget = new DateTime(
+                chosenDate.Year, chosenDate.Month, chosenDate.Day,
+                timePicker.Time.Hours, timePicker.Time.Minutes, 0, DateTimeKind.Local);
+            if (localTarget <= DateTime.Now.AddMinutes(1))
+                localTarget = DateTime.Now.AddMinutes(2);
+
+            var targetUtc = localTarget.ToUniversalTime();
+            int replyId = _replyTarget != null && _replyTarget.MessageId > 0 ? _replyTarget.MessageId : 0;
+
+            try
+            {
+                await svc.SendScheduledTextMessageAsync(_peer, textToSend, targetUtc, replyId);
+                if (string.Equals((MessageBoxInput.Text ?? string.Empty).Trim(), textToSend, StringComparison.Ordinal))
+                {
+                    MessageBoxInput.Text = string.Empty;
+                    svc.SetDraft(_peer, string.Empty);
+                }
+                ClearReplyOrEdit();
+                UpdateSendOrMicButton();
+                await LoadScheduledCountAsync();
+            }
+            catch (Exception ex)
+            {
+                Log.Write("SendScheduledTextMessageAsync error: " + ex);
+                var err = new ContentDialog
+                {
+                    Title = isSaved ? "Set reminder" : "Schedule message",
+                    Content = new TextBlock { Text = "Unable to schedule message right now.", TextWrapping = TextWrapping.Wrap },
+                    PrimaryButtonText = AppResources.Get("Ok", "OK")
+                };
+                try { await err.ShowAsync(); } catch { }
+            }
+        }
+
+        private async void ScheduledMessagesBanner_Tapped(object sender, TappedRoutedEventArgs e)
+        {
+            if (_peer == null) return;
+            await LoadScheduledCountAsync();
+            if (_scheduledMessages == null || _scheduledMessages.Count == 0) return;
+
+            var svc = TelegramAppService.Instance;
+            bool isSaved = _peer is PeerUser spu && spu.user_id == svc.CurrentUserId;
+
+            var stack = new StackPanel();
+            var dlg = new ContentDialog
+            {
+                Title = isSaved ? "Reminders" : "Scheduled messages",
+                Content = new ScrollViewer { MaxHeight = 360, Content = stack },
+                PrimaryButtonText = AppResources.Get("Close", "Close")
+            };
+
+            var subtleBrush = PeerUiHelper.GetThemeBrush("AppSubtleBrush", Color.FromArgb(255, 142, 142, 147));
+            var dividerBrush = PeerUiHelper.GetThemeBrush("AppDividerBrush", Color.FromArgb(40, 128, 128, 128));
+
+            foreach (var sm in _scheduledMessages)
+            {
+                if (sm == null || sm.ID <= 0) continue;
+                int msgId = sm.ID;
+                var targetPeer = _peer;
+
+                var preview = PeerUiHelper.FormatMessagePreview(sm);
+                if (string.IsNullOrWhiteSpace(preview)) preview = "Scheduled message";
+
+                var localDt = sm.Date.Kind == DateTimeKind.Utc ? sm.Date.ToLocalTime() : sm.Date;
+                string timeLabel = localDt.ToString("dd MMM yyyy · HH:mm", CultureInfo.CurrentCulture);
+
+                var itemPanel = new StackPanel();
+                itemPanel.Children.Add(new TextBlock
+                {
+                    Text = preview,
+                    TextWrapping = TextWrapping.Wrap,
+                    FontSize = 14,
+                    MaxLines = 3
+                });
+                itemPanel.Children.Add(new TextBlock
+                {
+                    Text = timeLabel,
+                    FontSize = 12,
+                    Foreground = subtleBrush,
+                    Margin = new Thickness(0, 3, 0, 6)
+                });
+
+                var btnRow = new StackPanel { Orientation = Orientation.Horizontal };
+                var sendNowBtn = new Button
+                {
+                    Content = "Send now",
+                    FontSize = 13,
+                    Padding = new Thickness(10, 4, 10, 4),
+                    Margin = new Thickness(0, 0, 8, 0)
+                };
+                sendNowBtn.Click += async (s, a) =>
+                {
+                    try { dlg.Hide(); } catch { }
+                    try
+                    {
+                        await svc.SendScheduledNowAsync(targetPeer, msgId);
+                        await LoadScheduledCountAsync();
+                        FetchRemoteHistoryAsync(silent: true);
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Write("SendScheduledNowAsync error: " + ex);
+                    }
+                };
+
+                var delBtn = new Button
+                {
+                    Content = AppResources.Get("Delete", "Delete"),
+                    FontSize = 13,
+                    Padding = new Thickness(10, 4, 10, 4)
+                };
+                delBtn.Click += async (s, a) =>
+                {
+                    try { dlg.Hide(); } catch { }
+                    try
+                    {
+                        await svc.DeleteScheduledMessageAsync(targetPeer, msgId);
+                        await LoadScheduledCountAsync();
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Write("DeleteScheduledMessageAsync error: " + ex);
+                    }
+                };
+
+                btnRow.Children.Add(sendNowBtn);
+                btnRow.Children.Add(delBtn);
+                itemPanel.Children.Add(btnRow);
+
+                stack.Children.Add(new Border
+                {
+                    BorderBrush = dividerBrush,
+                    BorderThickness = new Thickness(0, 0, 0, 1),
+                    Padding = new Thickness(0, 8, 0, 8),
+                    Child = itemPanel
+                });
+            }
+
+            try { await dlg.ShowAsync(); } catch { }
         }
 
         private async void SendCurrentText()
@@ -1399,7 +1711,8 @@ namespace TelegramClient.UWP.Views
                 ReplySender = replyRef != null ? (string.IsNullOrEmpty(replyRef.SenderName) ? _rawPeerTitle : replyRef.SenderName) : null,
                 ReplyText = replyRef != null ? replyRef.Text : null,
                 TimeText = DateTime.Now.ToString("HH:mm"),
-                StatusGlyph = "\u23F0"
+                StatusGlyph = "\u23F0",
+                MessageFontSize = TelegramAppService.Instance.MessageFontSize
             };
             _messages.Add(optimistic);
             RecomputeGrouping(_messages);
@@ -1622,7 +1935,8 @@ namespace TelegramClient.UWP.Views
                 AudioTitle = "Voice message",
                 AudioSubtitle = PeerUiHelper.FormatDuration(recordedSec),
                 TimeText = DateTime.Now.ToString("HH:mm"),
-                StatusGlyph = "\u23F0"
+                StatusGlyph = "\u23F0",
+                MessageFontSize = TelegramAppService.Instance.MessageFontSize
             };
             _messages.Add(optimistic);
             RecomputeGrouping(_messages);
@@ -2261,6 +2575,13 @@ namespace TelegramClient.UWP.Views
                     Clipboard.SetContent(pkg);
                 };
                 menu.Items.Add(copyItem);
+
+                if (item.MessageId > 0)
+                {
+                    var translateItem = new MenuFlyoutItem { Text = AppResources.Get("Translate", "Translate") };
+                    translateItem.Click += (s, a) => TranslateMessageItemAsync(item);
+                    menu.Items.Add(translateItem);
+                }
             }
 
             if (canSend && item.MessageId > 0 && item.IsOut && !string.IsNullOrEmpty(item.Text))
@@ -2311,6 +2632,78 @@ namespace TelegramClient.UWP.Views
                 FlyoutBase.SetAttachedFlyout(anchor, menu);
                 menu.ShowAt(anchor);
             }
+        }
+
+        private async void TranslateMessageItemAsync(MessageItem item)
+        {
+            if (item == null || item.MessageId <= 0 || _peer == null) return;
+            var svc = TelegramAppService.Instance;
+            string targetLang = svc.LanguageOverride;
+            if (!string.IsNullOrWhiteSpace(targetLang))
+            {
+                int dash = targetLang.IndexOf('-');
+                if (dash > 0) targetLang = targetLang.Substring(0, dash);
+            }
+            else
+            {
+                targetLang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+            }
+            if (string.IsNullOrWhiteSpace(targetLang) || targetLang.Length < 2)
+                targetLang = "en";
+
+            string translated = null;
+            try
+            {
+                translated = await svc.TranslateMessageAsync(_peer, item.MessageId, targetLang);
+            }
+            catch (Exception ex)
+            {
+                Log.Write("TranslateMessageAsync error: " + ex);
+            }
+
+            if (string.IsNullOrWhiteSpace(translated))
+            {
+                var errDlg = new ContentDialog
+                {
+                    Title = AppResources.Get("Translate", "Translation"),
+                    Content = new TextBlock
+                    {
+                        Text = "Unable to translate this message right now.",
+                        TextWrapping = TextWrapping.Wrap
+                    },
+                    PrimaryButtonText = AppResources.Get("Ok", "OK")
+                };
+                try { await errDlg.ShowAsync(); } catch { }
+                return;
+            }
+
+            var dlg = new ContentDialog
+            {
+                Title = AppResources.Get("Translate", "Translation"),
+                Content = new ScrollViewer
+                {
+                    MaxHeight = 320,
+                    Content = new TextBlock
+                    {
+                        Text = translated,
+                        TextWrapping = TextWrapping.Wrap,
+                        IsTextSelectionEnabled = true,
+                        FontSize = 15
+                    }
+                },
+                PrimaryButtonText = AppResources.Get("Copy", "Copy"),
+                SecondaryButtonText = AppResources.Get("Close", "Close")
+            };
+            try
+            {
+                if (await dlg.ShowAsync() == ContentDialogResult.Primary)
+                {
+                    var pkg = new DataPackage();
+                    pkg.SetText(translated);
+                    Clipboard.SetContent(pkg);
+                }
+            }
+            catch { }
         }
 
         private async void ShowForwardDialogAsync(MessageItem item)
@@ -2430,17 +2823,28 @@ namespace TelegramClient.UWP.Views
 
         // --- Overlays (Photo / Video) & Header Menus ---
 
-        private void MessageImage_Tapped(object sender, TappedRoutedEventArgs e)
+        private async void MessageImage_Tapped(object sender, TappedRoutedEventArgs e)
         {
             e.Handled = true;
             var item = (sender as FrameworkElement)?.DataContext as MessageItem;
             if (item == null) return;
             var img = sender as Image;
-            if (img?.Source != null)
+            var source = img?.Source ?? item.MediaImage;
+            if (source != null)
             {
                 _viewerPhoto = item.PhotoMedia;
-                FullScreenPhotoImage.Source = img.Source;
+                FullScreenPhotoImage.Source = source;
                 PhotoViewerOverlay.Visibility = Visibility.Visible;
+            }
+            if (item.PhotoMedia != null)
+            {
+                var full = await TelegramAppService.Instance.LoadPhotoAsync(item.PhotoMedia);
+                if (full != null)
+                {
+                    item.MediaImage = full;
+                    if (_viewerPhoto == item.PhotoMedia && PhotoViewerOverlay.Visibility == Visibility.Visible)
+                        FullScreenPhotoImage.Source = full;
+                }
             }
         }
 

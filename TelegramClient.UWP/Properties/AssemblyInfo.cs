@@ -1,15 +1,15 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
 
-[assembly: AssemblyTitle("TelegramClient.UWP")]
-[assembly: AssemblyDescription("Telegram for Windows 10 Mobile (Pure C# UWP 10240)")]
+[assembly: AssemblyTitle("Telegram Messenger")]
+[assembly: AssemblyDescription("Telegram Messenger for Windows 10 Mobile")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("Telegram")]
-[assembly: AssemblyProduct("Telegram")]
+[assembly: AssemblyProduct("Telegram Messenger")]
 [assembly: AssemblyCopyright("Copyright © Telegram 2013-2026")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
-[assembly: AssemblyVersion("3.6.1.0")]
-[assembly: AssemblyFileVersion("3.6.1.0")]
+[assembly: AssemblyVersion("3.7.0.0")]
+[assembly: AssemblyFileVersion("3.7.0.0")]
 [assembly: ComVisible(false)]

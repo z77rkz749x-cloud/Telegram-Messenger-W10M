@@ -36,7 +36,7 @@ namespace TelegramClient.UWP.Views
             ConfirmButton.Content = AppResources.Get("Next", "Next").ToUpper();
             ResendButton.Content = AppResources.Get("HaveNotReceivedCode", "Haven't received the code?");
             FirstNameBox.PlaceholderText = AppResources.Get("FirstName", "First Name");
-            LastNameBox.PlaceholderText = AppResources.Get("LastName", "Last Name (optional)");
+            LastNameBox.PlaceholderText = AppResources.Get("LastName", "Last name");
 
             var subtitle = AppResources.Format("ConfirmMessage", "We have sent the activation code to **{0}**", svc.PendingPhoneNumberDisplay);
             AppResources.SetFormattedText(SubtitleText, subtitle);

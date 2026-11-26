@@ -27,7 +27,7 @@
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <Border Padding="16,16,16,32">
                 <StackPanel MaxWidth="520">
-                    <!-- Self Profile Header (WP Metro borderless) -->
+                    <!-- Account Profile -->
                     <StackPanel Margin="0,0,0,14">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -37,7 +37,7 @@
                             </Grid.ColumnDefinitions>
                             <Grid Width="64" Height="64">
                                 <Ellipse Fill="{StaticResource TelegramBlueBrush}" />
-                                <TextBlock x:Name="ProfileInitials" Text="U" Foreground="#FFFFFFFF" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <TextBlock x:Name="ProfileInitials" Text="T" Foreground="#FFFFFFFF" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 <Ellipse Width="64" Height="64">
                                     <Ellipse.Fill>
                                         <ImageBrush x:Name="ProfileAvatarBrush" Stretch="UniformToFill" />
@@ -45,18 +45,28 @@
                                 </Ellipse>
                             </Grid>
                             <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                <TextBlock x:Name="ProfileNameText" Text="Telegram User" FontSize="22" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" />
+                                <TextBlock x:Name="ProfileNameText" Text="Account" FontSize="22" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" />
                                 <TextBlock Text="online" FontSize="14" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,2,0,0" />
-                                <TextBlock x:Name="ProfileSubText" Text="" FontSize="13" Foreground="{ThemeResource AppSubtleBrush}" Margin="0,2,0,0" />
+                                <TextBlock x:Name="ProfileSubText" Text="" FontSize="13" Foreground="{ThemeResource AppSubtleBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" MaxLines="1" />
                             </StackPanel>
                         </Grid>
 
-                        <Grid Margin="0,14,0,0">
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="EditNameButton" Grid.Column="0" Content="Edit name" Style="{StaticResource TelegramMetroOutlineButtonStyle}" HorizontalAlignment="Stretch" Click="EditNameButton_Click" />
+                            <Button x:Name="EditUsernameButton" Grid.Column="2" Content="Edit username" Style="{StaticResource TelegramMetroOutlineButtonStyle}" HorizontalAlignment="Stretch" Click="EditUsernameButton_Click" />
+                        </Grid>
+
+                        <Grid Margin="0,10,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBox x:Name="BioTextBox" Grid.Column="0" PlaceholderText="Bio / About you..." BorderBrush="{ThemeResource AppDividerBrush}" BorderThickness="2" />
+                            <TextBox x:Name="BioTextBox" Grid.Column="0" PlaceholderText="Bio" BorderBrush="{ThemeResource AppDividerBrush}" BorderThickness="2" />
                             <Button x:Name="SaveBioButton" Grid.Column="1" Content="Save" Style="{StaticResource TelegramMetroOutlineButtonStyle}" Margin="8,0,0,0" Padding="14,7" Click="SaveBioButton_Click" />
                         </Grid>
 
@@ -67,68 +77,118 @@
                                 Foreground="{StaticResource TelegramBlueBrush}"
                                 BorderThickness="0"
                                 Padding="0,10"
-                                Margin="0,4,0,0"
+                                Margin="0,6,0,0"
                                 Click="SavedMessagesShortcutButton_Click">
                             <StackPanel>
                                 <TextBlock Text="Saved messages" FontSize="19" FontWeight="Normal" Foreground="{ThemeResource AppForegroundBrush}" />
-                                <TextBlock Text="Cloud storage and drafts" FontSize="13" Foreground="{StaticResource TelegramBlueBrush}" />
+                                <TextBlock Text="Cloud storage and reminders" FontSize="13" Foreground="{StaticResource TelegramBlueBrush}" />
                             </StackPanel>
                         </Button>
                     </StackPanel>
 
                     <Border Height="1" Background="{ThemeResource AppDividerBrush}" Margin="0,4,0,14" />
 
-                    <!-- Toggles -->
-                    <ToggleSwitch x:Name="DarkThemeSwitch" Header="Dark Theme" Margin="0,0,0,10" Toggled="DarkThemeSwitch_Toggled" />
-                    <ToggleSwitch x:Name="NotificationsSwitch" Header="Notifications &amp; Quick Reply" Margin="0,0,0,10" Toggled="NotificationsSwitch_Toggled" />
-                    <ToggleSwitch x:Name="LiveTileSwitch" Header="Live Tile &amp; Unread Badge" Margin="0,0,0,10" Toggled="LiveTileSwitch_Toggled" />
-                    <ToggleSwitch x:Name="SoundsSwitch" Header="Notification Sounds" Margin="0,0,0,14" Toggled="SoundsSwitch_Toggled" />
+                    <!-- Notifications -->
+                    <StackPanel Margin="0,0,0,14">
+                        <TextBlock Text="NOTIFICATIONS" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,8" />
+                        <ToggleSwitch x:Name="NotificationsSwitch" Header="Notifications &amp; Quick Reply" Margin="0,0,0,8" Toggled="NotificationsSwitch_Toggled" />
+                        <ToggleSwitch x:Name="SoundsSwitch" Header="Notification Sounds" Margin="0,0,0,8" Toggled="SoundsSwitch_Toggled" />
+                        <ToggleSwitch x:Name="PreviewSwitch" Header="Show Message Preview" Margin="0,0,0,8" Toggled="PreviewSwitch_Toggled" />
+                        <ToggleSwitch x:Name="LiveTileSwitch" Header="Live Tile &amp; Unread Badge" Toggled="LiveTileSwitch_Toggled" />
+                    </StackPanel>
 
                     <Border Height="1" Background="{ThemeResource AppDividerBrush}" Margin="0,0,0,14" />
 
-                    <!-- Language -->
-                    <TextBlock x:Name="LanguageLabel" Text="Language" FontSize="18" FontWeight="Normal" Foreground="{ThemeResource AppForegroundBrush}" Margin="0,0,0,6" />
-                    <ComboBox x:Name="LanguageComboBox" HorizontalAlignment="Stretch" Margin="0,0,0,18" SelectionChanged="LanguageComboBox_SelectionChanged">
-                        <ComboBoxItem Content="System Default" Tag="" />
-                        <ComboBoxItem Content="Русский" Tag="ru-RU" />
-                        <ComboBoxItem Content="English" Tag="en-US" />
-                        <ComboBoxItem Content="Deutsch" Tag="de-DE" />
-                        <ComboBoxItem Content="Español" Tag="es-ES" />
-                        <ComboBoxItem Content="Italiano" Tag="it-IT" />
-                        <ComboBoxItem Content="Nederlands" Tag="nl-NL" />
-                        <ComboBoxItem Content="Português" Tag="pt-PT" />
-                    </ComboBox>
+                    <!-- Appearance & Chats -->
+                    <StackPanel Margin="0,0,0,14">
+                        <TextBlock Text="CHATS &amp; APPEARANCE" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,8" />
+                        <ToggleSwitch x:Name="DarkThemeSwitch" Header="Dark Theme" Margin="0,0,0,10" Toggled="DarkThemeSwitch_Toggled" />
+
+                        <TextBlock Text="Message text size" FontSize="16" Foreground="{ThemeResource AppForegroundBrush}" Margin="0,0,0,6" />
+                        <ComboBox x:Name="FontSizeComboBox" HorizontalAlignment="Stretch" Margin="0,0,0,12" SelectionChanged="FontSizeComboBox_SelectionChanged">
+                            <ComboBoxItem Content="Small" Tag="14" />
+                            <ComboBoxItem Content="Normal" Tag="15" />
+                            <ComboBoxItem Content="Large" Tag="18" />
+                        </ComboBox>
+
+                        <ToggleSwitch x:Name="SendByEnterSwitch" Header="Send by Enter key" Margin="0,0,0,8" Toggled="SendByEnterSwitch_Toggled" />
+                        <ToggleSwitch x:Name="AutoDownloadPhotosSwitch" Header="Auto-download photos" Margin="0,0,0,10" Toggled="AutoDownloadPhotosSwitch_Toggled" />
+
+                        <TextBlock x:Name="LanguageLabel" Text="Language" FontSize="16" Foreground="{ThemeResource AppForegroundBrush}" Margin="0,0,0,6" />
+                        <ComboBox x:Name="LanguageComboBox" HorizontalAlignment="Stretch" SelectionChanged="LanguageComboBox_SelectionChanged">
+                            <ComboBoxItem Content="System Default" Tag="" />
+                            <ComboBoxItem Content="Русский" Tag="ru-RU" />
+                            <ComboBoxItem Content="English" Tag="en-US" />
+                            <ComboBoxItem Content="Deutsch" Tag="de-DE" />
+                            <ComboBoxItem Content="Español" Tag="es-ES" />
+                            <ComboBoxItem Content="Italiano" Tag="it-IT" />
+                            <ComboBoxItem Content="Nederlands" Tag="nl-NL" />
+                            <ComboBoxItem Content="Português" Tag="pt-PT" />
+                        </ComboBox>
+                    </StackPanel>
 
                     <Border Height="1" Background="{ThemeResource AppDividerBrush}" Margin="0,0,0,14" />
 
-                    <!-- Devices -->
-                    <Button x:Name="DevicesButton"
-                            HorizontalAlignment="Stretch"
-                            HorizontalContentAlignment="Stretch"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            Padding="0,10"
-                            Margin="0,0,0,12"
-                            Click="DevicesButton_Click">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock x:Name="DevicesLabel" Text="Devices" FontSize="19" FontWeight="Normal" Foreground="{ThemeResource AppForegroundBrush}" />
-                                <TextBlock x:Name="DevicesSummaryText" Text="Manage connected devices" FontSize="13" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,2,0,0" />
-                            </StackPanel>
-                            <TextBlock Grid.Column="1" Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{ThemeResource AppSubtleBrush}" VerticalAlignment="Center" />
-                        </Grid>
-                    </Button>
+                    <!-- Privacy & Security -->
+                    <StackPanel Margin="0,0,0,14">
+                        <TextBlock Text="PRIVACY &amp; SECURITY" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,6" />
+
+                        <Button x:Name="DevicesButton"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="0,10"
+                                Click="DevicesButton_Click">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock x:Name="DevicesLabel" Text="Devices" FontSize="19" FontWeight="Normal" Foreground="{ThemeResource AppForegroundBrush}" />
+                                    <TextBlock x:Name="DevicesSummaryText" Text="Manage connected devices" FontSize="13" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{ThemeResource AppSubtleBrush}" VerticalAlignment="Center" />
+                            </Grid>
+                        </Button>
+
+                        <TextBlock Text="Last seen &amp; online" FontSize="16" Foreground="{ThemeResource AppForegroundBrush}" Margin="0,6,0,6" />
+                        <ComboBox x:Name="LastSeenComboBox" HorizontalAlignment="Stretch" Margin="0,0,0,12" SelectionChanged="LastSeenComboBox_SelectionChanged">
+                            <ComboBoxItem Content="Everybody" Tag="Everybody" />
+                            <ComboBoxItem Content="My Contacts" Tag="Contacts" />
+                            <ComboBoxItem Content="Nobody" Tag="Nobody" />
+                        </ComboBox>
+
+                        <TextBlock Text="Profile photo visibility" FontSize="16" Foreground="{ThemeResource AppForegroundBrush}" Margin="0,0,0,6" />
+                        <ComboBox x:Name="ProfilePhotoComboBox" HorizontalAlignment="Stretch" Margin="0,0,0,12" SelectionChanged="ProfilePhotoComboBox_SelectionChanged">
+                            <ComboBoxItem Content="Everybody" Tag="Everybody" />
+                            <ComboBoxItem Content="My Contacts" Tag="Contacts" />
+                            <ComboBoxItem Content="Nobody" Tag="Nobody" />
+                        </ComboBox>
+
+                        <Button x:Name="BlockedUsersButton"
+                                Content="Blocked users"
+                                HorizontalAlignment="Stretch"
+                                Style="{StaticResource TelegramMetroOutlineButtonStyle}"
+                                Click="BlockedUsersButton_Click" />
+                    </StackPanel>
+
+                    <Border Height="1" Background="{ThemeResource AppDividerBrush}" Margin="0,0,0,14" />
+
+                    <!-- Data & Storage -->
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="DATA &amp; STORAGE" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,4" />
+                        <TextBlock x:Name="CacheStatsText" Text="Calculating cache size..." FontSize="14" Foreground="{ThemeResource AppSubtleBrush}" Margin="0,0,0,10" />
+                        <Button x:Name="ClearCacheButton" Content="Clear media cache" HorizontalAlignment="Stretch" Style="{StaticResource TelegramMetroOutlineButtonStyle}" Click="ClearCacheButton_Click" />
+                    </StackPanel>
 
                     <Border Height="1" Background="{ThemeResource AppDividerBrush}" Margin="0,0,0,14" />
 
                     <!-- Proxy & Connection -->
                     <StackPanel Margin="0,0,0,16">
                         <TextBlock Text="PROXY &amp; CONNECTION" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,8" />
-                        <TextBox x:Name="MtProxyBox" Header="MTProxy Link (tg://proxy?...)" PlaceholderText="tg://proxy?server=...&amp;port=...&amp;secret=..." Margin="0,0,0,10" />
+                        <TextBox x:Name="MtProxyBox" Header="MTProxy link" PlaceholderText="tg://proxy?server=...&amp;port=...&amp;secret=..." Margin="0,0,0,10" />
                         <ToggleSwitch x:Name="Socks5Switch" Header="Enable SOCKS5 Proxy" Margin="0,0,0,8" />
                         <Grid Margin="0,0,0,8">
                             <Grid.ColumnDefinitions>
@@ -153,19 +213,16 @@
 
                     <Border Height="1" Background="{ThemeResource AppDividerBrush}" Margin="0,0,0,14" />
 
-                    <!-- Storage & Cache -->
-                    <StackPanel Margin="0,0,0,16">
-                        <TextBlock Text="CACHE &amp; STORAGE" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,4" />
-                        <TextBlock x:Name="CacheStatsText" Text="Calculating cache size..." FontSize="14" Foreground="{ThemeResource AppSubtleBrush}" Margin="0,0,0,10" />
-                        <Button x:Name="ClearCacheButton" Content="Clear media cache" HorizontalAlignment="Stretch" Style="{StaticResource TelegramMetroOutlineButtonStyle}" Click="ClearCacheButton_Click" />
-                    </StackPanel>
-
-                    <Border Height="1" Background="{ThemeResource AppDividerBrush}" Margin="0,0,0,14" />
-
                     <!-- About -->
                     <StackPanel Margin="0,0,0,18">
-                        <TextBlock Text="Telegram" FontSize="17" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" Margin="0,0,0,4" />
-                        <TextBlock x:Name="AboutVersionText" Text="Version 3.6.1" FontSize="13" Foreground="{ThemeResource AppSubtleBrush}" TextWrapping="Wrap" />
+                        <TextBlock Text="ABOUT" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,6" />
+                        <TextBlock Text="Telegram Messenger" FontSize="18" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" Margin="0,0,0,2" />
+                        <TextBlock x:Name="AboutVersionText" Text="Version 3.7.0" FontSize="14" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,8" />
+                        <TextBlock x:Name="AboutDescriptionText"
+                                   Text="Fast, synced and secure cloud messaging client for Windows 10 Mobile.&#10;&#10;Original platform and design by Telegram Messenger LLP.&#10;Windows 10 Mobile edition by Telegram W10M."
+                                   FontSize="13"
+                                   Foreground="{ThemeResource AppSubtleBrush}"
+                                   TextWrapping="Wrap" />
                     </StackPanel>
 
                     <!-- Log Out -->

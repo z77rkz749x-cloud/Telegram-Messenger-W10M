@@ -274,6 +274,9 @@ namespace TelegramClient.UWP
                     return;
                 }
 
+#if HAS_WINDOWS_MOBILE
+                ApplyMobileStatusBarNative(background, foreground);
+#else
                 var sbType = Type.GetType("Windows.UI.ViewManagement.StatusBar, Windows, ContentType=WindowsRuntime");
                 if (sbType == null) return;
 
@@ -289,9 +292,24 @@ namespace TelegramClient.UWP
 
                 var fgProp = sbType.GetRuntimeProperty("ForegroundColor");
                 if (fgProp != null) fgProp.SetValue(sb, foreground);
+#endif
             }
             catch { }
         }
+
+#if HAS_WINDOWS_MOBILE
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void ApplyMobileStatusBarNative(Color background, Color foreground)
+        {
+            var statusBar = StatusBar.GetForCurrentView();
+            if (statusBar != null)
+            {
+                statusBar.BackgroundColor = background;
+                statusBar.BackgroundOpacity = 1.0;
+                statusBar.ForegroundColor = foreground;
+            }
+        }
+#endif
 
         public static void UpdateBackButtonVisibility(Frame frame)
         {

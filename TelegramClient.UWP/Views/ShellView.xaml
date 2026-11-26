@@ -53,10 +53,6 @@
                                             </Border>
                                         </StackPanel>
                                     </Button>
-                                    <Border Height="3"
-                                            Background="White"
-                                            VerticalAlignment="Bottom"
-                                            Visibility="{Binding IndicatorVisibility}" />
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -82,129 +78,120 @@
                          Visibility="Collapsed" />
         </Grid>
 
-        <Pivot x:Name="MainPivot"
-               Grid.Row="1"
-               SelectionChanged="MainPivot_SelectionChanged">
-            <Pivot.HeaderTemplate>
-                <DataTemplate>
-                    <Grid Height="0" />
-                </DataTemplate>
-            </Pivot.HeaderTemplate>
+        <Grid Grid.Row="1">
+            <Grid x:Name="ChatsPanel">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
 
-            <PivotItem Margin="0">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-
-                    <!-- Unconfirmed New Login Security Banner (1/N) -->
-                    <Border x:Name="LoginAlertBanner"
-                            Grid.Row="0"
-                            Background="{ThemeResource AppSurfaceBrush}"
-                            BorderBrush="#FFE53935"
-                            BorderThickness="0,0,0,2"
-                            Padding="12,10"
-                            Visibility="Collapsed">
-                        <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0"
-                                           Text="&#xE72E;"
-                                           FontFamily="Segoe MDL2 Assets"
-                                           FontSize="15"
-                                           Foreground="#FFE53935"
-                                           VerticalAlignment="Center"
-                                           Margin="0,0,8,0" />
-                                <TextBlock Grid.Column="1"
-                                           Text="New login attempt"
-                                           FontSize="14"
-                                           FontWeight="SemiBold"
-                                           Foreground="{ThemeResource AppForegroundBrush}"
-                                           VerticalAlignment="Center" />
-                                <StackPanel x:Name="LoginPagerPanel"
-                                            Grid.Column="2"
-                                            Orientation="Horizontal"
-                                            VerticalAlignment="Center"
-                                            Visibility="Collapsed">
-                                    <Button Background="Transparent" BorderThickness="0" Padding="8,2" Click="PrevLoginAlert_Click">
-                                        <TextBlock Text="&#xE76B;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{ThemeResource AppForegroundBrush}" />
-                                    </Button>
-                                    <TextBlock x:Name="LoginAlertCounterText"
-                                               Text="1/2"
-                                               FontSize="12"
-                                               FontWeight="SemiBold"
-                                               Foreground="{StaticResource TelegramBlueBrush}"
-                                               VerticalAlignment="Center"
-                                               Margin="4,0" />
-                                    <Button Background="Transparent" BorderThickness="0" Padding="8,2" Click="NextLoginAlert_Click">
-                                        <TextBlock Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{ThemeResource AppForegroundBrush}" />
-                                    </Button>
-                                </StackPanel>
-                            </Grid>
-
-                            <TextBlock x:Name="LoginAlertDeviceText"
+                <!-- Unconfirmed New Login Security Banner (1/N) -->
+                <Border x:Name="LoginAlertBanner"
+                        Grid.Row="0"
+                        Background="{ThemeResource AppSurfaceBrush}"
+                        BorderBrush="#FFE53935"
+                        BorderThickness="0,0,0,2"
+                        Padding="12,10"
+                        Visibility="Collapsed">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0"
+                                       Text="&#xE72E;"
+                                       FontFamily="Segoe MDL2 Assets"
+                                       FontSize="15"
+                                       Foreground="#FFE53935"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,8,0" />
+                            <TextBlock Grid.Column="1"
+                                       Text="New login detected"
                                        FontSize="14"
                                        FontWeight="SemiBold"
                                        Foreground="{ThemeResource AppForegroundBrush}"
-                                       Margin="0,5,0,0"
-                                       TextTrimming="CharacterEllipsis"
-                                       MaxLines="1" />
-                            <TextBlock x:Name="LoginAlertLocationText"
-                                       FontSize="12"
-                                       Foreground="{ThemeResource AppSubtleBrush}"
-                                       Margin="0,2,0,8"
-                                       TextTrimming="CharacterEllipsis"
-                                       MaxLines="1" />
-
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="8" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <Button x:Name="ConfirmLoginButton"
-                                        Grid.Column="0"
-                                        Content="Yes, it's me"
-                                        Background="{StaticResource TelegramBlueBrush}"
-                                        Foreground="White"
-                                        BorderThickness="0"
-                                        FontSize="13"
-                                        FontWeight="SemiBold"
-                                        Padding="10,7"
-                                        HorizontalAlignment="Stretch"
-                                        Click="ConfirmLoginButton_Click" />
-                                <Button x:Name="RejectLoginButton"
+                                       VerticalAlignment="Center" />
+                            <StackPanel x:Name="LoginPagerPanel"
                                         Grid.Column="2"
-                                        Content="Terminate"
-                                        Background="Transparent"
-                                        BorderBrush="#FFE53935"
-                                        BorderThickness="2"
-                                        Foreground="#FFE53935"
-                                        FontSize="13"
-                                        FontWeight="SemiBold"
-                                        Padding="10,5"
-                                        HorizontalAlignment="Stretch"
-                                        Click="RejectLoginButton_Click" />
-                                <Button Grid.Column="3"
-                                        Content="All"
-                                        Background="Transparent"
-                                        BorderThickness="0"
-                                        Foreground="{StaticResource TelegramBlueBrush}"
-                                        FontSize="13"
-                                        FontWeight="SemiBold"
-                                        Padding="10,6"
-                                        Margin="4,0,0,0"
-                                        Click="OpenDevicesButton_Click" />
-                            </Grid>
-                        </StackPanel>
-                    </Border>
+                                        Orientation="Horizontal"
+                                        VerticalAlignment="Center"
+                                        Visibility="Collapsed">
+                                <Button Background="Transparent" BorderThickness="0" Padding="8,2" Click="PrevLoginAlert_Click">
+                                    <TextBlock Text="&#xE76B;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{ThemeResource AppForegroundBrush}" />
+                                </Button>
+                                <TextBlock x:Name="LoginAlertCounterText"
+                                           Text="1/2"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TelegramBlueBrush}"
+                                           VerticalAlignment="Center"
+                                           Margin="4,0" />
+                                <Button Background="Transparent" BorderThickness="0" Padding="8,2" Click="NextLoginAlert_Click">
+                                    <TextBlock Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{ThemeResource AppForegroundBrush}" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock x:Name="LoginAlertDeviceText"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   Foreground="{ThemeResource AppForegroundBrush}"
+                                   Margin="0,5,0,0"
+                                   TextTrimming="CharacterEllipsis"
+                                   MaxLines="1" />
+                        <TextBlock x:Name="LoginAlertLocationText"
+                                   FontSize="12"
+                                   Foreground="{ThemeResource AppSubtleBrush}"
+                                   Margin="0,2,0,8"
+                                   TextTrimming="CharacterEllipsis"
+                                   MaxLines="1" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="ConfirmLoginButton"
+                                    Grid.Column="0"
+                                    Content="Yes, it's me"
+                                    Background="{StaticResource TelegramBlueBrush}"
+                                    Foreground="White"
+                                    BorderThickness="0"
+                                    FontSize="13"
+                                    FontWeight="SemiBold"
+                                    Padding="10,7"
+                                    HorizontalAlignment="Stretch"
+                                    Click="ConfirmLoginButton_Click" />
+                            <Button x:Name="RejectLoginButton"
+                                    Grid.Column="2"
+                                    Content="No, it's not me"
+                                    Background="Transparent"
+                                    BorderBrush="#FFE53935"
+                                    BorderThickness="2"
+                                    Foreground="#FFE53935"
+                                    FontSize="13"
+                                    FontWeight="SemiBold"
+                                    Padding="10,5"
+                                    HorizontalAlignment="Stretch"
+                                    Click="RejectLoginButton_Click" />
+                            <Button Grid.Column="3"
+                                    Content="Devices"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Foreground="{StaticResource TelegramBlueBrush}"
+                                    FontSize="13"
+                                    FontWeight="SemiBold"
+                                    Padding="10,6"
+                                    Margin="4,0,0,0"
+                                    Click="OpenDevicesButton_Click" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
 
                     <!-- Archived Chats Toggle Strip -->
                     <Border x:Name="ArchivedStrip"
@@ -406,15 +393,13 @@
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"
                                Visibility="Collapsed" />
-                </Grid>
-            </PivotItem>
+            </Grid>
 
-            <PivotItem Margin="0">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <Grid x:Name="ContactsPanel" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
 
                     <TextBox x:Name="ContactFilterBox"
                              Grid.Row="0"
@@ -493,9 +478,8 @@
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"
                                Visibility="Collapsed" />
-                </Grid>
-            </PivotItem>
-        </Pivot>
+            </Grid>
+        </Grid>
 
         <!-- In-App Incoming Message Banner -->
         <Border x:Name="InAppBanner"
@@ -528,7 +512,7 @@
             <CommandBar.SecondaryCommands>
                 <AppBarButton x:Name="SavedMessagesButton" Label="Saved Messages" Click="SavedMessagesButton_Click" />
                 <AppBarButton x:Name="DevicesMenuButton" Label="Devices" Click="OpenDevicesButton_Click" />
-                <AppBarButton x:Name="ThemeToggleMenuButton" Label="Theme: Dark / Light" Click="ThemeToggleMenuButton_Click" />
+                <AppBarButton x:Name="ThemeToggleMenuButton" Label="Switch theme" Click="ThemeToggleMenuButton_Click" />
                 <AppBarButton x:Name="AboutMenuButton" Label="About" Click="AboutMenuButton_Click" />
             </CommandBar.SecondaryCommands>
         </CommandBar>

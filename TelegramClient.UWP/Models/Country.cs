@@ -12,7 +12,7 @@ namespace TelegramClient.UWP.Models
 
         public string DisplayName
         {
-            get { return string.Format("{0} (+{1})", Name, PhoneCode); }
+            get { return string.Format("{0}  +{1}", Name, PhoneCode); }
         }
 
         public string PhoneCodeDisplay

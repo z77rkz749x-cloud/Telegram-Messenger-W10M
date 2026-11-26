@@ -389,6 +389,12 @@
       <Version>1.0.4</Version>
     </PackageReference>
   </ItemGroup>
+  <PropertyGroup Condition="Exists('$(MSBuildProgramFiles32)\Windows Kits\10\Extension SDKs\WindowsMobile\$(TargetPlatformVersion)\SDKManifest.xml')">
+    <DefineConstants>$(DefineConstants);HAS_WINDOWS_MOBILE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(MSBuildProgramFiles32)\Windows Kits\10\Extension SDKs\WindowsMobile\$(TargetPlatformVersion)\SDKManifest.xml')">
+    <SDKReference Include="WindowsMobile, Version=$(TargetPlatformVersion)" />
+  </ItemGroup>
   <PropertyGroup Condition=" '$(VisualStudioVersion)' == '' or '$(VisualStudioVersion)' &lt; '14.0' ">
     <VisualStudioVersion>14.0</VisualStudioVersion>
   </PropertyGroup>
