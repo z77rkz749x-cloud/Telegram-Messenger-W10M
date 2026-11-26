@@ -802,7 +802,7 @@ namespace TelegramClient.UWP.Views
             var body = PeerUiHelper.FormatMessagePreview(msg);
             if (PeerUiHelper.IsGroup(chatObj) && msg.from_id != null)
             {
-                var u = svc.GetPeerObject(msg.from_id) as User;
+                var u = svc.GetPeerObject(msg.from_id) as TL.User;
                 if (u != null && !string.IsNullOrEmpty(u.first_name))
                     body = u.first_name + ": " + body;
             }

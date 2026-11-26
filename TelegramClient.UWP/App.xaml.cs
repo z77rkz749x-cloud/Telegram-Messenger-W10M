@@ -167,7 +167,7 @@ namespace TelegramClient.UWP
                     svc.SelectedWith = svc.GetPeerObject(peer);
 
                     var activeKey = svc.ActiveChatPeerKey;
-                    if (!string.Equals(activeKey, svc.GetPeerKey(peer), StringComparison.Ordinal))
+                    if (!string.Equals(activeKey, TelegramAppService.GetPeerKey(peer), StringComparison.Ordinal))
                     {
                         rootFrame.Navigate(typeof(DialogDetailsView));
                         UpdateBackButtonVisibility(rootFrame);
