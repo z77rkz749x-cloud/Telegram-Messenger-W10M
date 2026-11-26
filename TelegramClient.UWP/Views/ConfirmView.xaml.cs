@@ -74,7 +74,7 @@ namespace TelegramClient.UWP.Views
                     }
                     else
                     {
-                        TimerText.Text = string.Format("Resend available in {0}:{1:00}", _secondsRemaining / 60, _secondsRemaining % 60);
+                        TimerText.Text = AppResources.Format("ResendAvailableIn", "Resend available in {0}:{1:00}", _secondsRemaining / 60, _secondsRemaining % 60);
                     }
                 };
             }

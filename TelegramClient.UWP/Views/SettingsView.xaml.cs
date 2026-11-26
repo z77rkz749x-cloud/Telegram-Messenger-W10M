@@ -7,6 +7,7 @@ using Page = Windows.UI.Xaml.Controls.Page;
 using TelegramClient.UWP.Models;
 using TelegramClient.UWP.Resources;
 using TelegramClient.UWP.Services;
+using TelegramClient.UWP.Utils;
 using Windows.Globalization;
 using Windows.UI;
 using Windows.UI.Xaml;
@@ -35,14 +36,8 @@ namespace TelegramClient.UWP.Views
             _initializing = true;
             var svc = TelegramAppService.Instance;
 
-            HeaderTitle.Text = AppResources.Get("Settings", "Settings").ToUpper();
-            NotificationsSwitch.Header = AppResources.Get("Notifications", "Notifications");
-            SoundsSwitch.Header = AppResources.Get("Sound", "Sound");
-            ClearCacheButton.Content = AppResources.Get("ClearCache", "Clear Media Cache");
-            DevicesLabel.Text = AppResources.Get("Devices", "Devices");
-            LogOutButton.Content = AppResources.Get("LogOut", "Log Out").ToUpper();
-            AboutVersionText.Text = "Version 3.7.0";
-
+            Loc.RefreshTree(this);
+            AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.8.0");
             RefreshProfileHeaderUi(svc);
 
             DarkThemeSwitch.IsOn = RequestedTheme == ElementTheme.Dark
@@ -133,7 +128,7 @@ namespace TelegramClient.UWP.Views
             }
             else
             {
-                ProfileNameText.Text = "Account";
+                ProfileNameText.Text = AppResources.Get("AccountDefault", "Account");
                 ProfileInitials.Text = "T";
             }
         }
@@ -173,20 +168,20 @@ namespace TelegramClient.UWP.Views
         {
             var svc = TelegramAppService.Instance;
             var me = svc.CurrentUser;
-            var firstBox = new TextBox { Header = "First name", Text = me?.first_name ?? string.Empty, Margin = new Thickness(0, 0, 0, 10) };
-            var lastBox = new TextBox { Header = "Last name", Text = me?.last_name ?? string.Empty };
+            var firstBox = new TextBox { Header = AppResources.Get("FirstNameLabel", "First name"), Text = me?.first_name ?? string.Empty, Margin = new Thickness(0, 0, 0, 10) };
+            var lastBox = new TextBox { Header = AppResources.Get("LastNameLabel", "Last name"), Text = me?.last_name ?? string.Empty };
             var panel = new StackPanel();
             panel.Children.Add(firstBox);
             panel.Children.Add(lastBox);
 
             var dlg = new ContentDialog
             {
-                Title = "Edit name",
+                Title = AppResources.Get("EditName", "Edit name"),
                 Content = panel,
-                PrimaryButtonText = "Save",
+                PrimaryButtonText = AppResources.Get("Save", "Save"),
                 SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
             };
-            if (await dlg.ShowAsync() != ContentDialogResult.Primary) return;
+            if (await UiDialogHelper.ShowSafeAsync(dlg) != ContentDialogResult.Primary) return;
 
             var fn = (firstBox.Text ?? string.Empty).Trim();
             if (string.IsNullOrEmpty(fn)) return;
@@ -197,8 +192,8 @@ namespace TelegramClient.UWP.Views
             }
             catch (Exception ex)
             {
-                var err = new ContentDialog { Title = "Error", Content = ex.Message, PrimaryButtonText = "OK" };
-                await err.ShowAsync();
+                var err = new ContentDialog { Title = AppResources.Get("ErrorTitle", "Error"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") };
+                await UiDialogHelper.ShowSafeAsync(err);
             }
         }
 
@@ -208,19 +203,19 @@ namespace TelegramClient.UWP.Views
             var me = svc.CurrentUser;
             var box = new TextBox
             {
-                Header = "Username",
+                Header = AppResources.Get("Username", "Username"),
                 PlaceholderText = "username",
                 Text = me?.MainUsername ?? string.Empty
             };
 
             var dlg = new ContentDialog
             {
-                Title = "Username",
+                Title = AppResources.Get("Username", "Username"),
                 Content = box,
-                PrimaryButtonText = "Save",
+                PrimaryButtonText = AppResources.Get("Save", "Save"),
                 SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
             };
-            if (await dlg.ShowAsync() != ContentDialogResult.Primary) return;
+            if (await UiDialogHelper.ShowSafeAsync(dlg) != ContentDialogResult.Primary) return;
 
             try
             {
@@ -229,8 +224,8 @@ namespace TelegramClient.UWP.Views
             }
             catch (Exception ex)
             {
-                var err = new ContentDialog { Title = "Username", Content = ex.Message, PrimaryButtonText = "OK" };
-                await err.ShowAsync();
+                var err = new ContentDialog { Title = AppResources.Get("Username", "Username"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") };
+                await UiDialogHelper.ShowSafeAsync(err);
             }
         }
 
@@ -238,8 +233,8 @@ namespace TelegramClient.UWP.Views
         {
             var (count, bytes) = await TelegramAppService.Instance.GetMediaCacheStatsAsync();
             CacheStatsText.Text = count > 0
-                ? string.Format("{0} cached files · {1}", count, PeerUiHelper.FormatFileSize(bytes))
-                : "Media cache is empty";
+                ? AppResources.Format("CachedFilesFmt", "{0} cached files · {1}", count, PeerUiHelper.FormatFileSize(bytes))
+                : AppResources.Get("MediaCacheEmpty", "Media cache is empty");
         }
 
         private async void SaveBioButton_Click(object sender, RoutedEventArgs e)
@@ -248,13 +243,13 @@ namespace TelegramClient.UWP.Views
             try
             {
                 await TelegramAppService.Instance.UpdateBioAsync(BioTextBox.Text);
-                var dlg = new ContentDialog { Title = "Bio", Content = "Bio updated.", PrimaryButtonText = "OK" };
-                await dlg.ShowAsync();
+                var dlg = new ContentDialog { Title = AppResources.Get("Bio", "Bio"), Content = AppResources.Get("BioUpdated", "Bio updated."), PrimaryButtonText = AppResources.Get("Ok", "OK") };
+                await UiDialogHelper.ShowSafeAsync(dlg);
             }
             catch (Exception ex)
             {
-                var dlg = new ContentDialog { Title = "Error", Content = ex.Message, PrimaryButtonText = "OK" };
-                await dlg.ShowAsync();
+                var dlg = new ContentDialog { Title = AppResources.Get("ErrorTitle", "Error"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") };
+                await UiDialogHelper.ShowSafeAsync(dlg);
             }
             finally
             {
@@ -284,13 +279,15 @@ namespace TelegramClient.UWP.Views
                 if (unconfirmed > 0)
                 {
                     DevicesSummaryText.Text = unconfirmed == 1
-                        ? "1 new login needs confirmation"
-                        : (unconfirmed + " new logins need confirmation");
+                        ? AppResources.Get("PendingLoginsOne", "1 new login needs confirmation")
+                        : AppResources.Format("PendingLoginsMany", "{0} new logins need confirmation", unconfirmed);
                     DevicesSummaryText.Foreground = new SolidColorBrush(Color.FromArgb(255, 229, 57, 53));
                 }
                 else if (auths != null && auths.Count > 0)
                 {
-                    DevicesSummaryText.Text = string.Format("{0} connected device{1}", auths.Count, auths.Count == 1 ? "" : "s");
+                    DevicesSummaryText.Text = auths.Count == 1
+                        ? AppResources.Get("ConnectedDeviceOne", "1 connected device")
+                        : AppResources.Format("ConnectedDevicesFmt", "{0} connected devices", auths.Count);
                     DevicesSummaryText.Foreground = PeerUiHelper.GetThemeBrush("TelegramBlueBrush", Color.FromArgb(255, 44, 165, 224));
                 }
             }
@@ -308,8 +305,8 @@ namespace TelegramClient.UWP.Views
             }
             catch (Exception ex)
             {
-                var dlg = new ContentDialog { Title = "Privacy", Content = ex.Message, PrimaryButtonText = "OK" };
-                await dlg.ShowAsync();
+                var dlg = new ContentDialog { Title = AppResources.Get("PrivacyTitle", "Privacy"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") };
+                await UiDialogHelper.ShowSafeAsync(dlg);
             }
         }
 
@@ -324,8 +321,8 @@ namespace TelegramClient.UWP.Views
             }
             catch (Exception ex)
             {
-                var dlg = new ContentDialog { Title = "Privacy", Content = ex.Message, PrimaryButtonText = "OK" };
-                await dlg.ShowAsync();
+                var dlg = new ContentDialog { Title = AppResources.Get("PrivacyTitle", "Privacy"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") };
+                await UiDialogHelper.ShowSafeAsync(dlg);
             }
         }
 
@@ -338,8 +335,8 @@ namespace TelegramClient.UWP.Views
                 var blocked = await svc.GetBlockedPeersAsync();
                 if (blocked == null || blocked.Count == 0)
                 {
-                    var emptyDlg = new ContentDialog { Title = "Blocked users", Content = "No blocked users.", PrimaryButtonText = "OK" };
-                    await emptyDlg.ShowAsync();
+                    var emptyDlg = new ContentDialog { Title = AppResources.Get("BlockedUsers", "Blocked users"), Content = AppResources.Get("NoBlockedUsers", "No blocked users."), PrimaryButtonText = AppResources.Get("Ok", "OK") };
+                    await UiDialogHelper.ShowSafeAsync(emptyDlg);
                     return;
                 }
 
@@ -360,7 +357,7 @@ namespace TelegramClient.UWP.Views
                     var nameTb = new TextBlock { Text = title, FontSize = 15, VerticalAlignment = VerticalAlignment.Center };
                     Grid.SetColumn(nameTb, 0);
 
-                    var btn = new Button { Content = "Unblock", Padding = new Thickness(10, 4, 10, 4) };
+                    var btn = new Button { Content = AppResources.Get("Unblock", "Unblock"), Padding = new Thickness(10, 4, 10, 4) };
                     var capturedPeer = pb.peer_id;
                     btn.Click += async (s, a) =>
                     {
@@ -368,7 +365,7 @@ namespace TelegramClient.UWP.Views
                         try
                         {
                             await svc.UnblockPeerAsync(capturedPeer);
-                            btn.Content = "Unblocked";
+                            btn.Content = AppResources.Get("Unblocked", "Unblocked");
                         }
                         catch
                         {
@@ -386,16 +383,16 @@ namespace TelegramClient.UWP.Views
                 var sv = new ScrollViewer { Content = panel, MaxHeight = 320 };
                 dlg = new ContentDialog
                 {
-                    Title = "Blocked users",
+                    Title = AppResources.Get("BlockedUsers", "Blocked users"),
                     Content = sv,
                     PrimaryButtonText = AppResources.Get("Ok", "Close")
                 };
-                await dlg.ShowAsync();
+                await UiDialogHelper.ShowSafeAsync(dlg);
             }
             catch (Exception ex)
             {
-                var dlg = new ContentDialog { Title = "Blocked users", Content = ex.Message, PrimaryButtonText = "OK" };
-                await dlg.ShowAsync();
+                var dlg = new ContentDialog { Title = AppResources.Get("BlockedUsers", "Blocked users"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") };
+                await UiDialogHelper.ShowSafeAsync(dlg);
             }
             finally
             {
@@ -413,11 +410,11 @@ namespace TelegramClient.UWP.Views
             svc.SetSocks5Proxy(Socks5Switch.IsOn, ProxyHostBox.Text, port, ProxyUserBox.Text, ProxyPassBox.Password);
             var dlg = new ContentDialog
             {
-                Title = "Proxy",
-                Content = "Proxy settings applied.",
+                Title = AppResources.Get("ProxyTitle", "Proxy"),
+                Content = AppResources.Get("ProxyApplied", "Proxy settings applied."),
                 PrimaryButtonText = AppResources.Get("Ok", "OK")
             };
-            await dlg.ShowAsync();
+            await UiDialogHelper.ShowSafeAsync(dlg);
         }
 
         private async void ClearCacheButton_Click(object sender, RoutedEventArgs e)
@@ -499,6 +496,11 @@ namespace TelegramClient.UWP.Views
             {
                 ApplicationLanguages.PrimaryLanguageOverride = tag;
                 AppResources.Reset();
+                Loc.RefreshTree(this);
+                AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.8.0");
+                RefreshProfileHeaderUi(TelegramAppService.Instance);
+                RefreshCacheStatsAsync();
+                RefreshDevicesSummaryAsync();
             }
             catch { }
         }
@@ -518,7 +520,7 @@ namespace TelegramClient.UWP.Views
                 SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
             };
 
-            if (await dlg.ShowAsync() == ContentDialogResult.Primary)
+            if (await UiDialogHelper.ShowSafeAsync(dlg) == ContentDialogResult.Primary)
             {
                 await TelegramAppService.Instance.LogOutAsync();
                 Frame.Navigate(typeof(StartupView));

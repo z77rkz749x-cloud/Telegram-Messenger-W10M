@@ -36,6 +36,7 @@ namespace TelegramClient.UWP.Views
         {
             base.OnNavigatedTo(e);
             App.UpdateBackButtonVisibility(Frame);
+            Loc.RefreshTree(this);
             App.ActivePageBackHandler = () =>
             {
                 if (PhotoViewerOverlay.Visibility == Visibility.Visible)
@@ -64,12 +65,12 @@ namespace TelegramClient.UWP.Views
 
             if (isSaved)
             {
-                HeaderTitleText.Text = "SAVED MESSAGES";
-                SubtitleText.Text = "Cloud storage";
+                HeaderTitleText.Text = AppResources.Get("SavedMessagesUpper", "SAVED MESSAGES");
+                SubtitleText.Text = AppResources.Get("CloudStorageLabel", "Cloud storage");
             }
             else if (_with is User u)
             {
-                HeaderTitleText.Text = u.IsBot ? "BOT INFO" : "USER INFO";
+                HeaderTitleText.Text = AppResources.Get("InfoUpper", "INFO");
                 AboutHeaderText.Text = AppResources.Get("Bio", "Bio");
                 SubtitleText.Text = PeerUiHelper.FormatUserStatus(u);
                 var uname = u.MainUsername;
@@ -77,7 +78,7 @@ namespace TelegramClient.UWP.Views
                 {
                     UsernameText.Text = "@" + uname;
                     _shareLink = "https://t.me/" + uname;
-                    ShareLinkText.Text = _shareLink + " • Tap to copy";
+                    ShareLinkText.Text = _shareLink;
                     UsernameCard.Visibility = Visibility.Visible;
                 }
                 if (!string.IsNullOrEmpty(u.phone))
@@ -90,33 +91,35 @@ namespace TelegramClient.UWP.Views
             else if (_with is Channel ch)
             {
                 bool isMega = ch.flags.HasFlag(Channel.Flags.megagroup);
-                HeaderTitleText.Text = isMega ? "GROUP INFO" : "CHANNEL INFO";
+                HeaderTitleText.Text = isMega
+                    ? AppResources.Get("GroupInfoUpper", "GROUP INFO")
+                    : AppResources.Get("ChannelInfoUpper", "CHANNEL INFO");
                 AboutHeaderText.Text = AppResources.Get("About", "Description");
                 SubtitleText.Text = isMega
-                    ? (ch.participants_count > 0 ? ch.participants_count + " members" : "Supergroup")
-                    : (ch.participants_count > 0 ? ch.participants_count + " subscribers" : "Channel");
+                    ? (ch.participants_count > 0 ? AppResources.Format("MembersCountFmt", "{0} members", ch.participants_count) : AppResources.Get("SupergroupNoun", "Supergroup"))
+                    : (ch.participants_count > 0 ? AppResources.Format("SubscribersCountFmt", "{0} subscribers", ch.participants_count) : AppResources.Get("Channel", "Channel"));
                 var uname = ch.MainUsername;
                 if (!string.IsNullOrEmpty(uname))
                 {
                     UsernameText.Text = "@" + uname;
                     _shareLink = "https://t.me/" + uname;
-                    ShareLinkText.Text = _shareLink + " • Tap to copy";
+                    ShareLinkText.Text = _shareLink;
                     UsernameCard.Visibility = Visibility.Visible;
                 }
                 JoinLeaveButton.Visibility = Visibility.Visible;
                 JoinLeaveButton.Content = ch.flags.HasFlag(Channel.Flags.left)
-                    ? (isMega ? "Join Group" : "Join Channel")
-                    : (isMega ? "Leave Group" : "Leave Channel");
+                    ? AppResources.Get("JoinLabel", "Join")
+                    : (isMega ? AppResources.Get("LeaveGroup", "Leave group") : AppResources.Get("LeaveChannel", "Leave channel"));
             }
             else if (_with is Chat c)
             {
-                HeaderTitleText.Text = "GROUP INFO";
+                HeaderTitleText.Text = AppResources.Get("GroupInfoUpper", "GROUP INFO");
                 AboutHeaderText.Text = AppResources.Get("About", "Description");
-                SubtitleText.Text = c.participants_count > 0 ? c.participants_count + " members" : "Group";
+                SubtitleText.Text = c.participants_count > 0 ? AppResources.Format("MembersCountFmt", "{0} members", c.participants_count) : AppResources.Get("GroupNoun", "Group");
                 if (!c.flags.HasFlag(Chat.Flags.left))
                 {
                     JoinLeaveButton.Visibility = Visibility.Visible;
-                    JoinLeaveButton.Content = "Leave Group";
+                    JoinLeaveButton.Content = AppResources.Get("LeaveGroup", "Leave group");
                 }
             }
 
@@ -168,7 +171,9 @@ namespace TelegramClient.UWP.Views
                             AboutCard.Visibility = Visibility.Visible;
                         }
                         _isBlocked = fullUser.full_user.flags.HasFlag(UserFull.Flags.blocked);
-                        BlockButton.Content = _isBlocked ? "Unblock User" : "Block User";
+                        BlockButton.Content = _isBlocked
+                            ? AppResources.Get("UnblockUserLabel", "Unblock User")
+                            : AppResources.Get("BlockUserLabel", "Block User");
                     }
                 }
                 else if (_with is ChatBase cb)
@@ -188,8 +193,10 @@ namespace TelegramClient.UWP.Views
                             if (cf.participants_count > 0)
                             {
                                 SubtitleText.Text = isMega
-                                    ? (cf.online_count > 0 ? string.Format("{0} members, {1} online", cf.participants_count, cf.online_count) : (cf.participants_count + " members"))
-                                    : (cf.participants_count + " subscribers");
+                                    ? (cf.online_count > 0
+                                        ? AppResources.Format("MembersOnlineFmt", "{0} members, {1} online", cf.participants_count, cf.online_count)
+                                        : AppResources.Format("MembersCountFmt", "{0} members", cf.participants_count))
+                                    : AppResources.Format("SubscribersCountFmt", "{0} subscribers", cf.participants_count);
                             }
 
                             if (isMega)
@@ -369,7 +376,9 @@ namespace TelegramClient.UWP.Views
                 {
                     _with = await TelegramAppService.Instance.JoinChannelAsync(ch);
                     bool isMega = ((Channel)_with).flags.HasFlag(Channel.Flags.megagroup);
-                    JoinLeaveButton.Content = isMega ? "Leave Group" : "Leave Channel";
+                    JoinLeaveButton.Content = isMega
+                        ? AppResources.Get("LeaveGroup", "Leave group")
+                        : AppResources.Get("LeaveChannel", "Leave channel");
                 }
                 else
                 {
@@ -396,7 +405,9 @@ namespace TelegramClient.UWP.Views
                 bool target = !_isBlocked;
                 await TelegramAppService.Instance.BlockUserAsync(u, target);
                 _isBlocked = target;
-                BlockButton.Content = _isBlocked ? "Unblock User" : "Block User";
+                BlockButton.Content = _isBlocked
+                    ? AppResources.Get("UnblockUserLabel", "Unblock User")
+                    : AppResources.Get("BlockUserLabel", "Block User");
             }
             catch (Exception ex)
             {

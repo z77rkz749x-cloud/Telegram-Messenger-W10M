@@ -85,7 +85,7 @@ namespace TelegramClient.UWP.Views
 
                     if (pw == null || pw.current_algo == null)
                     {
-                        ErrorText.Text = "Two-step verification is not configured on this account.";
+                        ErrorText.Text = AppResources.Get("TwoStepNotConfigured", "Two-step verification is not configured on this account.");
                         ErrorText.Visibility = Visibility.Visible;
                         return;
                     }

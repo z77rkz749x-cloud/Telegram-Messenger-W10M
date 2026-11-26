@@ -9,6 +9,7 @@ using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Documents;
 using Windows.UI.Xaml.Media;
+using Windows.UI.Xaml.Media.Imaging;
 
 namespace TelegramClient.UWP.Utils
 {
@@ -51,7 +52,8 @@ namespace TelegramClient.UWP.Utils
                 {
                     if (args.PropertyName == nameof(MessageItem.Text) ||
                         args.PropertyName == nameof(MessageItem.SpoilersRevealed) ||
-                        args.PropertyName == nameof(MessageItem.Entities))
+                        args.PropertyName == nameof(MessageItem.Entities) ||
+                        args.PropertyName == nameof(MessageItem.MessageFontSize))
                     {
                         Render(tb, newItem);
                     }
@@ -72,10 +74,15 @@ namespace TelegramClient.UWP.Utils
             var text = item?.Text;
             if (string.IsNullOrEmpty(text)) return;
 
-            var entities = item.Entities;
-            if (entities == null || entities.Length == 0)
+            double baseFont = item.MessageFontSize > 0 ? item.MessageFontSize : 15.0;
+            bool hasEntities = item.Entities != null && item.Entities.Length > 0;
+            bool jumbo = !hasEntities && EmojiHelper.IsSingleJumboEmojiOnly(text);
+            tb.FontSize = jumbo ? 30.0 : baseFont;
+            double emojiSize = jumbo ? 34.0 : Math.Round(baseFont * 1.35);
+
+            if (!hasEntities)
             {
-                tb.Inlines.Add(new Run { Text = text });
+                AppendTextWithEmojis(tb, text, bold: false, italic: false, underline: false, code: false, foreground: null, emojiSize: emojiSize);
                 return;
             }
 
@@ -83,7 +90,7 @@ namespace TelegramClient.UWP.Utils
             var cuts = new SortedSet<int> { 0, len };
             var valid = new List<(int start, int end, MessageEntity ent)>();
 
-            foreach (var ent in entities)
+            foreach (var ent in item.Entities)
             {
                 if (ent == null || ent.length <= 0) continue;
                 int s = Math.Max(0, Math.Min(len, ent.offset));
@@ -98,7 +105,9 @@ namespace TelegramClient.UWP.Utils
 
             if (valid.Count == 0)
             {
-                tb.Inlines.Add(new Run { Text = text });
+                bool jumboFallback = EmojiHelper.IsSingleJumboEmojiOnly(text);
+                tb.FontSize = jumboFallback ? 30.0 : baseFont;
+                AppendTextWithEmojis(tb, text, bold: false, italic: false, underline: false, code: false, foreground: null, emojiSize: jumboFallback ? 34.0 : emojiSize);
                 return;
             }
 
@@ -142,7 +151,6 @@ namespace TelegramClient.UWP.Utils
                             break;
                         case MessageEntityUrl _:
                             accent = true;
-                            // Full URL substring covered by this entity
                             linkUrl = text.Substring(s, e - s);
                             break;
                         case MessageEntityMention _:
@@ -158,53 +166,104 @@ namespace TelegramClient.UWP.Utils
                 string seg = text.Substring(segStart, segEnd - segStart);
                 if (spoiler && !item.SpoilersRevealed)
                 {
-                    seg = MaskSpoiler(seg);
+                    AddStyledRun(tb, MaskSpoiler(seg), bold, italic || quote, underline, code, SpoilerBrush);
+                    continue;
                 }
 
-                var run = new Run { Text = seg };
-                if (code) run.FontFamily = MonoFont;
-                if (spoiler && !item.SpoilersRevealed) run.Foreground = SpoilerBrush;
-                else if (accent) run.Foreground = LinkBrush;
-
-                Inline inline = run;
-                if (bold)
-                {
-                    var b = new Bold();
-                    b.Inlines.Add(inline);
-                    inline = b;
-                }
-                if (italic || quote)
-                {
-                    var it = new Italic();
-                    it.Inlines.Add(inline);
-                    inline = it;
-                }
-                if (underline)
-                {
-                    var u = new Underline();
-                    u.Inlines.Add(inline);
-                    inline = u;
-                }
-
-                if (!string.IsNullOrEmpty(linkUrl) && !(spoiler && !item.SpoilersRevealed))
+                if (!string.IsNullOrEmpty(linkUrl))
                 {
                     string targetUrl = linkUrl;
                     if (!targetUrl.Contains("://"))
                         targetUrl = "https://" + targetUrl;
                     if (Uri.TryCreate(targetUrl, UriKind.Absolute, out var uri))
                     {
+                        Inline linkInline = BuildStyledRun(seg, bold, italic || quote, underline, code, LinkBrush);
                         var hl = new Hyperlink();
-                        hl.Inlines.Add(inline);
+                        hl.Inlines.Add(linkInline);
                         hl.Click += async (s, args) =>
                         {
                             try { await Launcher.LaunchUriAsync(uri); } catch { }
                         };
-                        inline = hl;
+                        tb.Inlines.Add(hl);
+                        continue;
                     }
                 }
 
-                tb.Inlines.Add(inline);
+                Brush fg = accent ? LinkBrush : null;
+                if (code)
+                {
+                    AddStyledRun(tb, seg, bold, italic || quote, underline, true, fg);
+                }
+                else
+                {
+                    AppendTextWithEmojis(tb, seg, bold, italic || quote, underline, false, fg, emojiSize);
+                }
             }
+        }
+
+        private static void AppendTextWithEmojis(TextBlock tb, string segment, bool bold, bool italic, bool underline, bool code, Brush foreground, double emojiSize)
+        {
+            if (string.IsNullOrEmpty(segment)) return;
+            var tokens = EmojiHelper.Tokenize(segment);
+            bool jumbo = emojiSize >= 28.0;
+            for (int i = 0; i < tokens.Count; i++)
+            {
+                var tok = tokens[i];
+                if (tok.IsEmoji)
+                {
+                    var bmp = EmojiHelper.GetEmojiBitmap(tok.Hex, jumbo);
+                    if (bmp != null)
+                    {
+                        var img = new Image
+                        {
+                            Source = bmp,
+                            Width = emojiSize,
+                            Height = emojiSize,
+                            Stretch = Stretch.Uniform,
+                            VerticalAlignment = VerticalAlignment.Center,
+                            Margin = new Thickness(1, 0, 1, -3)
+                        };
+                        tb.Inlines.Add(new InlineUIContainer { Child = img });
+                        continue;
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(tok.Text))
+                    AddStyledRun(tb, tok.Text, bold, italic, underline, code, foreground);
+            }
+        }
+
+        private static Inline BuildStyledRun(string text, bool bold, bool italic, bool underline, bool code, Brush foreground)
+        {
+            var run = new Run { Text = text };
+            if (code) run.FontFamily = MonoFont;
+            if (foreground != null) run.Foreground = foreground;
+
+            Inline inline = run;
+            if (bold)
+            {
+                var b = new Bold();
+                b.Inlines.Add(inline);
+                inline = b;
+            }
+            if (italic)
+            {
+                var it = new Italic();
+                it.Inlines.Add(inline);
+                inline = it;
+            }
+            if (underline)
+            {
+                var u = new Underline();
+                u.Inlines.Add(inline);
+                inline = u;
+            }
+            return inline;
+        }
+
+        private static void AddStyledRun(TextBlock tb, string text, bool bold, bool italic, bool underline, bool code, Brush foreground)
+        {
+            tb.Inlines.Add(BuildStyledRun(text, bold, italic, underline, code, foreground));
         }
 
         private static string MaskSpoiler(string seg)

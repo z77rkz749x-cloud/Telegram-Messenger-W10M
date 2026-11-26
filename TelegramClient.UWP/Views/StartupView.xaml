@@ -2,6 +2,7 @@
     x:Class="TelegramClient.UWP.Views.StartupView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:res="using:TelegramClient.UWP.Resources"
     Background="{ThemeResource AppBackgroundBrush}">
 
     <Grid Background="{ThemeResource AppBackgroundBrush}">
@@ -20,7 +21,7 @@
                     <Image Width="168" Height="168" Stretch="Uniform"
                            Source="ms-appx:///Assets/Images/Startup/intro.1-720p.png"
                            Margin="0,0,0,28" />
-                    <TextBlock x:Name="Slide1Title" Text="Telegram" FontSize="34" FontWeight="SemiBold"
+                    <TextBlock x:Name="Slide1Title" Text="Telegram Messenger" res:Loc.Text="AppFullName" FontSize="34" FontWeight="SemiBold"
                                Foreground="#FF2CA5E0" TextAlignment="Center" Margin="0,0,0,14" />
                     <TextBlock x:Name="Slide1Desc" FontSize="17" LineHeight="24"
                                Foreground="{ThemeResource AppForegroundBrush}" TextWrapping="Wrap" TextAlignment="Center" />
@@ -32,7 +33,7 @@
                     <Image Width="168" Height="168" Stretch="Uniform"
                            Source="ms-appx:///Assets/Images/Startup/intro.2-WXGA.png"
                            Margin="0,0,0,28" />
-                    <TextBlock x:Name="Slide2Title" Text="Fast" FontSize="34" FontWeight="SemiBold"
+                    <TextBlock x:Name="Slide2Title" Text="Fast" res:Loc.Text="Fast" FontSize="34" FontWeight="SemiBold"
                                Foreground="#FFF85B30" TextAlignment="Center" Margin="0,0,0,14" />
                     <TextBlock x:Name="Slide2Desc" FontSize="17" LineHeight="24"
                                Foreground="{ThemeResource AppForegroundBrush}" TextWrapping="Wrap" TextAlignment="Center" />
@@ -44,7 +45,7 @@
                     <Image Width="168" Height="168" Stretch="Uniform"
                            Source="ms-appx:///Assets/Images/Startup/intro.3-WXGA.png"
                            Margin="0,0,0,28" />
-                    <TextBlock x:Name="Slide3Title" Text="Free" FontSize="34" FontWeight="SemiBold"
+                    <TextBlock x:Name="Slide3Title" Text="Free" res:Loc.Text="Free" FontSize="34" FontWeight="SemiBold"
                                Foreground="#FFF99116" TextAlignment="Center" Margin="0,0,0,14" />
                     <TextBlock x:Name="Slide3Desc" FontSize="17" LineHeight="24"
                                Foreground="{ThemeResource AppForegroundBrush}" TextWrapping="Wrap" TextAlignment="Center" />
@@ -56,7 +57,7 @@
                     <Image Width="168" Height="168" Stretch="Uniform"
                            Source="ms-appx:///Assets/Images/Startup/intro.4-WXGA.png"
                            Margin="0,0,0,28" />
-                    <TextBlock x:Name="Slide4Title" Text="Powerful" FontSize="34" FontWeight="SemiBold"
+                    <TextBlock x:Name="Slide4Title" Text="Powerful" res:Loc.Text="Powerful" FontSize="34" FontWeight="SemiBold"
                                Foreground="#FFF8C700" TextAlignment="Center" Margin="0,0,0,14" />
                     <TextBlock x:Name="Slide4Desc" FontSize="17" LineHeight="24"
                                Foreground="{ThemeResource AppForegroundBrush}" TextWrapping="Wrap" TextAlignment="Center" />
@@ -68,7 +69,7 @@
                     <Image Width="168" Height="168" Stretch="Uniform"
                            Source="ms-appx:///Assets/Images/Startup/intro.5-WXGA.png"
                            Margin="0,0,0,28" />
-                    <TextBlock x:Name="Slide5Title" Text="Secure" FontSize="34" FontWeight="SemiBold"
+                    <TextBlock x:Name="Slide5Title" Text="Secure" res:Loc.Text="Secure" FontSize="34" FontWeight="SemiBold"
                                Foreground="#FF5DC226" TextAlignment="Center" Margin="0,0,0,14" />
                     <TextBlock x:Name="Slide5Desc" FontSize="17" LineHeight="24"
                                Foreground="{ThemeResource AppForegroundBrush}" TextWrapping="Wrap" TextAlignment="Center" />
@@ -80,7 +81,7 @@
                     <Image Width="168" Height="168" Stretch="Uniform"
                            Source="ms-appx:///Assets/Images/Startup/intro.6-WXGA.png"
                            Margin="0,0,0,28" />
-                    <TextBlock x:Name="Slide6Title" Text="Cloud-Based" FontSize="34" FontWeight="SemiBold"
+                    <TextBlock x:Name="Slide6Title" Text="Cloud-Based" res:Loc.Text="CloudBased" FontSize="34" FontWeight="SemiBold"
                                Foreground="#FF2E90E7" TextAlignment="Center" Margin="0,0,0,14" />
                     <TextBlock x:Name="Slide6Desc" FontSize="17" LineHeight="24"
                                Foreground="{ThemeResource AppForegroundBrush}" TextWrapping="Wrap" TextAlignment="Center" />

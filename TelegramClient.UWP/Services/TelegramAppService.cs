@@ -36,21 +36,31 @@ namespace TelegramClient.UWP.Services
         private readonly List<User> _cachedContacts = new List<User>();
         private readonly Dictionary<string, Dictionary<int, MessageBase>> _messagesByPeer = new Dictionary<string, Dictionary<int, MessageBase>>();
         private readonly Dictionary<string, Task<BitmapImage>> _pendingImages = new Dictionary<string, Task<BitmapImage>>();
+        private readonly Dictionary<string, BitmapImage> _memoryImageCache = new Dictionary<string, BitmapImage>(StringComparer.Ordinal);
+        private readonly Queue<string> _memoryImageFifo = new Queue<string>();
         private readonly Dictionary<string, Task<string>> _pendingFiles = new Dictionary<string, Task<string>>();
         private readonly Dictionary<string, string> _drafts = new Dictionary<string, string>();
         private readonly List<DialogFilterBase> _dialogFilters = new List<DialogFilterBase>();
         private readonly List<Authorization> _authorizations = new List<Authorization>();
         private readonly Dictionary<long, Authorization> _liveLoginAlerts = new Dictionary<long, Authorization>();
         private readonly HashSet<long> _dismissedAuthHashes = new HashSet<long>();
+        private readonly HashSet<string> _notifiedMsgKeys = new HashSet<string>(StringComparer.Ordinal);
+        private readonly Dictionary<int, string> _toastGroupByMsgId = new Dictionary<int, string>();
+        private readonly Dictionary<long, (long accessHash, long adminId)> _activeCalls = new Dictionary<long, (long accessHash, long adminId)>();
         private readonly SemaphoreSlim _syncLock = new SemaphoreSlim(1, 1);
 
         private Client _client;
         private bool _started;
         private bool _resuming;
         private bool _reconnecting;
+        private bool _syncLoopStarted;
+        private volatile bool _isSuspendedNoKeepAlive;
         private int _pts;
         private int _qts;
         private DateTime _stateDate;
+        private DateTime _lastActiveChannelFetchUtc;
+        private DateTime _lastTileUpdateUtc;
+        private bool _tileFlushScheduled;
         private StorageFolder _mediaCacheFolder;
 
         static TelegramAppService()
@@ -109,7 +119,6 @@ namespace TelegramClient.UWP.Services
         public event EventHandler DialogsUpdated;
         public event EventHandler<MessageBase> MessageReceived;
         public event EventHandler<long> UserStatusUpdated;
-        public event EventHandler<Message> InAppNotificationRequested;
         public event EventHandler<(string peerKey, int maxId)> OutboxReadUpdated;
         public event EventHandler AuthorizationsUpdated;
         public event EventHandler DialogFiltersUpdated;
@@ -289,7 +298,7 @@ namespace TelegramClient.UWP.Services
                 case "session_pathname": return SessionFilePath;
                 case "device_model": return "Lumia Windows 10 Mobile";
                 case "system_version": return "Windows 10 Mobile";
-                case "app_version": return "3.7.0.0";
+                case "app_version": return "3.8.0.0";
                 case "lang_code": return langCode;
                 case "system_lang_code": return langCode;
                 case "lang_pack": return string.Empty;
@@ -317,7 +326,7 @@ namespace TelegramClient.UWP.Services
 
         private void AttachClientEvents(Client client)
         {
-            client.PingInterval = 25;
+            client.PingInterval = 15;
             client.OnUpdates += HandleUpdatesAsync;
             client.OnOther += HandleOtherAsync;
         }
@@ -342,10 +351,68 @@ namespace TelegramClient.UWP.Services
 
                 SetConnectionState(AppResources.Get("Connecting", "Connecting..."));
                 _ = EnsureConnectedAndResumeAsync();
+                if (!_syncLoopStarted)
+                {
+                    _syncLoopStarted = true;
+                    _ = Task.Run(RunPeriodicSyncLoopAsync);
+                }
             }
             catch (Exception ex)
             {
                 Log.Write("TelegramAppService.EnsureStarted exception: " + ex);
+            }
+        }
+
+        private async Task RunPeriodicSyncLoopAsync()
+        {
+            int tick = 0;
+            while (true)
+            {
+                try
+                {
+                    int delayMs = Execute.IsForegroundApp ? 12000 : 25000;
+                    await Task.Delay(delayMs).ConfigureAwait(false);
+                    if (_isSuspendedNoKeepAlive || !IsAuthorized) continue;
+
+                    if (_client == null || !_client.IsConnected)
+                        await EnsureConnectedAndResumeAsync().ConfigureAwait(false);
+
+                    await SyncUpdatesDifferenceAsync().ConfigureAwait(false);
+                    tick++;
+
+                    if (Execute.IsForegroundApp)
+                    {
+                        var activeKey = ActiveChatPeerKey;
+                        if (!string.IsNullOrEmpty(activeKey) && activeKey.StartsWith("ch:", StringComparison.Ordinal))
+                        {
+                            if ((DateTime.UtcNow - _lastActiveChannelFetchUtc).TotalSeconds >= 12.0)
+                            {
+                                var activePeer = ParsePeerKey(activeKey);
+                                if (activePeer != null)
+                                {
+                                    _lastActiveChannelFetchUtc = DateTime.UtcNow;
+                                    try
+                                    {
+                                        await GetHistoryAsync(activePeer, 0, 20).ConfigureAwait(false);
+                                        Execute.BeginOnUIThread(() => ActiveChatRefreshRequested?.Invoke(this, EventArgs.Empty));
+                                    }
+                                    catch { }
+                                }
+                            }
+                        }
+
+                        if (tick % 4 == 0)
+                        {
+                            try
+                            {
+                                await GetDialogsAsync(60).ConfigureAwait(false);
+                                Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
+                            }
+                            catch { }
+                        }
+                    }
+                }
+                catch { }
             }
         }
 
@@ -484,6 +551,7 @@ namespace TelegramClient.UWP.Services
 
         public void OnSuspending(bool keepAliveForExtendedExecution = false)
         {
+            _isSuspendedNoKeepAlive = !keepAliveForExtendedExecution;
             if (keepAliveForExtendedExecution)
             {
                 Log.Write("App suspending with ExtendedExecution keepalive active.");
@@ -498,6 +566,7 @@ namespace TelegramClient.UWP.Services
 
         public void OnResuming()
         {
+            _isSuspendedNoKeepAlive = false;
             try
             {
                 if (!IsAuthorized) return;
@@ -890,6 +959,33 @@ namespace TelegramClient.UWP.Services
                         _messagesByPeer[key] = map;
                     }
                     map[msg.ID] = msg;
+                    if (map.Count > 260)
+                    {
+                        var removeIds = map.Keys.OrderBy(id => id).Take(map.Count - 240).ToList();
+                        for (int i = 0; i < removeIds.Count; i++)
+                            map.Remove(removeIds[i]);
+                    }
+                }
+            }
+        }
+
+        public void TrimMemoryCaches()
+        {
+            lock (_pendingImages)
+            {
+                _memoryImageCache.Clear();
+                _memoryImageFifo.Clear();
+            }
+            lock (_cacheLock)
+            {
+                foreach (var map in _messagesByPeer.Values)
+                {
+                    if (map.Count > 80)
+                    {
+                        var removeIds = map.Keys.OrderBy(id => id).Take(map.Count - 80).ToList();
+                        for (int i = 0; i < removeIds.Count; i++)
+                            map.Remove(removeIds[i]);
+                    }
                 }
             }
         }
@@ -1569,6 +1665,7 @@ namespace TelegramClient.UWP.Services
                     }
                 }
                 UpdateTileAndBadge();
+                ClearToastsForPeer(peer);
                 Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
             }
             catch (Exception ex)
@@ -1592,8 +1689,28 @@ namespace TelegramClient.UWP.Services
                 if (_messagesByPeer.TryGetValue(key, out var map))
                     map.Remove(messageId);
             }
+            RemoveToastById(key, messageId);
             Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
             return true;
+        }
+
+        public async Task DeclineCallAsync(long callId, long accessHash)
+        {
+            DismissCallNotification(callId);
+            if (callId == 0) return;
+            try
+            {
+                await EnsureConnectedAsync().ConfigureAwait(false);
+                await _client.Phone_DiscardCall(
+                    new InputPhoneCall { id = callId, access_hash = accessHash },
+                    0,
+                    new PhoneCallDiscardReasonHangup(),
+                    0).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                Log.Write("DeclineCallAsync warning: " + ex.Message);
+            }
         }
 
         public async Task<bool> SetMutePeerAsync(Peer peer, bool mute)
@@ -1988,10 +2105,10 @@ namespace TelegramClient.UWP.Services
                 if (_client == null) return false;
                 var type = await _client.DownloadProfilePhotoAsync(peerInfo, ms, big: big).ConfigureAwait(false);
                 return type != 0 && ms.Length > 0;
-            });
+            }, decodePixelWidth: big ? 160 : 88);
         }
 
-        public Task<BitmapImage> LoadPhotoAsync(Photo photo)
+        public Task<BitmapImage> LoadPhotoAsync(Photo photo, bool fullRes = false)
         {
             if (photo == null || photo.id == 0) return Task.FromResult<BitmapImage>(null);
             string fileName = string.Format(CultureInfo.InvariantCulture, "ph_{0}.jpg", photo.id);
@@ -2006,7 +2123,7 @@ namespace TelegramClient.UWP.Services
                     ?? photo.LargestPhotoSize;
                 var type = await _client.DownloadFileAsync(photo, ms, preferredSize).ConfigureAwait(false);
                 return type != 0 && ms.Length > 0;
-            });
+            }, decodePixelWidth: fullRes ? 0 : 360);
         }
 
         public async Task<string> GetCachedPhotoPathAsync(Photo photo)
@@ -2023,7 +2140,7 @@ namespace TelegramClient.UWP.Services
             var stripped = photo?.sizes?.OfType<PhotoStrippedSize>().FirstOrDefault();
             if (stripped?.bytes == null) return Task.FromResult<BitmapImage>(null);
             var jpg = StrippedThumbHelper.InflateStrippedThumb(stripped.bytes);
-            return jpg != null ? CreateBitmapFromBytesAsync(jpg) : Task.FromResult<BitmapImage>(null);
+            return jpg != null ? CreateBitmapFromBytesAsync(jpg, decodePixelWidth: 160) : Task.FromResult<BitmapImage>(null);
         }
 
         public Task<BitmapImage> LoadStickerAsync(Document doc)
@@ -2040,7 +2157,7 @@ namespace TelegramClient.UWP.Services
                 if (_client == null) return false;
                 await _client.DownloadFileAsync(doc, ms).ConfigureAwait(false);
                 return ms.Length > 0;
-            }, convertWebpOnSave: true);
+            }, convertWebpOnSave: true, decodePixelWidth: 180);
         }
 
         public Task<BitmapImage> LoadDocumentThumbAsync(Document doc)
@@ -2049,7 +2166,7 @@ namespace TelegramClient.UWP.Services
 
             var cachedSize = doc.thumbs?.OfType<PhotoCachedSize>().FirstOrDefault(s => s.bytes != null && s.bytes.Length > 0);
             if (cachedSize != null)
-                return CreateBitmapFromBytesAsync(cachedSize.bytes);
+                return CreateBitmapFromBytesAsync(cachedSize.bytes, decodePixelWidth: 180);
 
             var dlThumb = doc.thumbs?
                 .OfType<PhotoSize>()
@@ -2064,7 +2181,7 @@ namespace TelegramClient.UWP.Services
                 if (stripped?.bytes != null)
                 {
                     var jpg = StrippedThumbHelper.InflateStrippedThumb(stripped.bytes);
-                    if (jpg != null) return CreateBitmapFromBytesAsync(jpg);
+                    if (jpg != null) return CreateBitmapFromBytesAsync(jpg, decodePixelWidth: 180);
                 }
                 return Task.FromResult<BitmapImage>(null);
             }
@@ -2075,7 +2192,7 @@ namespace TelegramClient.UWP.Services
                 if (_client == null) return false;
                 await _client.DownloadFileAsync(doc, ms, dlThumb).ConfigureAwait(false);
                 return ms.Length > 0;
-            }, convertWebpOnSave: true);
+            }, convertWebpOnSave: true, decodePixelWidth: 180);
         }
 
         public Task<string> GetDocumentFileAsync(Document doc, string extension, IProgress<double> progress = null)
@@ -2190,23 +2307,26 @@ namespace TelegramClient.UWP.Services
             }
         }
 
-        private Task<BitmapImage> LoadOrFetchCachedImageAsync(string fileName, Func<MemoryStream, Task<bool>> downloader, bool convertWebpOnSave = false)
+        private Task<BitmapImage> LoadOrFetchCachedImageAsync(string fileName, Func<MemoryStream, Task<bool>> downloader, bool convertWebpOnSave = false, int decodePixelWidth = 0)
         {
+            string memKey = fileName + "@" + decodePixelWidth.ToString(CultureInfo.InvariantCulture);
             lock (_pendingImages)
             {
-                if (_pendingImages.TryGetValue(fileName, out var existing))
+                if (_memoryImageCache.TryGetValue(memKey, out var cachedBmp))
+                    return Task.FromResult(cachedBmp);
+                if (_pendingImages.TryGetValue(memKey, out var existing))
                     return existing;
-                var task = LoadOrFetchCachedImageCoreAsync(fileName, downloader, convertWebpOnSave);
-                _pendingImages[fileName] = task;
+                var task = LoadOrFetchCachedImageCoreAsync(fileName, memKey, downloader, convertWebpOnSave, decodePixelWidth);
+                _pendingImages[memKey] = task;
                 _ = task.ContinueWith(_ =>
                 {
-                    lock (_pendingImages) _pendingImages.Remove(fileName);
+                    lock (_pendingImages) _pendingImages.Remove(memKey);
                 }, TaskScheduler.Default);
                 return task;
             }
         }
 
-        private async Task<BitmapImage> LoadOrFetchCachedImageCoreAsync(string fileName, Func<MemoryStream, Task<bool>> downloader, bool convertWebpOnSave)
+        private async Task<BitmapImage> LoadOrFetchCachedImageCoreAsync(string fileName, string memKey, Func<MemoryStream, Task<bool>> downloader, bool convertWebpOnSave, int decodePixelWidth)
         {
             try
             {
@@ -2219,7 +2339,11 @@ namespace TelegramClient.UWP.Services
                     {
                         cachedBytes = NormalizeImageBytes(cachedBytes, convertWebpOnSave, filePath);
                         if (cachedBytes != null)
-                            return await CreateBitmapFromBytesAsync(cachedBytes).ConfigureAwait(false);
+                        {
+                            var bmp = await CreateBitmapFromBytesAsync(cachedBytes, decodePixelWidth).ConfigureAwait(false);
+                            StoreMemoryImage(memKey, bmp);
+                            return bmp;
+                        }
                     }
                 }
 
@@ -2236,13 +2360,31 @@ namespace TelegramClient.UWP.Services
                         File.WriteAllBytes(filePath, bytes);
                     }
                     catch { }
-                    return await CreateBitmapFromBytesAsync(bytes).ConfigureAwait(false);
+                    var bmp = await CreateBitmapFromBytesAsync(bytes, decodePixelWidth).ConfigureAwait(false);
+                    StoreMemoryImage(memKey, bmp);
+                    return bmp;
                 }
             }
             catch (Exception ex)
             {
                 Log.Write("LoadImage error (" + fileName + "): " + ex.Message);
                 return null;
+            }
+        }
+
+        private void StoreMemoryImage(string memKey, BitmapImage bmp)
+        {
+            if (bmp == null || string.IsNullOrEmpty(memKey)) return;
+            lock (_pendingImages)
+            {
+                if (_memoryImageCache.ContainsKey(memKey)) return;
+                if (_memoryImageCache.Count >= 150 && _memoryImageFifo.Count > 0)
+                {
+                    var old = _memoryImageFifo.Dequeue();
+                    _memoryImageCache.Remove(old);
+                }
+                _memoryImageCache[memKey] = bmp;
+                _memoryImageFifo.Enqueue(memKey);
             }
         }
 
@@ -2264,7 +2406,7 @@ namespace TelegramClient.UWP.Services
             return png;
         }
 
-        private static async Task<BitmapImage> CreateBitmapFromBytesAsync(byte[] bytes)
+        private static async Task<BitmapImage> CreateBitmapFromBytesAsync(byte[] bytes, int decodePixelWidth = 0)
         {
             if (bytes == null || bytes.Length == 0) return null;
             bytes = NormalizeImageBytes(bytes, false, null);
@@ -2280,6 +2422,8 @@ namespace TelegramClient.UWP.Services
                         await ras.WriteAsync(bytes.AsBuffer()).AsTask();
                         ras.Seek(0);
                         var bmp = new BitmapImage();
+                        if (decodePixelWidth > 0)
+                            bmp.DecodePixelWidth = decodePixelWidth;
                         await bmp.SetSourceAsync(ras).AsTask();
                         tcs.TrySetResult(bmp);
                     }
@@ -2327,7 +2471,7 @@ namespace TelegramClient.UWP.Services
             {
                 try
                 {
-                    await Task.Delay(3500).ConfigureAwait(false);
+                    await Task.Delay(1000).ConfigureAwait(false);
                     if (_client != null && !_client.IsConnected)
                     {
                         await EnsureConnectedAndResumeAsync().ConfigureAwait(false);
@@ -2467,11 +2611,25 @@ namespace TelegramClient.UWP.Services
         {
             bool dialogsDirty = false;
             var newMsgs = new List<MessageBase>();
+            var toastMsgs = new List<MessageBase>();
             var statusUsers = new List<long>();
             var outboxReads = new List<(string peerKey, int maxId)>();
             var typingEvents = new List<(string peerKey, string text)>();
+            var discardedCallIds = new HashSet<long>();
             Peer scheduledPeerChanged = null;
             bool refreshAuth = false;
+
+            if (updateList != null)
+            {
+                foreach (var upd in updateList)
+                {
+                    if (upd is UpdatePhoneCall preUpc && preUpc.phone_call != null &&
+                        (preUpc.phone_call is PhoneCallDiscarded || preUpc.phone_call is PhoneCallAccepted || preUpc.phone_call is PhoneCall))
+                    {
+                        discardedCallIds.Add(preUpc.phone_call.ID);
+                    }
+                }
+            }
 
             if (directMessages != null)
             {
@@ -2480,9 +2638,12 @@ namespace TelegramClient.UWP.Services
                     if (dm == null) continue;
                     CacheMessages(new[] { dm });
                     newMsgs.Add(dm);
+                    toastMsgs.Add(dm);
                     UpdateDialogOnIncomingMessage(dm);
                     if (dm.Peer is PeerUser spu && spu.user_id == 777000)
                         refreshAuth = true;
+                    if (dm is MessageService msrv && msrv.action is MessageActionPhoneCall)
+                        DismissAllCallNotifications();
                     dialogsDirty = true;
                 }
             }
@@ -2497,9 +2658,12 @@ namespace TelegramClient.UWP.Services
                             if (unm.pts > _pts) _pts = unm.pts;
                             CacheMessages(new[] { unm.message });
                             newMsgs.Add(unm.message);
+                            toastMsgs.Add(unm.message);
                             UpdateDialogOnIncomingMessage(unm.message);
                             if (unm.message.Peer is PeerUser nspu && nspu.user_id == 777000)
                                 refreshAuth = true;
+                            if (unm.message is MessageService msrv2 && msrv2.action is MessageActionPhoneCall)
+                                DismissAllCallNotifications();
                             dialogsDirty = true;
                             break;
 
@@ -2638,6 +2802,42 @@ namespace TelegramClient.UWP.Services
                                 typingEvents.Add(("ch:" + ucht.channel_id, FormatTypingAction(ucht.action, sender?.first_name)));
                             }
                             break;
+
+                        case UpdatePhoneCall upc when upc.phone_call != null:
+                            {
+                                var pc = upc.phone_call;
+                                long callId = pc.ID;
+                                if (pc is PhoneCallDiscarded || pc is PhoneCallAccepted || pc is PhoneCall)
+                                {
+                                    lock (_cacheLock) _activeCalls.Remove(callId);
+                                    DismissCallNotification(callId);
+                                }
+                                else if ((pc is PhoneCallRequested || (pc is PhoneCallWaiting pw && pw.AdminId != CurrentUserId)) && !discardedCallIds.Contains(callId))
+                                {
+                                    bool isFresh = !fromDiffSync || pc.Date == default(DateTime) || pc.Date.ToUniversalTime() >= DateTime.UtcNow.AddSeconds(-45);
+                                    bool alreadyActive;
+                                    lock (_cacheLock)
+                                    {
+                                        alreadyActive = _activeCalls.ContainsKey(callId);
+                                        if (isFresh && !alreadyActive)
+                                            _activeCalls[callId] = (pc.AccessHash, pc.AdminId);
+                                    }
+
+                                    if (pc is PhoneCallRequested req && _client != null)
+                                    {
+                                        var cid = req.id;
+                                        var chash = req.access_hash;
+                                        _ = Task.Run(async () =>
+                                        {
+                                            try { await _client.Phone_ReceivedCall(new InputPhoneCall { id = cid, access_hash = chash }).ConfigureAwait(false); } catch { }
+                                        });
+                                    }
+
+                                    if (isFresh && !alreadyActive && NotificationsEnabled)
+                                        ShowIncomingCallToast(callId, pc.AccessHash, pc.AdminId);
+                                }
+                            }
+                            break;
                     }
                 }
             }
@@ -2654,8 +2854,50 @@ namespace TelegramClient.UWP.Services
                 Execute.BeginOnUIThread(() => ScheduledMessagesUpdated?.Invoke(this, pCopy));
             }
 
-            if (newMsgs.Count > 0 || dialogsDirty || statusUsers.Count > 0 || outboxReads.Count > 0 || typingEvents.Count > 0)
+            if (newMsgs.Count > 0 || toastMsgs.Count > 0 || dialogsDirty || statusUsers.Count > 0 || outboxReads.Count > 0 || typingEvents.Count > 0)
             {
+                int syncPopupCount = 0;
+                foreach (var tm in toastMsgs)
+                {
+                    if (tm is Message full && !full.flags.HasFlag(Message.Flags.out_))
+                    {
+                        bool fromSelf = full.from_id is PeerUser fpu && fpu.user_id == CurrentUserId;
+                        if (fromSelf || full.Peer == null) continue;
+
+                        var msgPeerKey = GetPeerKey(full.Peer);
+                        bool isSameChatOpen = Execute.IsForegroundApp && string.Equals(ActiveChatPeerKey, msgPeerKey, StringComparison.Ordinal);
+                        bool isMuted = IsPeerMuted(full.Peer);
+                        if (!NotificationsEnabled || isMuted || isSameChatOpen) continue;
+
+                        bool firstTime;
+                        lock (_cacheLock)
+                        {
+                            if (_notifiedMsgKeys.Count > 1000) _notifiedMsgKeys.Clear();
+                            firstTime = _notifiedMsgKeys.Add(msgPeerKey + ":" + full.ID);
+                        }
+                        if (!firstTime) continue;
+
+                        if (!fromDiffSync)
+                        {
+                            ShowToastForMessage(full, suppressPopup: false);
+                        }
+                        else
+                        {
+                            bool isRecent = full.Date == default(DateTime) || full.Date.ToUniversalTime() >= DateTime.UtcNow.AddMinutes(-10);
+                            bool withinHistory = full.Date == default(DateTime) || full.Date.ToUniversalTime() >= DateTime.UtcNow.AddHours(-2);
+                            if (isRecent && syncPopupCount < 3)
+                            {
+                                syncPopupCount++;
+                                ShowToastForMessage(full, suppressPopup: false);
+                            }
+                            else if (withinHistory)
+                            {
+                                ShowToastForMessage(full, suppressPopup: true);
+                            }
+                        }
+                    }
+                }
+
                 Execute.BeginOnUIThread(() =>
                 {
                     foreach (var uid in statusUsers)
@@ -2668,28 +2910,8 @@ namespace TelegramClient.UWP.Services
                         TypingStatusChanged?.Invoke(this, te);
 
                     foreach (var m in newMsgs)
-                    {
                         MessageReceived?.Invoke(this, m);
-                        if (m is Message full && !full.flags.HasFlag(Message.Flags.out_))
-                        {
-                            bool fromSelf = full.from_id is PeerUser fpu && fpu.user_id == CurrentUserId;
-                            if (fromSelf || full.Peer == null) continue;
 
-                            var msgPeerKey = GetPeerKey(full.Peer);
-                            bool isMuted = IsPeerMuted(full.Peer);
-                            if (NotificationsEnabled && !isMuted)
-                            {
-                                if (!Execute.IsForegroundApp || !string.Equals(ActiveChatPeerKey, msgPeerKey, StringComparison.Ordinal))
-                                {
-                                    ShowToastForMessage(full);
-                                }
-                                if (!fromDiffSync && Execute.IsForegroundApp && !string.Equals(ActiveChatPeerKey, msgPeerKey, StringComparison.Ordinal))
-                                {
-                                    InAppNotificationRequested?.Invoke(this, full);
-                                }
-                            }
-                        }
-                    }
                     if (dialogsDirty)
                     {
                         DialogsUpdated?.Invoke(this, EventArgs.Empty);
@@ -2702,15 +2924,15 @@ namespace TelegramClient.UWP.Services
         private static string FormatTypingAction(SendMessageAction action, string senderName)
         {
             if (action is SendMessageCancelAction) return string.Empty;
-            string verb = "typing...";
-            if (action is SendMessageRecordAudioAction) verb = "recording voice...";
-            else if (action is SendMessageUploadAudioAction) verb = "sending audio...";
-            else if (action is SendMessageUploadPhotoAction) verb = "sending photo...";
-            else if (action is SendMessageUploadVideoAction || action is SendMessageRecordVideoAction) verb = "sending video...";
-            else if (action is SendMessageRecordRoundAction || action is SendMessageUploadRoundAction) verb = "recording video...";
-            else if (action is SendMessageUploadDocumentAction) verb = "sending file...";
-            else if (action is SendMessageChooseStickerAction) verb = "choosing a sticker...";
-            return string.IsNullOrEmpty(senderName) ? verb : (senderName + " is " + verb);
+            string verb = AppResources.Get("ActionTyping", "typing...");
+            if (action is SendMessageRecordAudioAction) verb = AppResources.Get("ActionRecordingVoice", "recording voice...");
+            else if (action is SendMessageUploadAudioAction) verb = AppResources.Get("ActionSendingAudio", "sending audio...");
+            else if (action is SendMessageUploadPhotoAction) verb = AppResources.Get("ActionSendingPhoto", "sending photo...");
+            else if (action is SendMessageUploadVideoAction || action is SendMessageRecordVideoAction) verb = AppResources.Get("ActionSendingVideo", "sending video...");
+            else if (action is SendMessageRecordRoundAction || action is SendMessageUploadRoundAction) verb = AppResources.Get("ActionRecordingVideo", "recording video...");
+            else if (action is SendMessageUploadDocumentAction) verb = AppResources.Get("ActionSendingFile", "sending file...");
+            else if (action is SendMessageChooseStickerAction) verb = AppResources.Get("ActionChoosingSticker", "choosing a sticker...");
+            return string.IsNullOrEmpty(senderName) ? verb : AppResources.Format("ActionGroupFmt", "{0} is {1}", senderName, verb);
         }
 
         private MessageBase UpdateReactionsInCache(UpdateMessageReactions umr)
@@ -2809,10 +3031,16 @@ namespace TelegramClient.UWP.Services
                     foreach (var id in ids) map.Remove(id);
                 }
             }
+            if (ids != null)
+            {
+                foreach (var id in ids)
+                    RemoveToastById(peerKey, id);
+            }
         }
 
         private void RemoveMessagesFromNonChannelCache(int[] ids)
         {
+            var toastRemoves = new List<(string group, int id)>();
             lock (_cacheLock)
             {
                 foreach (var kv in _messagesByPeer)
@@ -2822,6 +3050,21 @@ namespace TelegramClient.UWP.Services
                         foreach (var id in ids) kv.Value.Remove(id);
                     }
                 }
+                if (ids != null)
+                {
+                    foreach (var id in ids)
+                    {
+                        if (_toastGroupByMsgId.TryGetValue(id, out var grp))
+                        {
+                            toastRemoves.Add((grp, id));
+                            _toastGroupByMsgId.Remove(id);
+                        }
+                    }
+                }
+            }
+            foreach (var tr in toastRemoves)
+            {
+                try { ToastNotificationManager.History.Remove((tr.id & 0x7FFFFFFF).ToString(CultureInfo.InvariantCulture), tr.group); } catch { }
             }
         }
 
@@ -2838,6 +3081,8 @@ namespace TelegramClient.UWP.Services
                     dlg.unread_count = Math.Max(0, stillUnread);
                 }
             }
+            if (stillUnread <= 0)
+                ClearToastsForPeer(peer);
         }
 
         private void UpdateDialogReadOutbox(Peer peer, int maxId)
@@ -2857,7 +3102,14 @@ namespace TelegramClient.UWP.Services
         private static string ClampToastKey(string s)
         {
             if (string.IsNullOrEmpty(s)) return "tg";
-            return s.Length <= 16 ? s : s.Substring(0, 16);
+            if (s.Length <= 16) return s;
+            unchecked
+            {
+                uint h = 2166136261u;
+                for (int i = 0; i < s.Length; i++)
+                    h = (h ^ s[i]) * 16777619u;
+                return "h" + h.ToString("X8", CultureInfo.InvariantCulture);
+            }
         }
 
         private string GetOrCopyTileAvatarUri(IPeerInfo peerInfo)
@@ -2888,9 +3140,36 @@ namespace TelegramClient.UWP.Services
 
         public void UpdateTileAndBadge()
         {
+            if (!LiveTileEnabled) return;
+            var elapsed = (DateTime.UtcNow - _lastTileUpdateUtc).TotalSeconds;
+            if (elapsed < 2.0)
+            {
+                lock (_cacheLock)
+                {
+                    if (_tileFlushScheduled) return;
+                    _tileFlushScheduled = true;
+                }
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        await Task.Delay(2000).ConfigureAwait(false);
+                    }
+                    catch { }
+                    lock (_cacheLock) _tileFlushScheduled = false;
+                    UpdateTileAndBadgeImmediate();
+                });
+                return;
+            }
+            UpdateTileAndBadgeImmediate();
+        }
+
+        private void UpdateTileAndBadgeImmediate()
+        {
             try
             {
                 if (!LiveTileEnabled) return;
+                _lastTileUpdateUtc = DateTime.UtcNow;
 
                 int totalUnread = 0;
                 var unreadSnapshots = new List<(Dialog dlg, IPeerInfo with, MessageBase topMsg, bool isMuted, DateTime date)>();
@@ -2958,11 +3237,12 @@ namespace TelegramClient.UWP.Services
                     var entry = ordered[i];
                     var title = PeerUiHelper.GetTitle(entry.with, CurrentUserId);
                     var preview = FormatTileMessagePreview(entry.topMsg, entry.with);
-                    if (string.IsNullOrWhiteSpace(preview)) preview = "New message";
+                    if (string.IsNullOrWhiteSpace(preview)) preview = AppResources.Get("NewMessage", "New message");
                     var timeStr = entry.date != DateTime.MinValue ? PeerUiHelper.FormatShortTime(entry.date) : string.Empty;
+                    var unreadLabel = AppResources.Format("TileUnreadFmt", "{0} unread", entry.dlg.unread_count);
                     var metaLine = string.IsNullOrEmpty(timeStr)
-                        ? string.Format(CultureInfo.InvariantCulture, "{0} unread", entry.dlg.unread_count)
-                        : string.Format(CultureInfo.InvariantCulture, "{0} • {1} unread", timeStr, entry.dlg.unread_count);
+                        ? unreadLabel
+                        : string.Format(CultureInfo.InvariantCulture, "{0} • {1}", timeStr, unreadLabel);
                     var avatarUri = GetOrCopyTileAvatarUri(entry.with);
 
                     var mediumGroup = !string.IsNullOrEmpty(avatarUri)
@@ -2990,7 +3270,7 @@ namespace TelegramClient.UWP.Services
                         "<tile><visual>" +
                         "<binding template='TileSmall' branding='none' hint-textStacking='center'>" +
                         "<text hint-style='title' hint-align='center'>" + EscapeXml(smallCount) + "</text>" +
-                        "<text hint-style='captionSubtle' hint-align='center'>new</text>" +
+                        "<text hint-style='captionSubtle' hint-align='center'>" + EscapeXml(AppResources.Get("TileNewShort", "new")) + "</text>" +
                         "</binding>" +
                         "<binding template='TileMedium' branding='nameAndLogo'>" +
                         mediumGroup +
@@ -3025,7 +3305,7 @@ namespace TelegramClient.UWP.Services
                 var item = ordered[r];
                 var title = PeerUiHelper.GetTitle(item.with, CurrentUserId);
                 var preview = FormatTileMessagePreview(item.topMsg, item.with);
-                if (string.IsNullOrWhiteSpace(preview)) preview = "New message";
+                if (string.IsNullOrWhiteSpace(preview)) preview = AppResources.Get("NewMessage", "New message");
                 var avatarUri = GetOrCopyTileAvatarUri(item.with);
 
                 sb.Append("<group>");
@@ -3046,7 +3326,7 @@ namespace TelegramClient.UWP.Services
             }
 
             sb.Append("<text hint-style='captionSubtle' hint-maxLines='1'>");
-            sb.Append(EscapeXml(string.Format(CultureInfo.InvariantCulture, "{0} unread in {1} chats", totalUnread, unreadChatsCount)));
+            sb.Append(EscapeXml(AppResources.Format("TileDigestFmt", "{0} unread in {1} chats", totalUnread, unreadChatsCount)));
             sb.Append("</text>");
             return sb.ToString();
         }
@@ -3083,7 +3363,107 @@ namespace TelegramClient.UWP.Services
             catch { }
         }
 
-        private void ShowToastForMessage(Message msg)
+        public void RemoveToastById(string peerKey, int msgId)
+        {
+            if (msgId <= 0) return;
+            try
+            {
+                string group = !string.IsNullOrEmpty(peerKey) ? ClampToastKey(peerKey) : null;
+                lock (_cacheLock)
+                {
+                    if (string.IsNullOrEmpty(group))
+                        _toastGroupByMsgId.TryGetValue(msgId, out group);
+                    _toastGroupByMsgId.Remove(msgId);
+                }
+                if (!string.IsNullOrEmpty(group))
+                    ToastNotificationManager.History.Remove((msgId & 0x7FFFFFFF).ToString(CultureInfo.InvariantCulture), group);
+            }
+            catch { }
+        }
+
+        public void DismissCallNotification(long callId)
+        {
+            try
+            {
+                ToastNotificationManager.History.Remove("call_" + callId.ToString(CultureInfo.InvariantCulture), "calls");
+            }
+            catch { }
+        }
+
+        public void DismissAllCallNotifications()
+        {
+            try
+            {
+                lock (_cacheLock) _activeCalls.Clear();
+                ToastNotificationManager.History.RemoveGroup("calls");
+            }
+            catch { }
+        }
+
+        private void ShowIncomingCallToast(long callId, long accessHash, long callerId)
+        {
+            try
+            {
+                var caller = callerId != 0 ? GetUser(callerId) : null;
+                var title = caller != null ? PeerUiHelper.GetTitle(caller, CurrentUserId) : "Telegram Messenger";
+                var body = AppResources.Get("IncomingCall", "Incoming Telegram call");
+                var peerKey = "u:" + callerId.ToString(CultureInfo.InvariantCulture);
+
+                var avatarUri = GetOrCopyTileAvatarUri(caller);
+                var imgXml = !string.IsNullOrEmpty(avatarUri)
+                    ? "<image placement='appLogoOverride' hint-crop='circle' src='" + EscapeXml(avatarUri) + "'/>"
+                    : string.Empty;
+
+                var declineText = AppResources.Get("DeclineCall", "Decline");
+                var openText = AppResources.Get("OpenChat", "Open chat");
+                var audioXml = SoundsEnabled
+                    ? "<audio src='ms-winsoundevent:Notification.Looping.Call' loop='true'/>"
+                    : "<audio silent='true'/>";
+
+                var xml =
+                    "<toast scenario='incomingCall' duration='long' launch='action=open&amp;peer=" + EscapeXml(peerKey) + "'>" +
+                    "<visual><binding template='ToastGeneric'>" +
+                    imgXml +
+                    "<text>" + EscapeXml(title) + "</text>" +
+                    "<text>" + EscapeXml(body) + "</text>" +
+                    "</binding></visual>" +
+                    "<actions>" +
+                    "<action content='" + EscapeXml(declineText) + "' arguments='action=call_decline&amp;callId=" + callId.ToString(CultureInfo.InvariantCulture) + "&amp;accessHash=" + accessHash.ToString(CultureInfo.InvariantCulture) + "&amp;peer=" + EscapeXml(peerKey) + "' activationType='foreground'/>" +
+                    "<action content='" + EscapeXml(openText) + "' arguments='action=open&amp;peer=" + EscapeXml(peerKey) + "' activationType='foreground'/>" +
+                    "</actions>" +
+                    audioXml +
+                    "</toast>";
+
+                var doc = new XmlDocument();
+                doc.LoadXml(xml);
+                var toast = new ToastNotification(doc)
+                {
+                    Group = "calls",
+                    Tag = "call_" + callId.ToString(CultureInfo.InvariantCulture),
+                    SuppressPopup = false
+                };
+                ToastNotificationManager.CreateToastNotifier().Show(toast);
+
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        await Task.Delay(50000).ConfigureAwait(false);
+                        bool stillActive;
+                        lock (_cacheLock) stillActive = _activeCalls.Remove(callId);
+                        if (stillActive)
+                            DismissCallNotification(callId);
+                    }
+                    catch { }
+                });
+            }
+            catch (Exception ex)
+            {
+                Log.Write("ShowIncomingCallToast warning: " + ex.Message);
+            }
+        }
+
+        private void ShowToastForMessage(Message msg, bool suppressPopup = false)
         {
             try
             {
@@ -3111,12 +3491,24 @@ namespace TelegramClient.UWP.Services
                     : string.Empty;
 
                 bool canReply = PeerUiHelper.CanSendMessages(chatObj, chatPeer);
-                var actionsXml = canReply
-                    ? "<actions>" +
-                      "<input id='tbReply' type='text' placeHolderContent='Reply...'/>" +
-                      "<action content='Send' arguments='action=reply&amp;peer=" + EscapeXml(peerKey) + "&amp;msgId=" + msg.id.ToString(CultureInfo.InvariantCulture) + "' activationType='foreground' hint-inputId='tbReply'/>" +
-                      "</actions>"
-                    : string.Empty;
+                var replyPh = AppResources.Get("YourMessage", "Reply...");
+                var replyLabel = AppResources.Get("Send", "Send");
+                var muteLabel = AppResources.Get("Mute", "Mute");
+                string actionsXml;
+                if (canReply)
+                {
+                    actionsXml = "<actions>" +
+                      "<input id='tbReply' type='text' placeHolderContent='" + EscapeXml(replyPh) + "'/>" +
+                      "<action content='" + EscapeXml(replyLabel) + "' arguments='action=reply&amp;peer=" + EscapeXml(peerKey) + "&amp;msgId=" + msg.id.ToString(CultureInfo.InvariantCulture) + "' activationType='foreground' hint-inputId='tbReply'/>" +
+                      "<action content='" + EscapeXml(muteLabel) + "' arguments='action=mute&amp;peer=" + EscapeXml(peerKey) + "' activationType='foreground'/>" +
+                      "</actions>";
+                }
+                else
+                {
+                    actionsXml = "<actions>" +
+                      "<action content='" + EscapeXml(muteLabel) + "' arguments='action=mute&amp;peer=" + EscapeXml(peerKey) + "' activationType='foreground'/>" +
+                      "</actions>";
+                }
 
                 var xml =
                     "<toast launch='action=open&amp;peer=" + EscapeXml(peerKey) + "'>" +
@@ -3129,13 +3521,20 @@ namespace TelegramClient.UWP.Services
                     (SoundsEnabled ? string.Empty : "<audio silent='true'/>") +
                     "</toast>";
 
+                string toastGroup = ClampToastKey(peerKey);
+                lock (_cacheLock)
+                {
+                    if (_toastGroupByMsgId.Count > 500) _toastGroupByMsgId.Clear();
+                    _toastGroupByMsgId[msg.id] = toastGroup;
+                }
+
                 var doc = new XmlDocument();
                 doc.LoadXml(xml);
                 var toast = new ToastNotification(doc)
                 {
-                    Group = ClampToastKey(peerKey),
+                    Group = toastGroup,
                     Tag = (msg.id & 0x7FFFFFFF).ToString(CultureInfo.InvariantCulture),
-                    SuppressPopup = Execute.IsForegroundApp
+                    SuppressPopup = suppressPopup
                 };
                 ToastNotificationManager.CreateToastNotifier().Show(toast);
             }

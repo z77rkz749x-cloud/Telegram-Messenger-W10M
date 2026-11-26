@@ -32,19 +32,10 @@ namespace TelegramClient.UWP.Views
 {
     public sealed partial class DialogDetailsView : Page
     {
-        private static readonly string[] CommonEmojis =
-        {
-            "😀","😂","😍","🥰","😘","😎","🤔","😅",
-            "😭","😡","👍","👎","❤️","🔥","🎉","🙏",
-            "👏","🤝","💯","✨","⚡","🥳","🤯","😴",
-            "🤗","🤭","🤫","🫡","🫠","👀","💀","🤡",
-            "🚀","🎵","📷","🎬","✅","❌","⭐","🌟",
-            "🍺","☕","🍕","🎂","🌍","💻","📱","💬"
-        };
-
         private readonly ObservableCollection<MessageItem> _messages = new ObservableCollection<MessageItem>();
         private readonly ObservableCollection<StickerPackTabItem> _stickerTabs = new ObservableCollection<StickerPackTabItem>();
         private readonly ObservableCollection<StickerPickerItem> _pickerStickers = new ObservableCollection<StickerPickerItem>();
+        private int _activeEmojiCategory = 1;
 
         private Peer _peer;
         private IPeerInfo _with;
@@ -78,8 +69,6 @@ namespace TelegramClient.UWP.Views
         private DispatcherTimer _voiceTimer;
         private DateTime _voiceStartUtc;
         private int _voiceReplyId;
-        private Peer _bannerPeer;
-        private DispatcherTimer _bannerTimer;
         private IList<MessageBase> _scheduledMessages = new List<MessageBase>();
 
         public DialogDetailsView()
@@ -87,7 +76,12 @@ namespace TelegramClient.UWP.Views
             InitializeComponent();
             MessagesListView.ItemsSource = _messages;
             StickerPackTabs.ItemsSource = _stickerTabs;
-            EmojiGridView.ItemsSource = CommonEmojis;
+            EmojiCatIcon1.Source = EmojiHelper.GetEmojiBitmap(EmojiHelper.GetCategoryRepresentativeHex(1));
+            EmojiCatIcon2.Source = EmojiHelper.GetEmojiBitmap(EmojiHelper.GetCategoryRepresentativeHex(2));
+            EmojiCatIcon3.Source = EmojiHelper.GetEmojiBitmap(EmojiHelper.GetCategoryRepresentativeHex(3));
+            EmojiCatIcon4.Source = EmojiHelper.GetEmojiBitmap(EmojiHelper.GetCategoryRepresentativeHex(4));
+            EmojiCatIcon5.Source = EmojiHelper.GetEmojiBitmap(EmojiHelper.GetCategoryRepresentativeHex(5));
+            LoadEmojiCategory(1);
             StickerGridView.ItemsSource = _pickerStickers;
             MessageBoxInput.PlaceholderText = AppResources.Get("YourMessage", "message...");
         }
@@ -97,6 +91,9 @@ namespace TelegramClient.UWP.Views
             base.OnNavigatedTo(e);
             App.UpdateBackButtonVisibility(Frame);
             App.ActivePageBackHandler = HandleHardwareBack;
+            Loc.RefreshTree(this);
+            PinnedLabelRun.Text = AppResources.Get("PinnedPrefix", "Pinned: ");
+            MessageBoxInput.PlaceholderText = AppResources.Get("YourMessage", "message...");
 
             var svc = TelegramAppService.Instance;
             _peer = svc.SelectedPeer;
@@ -113,7 +110,6 @@ namespace TelegramClient.UWP.Views
             svc.MessageReceived += OnLiveMessageReceived;
             svc.UserStatusUpdated += OnUserStatusUpdated;
             svc.OutboxReadUpdated += OnOutboxReadUpdated;
-            svc.InAppNotificationRequested += OnInAppNotificationRequested;
             svc.TypingStatusChanged += OnTypingStatusChanged;
             svc.ActiveChatRefreshRequested += OnActiveChatRefreshRequested;
             svc.ScheduledMessagesUpdated += OnScheduledMessagesUpdated;
@@ -147,12 +143,10 @@ namespace TelegramClient.UWP.Views
             svc.MessageReceived -= OnLiveMessageReceived;
             svc.UserStatusUpdated -= OnUserStatusUpdated;
             svc.OutboxReadUpdated -= OnOutboxReadUpdated;
-            svc.InAppNotificationRequested -= OnInAppNotificationRequested;
             svc.TypingStatusChanged -= OnTypingStatusChanged;
             svc.ActiveChatRefreshRequested -= OnActiveChatRefreshRequested;
             svc.ScheduledMessagesUpdated -= OnScheduledMessagesUpdated;
 
-            _bannerTimer?.Stop();
             _typingSubtitleTimer?.Stop();
             _ = CancelVoiceRecordingAsync();
             StopVoicePlayback();
@@ -348,7 +342,9 @@ namespace TelegramClient.UWP.Views
             if (needJoin)
             {
                 HideStickerPanel();
-                JoinPeerButton.Content = _isChannel ? "JOIN CHANNEL" : "JOIN GROUP";
+                JoinPeerButton.Content = _isChannel
+                    ? AppResources.Get("JoinChannelUpper", "JOIN CHANNEL")
+                    : AppResources.Get("JoinGroupUpper", "JOIN GROUP");
                 JoinPeerBar.Visibility = Visibility.Visible;
             }
             else if (canSend)
@@ -1165,81 +1161,6 @@ namespace TelegramClient.UWP.Views
             }
         }
 
-        private void OnInAppNotificationRequested(object sender, Message msg)
-        {
-            if (msg?.Peer == null) return;
-            var svc = TelegramAppService.Instance;
-            var chatObj = svc.GetPeerObject(msg.Peer);
-            var title = chatObj != null ? PeerUiHelper.GetTitle(chatObj, svc.CurrentUserId) : "Telegram";
-            var body = PeerUiHelper.FormatMessagePreview(msg);
-            if (PeerUiHelper.IsGroup(chatObj) && msg.from_id != null)
-            {
-                var u = svc.GetPeerObject(msg.from_id) as TL.User;
-                if (u != null && !string.IsNullOrEmpty(u.first_name))
-                    body = u.first_name + ": " + body;
-            }
-
-            _bannerPeer = msg.Peer;
-            BannerTitleText.Text = title;
-            BannerBodyText.Text = body;
-            InAppBanner.Visibility = Visibility.Visible;
-
-            if (_bannerTimer == null)
-            {
-                _bannerTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4.5) };
-                _bannerTimer.Tick += (s, a) =>
-                {
-                    _bannerTimer.Stop();
-                    InAppBanner.Visibility = Visibility.Collapsed;
-                };
-            }
-            _bannerTimer.Stop();
-            _bannerTimer.Start();
-        }
-
-        private async void InAppBanner_Tapped(object sender, TappedRoutedEventArgs e)
-        {
-            if (_bannerPeer == null) return;
-            InAppBanner.Visibility = Visibility.Collapsed;
-            _bannerTimer?.Stop();
-
-            await CancelVoiceRecordingAsync();
-            StopVoicePlayback();
-
-            var svc = TelegramAppService.Instance;
-            if (_peer != null) svc.SetDraft(_peer, MessageBoxInput.Text);
-
-            _peer = _bannerPeer;
-            _with = svc.GetPeerObject(_peer);
-            svc.SelectedPeer = _peer;
-            svc.SelectedWith = _with;
-            svc.ActiveChatPeerKey = TelegramAppService.GetPeerKey(_peer);
-            svc.ClearToastsForPeer(_peer);
-
-            ClearReplyOrEdit();
-            _pinnedMsgId = 0;
-            _hasMoreOlderHistory = true;
-            _typingSubtitleTimer?.Stop();
-            PinnedMessageBanner.Visibility = Visibility.Collapsed;
-            _scheduledMessages = new List<MessageBase>();
-            ScheduledMessagesBanner.Visibility = Visibility.Collapsed;
-            MessageBoxInput.Text = svc.GetDraft(_peer) ?? string.Empty;
-            UpdateSendOrMicButton();
-
-            BindHeader();
-            UpdateBottomBarMode();
-            LoadCachedHistory();
-            FetchRemoteHistoryAsync();
-            LoadPinnedMessageAsync();
-            _ = LoadScheduledCountAsync();
-        }
-
-        private void DismissInAppBanner_Click(object sender, RoutedEventArgs e)
-        {
-            _bannerTimer?.Stop();
-            InAppBanner.Visibility = Visibility.Collapsed;
-        }
-
         private void OnLiveMessageReceived(object sender, MessageBase m)
         {
             if (m?.Peer == null || _peer == null) return;
@@ -1918,7 +1839,7 @@ namespace TelegramClient.UWP.Views
 
             if (wavBytes == null || wavBytes.Length <= 44 || recordedSec < 0.35)
             {
-                ShowVoiceError("Voice message too short.");
+                ShowVoiceError(AppResources.Get("VoiceTooShort", "Voice message too short."));
                 return;
             }
 
@@ -1932,7 +1853,7 @@ namespace TelegramClient.UWP.Views
                 BubbleBorder = PeerUiHelper.GetThemeBrush(_isChannel ? "IncomingBubbleBorderBrush" : "OutgoingBubbleBorderBrush", Color.FromArgb(255, 58, 58, 58)),
                 TextForeground = PeerUiHelper.GetThemeBrush(_isChannel ? "IncomingBubbleForegroundBrush" : "OutgoingBubbleForegroundBrush", Colors.White),
                 MetaForeground = PeerUiHelper.GetThemeBrush(_isChannel ? "AppSubtleBrush" : "OutgoingMetaBrush", Color.FromArgb(255, 154, 154, 154)),
-                AudioTitle = "Voice message",
+                AudioTitle = AppResources.Get("VoiceMessage", "Voice message"),
                 AudioSubtitle = PeerUiHelper.FormatDuration(recordedSec),
                 TimeText = DateTime.Now.ToString("HH:mm"),
                 StatusGlyph = "\u23F0",
@@ -1961,7 +1882,7 @@ namespace TelegramClient.UWP.Views
                 optimistic.IsFailed = true;
                 optimistic.StatusGlyph = "!";
                 Log.Write("SendVoiceMessageAsync error: " + ex);
-                ShowVoiceError("Failed to encode/send voice message.");
+                ShowVoiceError(AppResources.Get("VoiceEncodeFailed", "Failed to encode/send voice message."));
             }
         }
 
@@ -2022,12 +1943,43 @@ namespace TelegramClient.UWP.Views
         private void ShowEmojiTab()
         {
             EmojiGridView.Visibility = Visibility.Visible;
+            EmojiCategoryStrip.Visibility = Visibility.Visible;
             StickerGridView.Visibility = Visibility.Collapsed;
             StickerPackStrip.Visibility = Visibility.Collapsed;
             EmojiModeIndicator.Visibility = Visibility.Visible;
             StickersModeIndicator.Visibility = Visibility.Collapsed;
             EmojiModeButton.Foreground = PeerUiHelper.GetThemeBrush("AppForegroundBrush", Colors.White);
             StickersModeButton.Foreground = PeerUiHelper.GetThemeBrush("AppSubtleBrush", Color.FromArgb(255, 142, 142, 147));
+            if (_activeEmojiCategory == 0)
+                LoadEmojiCategory(0);
+        }
+
+        private void LoadEmojiCategory(int cat)
+        {
+            if (cat < 0 || cat > 5) cat = 1;
+            _activeEmojiCategory = cat;
+            EmojiGridView.ItemsSource = EmojiHelper.GetCategoryItems(cat);
+            EmojiCatInd0.Visibility = cat == 0 ? Visibility.Visible : Visibility.Collapsed;
+            EmojiCatInd1.Visibility = cat == 1 ? Visibility.Visible : Visibility.Collapsed;
+            EmojiCatInd2.Visibility = cat == 2 ? Visibility.Visible : Visibility.Collapsed;
+            EmojiCatInd3.Visibility = cat == 3 ? Visibility.Visible : Visibility.Collapsed;
+            EmojiCatInd4.Visibility = cat == 4 ? Visibility.Visible : Visibility.Collapsed;
+            EmojiCatInd5.Visibility = cat == 5 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void EmojiCategoryButton_Click(object sender, RoutedEventArgs e)
+        {
+            var tag = (sender as FrameworkElement)?.Tag as string;
+            if (int.TryParse(tag, NumberStyles.Integer, CultureInfo.InvariantCulture, out int cat))
+                LoadEmojiCategory(cat);
+        }
+
+        private void EmojiBackspaceButton_Click(object sender, RoutedEventArgs e)
+        {
+            var cur = MessageBoxInput.Text ?? string.Empty;
+            if (cur.Length == 0) return;
+            MessageBoxInput.Text = EmojiHelper.DeleteLastGrapheme(cur);
+            MessageBoxInput.SelectionStart = MessageBoxInput.Text.Length;
         }
 
         private async void EmojiModeButton_Click(object sender, RoutedEventArgs e)
@@ -2039,6 +1991,7 @@ namespace TelegramClient.UWP.Views
         private async void StickersModeButton_Click(object sender, RoutedEventArgs e)
         {
             EmojiGridView.Visibility = Visibility.Collapsed;
+            EmojiCategoryStrip.Visibility = Visibility.Collapsed;
             StickerGridView.Visibility = Visibility.Visible;
             StickerPackStrip.Visibility = Visibility.Visible;
             EmojiModeIndicator.Visibility = Visibility.Collapsed;
@@ -2104,10 +2057,17 @@ namespace TelegramClient.UWP.Views
 
         private void EmojiGridView_ItemClick(object sender, ItemClickEventArgs e)
         {
-            var emoji = e.ClickedItem as string;
-            if (string.IsNullOrEmpty(emoji)) return;
-            MessageBoxInput.Text = (MessageBoxInput.Text ?? string.Empty) + emoji;
-            MessageBoxInput.SelectionStart = MessageBoxInput.Text.Length;
+            var item = e.ClickedItem as EmojiPickerItem;
+            if (item == null || string.IsNullOrEmpty(item.EmojiString)) return;
+
+            var text = MessageBoxInput.Text ?? string.Empty;
+            int selStart = MessageBoxInput.SelectionStart;
+            if (selStart < 0) selStart = 0;
+            if (selStart > text.Length) selStart = text.Length;
+
+            MessageBoxInput.Text = text.Substring(0, selStart) + item.EmojiString + text.Substring(selStart);
+            MessageBoxInput.SelectionStart = selStart + item.EmojiString.Length;
+            EmojiHelper.AddRecent(item.Hex);
         }
 
         private async void StickerGridView_ItemClick(object sender, ItemClickEventArgs e)
@@ -2536,7 +2496,7 @@ namespace TelegramClient.UWP.Views
 
             if (item.MessageId > 0)
             {
-                var reactSub = new MenuFlyoutSubItem { Text = "React" };
+                var reactSub = new MenuFlyoutSubItem { Text = AppResources.Get("ReactMenu", "React") };
                 string[] quickReactions = { "👍", "❤️", "🔥", "😂", "😮", "😢", "👏", "🎉" };
                 foreach (var emoji in quickReactions)
                 {
@@ -2838,12 +2798,14 @@ namespace TelegramClient.UWP.Views
             }
             if (item.PhotoMedia != null)
             {
-                var full = await TelegramAppService.Instance.LoadPhotoAsync(item.PhotoMedia);
+                var full = await TelegramAppService.Instance.LoadPhotoAsync(item.PhotoMedia, fullRes: true);
                 if (full != null)
                 {
-                    item.MediaImage = full;
-                    if (_viewerPhoto == item.PhotoMedia && PhotoViewerOverlay.Visibility == Visibility.Visible)
-                        FullScreenPhotoImage.Source = full;
+                    if (item.MediaImage == null)
+                        item.MediaImage = full;
+                    _viewerPhoto = item.PhotoMedia;
+                    FullScreenPhotoImage.Source = full;
+                    PhotoViewerOverlay.Visibility = Visibility.Visible;
                 }
             }
         }

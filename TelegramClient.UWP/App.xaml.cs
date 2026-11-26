@@ -5,10 +5,12 @@ using System.Reflection;
 using System.Threading.Tasks;
 using Windows.ApplicationModel;
 using Windows.ApplicationModel.Activation;
+using Windows.ApplicationModel.Background;
 using Windows.ApplicationModel.ExtendedExecution;
 using Windows.Foundation;
 using Windows.Foundation.Metadata;
 using Windows.Globalization;
+using Windows.System;
 using Windows.UI;
 using Windows.UI.Core;
 using Windows.UI.ViewManagement;
@@ -28,6 +30,8 @@ namespace TelegramClient.UWP
         public static event EventHandler VisibleBoundsUpdated;
 
         private ExtendedExecutionSession _bgSession;
+        private bool _memoryWatcherHooked;
+        private bool _bgRequested;
 
         public App()
         {
@@ -68,6 +72,16 @@ namespace TelegramClient.UWP
 
             ConfigureWindowAndChrome();
             TelegramAppService.Instance.EnsureStarted();
+            if (!_memoryWatcherHooked)
+            {
+                _memoryWatcherHooked = true;
+                try { MemoryManager.AppMemoryUsageIncreased += OnAppMemoryUsageIncreased; } catch { }
+            }
+            if (!_bgRequested)
+            {
+                _bgRequested = true;
+                _ = RequestBackgroundAccessOnceAsync();
+            }
 
             Frame rootFrame = Window.Current.Content as Frame;
             if (rootFrame == null)
@@ -136,8 +150,25 @@ namespace TelegramClient.UWP
                     query.TryGetValue("msgId", out var msgIdStr);
                     int.TryParse(msgIdStr, NumberStyles.Integer, CultureInfo.InvariantCulture, out int msgId);
 
+                    if (string.Equals(action, "call_decline", StringComparison.OrdinalIgnoreCase))
+                    {
+                        query.TryGetValue("callId", out var callIdStr);
+                        query.TryGetValue("accessHash", out var accessHashStr);
+                        long.TryParse(callIdStr, NumberStyles.Integer, CultureInfo.InvariantCulture, out long callId);
+                        long.TryParse(accessHashStr, NumberStyles.Integer, CultureInfo.InvariantCulture, out long accessHash);
+                        await svc.DeclineCallAsync(callId, accessHash);
+                        return;
+                    }
+
                     var peer = svc.ParsePeerKey(peerKey);
                     if (peer == null) return;
+
+                    if (string.Equals(action, "mute", StringComparison.OrdinalIgnoreCase))
+                    {
+                        try { await svc.SetMutePeerAsync(peer, true); } catch { }
+                        svc.ClearToastsForPeer(peer);
+                        return;
+                    }
 
                     if (svc.GetPeerObject(peer) == null)
                     {
@@ -178,6 +209,28 @@ namespace TelegramClient.UWP
                     Log.Write("OnActivated Toast error: " + ex);
                 }
             }
+        }
+
+        private static async Task RequestBackgroundAccessOnceAsync()
+        {
+            try
+            {
+                await BackgroundExecutionManager.RequestAccessAsync();
+            }
+            catch { }
+        }
+
+        private static void OnAppMemoryUsageIncreased(object sender, object e)
+        {
+            try
+            {
+                if (MemoryManager.AppMemoryUsageLevel >= AppMemoryUsageLevel.High)
+                {
+                    TelegramAppService.Instance.TrimMemoryCaches();
+                    Execute.BeginOnUIThread(EmojiHelper.TrimCache);
+                }
+            }
+            catch { }
         }
 
         private static Dictionary<string, string> ParseQueryString(string raw)

@@ -5,6 +5,7 @@ using System.Linq;
 using TL;
 using Page = Windows.UI.Xaml.Controls.Page;
 using TelegramClient.UWP.Models;
+using TelegramClient.UWP.Resources;
 using TelegramClient.UWP.Services;
 using TelegramClient.UWP.Utils;
 using Windows.UI.Xaml;
@@ -30,6 +31,7 @@ namespace TelegramClient.UWP.Views
             base.OnNavigatedTo(e);
             App.ActivePageBackHandler = null;
             App.UpdateBackButtonVisibility(Frame);
+            Loc.RefreshTree(this);
             TelegramAppService.Instance.AuthorizationsUpdated += OnAuthorizationsUpdated;
             PopulateFromCache();
             LoadAsync();
@@ -176,8 +178,8 @@ namespace TelegramClient.UWP.Views
             catch (Exception ex)
             {
                 Log.Write("ConfirmAuthorization error: " + ex.Message);
-                var dlg = new ContentDialog { Title = "Devices", Content = ex.Message, PrimaryButtonText = "OK" };
-                await dlg.ShowAsync();
+                var dlg = new ContentDialog { Title = AppResources.Get("Devices", "Devices"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") };
+                await UiDialogHelper.ShowSafeAsync(dlg);
             }
             finally
             {
@@ -197,8 +199,8 @@ namespace TelegramClient.UWP.Views
             }
             catch (Exception ex)
             {
-                var dlg = new ContentDialog { Title = "Devices", Content = ex.Message, PrimaryButtonText = "OK" };
-                await dlg.ShowAsync();
+                var dlg = new ContentDialog { Title = AppResources.Get("Devices", "Devices"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") };
+                await UiDialogHelper.ShowSafeAsync(dlg);
             }
             finally
             {
@@ -210,12 +212,12 @@ namespace TelegramClient.UWP.Views
         {
             var confirm = new ContentDialog
             {
-                Title = "Terminate all other sessions",
-                Content = "Are you sure you want to log out of all other devices?",
-                PrimaryButtonText = "Terminate",
-                SecondaryButtonText = "Cancel"
+                Title = AppResources.Get("TerminateAllSessions", "Terminate all other sessions"),
+                Content = AppResources.Get("TerminateAllConfirmMsg", "Are you sure you want to log out of all other devices?"),
+                PrimaryButtonText = AppResources.Get("Terminate", "Terminate"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
             };
-            if (await confirm.ShowAsync() != ContentDialogResult.Primary) return;
+            if (await UiDialogHelper.ShowSafeAsync(confirm) != ContentDialogResult.Primary) return;
 
             LoadingBar.Visibility = Visibility.Visible;
             try
@@ -225,8 +227,8 @@ namespace TelegramClient.UWP.Views
             }
             catch (Exception ex)
             {
-                var dlg = new ContentDialog { Title = "Error", Content = ex.Message, PrimaryButtonText = "OK" };
-                await dlg.ShowAsync();
+                var dlg = new ContentDialog { Title = AppResources.Get("ErrorTitle", "Error"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") };
+                await UiDialogHelper.ShowSafeAsync(dlg);
             }
             finally
             {

@@ -116,9 +116,9 @@ namespace TelegramClient.UWP.Models
                 return ue.id == selfId ? AppResources.Get("SavedMessages", "Saved Messages") : ("User " + ue.id);
 
             if (with is ChatBase chat)
-                return !string.IsNullOrWhiteSpace(chat.Title) ? chat.Title : (chat.IsChannel ? "Channel" : "Chat");
+                return !string.IsNullOrWhiteSpace(chat.Title) ? chat.Title : (chat.IsChannel ? AppResources.Get("Channel", "Channel") : AppResources.Get("ChatTitle", "Chat"));
 
-            return "Telegram";
+            return "Telegram Messenger";
         }
 
         public static long GetPhotoId(IPeerInfo with)
@@ -243,21 +243,21 @@ namespace TelegramClient.UWP.Models
                     if (st != null)
                         return string.IsNullOrEmpty(st.alt) ? AppResources.Get("Sticker", "Sticker") : (st.alt + " " + AppResources.Get("Sticker", "Sticker"));
                     if (doc.attributes.OfType<DocumentAttributeAnimated>().Any())
-                        return "GIF";
+                        return AppResources.Get("GIF", "GIF");
                     var vid = doc.attributes.OfType<DocumentAttributeVideo>().FirstOrDefault();
                     if (vid != null)
-                        return vid.flags.HasFlag(DocumentAttributeVideo.Flags.round_message) ? "Video message" : AppResources.Get("Video", "Video");
+                        return vid.flags.HasFlag(DocumentAttributeVideo.Flags.round_message) ? AppResources.Get("VideoMessage", "Video message") : AppResources.Get("Video", "Video");
                     var audio = doc.attributes.OfType<DocumentAttributeAudio>().FirstOrDefault();
                     if (audio != null)
-                        return audio.flags.HasFlag(DocumentAttributeAudio.Flags.voice) ? "Voice message" : AppResources.Get("Audio", "Audio");
+                        return audio.flags.HasFlag(DocumentAttributeAudio.Flags.voice) ? AppResources.Get("VoiceMessage", "Voice message") : AppResources.Get("Audio", "Audio");
                     var fnAttr = doc.attributes.OfType<DocumentAttributeFilename>().FirstOrDefault();
                     if (fnAttr != null && !string.IsNullOrWhiteSpace(fnAttr.file_name))
                         return fnAttr.file_name;
                 }
-                return "Document";
+                return AppResources.Get("Document", "Document");
             }
-            if (media is MessageMediaGeo || media is MessageMediaVenue || media is MessageMediaGeoLive) return "Location";
-            if (media is MessageMediaContact mc) return string.IsNullOrWhiteSpace(mc.first_name) ? "Contact" : ("Contact · " + mc.first_name);
+            if (media is MessageMediaGeo || media is MessageMediaVenue || media is MessageMediaGeoLive) return AppResources.Get("Location", "Location");
+            if (media is MessageMediaContact mc) return string.IsNullOrWhiteSpace(mc.first_name) ? AppResources.Get("Contact", "Contact") : (AppResources.Get("Contact", "Contact") + " · " + mc.first_name);
             if (media is MessageMediaWebPage wp && wp.webpage is WebPage w && !string.IsNullOrEmpty(w.title))
                 return w.title;
             if (media is MessageMediaWebPage) return "Link";
@@ -426,19 +426,19 @@ namespace TelegramClient.UWP.Models
             if (userBase == null) return string.Empty;
             if (userBase is User user)
             {
-                if (user.IsBot) return "bot";
+                if (user.IsBot) return AppResources.Get("Bot", "Bot").ToLowerInvariant();
                 var st = user.status;
-                if (st is UserStatusOnline) return AppResources.Get("Online", "online");
+                if (st is UserStatusOnline) return AppResources.Get("OnlineLower", "online");
                 if (st is UserStatusOffline offline && offline.was_online != default(DateTime))
                 {
                     var dt = offline.was_online.Kind == DateTimeKind.Utc ? offline.was_online.ToLocalTime() : offline.was_online;
-                    if (dt.Date == DateTime.Now.Date) return "last seen at " + dt.ToString("HH:mm");
-                    if (dt.Date == DateTime.Now.Date.AddDays(-1)) return "last seen yesterday at " + dt.ToString("HH:mm");
-                    return "last seen " + dt.ToString("dd.MM.yyyy HH:mm");
+                    if (dt.Date == DateTime.Now.Date) return AppResources.Format("LastSeenTodayTime", "last seen today at {0}", dt.ToString("HH:mm"));
+                    if (dt.Date == DateTime.Now.Date.AddDays(-1)) return AppResources.Format("LastSeenYesterdayTime", "last seen yesterday at {0}", dt.ToString("HH:mm"));
+                    return AppResources.Format("LastSeenDateTime", "last seen {0}", dt.ToString("dd.MM.yyyy HH:mm"));
                 }
-                if (st is UserStatusRecently) return "last seen recently";
-                if (st is UserStatusLastWeek) return "last seen within a week";
-                if (st is UserStatusLastMonth) return "last seen within a month";
+                if (st is UserStatusRecently) return AppResources.Get("LastSeenRecently", "last seen recently");
+                if (st is UserStatusLastWeek) return AppResources.Get("LastSeenWithinWeek", "last seen within a week");
+                if (st is UserStatusLastMonth) return AppResources.Get("LastSeenWithinMonth", "last seen within a month");
             }
             return AppResources.Get("Offline", "offline");
         }
@@ -948,6 +948,13 @@ namespace TelegramClient.UWP.Models
         public double BarHeight { get; set; }
     }
 
+    public class EmojiPickerItem
+    {
+        public string EmojiString { get; set; }
+        public string Hex { get; set; }
+        public ImageSource Bitmap => TelegramClient.UWP.Utils.EmojiHelper.GetEmojiBitmap(Hex, jumbo: false);
+    }
+
     public class ReactionChipItem
     {
         public int MessageId { get; set; }
@@ -955,6 +962,11 @@ namespace TelegramClient.UWP.Models
         public int Count { get; set; }
         public bool IsChosen { get; set; }
         public string DisplayText => Count > 1 ? string.Format("{0} {1}", Emoji, Count) : Emoji;
+        public string CountLabel => Count > 1 ? Count.ToString(CultureInfo.InvariantCulture) : string.Empty;
+        public Visibility CountVisibility => Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        public ImageSource EmojiBitmap => TelegramClient.UWP.Utils.EmojiHelper.GetEmojiBitmapForString(Emoji, jumbo: false);
+        public Visibility EmojiImageVisibility => EmojiBitmap != null ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility EmojiFallbackVisibility => EmojiBitmap == null ? Visibility.Visible : Visibility.Collapsed;
         public Brush ChipBackground => IsChosen
             ? new SolidColorBrush(Color.FromArgb(90, 25, 137, 205))
             : new SolidColorBrush(Color.FromArgb(40, 128, 128, 128));
@@ -970,6 +982,7 @@ namespace TelegramClient.UWP.Models
         public bool IsContacts { get; set; }
         public DialogFilterBase Filter { get; set; }
         public string Title { get; set; }
+        public ObservableCollection<DialogItem> FolderDialogs { get; } = new ObservableCollection<DialogItem>();
 
         private int _unreadBadge;
         public int UnreadBadge

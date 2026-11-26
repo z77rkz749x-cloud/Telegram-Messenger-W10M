@@ -2,6 +2,7 @@
     x:Class="TelegramClient.UWP.Views.PeerDetailsView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:res="using:TelegramClient.UWP.Resources"
     Background="{ThemeResource AppBackgroundBrush}">
 
     <Grid Background="{ThemeResource AppBackgroundBrush}">
@@ -31,12 +32,13 @@
                     <TextBlock x:Name="HeaderTitleText"
                                Grid.Column="1"
                                Text="INFO"
+                               res:Loc.Text="InfoUpper"
                                FontSize="17"
                                FontWeight="SemiBold"
                                Foreground="White"
                                VerticalAlignment="Center"
                                Margin="4,0,0,0" />
-                    <Button Grid.Column="2" Style="{StaticResource TelegramHeaderButtonStyle}" Content="CHAT" FontWeight="SemiBold" Click="OpenChatButton_Click" />
+                    <Button Grid.Column="2" Style="{StaticResource TelegramHeaderButtonStyle}" Content="CHAT" res:Loc.Content="ChatUpper" FontWeight="SemiBold" Click="OpenChatButton_Click" />
                 </Grid>
 
                 <Grid Grid.Row="1" Padding="10,4,0,0">
@@ -116,7 +118,7 @@
                         BorderThickness="0,0,0,1"
                         Visibility="Collapsed">
                     <StackPanel>
-                        <TextBlock x:Name="AboutHeaderText" Text="Bio" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" />
+                        <TextBlock x:Name="AboutHeaderText" Text="Bio" res:Loc.Text="Bio" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" />
                         <TextBlock x:Name="AboutText" FontSize="15" Foreground="{ThemeResource AppForegroundBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
                     </StackPanel>
                 </Border>
@@ -131,7 +133,7 @@
                         Tapped="PhoneCard_Tapped">
                     <StackPanel>
                         <TextBlock x:Name="PhoneText" FontSize="16" Foreground="{ThemeResource AppForegroundBrush}" />
-                        <TextBlock Text="Mobile • Tap to copy" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" Margin="0,2,0,0" />
+                        <TextBlock Text="Mobile • Tap to copy" res:Loc.Text="MobileTapToCopy" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" Margin="0,2,0,0" />
                     </StackPanel>
                 </Border>
 
@@ -156,16 +158,19 @@
                     <StackPanel>
                         <ToggleSwitch x:Name="MuteToggle"
                                       Header="Mute notifications"
+                                      res:Loc.Header="MuteNotificationsLabel"
                                       Foreground="{ThemeResource AppForegroundBrush}"
                                       Toggled="MuteToggle_Toggled" />
                         <StackPanel Orientation="Horizontal" Margin="0,10,0,4">
                             <Button x:Name="OpenChatButton"
                                     Content="Open Chat"
+                                    res:Loc.Content="OpenChat"
                                     Style="{StaticResource TelegramPrimaryButtonStyle}"
                                     Margin="0,0,10,0"
                                     Click="OpenChatButton_Click" />
                             <Button x:Name="JoinLeaveButton"
                                     Content="Leave"
+                                    res:Loc.Content="LeaveLabel"
                                     Background="{ThemeResource AppChromeBrush}"
                                     Foreground="{ThemeResource AppForegroundBrush}"
                                     BorderThickness="0"
@@ -174,6 +179,7 @@
                                     Click="JoinLeaveButton_Click" />
                             <Button x:Name="BlockButton"
                                     Content="Block User"
+                                    res:Loc.Content="BlockUserLabel"
                                     Background="#33E53935"
                                     Foreground="#FFE53935"
                                     BorderThickness="0"
@@ -186,7 +192,7 @@
 
                 <!-- Shared Photos Gallery -->
                 <StackPanel x:Name="SharedPhotosSection" Padding="16,14,16,12" Visibility="Collapsed">
-                    <TextBlock Text="SHARED PHOTOS" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,8" />
+                    <TextBlock Text="SHARED PHOTOS" res:Loc.Text="SharedPhotosUpper" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,8" />
                     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                         <ItemsControl x:Name="SharedPhotosList">
                             <ItemsControl.ItemsPanel>
@@ -207,7 +213,7 @@
 
                 <!-- Members Section -->
                 <StackPanel x:Name="MembersSection" Padding="0,8,0,0" Visibility="Collapsed">
-                    <TextBlock x:Name="MembersHeaderText" Text="MEMBERS" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="16,8,16,6" />
+                    <TextBlock x:Name="MembersHeaderText" Text="MEMBERS" res:Loc.Text="MembersUpper" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="16,8,16,6" />
                     <ItemsControl x:Name="MembersList">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>

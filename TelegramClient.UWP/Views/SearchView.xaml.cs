@@ -56,7 +56,7 @@ namespace TelegramClient.UWP.Views
         {
             InitializeComponent();
             ResultsListView.ItemsSource = _results;
-            QueryBox.PlaceholderText = AppResources.Get("SearchChatsOrMessages", "Search chats or @username");
+            QueryBox.PlaceholderText = AppResources.Get("SearchPlaceholderLong", "Search chats or @username");
         }
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -64,6 +64,7 @@ namespace TelegramClient.UWP.Views
             base.OnNavigatedTo(e);
             App.ActivePageBackHandler = null;
             App.UpdateBackButtonVisibility(Frame);
+            Loc.RefreshTree(this);
             PopulateLocal(string.Empty);
             QueryBox.Focus(FocusState.Programmatic);
         }

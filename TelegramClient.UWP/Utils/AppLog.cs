@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Windows.ApplicationModel.Core;
 using Windows.Storage;
 using Windows.UI.Core;
+using Windows.UI.Xaml.Controls;
 
 namespace TelegramClient.UWP.Utils
 {
@@ -192,6 +193,30 @@ namespace TelegramClient.UWP.Utils
         {
             if (string.IsNullOrEmpty(key)) return;
             ApplicationData.Current.LocalSettings.Values.Remove(key);
+        }
+    }
+
+    public static class UiDialogHelper
+    {
+        private static bool _isShowing;
+
+        public static async Task<ContentDialogResult> ShowSafeAsync(ContentDialog dialog)
+        {
+            if (dialog == null || _isShowing) return ContentDialogResult.None;
+            _isShowing = true;
+            try
+            {
+                return await dialog.ShowAsync();
+            }
+            catch (Exception ex)
+            {
+                Log.Write("ContentDialog warning: " + ex.Message);
+                return ContentDialogResult.None;
+            }
+            finally
+            {
+                _isShowing = false;
+            }
         }
     }
 }

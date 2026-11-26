@@ -1,5 +1,8 @@
 using System;
+using System.Globalization;
+using TelegramClient.UWP.Services;
 using Windows.ApplicationModel.Resources;
+using Windows.ApplicationModel.Resources.Core;
 using Windows.UI.Text;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Documents;
@@ -8,12 +11,42 @@ namespace TelegramClient.UWP.Resources
 {
     public static class AppResources
     {
+        private static readonly object _sync = new object();
         private static ResourceLoader _loader;
+        private static ResourceMap _resourceMap;
+        private static ResourceContext _resourceContext;
 
-        private static ResourceLoader Loader
+        private static void EnsureResources(out ResourceMap map, out ResourceContext ctx, out ResourceLoader loader)
         {
-            get
+            lock (_sync)
             {
+                if (_resourceMap == null)
+                {
+                    try
+                    {
+                        _resourceMap = ResourceManager.Current.MainResourceMap.GetSubtree("Resources");
+                    }
+                    catch
+                    {
+                        _resourceMap = null;
+                    }
+                }
+
+                if (_resourceContext == null && _resourceMap != null)
+                {
+                    try
+                    {
+                        _resourceContext = ResourceContext.GetForViewIndependentUse();
+                        var lang = TelegramAppService.Instance.LanguageOverride;
+                        if (!string.IsNullOrWhiteSpace(lang))
+                            _resourceContext.Languages = new[] { lang };
+                    }
+                    catch
+                    {
+                        _resourceContext = null;
+                    }
+                }
+
                 if (_loader == null)
                 {
                     try
@@ -25,26 +58,59 @@ namespace TelegramClient.UWP.Resources
                         _loader = null;
                     }
                 }
-                return _loader;
+
+                map = _resourceMap;
+                ctx = _resourceContext;
+                loader = _loader;
             }
         }
 
         public static void Reset()
         {
-            _loader = null;
+            lock (_sync)
+            {
+                _loader = null;
+                _resourceMap = null;
+                _resourceContext = null;
+            }
+        }
+
+        public static CultureInfo GetCurrentCulture()
+        {
+            try
+            {
+                var lang = TelegramAppService.Instance.LanguageOverride;
+                if (!string.IsNullOrWhiteSpace(lang))
+                    return new CultureInfo(lang);
+            }
+            catch { }
+            return CultureInfo.CurrentUICulture;
         }
 
         public static string Get(string key, string fallback = "")
         {
+            if (string.IsNullOrEmpty(key)) return fallback;
             try
             {
-                var val = Loader != null ? Loader.GetString(key) : null;
-                return !string.IsNullOrEmpty(val) ? val : fallback;
+                EnsureResources(out var map, out var ctx, out var loader);
+                if (map != null && ctx != null)
+                {
+                    var candidate = map.GetValue(key, ctx);
+                    var val = candidate != null ? candidate.ValueAsString : null;
+                    if (!string.IsNullOrEmpty(val))
+                        return val;
+                }
+                if (loader != null)
+                {
+                    var val = loader.GetString(key);
+                    if (!string.IsNullOrEmpty(val))
+                        return val;
+                }
             }
             catch
             {
-                return fallback;
             }
+            return string.IsNullOrEmpty(fallback) ? key : fallback;
         }
 
         public static string Format(string key, string fallback, params object[] args)
@@ -52,7 +118,7 @@ namespace TelegramClient.UWP.Resources
             var fmt = Get(key, fallback);
             try
             {
-                return string.Format(fmt, args);
+                return string.Format(GetCurrentCulture(), fmt, args);
             }
             catch
             {
