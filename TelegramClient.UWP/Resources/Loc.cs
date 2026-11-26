@@ -75,7 +75,7 @@ namespace TelegramClient.UWP.Resources
             var fallback = key;
             var val = AppResources.Get(key, fallback);
             if (upper && !string.IsNullOrEmpty(val))
-                val = val.ToUpper(AppResources.GetCurrentCulture());
+                val = val.ToUpper();
             return val;
         }
 

@@ -300,12 +300,11 @@ namespace TelegramClient.UWP.Views
             }
 
             _folderTabs.Clear();
-            var culture = AppResources.GetCurrentCulture();
             _folderTabs.Add(new FolderTabItem
             {
                 FilterId = 0,
                 IsAllChats = true,
-                Title = AppResources.Get("Dialogs", "Chats").ToUpper(culture),
+                Title = AppResources.Get("Dialogs", "Chats").ToUpper(),
                 IsSelected = !isContactsActive && _activeFilterId == 0
             });
 
@@ -345,7 +344,7 @@ namespace TelegramClient.UWP.Views
             _folderTabs.Add(new FolderTabItem
             {
                 IsContacts = true,
-                Title = AppResources.Get("Contacts", "Contacts").ToUpper(culture),
+                Title = AppResources.Get("Contacts", "Contacts").ToUpper(),
                 IsSelected = isContactsActive
             });
 
