@@ -82,19 +82,12 @@
                     <ToggleSwitch x:Name="DarkThemeSwitch" Header="Dark Theme" Margin="0,0,0,10" Toggled="DarkThemeSwitch_Toggled" />
                     <ToggleSwitch x:Name="NotificationsSwitch" Header="Notifications &amp; Quick Reply" Margin="0,0,0,10" Toggled="NotificationsSwitch_Toggled" />
                     <ToggleSwitch x:Name="LiveTileSwitch" Header="Live Tile &amp; Unread Badge" Margin="0,0,0,10" Toggled="LiveTileSwitch_Toggled" />
-                    <ToggleSwitch x:Name="SoundsSwitch" Header="Notification Sounds" Margin="0,0,0,10" Toggled="SoundsSwitch_Toggled" />
-
-                    <Button x:Name="TestLiveTileButton"
-                            Content="Refresh Live Tile now"
-                            HorizontalAlignment="Stretch"
-                            Style="{StaticResource TelegramMetroOutlineButtonStyle}"
-                            Margin="0,4,0,16"
-                            Click="TestLiveTileButton_Click" />
+                    <ToggleSwitch x:Name="SoundsSwitch" Header="Notification Sounds" Margin="0,0,0,14" Toggled="SoundsSwitch_Toggled" />
 
                     <Border Height="1" Background="{ThemeResource AppDividerBrush}" Margin="0,0,0,14" />
 
                     <!-- Language -->
-                    <TextBlock x:Name="LanguageLabel" Text="Language (restarts UI)" FontSize="18" FontWeight="Normal" Foreground="{ThemeResource AppForegroundBrush}" Margin="0,0,0,6" />
+                    <TextBlock x:Name="LanguageLabel" Text="Language" FontSize="18" FontWeight="Normal" Foreground="{ThemeResource AppForegroundBrush}" Margin="0,0,0,6" />
                     <ComboBox x:Name="LanguageComboBox" HorizontalAlignment="Stretch" Margin="0,0,0,18" SelectionChanged="LanguageComboBox_SelectionChanged">
                         <ComboBoxItem Content="System Default" Tag="" />
                         <ComboBoxItem Content="Русский" Tag="ru-RU" />
@@ -108,10 +101,33 @@
 
                     <Border Height="1" Background="{ThemeResource AppDividerBrush}" Margin="0,0,0,14" />
 
-                    <!-- Proxy & Network -->
+                    <!-- Devices -->
+                    <Button x:Name="DevicesButton"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="0,10"
+                            Margin="0,0,0,12"
+                            Click="DevicesButton_Click">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Name="DevicesLabel" Text="Devices" FontSize="19" FontWeight="Normal" Foreground="{ThemeResource AppForegroundBrush}" />
+                                <TextBlock x:Name="DevicesSummaryText" Text="Manage connected devices" FontSize="13" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{ThemeResource AppSubtleBrush}" VerticalAlignment="Center" />
+                        </Grid>
+                    </Button>
+
+                    <Border Height="1" Background="{ThemeResource AppDividerBrush}" Margin="0,0,0,14" />
+
+                    <!-- Proxy & Connection -->
                     <StackPanel Margin="0,0,0,16">
-                        <TextBlock Text="PROXY &amp; CONNECTION" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,4" />
-                        <TextBlock x:Name="TransportSummaryText" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                        <TextBlock Text="PROXY &amp; CONNECTION" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,8" />
                         <TextBox x:Name="MtProxyBox" Header="MTProxy Link (tg://proxy?...)" PlaceholderText="tg://proxy?server=...&amp;port=...&amp;secret=..." Margin="0,0,0,10" />
                         <ToggleSwitch x:Name="Socks5Switch" Header="Enable SOCKS5 Proxy" Margin="0,0,0,8" />
                         <Grid Margin="0,0,0,8">
@@ -146,27 +162,10 @@
 
                     <Border Height="1" Background="{ThemeResource AppDividerBrush}" Margin="0,0,0,14" />
 
-                    <!-- Actions -->
-                    <Button x:Name="SessionsButton"
-                            Content="Active sessions"
-                            HorizontalAlignment="Stretch"
-                            Style="{StaticResource TelegramMetroOutlineButtonStyle}"
-                            Margin="0,0,0,10"
-                            Click="SessionsButton_Click" />
-
-                    <Button x:Name="DiagnosticsButton"
-                            Content="Diagnostics / MTProto log"
-                            HorizontalAlignment="Stretch"
-                            Style="{StaticResource TelegramMetroOutlineButtonStyle}"
-                            Margin="0,0,0,16"
-                            Click="DiagnosticsButton_Click" />
-
-                    <Border Height="1" Background="{ThemeResource AppDividerBrush}" Margin="0,0,0,14" />
-
                     <!-- About -->
                     <StackPanel Margin="0,0,0,18">
-                        <TextBlock Text="Telegram for Windows 10 Mobile" FontSize="17" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" Margin="0,0,0,4" />
-                        <TextBlock x:Name="AboutVersionText" Text="Version 3.5.3.0 • Pure C# UWP (MinVersion 10.0.10240.0)" FontSize="13" Foreground="{ThemeResource AppSubtleBrush}" TextWrapping="Wrap" />
+                        <TextBlock Text="Telegram" FontSize="17" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" Margin="0,0,0,4" />
+                        <TextBlock x:Name="AboutVersionText" Text="Version 3.6.0" FontSize="13" Foreground="{ThemeResource AppSubtleBrush}" TextWrapping="Wrap" />
                     </StackPanel>
 
                     <!-- Log Out -->

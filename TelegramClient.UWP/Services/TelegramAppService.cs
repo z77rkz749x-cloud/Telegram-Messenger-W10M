@@ -14,6 +14,7 @@ using TelegramClient.UWP.Models;
 using TelegramClient.UWP.Resources;
 using TelegramClient.UWP.Utils;
 using Windows.Data.Xml.Dom;
+using Windows.Networking.Connectivity;
 using Windows.Storage;
 using Windows.Storage.Streams;
 using Windows.UI.Notifications;
@@ -37,10 +38,17 @@ namespace TelegramClient.UWP.Services
         private readonly Dictionary<string, Task<BitmapImage>> _pendingImages = new Dictionary<string, Task<BitmapImage>>();
         private readonly Dictionary<string, Task<string>> _pendingFiles = new Dictionary<string, Task<string>>();
         private readonly Dictionary<string, string> _drafts = new Dictionary<string, string>();
+        private readonly List<DialogFilterBase> _dialogFilters = new List<DialogFilterBase>();
+        private readonly List<Authorization> _authorizations = new List<Authorization>();
+        private readonly SemaphoreSlim _syncLock = new SemaphoreSlim(1, 1);
 
         private Client _client;
         private bool _started;
         private bool _resuming;
+        private bool _reconnecting;
+        private int _pts;
+        private int _qts;
+        private DateTime _stateDate;
         private StorageFolder _mediaCacheFolder;
 
         static TelegramAppService()
@@ -73,6 +81,10 @@ namespace TelegramClient.UWP.Services
         public event EventHandler<long> UserStatusUpdated;
         public event EventHandler<Message> InAppNotificationRequested;
         public event EventHandler<(string peerKey, int maxId)> OutboxReadUpdated;
+        public event EventHandler AuthorizationsUpdated;
+        public event EventHandler DialogFiltersUpdated;
+        public event EventHandler<(string peerKey, string text)> TypingStatusChanged;
+        public event EventHandler ActiveChatRefreshRequested;
 
         public string GetDraft(Peer peer)
         {
@@ -202,7 +214,7 @@ namespace TelegramClient.UWP.Services
                 case "session_pathname": return SessionFilePath;
                 case "device_model": return "Lumia Windows 10 Mobile";
                 case "system_version": return "Windows 10 Mobile";
-                case "app_version": return "3.5.3.0";
+                case "app_version": return "3.6.0.0";
                 case "lang_code": return langCode;
                 case "system_lang_code": return langCode;
                 case "lang_pack": return string.Empty;
@@ -230,6 +242,7 @@ namespace TelegramClient.UWP.Services
 
         private void AttachClientEvents(Client client)
         {
+            client.PingInterval = 25;
             client.OnUpdates += HandleUpdatesAsync;
             client.OnOther += HandleOtherAsync;
         }
@@ -245,6 +258,7 @@ namespace TelegramClient.UWP.Services
             try
             {
                 Log.Write("TelegramAppService.EnsureStarted initializing WTelegram Layer " + Layer.Version);
+                NetworkInformation.NetworkStatusChanged += OnNetworkStatusChanged;
                 ApplySavedProxySettings();
                 var client = new Client(ConfigCallback);
                 AttachClientEvents(client);
@@ -258,6 +272,30 @@ namespace TelegramClient.UWP.Services
             {
                 Log.Write("TelegramAppService.EnsureStarted exception: " + ex);
             }
+        }
+
+        private void OnNetworkStatusChanged(object sender)
+        {
+            try
+            {
+                var profile = NetworkInformation.GetInternetConnectionProfile();
+                bool hasInternet = profile != null && profile.GetNetworkConnectivityLevel() == NetworkConnectivityLevel.InternetAccess;
+                if (hasInternet && IsAuthorized)
+                {
+                    _ = Task.Run(async () =>
+                    {
+                        try
+                        {
+                            if (_client == null || !_client.IsConnected)
+                                await EnsureConnectedAndResumeAsync().ConfigureAwait(false);
+                            else
+                                await SyncUpdatesDifferenceAsync().ConfigureAwait(false);
+                        }
+                        catch { }
+                    });
+                }
+            }
+            catch { }
         }
 
         public async Task EnsureConnectedAsync()
@@ -303,6 +341,31 @@ namespace TelegramClient.UWP.Services
                             SettingsHelper.SetValue(Constants.IsAuthorizedKey, true);
                             Log.Write("Resumed session as user " + self.id);
                         }
+
+                        // Calling Updates_GetState enables real-time push updates from Telegram
+                        var st = await _client.Updates_GetState().ConfigureAwait(false);
+                        if (st != null)
+                        {
+                            if (_pts > 0 && st.pts > _pts)
+                            {
+                                _ = Task.Run(async () =>
+                                {
+                                    try { await SyncUpdatesDifferenceAsync().ConfigureAwait(false); } catch { }
+                                });
+                            }
+                            else
+                            {
+                                _pts = st.pts;
+                                _qts = st.qts;
+                                _stateDate = st.date;
+                            }
+                        }
+
+                        _ = Task.Run(async () =>
+                        {
+                            try { await RefreshAuthorizationsAsync().ConfigureAwait(false); } catch { }
+                            try { await RefreshDialogFiltersAsync().ConfigureAwait(false); } catch { }
+                        });
                     }
                     catch (RpcException rpcEx) when (rpcEx.Code == 401)
                     {
@@ -362,21 +425,24 @@ namespace TelegramClient.UWP.Services
         {
             try
             {
-                if (_client == null || !_client.IsConnected)
-                    _ = EnsureConnectedAndResumeAsync();
-
-                if (IsAuthorized)
+                if (!IsAuthorized) return;
+                _ = Task.Run(async () =>
                 {
-                    _ = Task.Run(async () =>
+                    try
                     {
-                        try
+                        if (_client == null || !_client.IsConnected)
+                            await EnsureConnectedAndResumeAsync().ConfigureAwait(false);
+                        await SyncUpdatesDifferenceAsync().ConfigureAwait(false);
+                        await GetDialogsAsync(100).ConfigureAwait(false);
+                        try { await RefreshAuthorizationsAsync().ConfigureAwait(false); } catch { }
+                        Execute.BeginOnUIThread(() =>
                         {
-                            await GetDialogsAsync(40).ConfigureAwait(false);
-                            Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
-                        }
-                        catch { }
-                    });
-                }
+                            DialogsUpdated?.Invoke(this, EventArgs.Empty);
+                            ActiveChatRefreshRequested?.Invoke(this, EventArgs.Empty);
+                        });
+                    }
+                    catch { }
+                });
             }
             catch { }
         }
@@ -515,6 +581,15 @@ namespace TelegramClient.UWP.Services
                     {
                         lock (_cacheLock) _users[self.id] = self;
                     }
+                    var st = await _client.Updates_GetState().ConfigureAwait(false);
+                    if (st != null)
+                    {
+                        _pts = st.pts;
+                        _qts = st.qts;
+                        _stateDate = st.date;
+                    }
+                    try { await RefreshAuthorizationsAsync().ConfigureAwait(false); } catch { }
+                    try { await RefreshDialogFiltersAsync().ConfigureAwait(false); } catch { }
                 }
             }
             catch { }
@@ -556,6 +631,12 @@ namespace TelegramClient.UWP.Services
                 _dialogs.Clear();
                 _cachedContacts.Clear();
                 _messagesByPeer.Clear();
+                _dialogFilters.Clear();
+                _authorizations.Clear();
+                _drafts.Clear();
+                _pts = 0;
+                _qts = 0;
+                _stateDate = default(DateTime);
             }
 
             try
@@ -670,14 +751,45 @@ namespace TelegramClient.UWP.Services
                 if (users != null)
                 {
                     foreach (var kv in users)
-                        if (kv.Value != null) _users[kv.Key] = kv.Value;
+                        StoreUserNoMinClobber(kv.Value);
                 }
                 if (chats != null)
                 {
                     foreach (var kv in chats)
-                        if (kv.Value != null) _chats[kv.Key] = kv.Value;
+                        StoreChatNoMinClobber(kv.Value);
                 }
             }
+        }
+
+        private void StoreUserNoMinClobber(User u)
+        {
+            if (u == null) return;
+            if (u.flags.HasFlag(User.Flags.min) && _users.TryGetValue(u.id, out var existing) && !existing.flags.HasFlag(User.Flags.min))
+            {
+                if (u.status != null)
+                {
+                    existing.status = u.status;
+                    existing.flags |= User.Flags.has_status;
+                }
+                if (u.flags.HasFlag(User.Flags.apply_min_photo) && u.photo != null)
+                {
+                    existing.photo = u.photo;
+                    existing.flags |= User.Flags.has_photo;
+                }
+                return;
+            }
+            _users[u.id] = u;
+        }
+
+        private void StoreChatNoMinClobber(ChatBase cb)
+        {
+            if (cb == null) return;
+            if (cb is Channel ch && ch.flags.HasFlag(Channel.Flags.min)
+                && _chats.TryGetValue(ch.id, out var existing) && existing is Channel ech && !ech.flags.HasFlag(Channel.Flags.min))
+            {
+                return;
+            }
+            _chats[cb.ID] = cb;
         }
 
         private void CacheMessages(IEnumerable<MessageBase> messages)
@@ -704,8 +816,8 @@ namespace TelegramClient.UWP.Services
             if (peerObj == null) return;
             lock (_cacheLock)
             {
-                if (peerObj is User u) _users[u.id] = u;
-                else if (peerObj is ChatBase cb) _chats[cb.ID] = cb;
+                if (peerObj is User u) StoreUserNoMinClobber(u);
+                else if (peerObj is ChatBase cb) StoreChatNoMinClobber(cb);
             }
         }
 
@@ -764,29 +876,62 @@ namespace TelegramClient.UWP.Services
 
         // --- Messaging & Data RPCs ---
 
-        public async Task<Messages_DialogsBase> GetDialogsAsync(int limit = 60)
+        public async Task<Messages_DialogsBase> GetDialogsAsync(int limit = 100)
         {
             await EnsureConnectedAsync().ConfigureAwait(false);
-            var res = await _client.Messages_GetDialogs(limit: limit).ConfigureAwait(false);
+            var res = await _client.Messages_GetDialogs(folder_id: 0, limit: limit).ConfigureAwait(false);
+            Messages_DialogsBase archivedRes = null;
+            try
+            {
+                archivedRes = await _client.Messages_GetDialogs(folder_id: 1, limit: 40).ConfigureAwait(false);
+            }
+            catch { }
+
             if (res is Messages_Dialogs md)
             {
                 CacheUsersAndChats(md.users, md.chats);
                 CacheMessages(md.messages);
+
+                Messages_Dialogs archivedMd = archivedRes as Messages_Dialogs;
+                if (archivedMd != null)
+                {
+                    CacheUsersAndChats(archivedMd.users, archivedMd.chats);
+                    CacheMessages(archivedMd.messages);
+                }
+
                 lock (_cacheLock)
                 {
-                    _dialogs.Clear();
+                    var map = new Dictionary<string, Dialog>();
                     if (md.dialogs != null)
                     {
                         foreach (var d in md.dialogs.OfType<Dialog>())
-                            _dialogs.Add(d);
+                        {
+                            if (d.peer == null) continue;
+                            map[GetPeerKey(d.peer)] = d;
+                        }
                     }
+                    if (archivedMd?.dialogs != null)
+                    {
+                        foreach (var ad in archivedMd.dialogs.OfType<Dialog>())
+                        {
+                            if (ad.peer == null) continue;
+                            if (!ad.flags.HasFlag(Dialog.Flags.has_folder_id))
+                            {
+                                ad.flags |= Dialog.Flags.has_folder_id;
+                                ad.folder_id = 1;
+                            }
+                            map[GetPeerKey(ad.peer)] = ad;
+                        }
+                    }
+                    _dialogs.Clear();
+                    _dialogs.AddRange(map.Values);
                 }
                 UpdateTileAndBadge();
             }
             return res;
         }
 
-        public async Task<Messages_DialogsBase> GetDialogsPagedAsync(DateTime offsetDate = default, int offsetId = 0, Peer offsetPeer = null, int limit = 60)
+        public async Task<Messages_DialogsBase> GetDialogsPagedAsync(DateTime offsetDate = default, int offsetId = 0, Peer offsetPeer = null, int limit = 60, int? folderId = 0)
         {
             await EnsureConnectedAsync().ConfigureAwait(false);
             var inPeer = offsetPeer != null ? ToInputPeer(offsetPeer) : InputPeer.Self;
@@ -794,7 +939,8 @@ namespace TelegramClient.UWP.Services
                 offset_date: offsetDate,
                 offset_id: offsetId,
                 offset_peer: inPeer,
-                limit: limit).ConfigureAwait(false);
+                limit: limit,
+                folder_id: folderId).ConfigureAwait(false);
 
             if (res is Messages_Dialogs md)
             {
@@ -1274,7 +1420,221 @@ namespace TelegramClient.UWP.Services
         public async Task<Account_Authorizations> GetAuthorizationsAsync()
         {
             await EnsureConnectedAsync().ConfigureAwait(false);
-            return await _client.Account_GetAuthorizations().ConfigureAwait(false);
+            var res = await _client.Account_GetAuthorizations().ConfigureAwait(false);
+            if (res?.authorizations != null)
+            {
+                lock (_cacheLock)
+                {
+                    _authorizations.Clear();
+                    _authorizations.AddRange(res.authorizations.Where(a => a != null));
+                }
+                Execute.BeginOnUIThread(() => AuthorizationsUpdated?.Invoke(this, EventArgs.Empty));
+            }
+            return res;
+        }
+
+        public async Task<IList<Authorization>> RefreshAuthorizationsAsync()
+        {
+            var res = await GetAuthorizationsAsync().ConfigureAwait(false);
+            return GetCachedAuthorizations();
+        }
+
+        public IList<Authorization> GetCachedAuthorizations()
+        {
+            lock (_cacheLock)
+            {
+                return _authorizations.ToList();
+            }
+        }
+
+        public IList<Authorization> GetUnconfirmedAuthorizations()
+        {
+            lock (_cacheLock)
+            {
+                return _authorizations
+                    .Where(a => a != null && a.flags.HasFlag(Authorization.Flags.unconfirmed) && !a.flags.HasFlag(Authorization.Flags.current))
+                    .ToList();
+            }
+        }
+
+        public async Task<bool> ConfirmAuthorizationAsync(long hash)
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var ok = await _client.Account_ChangeAuthorizationSettings(hash, confirmed: true).ConfigureAwait(false);
+            lock (_cacheLock)
+            {
+                var item = _authorizations.FirstOrDefault(a => a.hash == hash);
+                if (item != null) item.flags &= ~Authorization.Flags.unconfirmed;
+            }
+            Execute.BeginOnUIThread(() => AuthorizationsUpdated?.Invoke(this, EventArgs.Empty));
+            return ok;
+        }
+
+        public async Task<bool> TerminateAuthorizationAsync(long hash)
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var ok = await _client.Account_ResetAuthorization(hash).ConfigureAwait(false);
+            lock (_cacheLock)
+            {
+                _authorizations.RemoveAll(a => a.hash == hash);
+            }
+            Execute.BeginOnUIThread(() => AuthorizationsUpdated?.Invoke(this, EventArgs.Empty));
+            return ok;
+        }
+
+        public async Task<bool> TerminateAllOtherAuthorizationsAsync()
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var ok = await _client.Auth_ResetAuthorizations().ConfigureAwait(false);
+            lock (_cacheLock)
+            {
+                _authorizations.RemoveAll(a => !a.flags.HasFlag(Authorization.Flags.current));
+            }
+            Execute.BeginOnUIThread(() => AuthorizationsUpdated?.Invoke(this, EventArgs.Empty));
+            return ok;
+        }
+
+        public async Task<IList<DialogFilterBase>> RefreshDialogFiltersAsync()
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var res = await _client.Messages_GetDialogFilters().ConfigureAwait(false);
+            lock (_cacheLock)
+            {
+                _dialogFilters.Clear();
+                if (res?.filters != null)
+                {
+                    foreach (var f in res.filters)
+                    {
+                        if (f is DialogFilter || f is DialogFilterChatlist)
+                            _dialogFilters.Add(f);
+                    }
+                }
+            }
+            Execute.BeginOnUIThread(() => DialogFiltersUpdated?.Invoke(this, EventArgs.Empty));
+            return GetCachedDialogFilters();
+        }
+
+        public IList<DialogFilterBase> GetCachedDialogFilters()
+        {
+            lock (_cacheLock)
+            {
+                return _dialogFilters.ToList();
+            }
+        }
+
+        public bool MatchesDialogFilter(Dialog d, DialogFilterBase filterBase)
+        {
+            if (d?.peer == null || filterBase == null) return false;
+            var selfId = CurrentUserId;
+
+            if (filterBase is DialogFilterChatlist chatlist)
+            {
+                return PeerInInputPeers(d.peer, chatlist.pinned_peers, selfId)
+                    || PeerInInputPeers(d.peer, chatlist.include_peers, selfId);
+            }
+
+            if (!(filterBase is DialogFilter f)) return true;
+
+            if (PeerInInputPeers(d.peer, f.pinned_peers, selfId) || PeerInInputPeers(d.peer, f.include_peers, selfId))
+                return true;
+
+            if (PeerInInputPeers(d.peer, f.exclude_peers, selfId))
+                return false;
+
+            if (f.flags.HasFlag(DialogFilter.Flags.exclude_archived) && d.folder_id == 1)
+                return false;
+
+            if (f.flags.HasFlag(DialogFilter.Flags.exclude_muted) && IsPeerMuted(d.peer))
+                return false;
+
+            if (f.flags.HasFlag(DialogFilter.Flags.exclude_read) && d.unread_count == 0 && !d.flags.HasFlag(Dialog.Flags.unread_mark))
+                return false;
+
+            var with = GetPeerObject(d.peer);
+            if (f.flags.HasFlag(DialogFilter.Flags.bots) && with is User botU && botU.IsBot)
+                return true;
+            if (f.flags.HasFlag(DialogFilter.Flags.contacts) && with is User contU && !contU.IsBot && (contU.flags.HasFlag(User.Flags.contact) || contU.flags.HasFlag(User.Flags.mutual_contact)))
+                return true;
+            if (f.flags.HasFlag(DialogFilter.Flags.non_contacts) && with is User nonU && !nonU.IsBot && !nonU.flags.HasFlag(User.Flags.contact) && !nonU.flags.HasFlag(User.Flags.mutual_contact))
+                return true;
+            if (f.flags.HasFlag(DialogFilter.Flags.groups) && PeerUiHelper.IsGroup(with))
+                return true;
+            if (f.flags.HasFlag(DialogFilter.Flags.broadcasts) && PeerUiHelper.IsBroadcastChannel(with))
+                return true;
+
+            return false;
+        }
+
+        private static bool PeerInInputPeers(Peer peer, InputPeer[] list, long selfId)
+        {
+            if (peer == null || list == null || list.Length == 0) return false;
+            foreach (var ip in list)
+            {
+                if (ip is InputPeerSelf && peer is PeerUser pus && pus.user_id == selfId) return true;
+                if (ip is InputPeerUser ipu && peer is PeerUser pu && pu.user_id == ipu.user_id) return true;
+                if (ip is InputPeerChat ipc && peer is PeerChat pc && pc.chat_id == ipc.chat_id) return true;
+                if (ip is InputPeerChannel ipch && peer is PeerChannel pch && pch.channel_id == ipch.channel_id) return true;
+            }
+            return false;
+        }
+
+        public async Task<bool> ToggleDialogPinAsync(Peer peer, bool pinned)
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var ok = await _client.Messages_ToggleDialogPin(new InputDialogPeer { peer = ToInputPeer(peer) }, pinned: pinned).ConfigureAwait(false);
+            var dlg = GetDialog(peer);
+            if (dlg != null)
+            {
+                if (pinned) dlg.flags |= Dialog.Flags.pinned;
+                else dlg.flags &= ~Dialog.Flags.pinned;
+            }
+            Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
+            return ok;
+        }
+
+        public async Task<bool> MarkDialogUnreadAsync(Peer peer, bool unread)
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var ok = await _client.Messages_MarkDialogUnread(new InputDialogPeer { peer = ToInputPeer(peer) }, unread: unread).ConfigureAwait(false);
+            var dlg = GetDialog(peer);
+            if (dlg != null)
+            {
+                if (unread)
+                {
+                    dlg.flags |= Dialog.Flags.unread_mark;
+                    if (dlg.unread_count == 0) dlg.unread_count = 1;
+                }
+                else
+                {
+                    dlg.flags &= ~Dialog.Flags.unread_mark;
+                    dlg.unread_count = 0;
+                }
+            }
+            UpdateTileAndBadge();
+            Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
+            return ok;
+        }
+
+        public async Task SendReactionAsync(Peer peer, int messageId, string emoji)
+        {
+            if (peer == null || messageId <= 0 || string.IsNullOrEmpty(emoji)) return;
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var cached = GetCachedMessage(peer, messageId) as Message;
+            bool alreadyChosen = false;
+            if (cached?.reactions?.results != null)
+            {
+                alreadyChosen = cached.reactions.results.Any(r =>
+                    r.flags.HasFlag(ReactionCount.Flags.has_chosen_order) &&
+                    r.reaction is ReactionEmoji re &&
+                    string.Equals(re.emoticon, emoji, StringComparison.Ordinal));
+            }
+            var reaction = alreadyChosen
+                ? Array.Empty<Reaction>()
+                : new Reaction[] { new ReactionEmoji { emoticon = emoji } };
+
+            var updates = await _client.Messages_SendReaction(ToInputPeer(peer), messageId, reaction, big: false, add_to_recent: true).ConfigureAwait(false);
+            if (updates != null)
+                await HandleUpdatesAsync(updates).ConfigureAwait(false);
         }
 
         // --- Media, Stickers, Audio & LocalCache ---
@@ -1642,17 +2002,152 @@ namespace TelegramClient.UWP.Services
             return await tcs.Task.ConfigureAwait(false);
         }
 
-        // --- Real-time Updates ---
+        // --- Real-time Updates & Difference Sync ---
 
         private Task HandleOtherAsync(IObject obj)
         {
+            if (obj is Updates_State us)
+            {
+                if (_pts > 0 && us.pts > _pts)
+                    _ = Task.Run(async () => { try { await SyncUpdatesDifferenceAsync().ConfigureAwait(false); } catch { } });
+                else
+                {
+                    _pts = us.pts;
+                    _qts = us.qts;
+                    _stateDate = us.date;
+                }
+                return Task.CompletedTask;
+            }
+
             if (obj is ReactorError re)
             {
                 Log.Write("ReactorError: " + re.Exception?.Message);
                 IsInitialized = false;
-                SetConnectionState(AppResources.Get("WaitingForNetwork", "Waiting for network..."));
+                SetConnectionState(AppResources.Get("Connecting", "Connecting..."));
+                ScheduleReconnect();
             }
             return Task.CompletedTask;
+        }
+
+        private void ScheduleReconnect()
+        {
+            if (_reconnecting || !IsAuthorized) return;
+            _reconnecting = true;
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await Task.Delay(3500).ConfigureAwait(false);
+                    if (_client != null && !_client.IsConnected)
+                    {
+                        await EnsureConnectedAndResumeAsync().ConfigureAwait(false);
+                        await SyncUpdatesDifferenceAsync().ConfigureAwait(false);
+                    }
+                }
+                catch { }
+                finally
+                {
+                    _reconnecting = false;
+                }
+            });
+        }
+
+        public async Task SyncUpdatesDifferenceAsync()
+        {
+            if (!IsAuthorized || _client == null || _client.UserId == 0) return;
+            await _syncLock.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                await EnsureConnectedAsync().ConfigureAwait(false);
+                if (_pts <= 0 || _stateDate == default(DateTime))
+                {
+                    var st = await _client.Updates_GetState().ConfigureAwait(false);
+                    if (st != null)
+                    {
+                        _pts = st.pts;
+                        _qts = st.qts;
+                        _stateDate = st.date;
+                    }
+                    await GetDialogsAsync(100).ConfigureAwait(false);
+                    Execute.BeginOnUIThread(() =>
+                    {
+                        DialogsUpdated?.Invoke(this, EventArgs.Empty);
+                        ActiveChatRefreshRequested?.Invoke(this, EventArgs.Empty);
+                    });
+                    return;
+                }
+
+                bool fetchedAny = false;
+                for (int page = 0; page < 5; page++)
+                {
+                    var diffBase = await _client.Updates_GetDifference(_pts, _stateDate, _qts).ConfigureAwait(false);
+                    if (diffBase is Updates_DifferenceEmpty empty)
+                    {
+                        _stateDate = empty.date;
+                        break;
+                    }
+                    else if (diffBase is Updates_Difference diff)
+                    {
+                        CacheUsersAndChats(diff.users, diff.chats);
+                        ApplyUpdatesBatch(diff.new_messages, diff.other_updates, fromDiffSync: true);
+                        if (diff.state != null)
+                        {
+                            _pts = diff.state.pts;
+                            _qts = diff.state.qts;
+                            _stateDate = diff.state.date;
+                        }
+                        fetchedAny = true;
+                        break;
+                    }
+                    else if (diffBase is Updates_DifferenceSlice slice)
+                    {
+                        CacheUsersAndChats(slice.users, slice.chats);
+                        ApplyUpdatesBatch(slice.new_messages, slice.other_updates, fromDiffSync: true);
+                        if (slice.intermediate_state != null)
+                        {
+                            _pts = slice.intermediate_state.pts;
+                            _qts = slice.intermediate_state.qts;
+                            _stateDate = slice.intermediate_state.date;
+                        }
+                        fetchedAny = true;
+                    }
+                    else if (diffBase is Updates_DifferenceTooLong tooLong)
+                    {
+                        _pts = tooLong.pts;
+                        var st = await _client.Updates_GetState().ConfigureAwait(false);
+                        if (st != null)
+                        {
+                            _pts = st.pts;
+                            _qts = st.qts;
+                            _stateDate = st.date;
+                        }
+                        await GetDialogsAsync(100).ConfigureAwait(false);
+                        Execute.BeginOnUIThread(() =>
+                        {
+                            DialogsUpdated?.Invoke(this, EventArgs.Empty);
+                            ActiveChatRefreshRequested?.Invoke(this, EventArgs.Empty);
+                        });
+                        break;
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
+
+                if (fetchedAny)
+                {
+                    Execute.BeginOnUIThread(() => ActiveChatRefreshRequested?.Invoke(this, EventArgs.Empty));
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("SyncUpdatesDifferenceAsync warning: " + ex.Message);
+            }
+            finally
+            {
+                _syncLock.Release();
+            }
         }
 
         private Task HandleUpdatesAsync(UpdatesBase updates)
@@ -1661,17 +2156,52 @@ namespace TelegramClient.UWP.Services
 
             try
             {
-                CacheUsersAndChats(updates.Users, updates.Chats);
-                bool dialogsDirty = false;
-                var newMsgs = new List<MessageBase>();
-                var statusUsers = new List<long>();
-                var outboxReads = new List<(string peerKey, int maxId)>();
+                if (updates is UpdatesTooLong)
+                {
+                    _ = Task.Run(async () => { try { await SyncUpdatesDifferenceAsync().ConfigureAwait(false); } catch { } });
+                    return Task.CompletedTask;
+                }
 
-                foreach (var upd in updates.UpdateList)
+                CacheUsersAndChats(updates.Users, updates.Chats);
+                ApplyUpdatesBatch(null, updates.UpdateList, fromDiffSync: false);
+            }
+            catch (Exception ex)
+            {
+                Log.Write("HandleUpdatesAsync error: " + ex);
+            }
+
+            return Task.CompletedTask;
+        }
+
+        private void ApplyUpdatesBatch(MessageBase[] directMessages, Update[] updateList, bool fromDiffSync)
+        {
+            bool dialogsDirty = false;
+            var newMsgs = new List<MessageBase>();
+            var statusUsers = new List<long>();
+            var outboxReads = new List<(string peerKey, int maxId)>();
+            var typingEvents = new List<(string peerKey, string text)>();
+            bool refreshAuth = false;
+
+            if (directMessages != null)
+            {
+                foreach (var dm in directMessages)
+                {
+                    if (dm == null) continue;
+                    CacheMessages(new[] { dm });
+                    newMsgs.Add(dm);
+                    UpdateDialogOnIncomingMessage(dm);
+                    dialogsDirty = true;
+                }
+            }
+
+            if (updateList != null)
+            {
+                foreach (var upd in updateList)
                 {
                     switch (upd)
                     {
                         case UpdateNewMessage unm when unm.message != null:
+                            if (unm.pts > _pts) _pts = unm.pts;
                             CacheMessages(new[] { unm.message });
                             newMsgs.Add(unm.message);
                             UpdateDialogOnIncomingMessage(unm.message);
@@ -1679,6 +2209,7 @@ namespace TelegramClient.UWP.Services
                             break;
 
                         case UpdateEditMessage uem when uem.message != null:
+                            if (uem.pts > _pts) _pts = uem.pts;
                             CacheMessages(new[] { uem.message });
                             newMsgs.Add(uem.message);
                             dialogsDirty = true;
@@ -1690,11 +2221,13 @@ namespace TelegramClient.UWP.Services
                             break;
 
                         case UpdateDeleteMessages udm when udm.messages != null:
+                            if (udm.pts > _pts) _pts = udm.pts;
                             RemoveMessagesFromNonChannelCache(udm.messages);
                             dialogsDirty = true;
                             break;
 
                         case UpdateReadHistoryInbox urhi:
+                            if (urhi.pts > _pts) _pts = urhi.pts;
                             UpdateDialogReadInbox(urhi.peer, urhi.max_id, urhi.still_unread_count);
                             dialogsDirty = true;
                             break;
@@ -1705,6 +2238,7 @@ namespace TelegramClient.UWP.Services
                             break;
 
                         case UpdateReadHistoryOutbox urho:
+                            if (urho.pts > _pts) _pts = urho.pts;
                             UpdateDialogReadOutbox(urho.peer, urho.max_id);
                             if (urho.peer != null)
                                 outboxReads.Add((GetPeerKey(urho.peer), urho.max_id));
@@ -1720,7 +2254,23 @@ namespace TelegramClient.UWP.Services
 
                         case UpdateDialogPinned:
                         case UpdatePinnedDialogs:
-                            _ = Task.Run(async () => { try { await GetDialogsAsync(40).ConfigureAwait(false); } catch { } });
+                            _ = Task.Run(async () => { try { await GetDialogsAsync(100).ConfigureAwait(false); } catch { } });
+                            break;
+
+                        case UpdateChannelTooLong uctl:
+                            _ = Task.Run(async () =>
+                            {
+                                try
+                                {
+                                    await GetHistoryAsync(new PeerChannel { channel_id = uctl.channel_id }, 0, 50).ConfigureAwait(false);
+                                    Execute.BeginOnUIThread(() =>
+                                    {
+                                        DialogsUpdated?.Invoke(this, EventArgs.Empty);
+                                        ActiveChatRefreshRequested?.Invoke(this, EventArgs.Empty);
+                                    });
+                                }
+                                catch { }
+                            });
                             break;
 
                         case UpdateUserStatus uus:
@@ -1733,56 +2283,119 @@ namespace TelegramClient.UWP.Services
                             var updatedPollMsg = UpdatePollResultsInCache(ump);
                             if (updatedPollMsg != null) newMsgs.Add(updatedPollMsg);
                             break;
+
+                        case UpdateMessageReactions umr:
+                            var updatedReactMsg = UpdateReactionsInCache(umr);
+                            if (updatedReactMsg != null) newMsgs.Add(updatedReactMsg);
+                            break;
+
+                        case UpdateNewAuthorization una:
+                            if (una.flags.HasFlag(UpdateNewAuthorization.Flags.unconfirmed))
+                                refreshAuth = true;
+                            break;
+
+                        case UpdateUserTyping uut when uut.user_id != CurrentUserId:
+                            typingEvents.Add(("u:" + uut.user_id, FormatTypingAction(uut.action, null)));
+                            break;
+
+                        case UpdateChatUserTyping ucut when ucut.from_id != null:
+                            if (!(ucut.from_id is PeerUser fcu && fcu.user_id == CurrentUserId))
+                            {
+                                var sender = GetPeerObject(ucut.from_id) as User;
+                                typingEvents.Add(("c:" + ucut.chat_id, FormatTypingAction(ucut.action, sender?.first_name)));
+                            }
+                            break;
+
+                        case UpdateChannelUserTyping ucht when ucht.from_id != null:
+                            if (!(ucht.from_id is PeerUser fchu && fchu.user_id == CurrentUserId))
+                            {
+                                var sender = GetPeerObject(ucht.from_id) as User;
+                                typingEvents.Add(("ch:" + ucht.channel_id, FormatTypingAction(ucht.action, sender?.first_name)));
+                            }
+                            break;
                     }
                 }
+            }
 
-                if (newMsgs.Count > 0 || dialogsDirty || statusUsers.Count > 0 || outboxReads.Count > 0)
+            if (refreshAuth)
+            {
+                _ = Task.Run(async () => { try { await RefreshAuthorizationsAsync().ConfigureAwait(false); } catch { } });
+            }
+
+            if (newMsgs.Count > 0 || dialogsDirty || statusUsers.Count > 0 || outboxReads.Count > 0 || typingEvents.Count > 0)
+            {
+                Execute.BeginOnUIThread(() =>
                 {
-                    Execute.BeginOnUIThread(() =>
+                    foreach (var uid in statusUsers)
+                        UserStatusUpdated?.Invoke(this, uid);
+
+                    foreach (var ro in outboxReads)
+                        OutboxReadUpdated?.Invoke(this, ro);
+
+                    foreach (var te in typingEvents)
+                        TypingStatusChanged?.Invoke(this, te);
+
+                    foreach (var m in newMsgs)
                     {
-                        foreach (var uid in statusUsers)
-                            UserStatusUpdated?.Invoke(this, uid);
-
-                        foreach (var ro in outboxReads)
-                            OutboxReadUpdated?.Invoke(this, ro);
-
-                        foreach (var m in newMsgs)
+                        MessageReceived?.Invoke(this, m);
+                        if (m is Message full && !full.flags.HasFlag(Message.Flags.out_))
                         {
-                            MessageReceived?.Invoke(this, m);
-                            if (m is Message full && !full.flags.HasFlag(Message.Flags.out_))
-                            {
-                                bool fromSelf = full.from_id is PeerUser fpu && fpu.user_id == CurrentUserId;
-                                if (fromSelf || full.Peer == null) continue;
+                            bool fromSelf = full.from_id is PeerUser fpu && fpu.user_id == CurrentUserId;
+                            if (fromSelf || full.Peer == null) continue;
 
-                                var msgPeerKey = GetPeerKey(full.Peer);
-                                bool isMuted = IsPeerMuted(full.Peer);
-                                if (NotificationsEnabled && !isMuted)
+                            var msgPeerKey = GetPeerKey(full.Peer);
+                            bool isMuted = IsPeerMuted(full.Peer);
+                            if (NotificationsEnabled && !isMuted)
+                            {
+                                if (!Execute.IsForegroundApp || !string.Equals(ActiveChatPeerKey, msgPeerKey, StringComparison.Ordinal))
                                 {
-                                    if (!Execute.IsForegroundApp || !string.Equals(ActiveChatPeerKey, msgPeerKey, StringComparison.Ordinal))
-                                    {
-                                        ShowToastForMessage(full);
-                                    }
-                                    if (Execute.IsForegroundApp && !string.Equals(ActiveChatPeerKey, msgPeerKey, StringComparison.Ordinal))
-                                    {
-                                        InAppNotificationRequested?.Invoke(this, full);
-                                    }
+                                    ShowToastForMessage(full);
+                                }
+                                if (!fromDiffSync && Execute.IsForegroundApp && !string.Equals(ActiveChatPeerKey, msgPeerKey, StringComparison.Ordinal))
+                                {
+                                    InAppNotificationRequested?.Invoke(this, full);
                                 }
                             }
                         }
-                        if (dialogsDirty)
-                        {
-                            DialogsUpdated?.Invoke(this, EventArgs.Empty);
-                            UpdateTileAndBadge();
-                        }
-                    });
+                    }
+                    if (dialogsDirty)
+                    {
+                        DialogsUpdated?.Invoke(this, EventArgs.Empty);
+                        UpdateTileAndBadge();
+                    }
+                });
+            }
+        }
+
+        private static string FormatTypingAction(SendMessageAction action, string senderName)
+        {
+            if (action is SendMessageCancelAction) return string.Empty;
+            string verb = "typing...";
+            if (action is SendMessageRecordAudioAction) verb = "recording voice...";
+            else if (action is SendMessageUploadAudioAction) verb = "sending audio...";
+            else if (action is SendMessageUploadPhotoAction) verb = "sending photo...";
+            else if (action is SendMessageUploadVideoAction || action is SendMessageRecordVideoAction) verb = "sending video...";
+            else if (action is SendMessageRecordRoundAction || action is SendMessageUploadRoundAction) verb = "recording video...";
+            else if (action is SendMessageUploadDocumentAction) verb = "sending file...";
+            else if (action is SendMessageChooseStickerAction) verb = "choosing a sticker...";
+            return string.IsNullOrEmpty(senderName) ? verb : (senderName + " is " + verb);
+        }
+
+        private MessageBase UpdateReactionsInCache(UpdateMessageReactions umr)
+        {
+            if (umr?.peer == null || umr.msg_id <= 0) return null;
+            var key = GetPeerKey(umr.peer);
+            lock (_cacheLock)
+            {
+                if (_messagesByPeer.TryGetValue(key, out var map) && map.TryGetValue(umr.msg_id, out var mBase) && mBase is Message msg)
+                {
+                    msg.reactions = umr.reactions;
+                    if (umr.reactions != null) msg.flags |= Message.Flags.has_reactions;
+                    else msg.flags &= ~Message.Flags.has_reactions;
+                    return msg;
                 }
             }
-            catch (Exception ex)
-            {
-                Log.Write("HandleUpdatesAsync error: " + ex);
-            }
-
-            return Task.CompletedTask;
+            return null;
         }
 
         private void UpdateUserOnlineStatus(long userId, UserStatus status)
@@ -1839,7 +2452,8 @@ namespace TelegramClient.UWP.Services
                 var dlg = _dialogs.FirstOrDefault(d => GetPeerKey(d.peer) == key);
                 if (dlg != null)
                 {
-                    dlg.top_message = msg.ID;
+                    if (msg.ID >= dlg.top_message)
+                        dlg.top_message = msg.ID;
                     if (!isOut) dlg.unread_count++;
                 }
                 else

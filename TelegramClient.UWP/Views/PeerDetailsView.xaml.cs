@@ -54,7 +54,10 @@ namespace TelegramClient.UWP.Views
             var title = PeerUiHelper.GetTitle(_with, selfId);
 
             DisplayNameText.Text = title;
-            AvatarInitials.Text = isSaved ? "\uE8F1" : PeerUiHelper.GetInitials(title);
+            AvatarImageBrush.ImageSource = null;
+            AvatarInitials.Text = PeerUiHelper.GetInitials(title);
+            AvatarInitials.Visibility = isSaved ? Visibility.Collapsed : Visibility.Visible;
+            AvatarSavedIcon.Visibility = isSaved ? Visibility.Visible : Visibility.Collapsed;
             AvatarEllipse.Fill = PeerUiHelper.GetAvatarBrush(_peer != null ? _peer.ID : 0, isSaved);
             VerifiedHeaderIcon.Visibility = PeerUiHelper.IsVerified(_with) ? Visibility.Visible : Visibility.Collapsed;
             OnlineDot.Visibility = !isSaved && PeerUiHelper.IsOnline(_with) ? Visibility.Visible : Visibility.Collapsed;

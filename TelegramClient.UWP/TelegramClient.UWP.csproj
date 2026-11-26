@@ -88,8 +88,12 @@
     <Compile Include="Resources\AppResources.cs" />
     <Compile Include="Services\TelegramAppService.cs" />
     <Compile Include="Utils\AppLog.cs" />
+    <Compile Include="Utils\RichTextHelper.cs" />
     <Compile Include="Views\ConfirmView.xaml.cs">
       <DependentUpon>Views\ConfirmView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\DevicesView.xaml.cs">
+      <DependentUpon>Views\DevicesView.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\DialogDetailsView.xaml.cs">
       <DependentUpon>Views\DialogDetailsView.xaml</DependentUpon>
@@ -296,6 +300,10 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Page Include="Views\ConfirmView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\DevicesView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

@@ -1,17 +1,16 @@
 using System;
 using System.Globalization;
 using System.Linq;
-using System.Text;
 using TL;
 using Page = Windows.UI.Xaml.Controls.Page;
 using TelegramClient.UWP.Models;
 using TelegramClient.UWP.Resources;
 using TelegramClient.UWP.Services;
-using TelegramClient.UWP.Utils;
-using Windows.ApplicationModel.DataTransfer;
 using Windows.Globalization;
+using Windows.UI;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
+using Windows.UI.Xaml.Media;
 using Windows.UI.Xaml.Navigation;
 
 namespace TelegramClient.UWP.Views
@@ -38,11 +37,12 @@ namespace TelegramClient.UWP.Views
             NotificationsSwitch.Header = AppResources.Get("Notifications", "Notifications");
             SoundsSwitch.Header = AppResources.Get("Sound", "Sound");
             ClearCacheButton.Content = AppResources.Get("ClearCache", "Clear Media Cache");
-            SessionsButton.Content = AppResources.Get("Sessions", "Active Sessions");
+            DevicesLabel.Text = AppResources.Get("Devices", "Devices");
             LogOutButton.Content = AppResources.Get("LogOut", "Log Out").ToUpper();
-            AboutVersionText.Text = string.Format(
-                "Version 3.5.3.0 • Pure C# UWP (MinVersion 10.0.10240.0)\nMTProto 2.0 Layer {0} • WebP Stickers & Opus Audio Codecs",
-                Layer.Version);
+            AboutVersionText.Text = "Version 3.6.0";
+
+            ProfileAvatarBrush.ImageSource = null;
+            ProfileInitials.Visibility = Visibility.Visible;
 
             var me = svc.CurrentUser;
             if (me != null)
@@ -58,7 +58,8 @@ namespace TelegramClient.UWP.Views
             }
             else
             {
-                ProfileNameText.Text = "User " + svc.CurrentUserId;
+                ProfileNameText.Text = "Account";
+                ProfileInitials.Text = "T";
             }
 
             DarkThemeSwitch.IsOn = RequestedTheme == ElementTheme.Dark
@@ -78,7 +79,6 @@ namespace TelegramClient.UWP.Views
             }
             if (LanguageComboBox.SelectedIndex < 0) LanguageComboBox.SelectedIndex = 0;
 
-            TransportSummaryText.Text = svc.GetTransportInfo();
             MtProxyBox.Text = svc.MtProxyUrl ?? string.Empty;
             var s5 = svc.GetSocks5Config();
             Socks5Switch.IsOn = s5.enabled;
@@ -90,6 +90,7 @@ namespace TelegramClient.UWP.Views
             _initializing = false;
 
             RefreshCacheStatsAsync();
+            RefreshDevicesSummaryAsync();
 
             if (me != null)
             {
@@ -151,7 +152,35 @@ namespace TelegramClient.UWP.Views
             Frame.Navigate(typeof(DialogDetailsView));
         }
 
-        private void ApplyProxyButton_Click(object sender, RoutedEventArgs e)
+        private async void RefreshDevicesSummaryAsync()
+        {
+            try
+            {
+                var auths = await TelegramAppService.Instance.RefreshAuthorizationsAsync();
+                if (auths == null || auths.Count == 0)
+                    auths = TelegramAppService.Instance.GetCachedAuthorizations();
+
+                if (auths != null && auths.Count > 0)
+                {
+                    int unconfirmed = auths.Count(a => a.flags.HasFlag(Authorization.Flags.unconfirmed));
+                    if (unconfirmed > 0)
+                    {
+                        DevicesSummaryText.Text = unconfirmed == 1
+                            ? "1 new login needs confirmation"
+                            : (unconfirmed + " new logins need confirmation");
+                        DevicesSummaryText.Foreground = new SolidColorBrush(Color.FromArgb(255, 229, 57, 53));
+                    }
+                    else
+                    {
+                        DevicesSummaryText.Text = string.Format("{0} connected device{1}", auths.Count, auths.Count == 1 ? "" : "s");
+                        DevicesSummaryText.Foreground = PeerUiHelper.GetThemeBrush("TelegramBlueBrush", Color.FromArgb(255, 44, 165, 224));
+                    }
+                }
+            }
+            catch { }
+        }
+
+        private async void ApplyProxyButton_Click(object sender, RoutedEventArgs e)
         {
             var svc = TelegramAppService.Instance;
             svc.SetMtProxyUrl(MtProxyBox.Text);
@@ -159,7 +188,13 @@ namespace TelegramClient.UWP.Views
             int port;
             if (!int.TryParse(ProxyPortBox.Text, out port) || port <= 0) port = 1080;
             svc.SetSocks5Proxy(Socks5Switch.IsOn, ProxyHostBox.Text, port, ProxyUserBox.Text, ProxyPassBox.Password);
-            TransportSummaryText.Text = "Reconnecting... " + svc.GetTransportInfo();
+            var dlg = new ContentDialog
+            {
+                Title = "Proxy",
+                Content = "Proxy settings applied.",
+                PrimaryButtonText = AppResources.Get("Ok", "OK")
+            };
+            await dlg.ShowAsync();
         }
 
         private async void ClearCacheButton_Click(object sender, RoutedEventArgs e)
@@ -199,20 +234,6 @@ namespace TelegramClient.UWP.Views
                 TelegramAppService.Instance.UpdateTileAndBadge();
         }
 
-        private async void TestLiveTileButton_Click(object sender, RoutedEventArgs e)
-        {
-            TelegramAppService.Instance.LiveTileEnabled = true;
-            LiveTileSwitch.IsOn = true;
-            TelegramAppService.Instance.UpdateTileAndBadge();
-            var dlg = new ContentDialog
-            {
-                Title = "Live Tile",
-                Content = "Live Tile queue & unread badge refreshed.",
-                PrimaryButtonText = AppResources.Get("Ok", "OK")
-            };
-            await dlg.ShowAsync();
-        }
-
         private void SoundsSwitch_Toggled(object sender, RoutedEventArgs e)
         {
             if (_initializing) return;
@@ -233,64 +254,9 @@ namespace TelegramClient.UWP.Views
             catch { }
         }
 
-        private async void SessionsButton_Click(object sender, RoutedEventArgs e)
+        private void DevicesButton_Click(object sender, RoutedEventArgs e)
         {
-            try
-            {
-                var auths = await TelegramAppService.Instance.GetAuthorizationsAsync();
-                var sb = new StringBuilder();
-                if (auths?.authorizations != null)
-                {
-                    foreach (var a in auths.authorizations)
-                    {
-                        var appFull = string.Concat(a.app_name ?? "", " ", a.app_version ?? "").Trim();
-                        var loc = string.Concat(a.country ?? "", string.IsNullOrEmpty(a.region) ? "" : ", " + a.region).Trim();
-                        var dev = string.Concat(a.device_model ?? "", ", ", a.platform ?? "", " ", a.system_version ?? "").Trim();
-                        var isCur = a.flags.HasFlag(Authorization.Flags.current);
-                        sb.AppendLine(string.Format("{0} ({1})", appFull, isCur ? "Current" : loc));
-                        sb.AppendLine("  " + dev);
-                    }
-                }
-                if (sb.Length == 0) sb.AppendLine("No active sessions returned.");
-                var dlg = new ContentDialog
-                {
-                    Title = AppResources.Get("Sessions", "Active Sessions"),
-                    Content = new TextBox { Text = sb.ToString(), IsReadOnly = true, TextWrapping = TextWrapping.Wrap, AcceptsReturn = true, Height = 260 },
-                    PrimaryButtonText = AppResources.Get("Ok", "OK")
-                };
-                await dlg.ShowAsync();
-            }
-            catch (Exception ex)
-            {
-                var dlg = new ContentDialog { Title = "Error", Content = ex.Message, PrimaryButtonText = "OK" };
-                await dlg.ShowAsync();
-            }
-        }
-
-        private async void DiagnosticsButton_Click(object sender, RoutedEventArgs e)
-        {
-            var svc = TelegramAppService.Instance;
-            var sb = new StringBuilder();
-            sb.AppendLine("Version: 3.5.3.0 | Initialized: " + svc.IsInitialized);
-            sb.AppendLine("Authorized: " + svc.IsAuthorized + " | UserId: " + svc.CurrentUserId);
-            sb.AppendLine("Transport: " + svc.GetTransportInfo());
-            sb.AppendLine("--- Recent Logs ---");
-            foreach (var line in Log.GetRecentLogs().Skip(Math.Max(0, Log.GetRecentLogs().Count - 80)))
-                sb.AppendLine(line);
-
-            var dlg = new ContentDialog
-            {
-                Title = "Diagnostics",
-                Content = new TextBox { Text = sb.ToString(), IsReadOnly = true, TextWrapping = TextWrapping.Wrap, AcceptsReturn = true, Height = 320, FontSize = 11 },
-                PrimaryButtonText = AppResources.Get("Copy", "Copy"),
-                SecondaryButtonText = AppResources.Get("Ok", "Close")
-            };
-            if (await dlg.ShowAsync() == ContentDialogResult.Primary)
-            {
-                var pkg = new DataPackage();
-                pkg.SetText(sb.ToString());
-                Clipboard.SetContent(pkg);
-            }
+            Frame.Navigate(typeof(DevicesView));
         }
 
         private async void LogOutButton_Click(object sender, RoutedEventArgs e)

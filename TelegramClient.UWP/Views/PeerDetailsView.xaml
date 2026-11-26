@@ -49,12 +49,18 @@
                         <Ellipse x:Name="AvatarEllipse" Width="76" Height="76" Fill="{StaticResource TelegramBlueDarkBrush}" />
                         <TextBlock x:Name="AvatarInitials"
                                    Text="T"
-                                   FontFamily="Segoe MDL2 Assets"
                                    FontSize="26"
                                    FontWeight="SemiBold"
                                    Foreground="White"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center" />
+                        <Image x:Name="AvatarSavedIcon"
+                               Source="ms-appx:///Assets/Images/Placeholder/ic_bookmark.png"
+                               Width="32" Height="32"
+                               Stretch="Uniform"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Visibility="Collapsed" />
                         <Ellipse Width="76" Height="76">
                             <Ellipse.Fill>
                                 <ImageBrush x:Name="AvatarImageBrush" Stretch="UniformToFill" />

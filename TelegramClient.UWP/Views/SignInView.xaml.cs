@@ -251,27 +251,5 @@ namespace TelegramClient.UWP.Views
                 TelegramAppService.Instance.SetSocks5Proxy(enableToggle.IsChecked == true, hostBox.Text, port, userBox.Text, passBox.Password);
             }
         }
-
-        private async void LogButton_Click(object sender, RoutedEventArgs e)
-        {
-            var logs = string.Join("\n", Log.GetRecentLogs());
-            if (string.IsNullOrEmpty(logs)) logs = "(no log entries yet)";
-            var tb = new TextBox
-            {
-                Text = logs,
-                IsReadOnly = true,
-                TextWrapping = TextWrapping.Wrap,
-                AcceptsReturn = true,
-                Height = 320,
-                FontSize = 11
-            };
-            var dlg = new ContentDialog
-            {
-                Title = "MTProto Log",
-                Content = tb,
-                PrimaryButtonText = AppResources.Get("Ok", "OK")
-            };
-            await dlg.ShowAsync();
-        }
     }
 }

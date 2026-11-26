@@ -56,6 +56,11 @@ namespace TelegramClient.UWP.Views
         private bool _stickersLoaded;
         private bool _stickerSetsAutoOpened;
         private bool _loadingOlder;
+        private bool _hasMoreOlderHistory = true;
+        private string _loadedPeerKey = string.Empty;
+        private string _defaultSubtitleText = string.Empty;
+        private DispatcherTimer _typingSubtitleTimer;
+        private ScrollViewer _messagesScrollViewer;
 
         private MessageItem _playingAudioItem;
         private IRandomAccessStream _activeAudioStream;
@@ -107,7 +112,10 @@ namespace TelegramClient.UWP.Views
             svc.UserStatusUpdated += OnUserStatusUpdated;
             svc.OutboxReadUpdated += OnOutboxReadUpdated;
             svc.InAppNotificationRequested += OnInAppNotificationRequested;
+            svc.TypingStatusChanged += OnTypingStatusChanged;
+            svc.ActiveChatRefreshRequested += OnActiveChatRefreshRequested;
 
+            _hasMoreOlderHistory = true;
             MessageBoxInput.Text = svc.GetDraft(_peer) ?? string.Empty;
             UpdateSendOrMicButton();
 
@@ -134,8 +142,11 @@ namespace TelegramClient.UWP.Views
             svc.UserStatusUpdated -= OnUserStatusUpdated;
             svc.OutboxReadUpdated -= OnOutboxReadUpdated;
             svc.InAppNotificationRequested -= OnInAppNotificationRequested;
+            svc.TypingStatusChanged -= OnTypingStatusChanged;
+            svc.ActiveChatRefreshRequested -= OnActiveChatRefreshRequested;
 
             _bannerTimer?.Stop();
+            _typingSubtitleTimer?.Stop();
             _ = CancelVoiceRecordingAsync();
             StopVoicePlayback();
             CloseVideoViewer();
@@ -211,8 +222,36 @@ namespace TelegramClient.UWP.Views
             {
                 _with = TelegramAppService.Instance.GetUser(userId) ?? _with;
                 if (_with is UserBase u)
-                    PeerSubtitleText.Text = PeerUiHelper.FormatUserStatus(u);
+                {
+                    _defaultSubtitleText = PeerUiHelper.FormatUserStatus(u);
+                    if (_typingSubtitleTimer == null || !_typingSubtitleTimer.IsEnabled)
+                        PeerSubtitleText.Text = _defaultSubtitleText;
+                }
             }
+        }
+
+        private void OnTypingStatusChanged(object sender, (string peerKey, string text) args)
+        {
+            if (_peer == null || args.peerKey != TelegramAppService.GetPeerKey(_peer)) return;
+            if (string.IsNullOrEmpty(args.text))
+            {
+                _typingSubtitleTimer?.Stop();
+                PeerSubtitleText.Text = _defaultSubtitleText;
+                return;
+            }
+
+            PeerSubtitleText.Text = args.text;
+            if (_typingSubtitleTimer == null)
+            {
+                _typingSubtitleTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5.5) };
+                _typingSubtitleTimer.Tick += (s, a) =>
+                {
+                    _typingSubtitleTimer.Stop();
+                    PeerSubtitleText.Text = _defaultSubtitleText;
+                };
+            }
+            _typingSubtitleTimer.Stop();
+            _typingSubtitleTimer.Start();
         }
 
         private async void BindHeader()
@@ -223,32 +262,42 @@ namespace TelegramClient.UWP.Views
             _with = svc.GetPeerObject(_peer) ?? _with;
             _isChannel = PeerUiHelper.IsBroadcastChannel(_with);
 
+            PeerAvatarBrush.ImageSource = null;
             var title = PeerUiHelper.GetTitle(_with, selfId);
             _rawPeerTitle = title;
             PeerTitleText.Text = (title ?? "Chat").ToUpper();
-            PeerInitialsText.Text = isSaved ? "\uE8F1" : PeerUiHelper.GetInitials(title, false);
+            PeerInitialsText.Text = PeerUiHelper.GetInitials(title, false);
+            PeerInitialsText.Visibility = isSaved ? Visibility.Collapsed : Visibility.Visible;
+            PeerSavedIcon.Visibility = isSaved ? Visibility.Visible : Visibility.Collapsed;
             PeerAvatarEllipse.Fill = PeerUiHelper.GetAvatarBrush(_peer != null ? _peer.ID : 0, isSaved);
             HeaderVerifiedIcon.Visibility = PeerUiHelper.IsVerified(_with) ? Visibility.Visible : Visibility.Collapsed;
 
             if (isSaved)
             {
-                PeerSubtitleText.Text = string.Empty;
+                _defaultSubtitleText = string.Empty;
             }
             else if (_with is UserBase u)
             {
-                PeerSubtitleText.Text = PeerUiHelper.FormatUserStatus(u);
+                _defaultSubtitleText = PeerUiHelper.FormatUserStatus(u);
             }
             else if (_with is Channel ch)
             {
                 if (ch.flags.HasFlag(Channel.Flags.megagroup))
-                    PeerSubtitleText.Text = ch.participants_count > 0 ? (ch.participants_count + " members") : "supergroup";
+                    _defaultSubtitleText = ch.participants_count > 0 ? (ch.participants_count + " members") : "supergroup";
                 else
-                    PeerSubtitleText.Text = ch.participants_count > 0 ? (ch.participants_count + " subscribers") : "channel";
+                    _defaultSubtitleText = ch.participants_count > 0 ? (ch.participants_count + " subscribers") : "channel";
             }
             else if (_with is Chat c)
             {
-                PeerSubtitleText.Text = c.participants_count > 0 ? (c.participants_count + " members") : "group";
+                _defaultSubtitleText = c.participants_count > 0 ? (c.participants_count + " members") : "group";
             }
+            else
+            {
+                _defaultSubtitleText = string.Empty;
+            }
+
+            if (_typingSubtitleTimer == null || !_typingSubtitleTimer.IsEnabled)
+                PeerSubtitleText.Text = _defaultSubtitleText;
 
             if (!isSaved)
             {
@@ -336,14 +385,16 @@ namespace TelegramClient.UWP.Views
                         ch.participants_count = cf.participants_count;
                         if (ch.flags.HasFlag(Channel.Flags.megagroup))
                         {
-                            PeerSubtitleText.Text = cf.online_count > 0
+                            _defaultSubtitleText = cf.online_count > 0
                                 ? string.Format("{0} members, {1} online", cf.participants_count, cf.online_count)
                                 : (cf.participants_count + " members");
                         }
                         else
                         {
-                            PeerSubtitleText.Text = cf.participants_count + " subscribers";
+                            _defaultSubtitleText = cf.participants_count + " subscribers";
                         }
+                        if (_typingSubtitleTimer == null || !_typingSubtitleTimer.IsEnabled)
+                            PeerSubtitleText.Text = _defaultSubtitleText;
                     }
                 }
 
@@ -385,10 +436,17 @@ namespace TelegramClient.UWP.Views
             PopulateHistory(history, scrollToBottom: true);
         }
 
-        private async void FetchRemoteHistoryAsync()
+        private void OnActiveChatRefreshRequested(object sender, EventArgs e)
         {
             if (_peer == null) return;
-            HistoryLoadingBar.Visibility = Visibility.Visible;
+            FetchRemoteHistoryAsync(silent: true);
+        }
+
+        private async void FetchRemoteHistoryAsync(bool silent = false)
+        {
+            if (_peer == null) return;
+            bool showBar = !silent || _messages.Count == 0;
+            if (showBar) HistoryLoadingBar.Visibility = Visibility.Visible;
             try
             {
                 var svc = TelegramAppService.Instance;
@@ -398,7 +456,10 @@ namespace TelegramClient.UWP.Views
                 UpdateBottomBarMode();
 
                 var updatedHistory = svc.GetCachedHistory(_peer);
-                PopulateHistory(updatedHistory, scrollToBottom: true);
+                bool nearBottom = _messagesScrollViewer == null
+                    || _messagesScrollViewer.ScrollableHeight <= 10
+                    || (_messagesScrollViewer.ScrollableHeight - _messagesScrollViewer.VerticalOffset) < 160;
+                PopulateHistory(updatedHistory, scrollToBottom: !silent || nearBottom);
 
                 var latest = updatedHistory?.FirstOrDefault(m => m.ID > 0);
                 if (latest != null)
@@ -410,13 +471,49 @@ namespace TelegramClient.UWP.Views
             }
             finally
             {
-                HistoryLoadingBar.Visibility = Visibility.Collapsed;
+                if (showBar) HistoryLoadingBar.Visibility = Visibility.Collapsed;
             }
         }
 
-        private async void LoadEarlierButton_Click(object sender, RoutedEventArgs e)
+        private void MessagesListView_Loaded(object sender, RoutedEventArgs e)
         {
-            if (_loadingOlder || _peer == null) return;
+            if (_messagesScrollViewer != null) return;
+            _messagesScrollViewer = FindVisualChild<ScrollViewer>(MessagesListView);
+            if (_messagesScrollViewer != null)
+                _messagesScrollViewer.ViewChanged += MessagesScrollViewer_ViewChanged;
+        }
+
+        private static T FindVisualChild<T>(DependencyObject parent) where T : DependencyObject
+        {
+            if (parent == null) return null;
+            int count = VisualTreeHelper.GetChildrenCount(parent);
+            for (int i = 0; i < count; i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if (child is T typed) return typed;
+                var nested = FindVisualChild<T>(child);
+                if (nested != null) return nested;
+            }
+            return null;
+        }
+
+        private void MessagesScrollViewer_ViewChanged(object sender, ScrollViewerViewChangedEventArgs e)
+        {
+            if (!_loadingOlder && _hasMoreOlderHistory && _messages.Count >= 15 && _messagesScrollViewer != null)
+            {
+                if (_messagesScrollViewer.VerticalOffset < 120)
+                    LoadEarlierAsync();
+            }
+        }
+
+        private void LoadEarlierButton_Click(object sender, RoutedEventArgs e)
+        {
+            LoadEarlierAsync();
+        }
+
+        private async void LoadEarlierAsync()
+        {
+            if (_loadingOlder || !_hasMoreOlderHistory || _peer == null) return;
             var firstReal = _messages.FirstOrDefault(m => m.MessageId > 0);
             if (firstReal == null) return;
 
@@ -426,13 +523,22 @@ namespace TelegramClient.UWP.Views
             try
             {
                 var svc = TelegramAppService.Instance;
+                int beforeCount = svc.GetCachedHistory(_peer)?.Count ?? 0;
                 await svc.GetHistoryAsync(_peer, anchorId, 40);
                 var updated = svc.GetCachedHistory(_peer);
-                PopulateHistory(updated, scrollToBottom: false);
-
-                var anchorItem = _messages.FirstOrDefault(m => m.MessageId == anchorId);
-                if (anchorItem != null)
-                    MessagesListView.ScrollIntoView(anchorItem, ScrollIntoViewAlignment.Leading);
+                int afterCount = updated?.Count ?? 0;
+                if (afterCount <= beforeCount)
+                {
+                    _hasMoreOlderHistory = false;
+                    LoadEarlierButton.Visibility = Visibility.Collapsed;
+                }
+                else
+                {
+                    PopulateHistory(updated, scrollToBottom: false);
+                    var anchorItem = _messages.FirstOrDefault(m => m.MessageId == anchorId);
+                    if (anchorItem != null)
+                        MessagesListView.ScrollIntoView(anchorItem, ScrollIntoViewAlignment.Leading);
+                }
             }
             catch (Exception ex)
             {
@@ -447,14 +553,35 @@ namespace TelegramClient.UWP.Views
 
         private void PopulateHistory(IList<MessageBase> raw, bool scrollToBottom)
         {
-            _messages.Clear();
+            SyncHistoryInPlace(raw, scrollToBottom);
+        }
+
+        private void SyncHistoryInPlace(IList<MessageBase> raw, bool scrollToBottom)
+        {
+            var currentPeerKey = _peer != null ? TelegramAppService.GetPeerKey(_peer) : string.Empty;
+            bool samePeer = !string.IsNullOrEmpty(currentPeerKey)
+                && string.Equals(_loadedPeerKey, currentPeerKey, StringComparison.Ordinal);
+
             if (raw == null || raw.Count == 0)
             {
+                _messages.Clear();
+                _loadedPeerKey = currentPeerKey;
                 LoadEarlierButton.Visibility = Visibility.Collapsed;
                 return;
             }
 
+            var cachedState = new Dictionary<int, (ImageSource img, bool revealed)>();
+            if (samePeer)
+            {
+                foreach (var existing in _messages)
+                {
+                    if (existing.MessageId > 0)
+                        cachedState[existing.MessageId] = (existing.MediaImage, existing.SpoilersRevealed);
+                }
+            }
+
             var ordered = raw.Reverse().ToList();
+            var desired = new List<MessageItem>(ordered.Count + 8);
             DateTime? lastDate = null;
             foreach (var m in ordered)
             {
@@ -465,7 +592,7 @@ namespace TelegramClient.UWP.Views
                 if (localDay.HasValue && (!lastDate.HasValue || lastDate.Value != localDay.Value))
                 {
                     lastDate = localDay.Value;
-                    _messages.Add(new MessageItem
+                    desired.Add(new MessageItem
                     {
                         IsDateSeparator = true,
                         DateSeparatorText = PeerUiHelper.FormatDateHeader(m.Date)
@@ -473,12 +600,191 @@ namespace TelegramClient.UWP.Views
                 }
 
                 var item = BuildMessageItem(m);
-                _messages.Add(item);
-                LoadMessageMediaAsync(item);
+                if (item.MessageId > 0 && cachedState.TryGetValue(item.MessageId, out var prevState))
+                {
+                    if (prevState.img != null) item.MediaImage = prevState.img;
+                    if (prevState.revealed) item.SpoilersRevealed = true;
+                }
+                desired.Add(item);
             }
 
-            LoadEarlierButton.Visibility = ordered.Count >= 20 ? Visibility.Visible : Visibility.Collapsed;
+            RecomputeGrouping(desired);
+
+            if (!samePeer || _messages.Count == 0)
+            {
+                _messages.Clear();
+                foreach (var item in desired)
+                {
+                    _messages.Add(item);
+                    if (item.MediaImage == null && (item.PhotoMedia != null || item.DocumentMedia != null))
+                        LoadMessageMediaAsync(item);
+                }
+                _loadedPeerKey = currentPeerKey;
+            }
+            else
+            {
+                var pendingOptimistic = _messages
+                    .Where(m => m.IsOut && m.MessageId == 0 && !m.IsDateSeparator && !m.IsService)
+                    .Where(p => !desired.Any(d => d.IsOut && string.Equals(d.Text, p.Text, StringComparison.Ordinal)))
+                    .ToList();
+                foreach (var p in pendingOptimistic)
+                    desired.Add(p);
+                if (pendingOptimistic.Count > 0)
+                    RecomputeGrouping(desired);
+
+                var desiredKeys = new HashSet<string>(desired.Select(GetItemSyncKey));
+                for (int i = _messages.Count - 1; i >= 0; i--)
+                {
+                    if (!desiredKeys.Contains(GetItemSyncKey(_messages[i])))
+                        _messages.RemoveAt(i);
+                }
+
+                for (int i = 0; i < desired.Count; i++)
+                {
+                    var target = desired[i];
+                    var targetKey = GetItemSyncKey(target);
+
+                    if (i < _messages.Count && GetItemSyncKey(_messages[i]) == targetKey)
+                    {
+                        if (!PatchOrReplaceSlot(i, _messages[i], target) && target.MediaImage == null && (target.PhotoMedia != null || target.DocumentMedia != null))
+                            LoadMessageMediaAsync(target);
+                        continue;
+                    }
+
+                    int foundIdx = -1;
+                    for (int j = i + 1; j < _messages.Count; j++)
+                    {
+                        if (GetItemSyncKey(_messages[j]) == targetKey)
+                        {
+                            foundIdx = j;
+                            break;
+                        }
+                    }
+
+                    if (foundIdx >= 0)
+                    {
+                        var existing = _messages[foundIdx];
+                        _messages.Move(foundIdx, i);
+                        if (!PatchOrReplaceSlot(i, existing, target) && target.MediaImage == null && (target.PhotoMedia != null || target.DocumentMedia != null))
+                            LoadMessageMediaAsync(target);
+                    }
+                    else
+                    {
+                        _messages.Insert(i, target);
+                        if (target.MediaImage == null && (target.PhotoMedia != null || target.DocumentMedia != null))
+                            LoadMessageMediaAsync(target);
+                    }
+                }
+            }
+
+            LoadEarlierButton.Visibility = (_hasMoreOlderHistory && ordered.Count >= 20) ? Visibility.Visible : Visibility.Collapsed;
             if (scrollToBottom) ScrollToBottom();
+        }
+
+        private bool PatchOrReplaceSlot(int index, MessageItem existing, MessageItem target)
+        {
+            if (ReferenceEquals(existing, target)) return true;
+            if (existing.IsDateSeparator && target.IsDateSeparator) return true;
+
+            bool structuralChange = existing.IsService != target.IsService
+                || existing.IsOut != target.IsOut
+                || existing.MediaKind != target.MediaKind
+                || existing.SenderVisibility != target.SenderVisibility
+                || existing.ViewsText != target.ViewsText
+                || existing.ReplyText != target.ReplyText
+                || (target.MediaKind == MessageMediaKind.Poll && existing.PollMetaText != target.PollMetaText)
+                || !ReactionsMatch(existing.Reactions, target.Reactions);
+
+            if (structuralChange)
+            {
+                _messages[index] = target;
+                return false;
+            }
+
+            existing.RawMessage = target.RawMessage;
+            existing.Entities = target.Entities;
+            existing.HasSpoilers = target.HasSpoilers;
+            if (target.SpoilersRevealed && !existing.SpoilersRevealed)
+                existing.SpoilersRevealed = true;
+            if (!string.Equals(existing.Text, target.Text, StringComparison.Ordinal))
+                existing.Text = target.Text;
+            if (!string.Equals(existing.EditedText, target.EditedText, StringComparison.Ordinal))
+                existing.EditedText = target.EditedText;
+            if (!string.Equals(existing.StatusGlyph, target.StatusGlyph, StringComparison.Ordinal))
+                existing.StatusGlyph = target.StatusGlyph;
+            if (existing.IsFailed != target.IsFailed)
+                existing.IsFailed = target.IsFailed;
+            if (existing.IsGroupedWithPrevious != target.IsGroupedWithPrevious)
+                existing.IsGroupedWithPrevious = target.IsGroupedWithPrevious;
+            if (existing.MediaImage == null && (existing.PhotoMedia != null || existing.DocumentMedia != null))
+                LoadMessageMediaAsync(existing);
+            return true;
+        }
+
+        private static bool ReactionsMatch(ObservableCollection<ReactionChipItem> a, ObservableCollection<ReactionChipItem> b)
+        {
+            int ca = a?.Count ?? 0;
+            int cb = b?.Count ?? 0;
+            if (ca != cb) return false;
+            for (int i = 0; i < ca; i++)
+            {
+                if (a[i].Emoji != b[i].Emoji || a[i].Count != b[i].Count || a[i].IsChosen != b[i].IsChosen)
+                    return false;
+            }
+            return true;
+        }
+
+        private static string GetItemSyncKey(MessageItem item)
+        {
+            if (item == null) return string.Empty;
+            if (item.IsDateSeparator) return "D:" + (item.DateSeparatorText ?? string.Empty);
+            if (item.MessageId > 0) return "M:" + item.MessageId;
+            return "O:" + item.GetHashCode();
+        }
+
+        private static long GetSenderKey(MessageItem item)
+        {
+            if (item == null || item.IsOut) return -1;
+            if (item.IsChannelPost) return -2;
+            var msg = item.RawMessage as Message;
+            if (msg?.From != null) return msg.From.ID;
+            return -3;
+        }
+
+        private static bool WithinFiveMinutes(MessageItem prev, MessageItem cur)
+        {
+            if (prev?.RawMessage == null || cur?.RawMessage == null) return true;
+            var d1 = prev.RawMessage.Date;
+            var d2 = cur.RawMessage.Date;
+            if (d1 == default(DateTime) || d2 == default(DateTime)) return true;
+            return Math.Abs((d2 - d1).TotalMinutes) <= 5.0;
+        }
+
+        private void RecomputeGrouping(IList<MessageItem> items)
+        {
+            MessageItem prev = null;
+            for (int i = 0; i < items.Count; i++)
+            {
+                var cur = items[i];
+                if (cur == null || cur.IsDateSeparator || cur.IsService)
+                {
+                    prev = null;
+                    continue;
+                }
+
+                bool grouped = prev != null
+                    && prev.IsOut == cur.IsOut
+                    && prev.IsChannelPost == cur.IsChannelPost
+                    && GetSenderKey(prev) == GetSenderKey(cur)
+                    && WithinFiveMinutes(prev, cur);
+
+                cur.IsGroupedWithPrevious = grouped;
+                cur.SenderVisibility = (grouped || string.IsNullOrEmpty(cur.SenderName))
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
+
+                prev = cur;
+            }
         }
 
         private MessageItem BuildMessageItem(MessageBase mBase)
@@ -568,7 +874,7 @@ namespace TelegramClient.UWP.Views
                 else
                 {
                     replySender = "Reply";
-                    replyText = "Message #" + replyMsgId;
+                    replyText = "Replied message";
                 }
             }
 
@@ -583,6 +889,7 @@ namespace TelegramClient.UWP.Views
             string audioTitle = null;
             string audioSub = null;
             string stickerEmoji = "🖼";
+            ObservableCollection<WaveformBarItem> waveformBars = null;
             string wpUrl = null, wpSite = null, wpTitle = null, wpDesc = null;
             string pollQ = null, pollMeta = null;
             ObservableCollection<PollOptionItem> pollOpts = null;
@@ -622,6 +929,8 @@ namespace TelegramClient.UWP.Views
                         audioSub = isVoice
                             ? (string.IsNullOrEmpty(docSizeText) ? dur : (dur + " • " + docSizeText))
                             : (string.IsNullOrWhiteSpace(aud.performer) ? dur : (aud.performer + " • " + dur));
+                        if (isVoice && aud.waveform != null && aud.waveform.Length > 0)
+                            waveformBars = PeerUiHelper.DecodeWaveformBars(aud.waveform);
                     }
                     else if (vid != null)
                     {
@@ -657,6 +966,8 @@ namespace TelegramClient.UWP.Views
                         kind = MessageMediaKind.Photo;
                         photoMedia = wpp;
                     }
+                    if (string.IsNullOrWhiteSpace(text) && string.IsNullOrWhiteSpace(wpTitle) && string.IsNullOrWhiteSpace(wpSite) && !string.IsNullOrWhiteSpace(wpUrl))
+                        text = wpUrl;
                 }
                 else if (msg.media is MessageMediaPoll mmp && mmp.poll != null)
                 {
@@ -691,9 +1002,36 @@ namespace TelegramClient.UWP.Views
                         }
                     }
                 }
+                else if (msg.media is MessageMediaDice dice)
+                {
+                    if (string.IsNullOrWhiteSpace(text))
+                        text = string.Format("{0}  {1}", string.IsNullOrEmpty(dice.emoticon) ? "🎲" : dice.emoticon, dice.value);
+                }
+                else if (msg.media is MessageMediaVenue venue)
+                {
+                    if (string.IsNullOrWhiteSpace(text))
+                        text = string.IsNullOrEmpty(venue.address)
+                            ? (venue.title ?? "Location")
+                            : string.Format("{0}\n{1}", venue.title ?? "Location", venue.address);
+                }
+                else if (msg.media is MessageMediaGeo geo && geo.geo is GeoPoint gp)
+                {
+                    if (string.IsNullOrWhiteSpace(text))
+                        text = string.Format("Location ({0:F4}, {1:F4})", gp.lat, gp.lon);
+                }
+                else if (msg.media is MessageMediaContact contact)
+                {
+                    if (string.IsNullOrWhiteSpace(text))
+                    {
+                        var fullName = string.Concat(contact.first_name ?? "", " ", contact.last_name ?? "").Trim();
+                        text = string.IsNullOrEmpty(contact.phone_number)
+                            ? (string.IsNullOrEmpty(fullName) ? "Contact" : fullName)
+                            : (string.IsNullOrEmpty(fullName) ? contact.phone_number : string.Format("{0}\n{1}", fullName, contact.phone_number));
+                    }
+                }
                 else if (string.IsNullOrWhiteSpace(text))
                 {
-                    text = "[" + PeerUiHelper.FormatMediaTag(msg.media) + "]";
+                    text = PeerUiHelper.FormatMediaTag(msg.media);
                 }
             }
 
@@ -707,6 +1045,26 @@ namespace TelegramClient.UWP.Views
             bool isEdited = msg != null && msg.flags.HasFlag(Message.Flags.has_edit_date) && msg.edit_date != default(DateTime);
             string viewsText = (msg != null && msg.flags.HasFlag(Message.Flags.has_views) && msg.views > 0)
                 ? PeerUiHelper.FormatViews(msg.views) : null;
+
+            ObservableCollection<ReactionChipItem> reactions = null;
+            if (msg?.reactions?.results != null && msg.reactions.results.Length > 0)
+            {
+                reactions = new ObservableCollection<ReactionChipItem>();
+                foreach (var rc in msg.reactions.results)
+                {
+                    if (rc?.reaction is ReactionEmoji re && !string.IsNullOrEmpty(re.emoticon) && rc.count > 0)
+                    {
+                        reactions.Add(new ReactionChipItem
+                        {
+                            MessageId = msg.id,
+                            Emoji = re.emoticon,
+                            Count = rc.count,
+                            IsChosen = rc.flags.HasFlag(ReactionCount.Flags.has_chosen_order)
+                        });
+                    }
+                }
+                if (reactions.Count == 0) reactions = null;
+            }
 
             return new MessageItem
             {
@@ -728,6 +1086,9 @@ namespace TelegramClient.UWP.Views
                 ReplySender = replySender,
                 ReplyText = replyText,
                 Text = text,
+                Entities = msg?.entities,
+                HasSpoilers = msg?.entities != null && msg.entities.Any(e => e is MessageEntitySpoiler),
+                Reactions = reactions,
                 TimeText = mBase != null ? PeerUiHelper.FormatBubbleTime(mBase.Date) : string.Empty,
                 EditedText = isEdited ? "edited" : null,
                 ViewsText = viewsText,
@@ -740,6 +1101,7 @@ namespace TelegramClient.UWP.Views
                 DurationText = durationText,
                 AudioTitle = audioTitle,
                 AudioSubtitle = audioSub,
+                WaveformBars = waveformBars,
                 StickerEmoji = stickerEmoji,
                 WebPageUrl = wpUrl,
                 WebPageSiteName = wpSite,
@@ -846,6 +1208,8 @@ namespace TelegramClient.UWP.Views
 
             ClearReplyOrEdit();
             _pinnedMsgId = 0;
+            _hasMoreOlderHistory = true;
+            _typingSubtitleTimer?.Stop();
             PinnedMessageBanner.Visibility = Visibility.Collapsed;
             MessageBoxInput.Text = svc.GetDraft(_peer) ?? string.Empty;
             UpdateSendOrMicButton();
@@ -882,7 +1246,9 @@ namespace TelegramClient.UWP.Views
             {
                 var updatedItem = BuildMessageItem(m);
                 updatedItem.MediaImage = _messages[existingIdx].MediaImage;
+                updatedItem.SpoilersRevealed = _messages[existingIdx].SpoilersRevealed;
                 _messages[existingIdx] = updatedItem;
+                RecomputeGrouping(_messages);
                 LoadMessageMediaAsync(updatedItem);
                 return;
             }
@@ -901,6 +1267,7 @@ namespace TelegramClient.UWP.Views
                         {
                             var replaced = BuildMessageItem(m);
                             _messages[i] = replaced;
+                            RecomputeGrouping(_messages);
                             LoadMessageMediaAsync(replaced);
                             return;
                         }
@@ -927,14 +1294,20 @@ namespace TelegramClient.UWP.Views
 
             var item = BuildMessageItem(m);
             _messages.Add(item);
+            RecomputeGrouping(_messages);
             LoadMessageMediaAsync(item);
             ScrollToBottom();
 
             bool isOut = m is Message full && full.flags.HasFlag(Message.Flags.out_);
-            if (!isOut && m.ID > 0)
+            if (!isOut)
             {
-                TelegramAppService.Instance.ClearToastsForPeer(_peer);
-                TelegramAppService.Instance.ReadHistoryAsync(_peer, m.ID);
+                _typingSubtitleTimer?.Stop();
+                PeerSubtitleText.Text = _defaultSubtitleText;
+                if (m.ID > 0)
+                {
+                    TelegramAppService.Instance.ClearToastsForPeer(_peer);
+                    TelegramAppService.Instance.ReadHistoryAsync(_peer, m.ID);
+                }
             }
         }
 
@@ -1029,6 +1402,7 @@ namespace TelegramClient.UWP.Views
                 StatusGlyph = "\u23F0"
             };
             _messages.Add(optimistic);
+            RecomputeGrouping(_messages);
             ScrollToBottom();
 
             await SendOptimisticTextAsync(optimistic, replyId);
@@ -1046,6 +1420,7 @@ namespace TelegramClient.UWP.Views
                     var built = BuildMessageItem(sent);
                     int idx = _messages.IndexOf(optimistic);
                     if (idx >= 0) _messages[idx] = built;
+                    RecomputeGrouping(_messages);
                 }
             }
             catch (Exception ex)
@@ -1059,9 +1434,30 @@ namespace TelegramClient.UWP.Views
         private async void MessageBubble_Tapped(object sender, TappedRoutedEventArgs e)
         {
             var item = (sender as FrameworkElement)?.DataContext as MessageItem;
-            if (item == null || !item.IsFailed || string.IsNullOrEmpty(item.Text) || _peer == null) return;
+            if (item == null) return;
+            if (item.HasSpoilers && !item.SpoilersRevealed)
+            {
+                item.SpoilersRevealed = true;
+                e.Handled = true;
+                return;
+            }
+            if (!item.IsFailed || string.IsNullOrEmpty(item.Text) || _peer == null) return;
             e.Handled = true;
             await SendOptimisticTextAsync(item, item.ReplyToMessageId);
+        }
+
+        private async void ReactionChip_Click(object sender, RoutedEventArgs e)
+        {
+            var chip = (sender as FrameworkElement)?.DataContext as ReactionChipItem;
+            if (chip == null || _peer == null || chip.MessageId <= 0 || string.IsNullOrEmpty(chip.Emoji)) return;
+            try
+            {
+                await TelegramAppService.Instance.SendReactionAsync(_peer, chip.MessageId, chip.Emoji);
+            }
+            catch (Exception ex)
+            {
+                Log.Write("SendReactionAsync error: " + ex);
+            }
         }
 
         // --- Voice Message Recording (WP Recording Bar + Pure-C# Ogg/Opus) ---
@@ -1229,6 +1625,7 @@ namespace TelegramClient.UWP.Views
                 StatusGlyph = "\u23F0"
             };
             _messages.Add(optimistic);
+            RecomputeGrouping(_messages);
             ScrollToBottom();
 
             try
@@ -1242,6 +1639,7 @@ namespace TelegramClient.UWP.Views
                     var built = BuildMessageItem(sent);
                     int idx = _messages.IndexOf(optimistic);
                     if (idx >= 0) _messages[idx] = built;
+                    RecomputeGrouping(_messages);
                 }
             }
             catch (Exception ex)
@@ -1415,6 +1813,7 @@ namespace TelegramClient.UWP.Views
                     var built = BuildMessageItem(sent);
                     built.MediaImage = item.ImageSource;
                     _messages.Add(built);
+                    RecomputeGrouping(_messages);
                     LoadMessageMediaAsync(built);
                     ScrollToBottom();
                 }
@@ -1463,6 +1862,7 @@ namespace TelegramClient.UWP.Views
                 {
                     var built = BuildMessageItem(sent);
                     _messages.Add(built);
+                    RecomputeGrouping(_messages);
                     LoadMessageMediaAsync(built);
                     ScrollToBottom();
                 }
@@ -1507,6 +1907,7 @@ namespace TelegramClient.UWP.Views
                     {
                         var built = BuildMessageItem(sent);
                         _messages.Add(built);
+                        RecomputeGrouping(_messages);
                         LoadMessageMediaAsync(built);
                         ScrollToBottom();
                     }
@@ -1545,6 +1946,7 @@ namespace TelegramClient.UWP.Views
                     {
                         var built = BuildMessageItem(sent);
                         _messages.Add(built);
+                        RecomputeGrouping(_messages);
                         ScrollToBottom();
                     }
                 }
@@ -1820,6 +2222,30 @@ namespace TelegramClient.UWP.Views
 
             if (item.MessageId > 0)
             {
+                var reactSub = new MenuFlyoutSubItem { Text = "React" };
+                string[] quickReactions = { "👍", "❤️", "🔥", "😂", "😮", "😢", "👏", "🎉" };
+                foreach (var emoji in quickReactions)
+                {
+                    var capturedEmoji = emoji;
+                    var rItem = new MenuFlyoutItem { Text = capturedEmoji };
+                    rItem.Click += async (s, a) =>
+                    {
+                        try
+                        {
+                            await TelegramAppService.Instance.SendReactionAsync(_peer, item.MessageId, capturedEmoji);
+                        }
+                        catch (Exception ex)
+                        {
+                            Log.Write("SendReactionAsync menu error: " + ex);
+                        }
+                    };
+                    reactSub.Items.Add(rItem);
+                }
+                menu.Items.Add(reactSub);
+            }
+
+            if (item.MessageId > 0)
+            {
                 var fwdItem = new MenuFlyoutItem { Text = AppResources.Get("Forward", "Forward") };
                 fwdItem.Click += (s, a) => ShowForwardDialogAsync(item);
                 menu.Items.Add(fwdItem);
@@ -1870,6 +2296,7 @@ namespace TelegramClient.UWP.Views
                     {
                         await TelegramAppService.Instance.DeleteMessagesAsync(_peer, item.MessageId, true);
                         _messages.Remove(item);
+                        RecomputeGrouping(_messages);
                     }
                     catch (Exception ex)
                     {

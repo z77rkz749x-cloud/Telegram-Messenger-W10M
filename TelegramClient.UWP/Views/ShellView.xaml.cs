@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using TL;
 using Page = Windows.UI.Xaml.Controls.Page;
@@ -8,7 +9,6 @@ using TelegramClient.UWP.Models;
 using TelegramClient.UWP.Resources;
 using TelegramClient.UWP.Services;
 using TelegramClient.UWP.Utils;
-using Windows.UI;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Controls.Primitives;
@@ -20,26 +20,36 @@ namespace TelegramClient.UWP.Views
 {
     public sealed partial class ShellView : Page
     {
+        private readonly ObservableCollection<FolderTabItem> _folderTabs = new ObservableCollection<FolderTabItem>();
         private readonly ObservableCollection<DialogItem> _dialogs = new ObservableCollection<DialogItem>();
         private readonly ObservableCollection<ContactItem> _contacts = new ObservableCollection<ContactItem>();
+        private readonly Dictionary<string, DialogItem> _dialogIndex = new Dictionary<string, DialogItem>();
+        private readonly Dictionary<string, DispatcherTimer> _typingTimers = new Dictionary<string, DispatcherTimer>();
+
         private List<User> _allContacts = new List<User>();
+        private IList<Authorization> _unconfirmedAuths = new List<Authorization>();
+        private int _loginAlertIndex;
+        private int _activeFilterId; // 0 = All chats, otherwise folder id
+        private bool _viewingArchive;
         private bool _loadedFromNetwork;
+        private bool _loadingMoreDialogs;
         private bool _contactsLoaded;
+        private ScrollViewer _dialogsScrollViewer;
         private Peer _bannerPeer;
         private DispatcherTimer _bannerTimer;
 
         public ShellView()
         {
             InitializeComponent();
+            FolderTabsControl.ItemsSource = _folderTabs;
             DialogsListView.ItemsSource = _dialogs;
             ContactsListView.ItemsSource = _contacts;
             LoadLocalizedLabels();
+            RebuildFolderTabs();
         }
 
         private void LoadLocalizedLabels()
         {
-            ChatsTabButton.Content = AppResources.Get("Dialogs", "Chats").ToUpper();
-            ContactsTabButton.Content = AppResources.Get("Contacts", "Contacts").ToUpper();
             SearchAppBarButton.Label = AppResources.Get("Search", "Search");
             RefreshAppBarButton.Label = AppResources.Get("Refresh", "Refresh");
             SettingsAppBarButton.Label = AppResources.Get("Settings", "Settings");
@@ -63,7 +73,21 @@ namespace TelegramClient.UWP.Views
         protected override void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
-            App.ActivePageBackHandler = null;
+            App.ActivePageBackHandler = () =>
+            {
+                if (_viewingArchive)
+                {
+                    _viewingArchive = false;
+                    SyncDialogsInPlace();
+                    return true;
+                }
+                if (_activeFilterId != 0 || MainPivot.SelectedIndex != 0)
+                {
+                    SelectChatFolderTab(0);
+                    return true;
+                }
+                return false;
+            };
             App.UpdateBackButtonVisibility(Frame);
             LoadLocalizedLabels();
 
@@ -72,25 +96,118 @@ namespace TelegramClient.UWP.Views
             svc.DialogsUpdated += OnDialogsUpdated;
             svc.UserStatusUpdated += OnUserStatusUpdated;
             svc.InAppNotificationRequested += OnInAppNotificationRequested;
+            svc.AuthorizationsUpdated += OnAuthorizationsUpdated;
+            svc.DialogFiltersUpdated += OnDialogFiltersUpdated;
+            svc.TypingStatusChanged += OnTypingStatusChanged;
+
             ConnectionBannerText.Text = svc.ConnectionStateText ?? string.Empty;
 
-            RebuildDialogsFromCache();
+            RebuildFolderTabs();
+            SyncDialogsInPlace();
+            RefreshLoginAlertBanner();
+
             if (!_loadedFromNetwork)
             {
                 _loadedFromNetwork = true;
-                RefreshDialogsAsync();
+                RefreshAllSilentAsync();
             }
         }
 
         protected override void OnNavigatedFrom(NavigationEventArgs e)
         {
             base.OnNavigatedFrom(e);
+            App.ActivePageBackHandler = null;
             var svc = TelegramAppService.Instance;
             svc.ConnectionStateChanged -= OnConnectionStateChanged;
             svc.DialogsUpdated -= OnDialogsUpdated;
             svc.UserStatusUpdated -= OnUserStatusUpdated;
             svc.InAppNotificationRequested -= OnInAppNotificationRequested;
+            svc.AuthorizationsUpdated -= OnAuthorizationsUpdated;
+            svc.DialogFiltersUpdated -= OnDialogFiltersUpdated;
+            svc.TypingStatusChanged -= OnTypingStatusChanged;
             _bannerTimer?.Stop();
+        }
+
+        private void DialogsListView_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (_dialogsScrollViewer != null) return;
+            _dialogsScrollViewer = FindDescendant<ScrollViewer>(DialogsListView);
+            if (_dialogsScrollViewer != null)
+                _dialogsScrollViewer.ViewChanged += DialogsScrollViewer_ViewChanged;
+        }
+
+        private static T FindDescendant<T>(DependencyObject parent) where T : DependencyObject
+        {
+            if (parent == null) return null;
+            int count = VisualTreeHelper.GetChildrenCount(parent);
+            for (int i = 0; i < count; i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if (child is T typed) return typed;
+                var found = FindDescendant<T>(child);
+                if (found != null) return found;
+            }
+            return null;
+        }
+
+        private void DialogsScrollViewer_ViewChanged(object sender, ScrollViewerViewChangedEventArgs e)
+        {
+            if (_dialogsScrollViewer == null || _loadingMoreDialogs || _viewingArchive || _activeFilterId != 0) return;
+            if (_dialogsScrollViewer.ScrollableHeight > 0 &&
+                _dialogsScrollViewer.VerticalOffset >= _dialogsScrollViewer.ScrollableHeight - 240)
+            {
+                LoadMoreDialogsAsync();
+            }
+        }
+
+        private void OnConnectionStateChanged(object sender, string text)
+        {
+            ConnectionBannerText.Text = text ?? string.Empty;
+        }
+
+        private void OnDialogsUpdated(object sender, EventArgs e)
+        {
+            SyncDialogsInPlace();
+            UpdateFolderTabBadges();
+        }
+
+        private void OnDialogFiltersUpdated(object sender, EventArgs e)
+        {
+            RebuildFolderTabs();
+            SyncDialogsInPlace();
+        }
+
+        private void OnAuthorizationsUpdated(object sender, EventArgs e)
+        {
+            RefreshLoginAlertBanner();
+        }
+
+        private void OnTypingStatusChanged(object sender, (string peerKey, string text) args)
+        {
+            if (string.IsNullOrEmpty(args.peerKey)) return;
+            if (_dialogIndex.TryGetValue(args.peerKey, out var item))
+            {
+                item.TypingText = args.text ?? string.Empty;
+                if (_typingTimers.TryGetValue(args.peerKey, out var t))
+                    t.Stop();
+
+                if (!string.IsNullOrEmpty(args.text))
+                {
+                    if (t == null)
+                    {
+                        t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5.5) };
+                        var keyCopy = args.peerKey;
+                        t.Tick += (s, a) =>
+                        {
+                            t.Stop();
+                            if (_dialogIndex.TryGetValue(keyCopy, out var di))
+                                di.TypingText = string.Empty;
+                        };
+                        _typingTimers[args.peerKey] = t;
+                    }
+                    t.Start();
+                }
+            }
         }
 
         private void OnInAppNotificationRequested(object sender, Message msg)
@@ -148,17 +265,233 @@ namespace TelegramClient.UWP.Views
             if (Window.Current?.Content is FrameworkElement root)
                 root.RequestedTheme = nextDark ? ElementTheme.Dark : ElementTheme.Light;
             RefreshThemeMenuLabel();
-            RebuildDialogsFromCache();
+            foreach (var d in _dialogs) d.IsPinned = d.IsPinned; // trigger theme brush update cleanly
+            _dialogIndex.Clear();
+            _dialogs.Clear();
+            SyncDialogsInPlace();
         }
 
-        private void OnConnectionStateChanged(object sender, string text)
+        // --- Folder Tabs (All + Custom Folders + Contacts) ---
+
+        private void RebuildFolderTabs()
         {
-            ConnectionBannerText.Text = text ?? string.Empty;
+            var filters = TelegramAppService.Instance.GetCachedDialogFilters();
+            bool isContactsActive = MainPivot.SelectedIndex == 1;
+
+            _folderTabs.Clear();
+            _folderTabs.Add(new FolderTabItem
+            {
+                FilterId = 0,
+                IsAllChats = true,
+                Title = AppResources.Get("Dialogs", "Chats").ToUpper(),
+                IsSelected = !isContactsActive && _activeFilterId == 0
+            });
+
+            foreach (var f in filters)
+            {
+                int id = 0;
+                string title = null;
+                if (f is DialogFilter df)
+                {
+                    id = df.id;
+                    title = df.title?.text;
+                }
+                else if (f is DialogFilterChatlist dc)
+                {
+                    id = dc.id;
+                    title = dc.title?.text;
+                }
+                if (id == 0 || string.IsNullOrWhiteSpace(title)) continue;
+
+                _folderTabs.Add(new FolderTabItem
+                {
+                    FilterId = id,
+                    Filter = f,
+                    Title = title.Trim().ToUpper(),
+                    IsSelected = !isContactsActive && _activeFilterId == id
+                });
+            }
+
+            _folderTabs.Add(new FolderTabItem
+            {
+                IsContacts = true,
+                Title = AppResources.Get("Contacts", "Contacts").ToUpper(),
+                IsSelected = isContactsActive
+            });
+
+            UpdateFolderTabBadges();
         }
 
-        private void OnDialogsUpdated(object sender, EventArgs e)
+        private void UpdateFolderTabBadges()
         {
-            RebuildDialogsFromCache();
+            var svc = TelegramAppService.Instance;
+            var all = svc.GetCachedDialogs();
+            foreach (var tab in _folderTabs)
+            {
+                if (tab.IsContacts) continue;
+                int unreadChats = 0;
+                foreach (var d in all)
+                {
+                    if (d?.peer == null || d.unread_count <= 0) continue;
+                    if (tab.IsAllChats)
+                    {
+                        if (d.folder_id == 0) unreadChats++;
+                    }
+                    else if (tab.Filter != null && svc.MatchesDialogFilter(d, tab.Filter))
+                    {
+                        unreadChats++;
+                    }
+                }
+                tab.UnreadBadge = tab.IsAllChats ? 0 : unreadChats;
+            }
+        }
+
+        private void FolderTab_Click(object sender, RoutedEventArgs e)
+        {
+            var tab = (sender as FrameworkElement)?.DataContext as FolderTabItem;
+            if (tab == null) return;
+
+            if (tab.IsContacts)
+            {
+                MainPivot.SelectedIndex = 1;
+                UpdateFolderTabSelection();
+                return;
+            }
+
+            SelectChatFolderTab(tab.FilterId);
+        }
+
+        private void SelectChatFolderTab(int filterId)
+        {
+            _activeFilterId = filterId;
+            _viewingArchive = false;
+            if (MainPivot.SelectedIndex != 0)
+                MainPivot.SelectedIndex = 0;
+            UpdateFolderTabSelection();
+            SyncDialogsInPlace();
+        }
+
+        private void UpdateFolderTabSelection()
+        {
+            bool isContacts = MainPivot.SelectedIndex == 1;
+            foreach (var t in _folderTabs)
+            {
+                t.IsSelected = isContacts ? t.IsContacts : (!t.IsContacts && t.FilterId == _activeFilterId);
+            }
+        }
+
+        private void MainPivot_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            UpdateFolderTabSelection();
+            if (MainPivot.SelectedIndex == 1 && !_contactsLoaded)
+                LoadContactsAsync();
+        }
+
+        // --- Unconfirmed Login Security Banner (1/N) ---
+
+        private void RefreshLoginAlertBanner()
+        {
+            _unconfirmedAuths = TelegramAppService.Instance.GetUnconfirmedAuthorizations();
+            if (_unconfirmedAuths == null || _unconfirmedAuths.Count == 0)
+            {
+                LoginAlertBanner.Visibility = Visibility.Collapsed;
+                _loginAlertIndex = 0;
+                return;
+            }
+
+            if (_loginAlertIndex >= _unconfirmedAuths.Count)
+                _loginAlertIndex = _unconfirmedAuths.Count - 1;
+            if (_loginAlertIndex < 0)
+                _loginAlertIndex = 0;
+
+            var auth = _unconfirmedAuths[_loginAlertIndex];
+            LoginAlertCounterText.Text = string.Format(CultureInfo.InvariantCulture, "{0}/{1}", _loginAlertIndex + 1, _unconfirmedAuths.Count);
+            LoginPagerPanel.Visibility = _unconfirmedAuths.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+
+            LoginAlertDeviceText.Text = string.Format(CultureInfo.InvariantCulture, "{0} • {1} {2}",
+                string.IsNullOrWhiteSpace(auth.device_model) ? (auth.platform ?? "Unknown device") : auth.device_model,
+                auth.app_name ?? "Telegram",
+                auth.app_version ?? "").Trim();
+
+            var parts = new[] { auth.country, auth.region }.Where(x => !string.IsNullOrWhiteSpace(x)).ToArray();
+            var geo = string.Join(", ", parts);
+            if (!string.IsNullOrWhiteSpace(auth.ip))
+                geo = string.IsNullOrEmpty(geo) ? auth.ip : (geo + " (" + auth.ip + ")");
+
+            var dt = auth.date_created != default(DateTime) ? auth.date_created : auth.date_active;
+            string timeText = dt != default(DateTime)
+                ? (dt.Kind == DateTimeKind.Utc ? dt.ToLocalTime() : dt).ToString("dd.MM HH:mm")
+                : string.Empty;
+
+            LoginAlertLocationText.Text = string.IsNullOrEmpty(geo) ? timeText : (string.IsNullOrEmpty(timeText) ? geo : (geo + " • " + timeText));
+            LoginAlertBanner.Visibility = Visibility.Visible;
+        }
+
+        private void PrevLoginAlert_Click(object sender, RoutedEventArgs e)
+        {
+            if (_unconfirmedAuths.Count <= 1) return;
+            _loginAlertIndex = (_loginAlertIndex - 1 + _unconfirmedAuths.Count) % _unconfirmedAuths.Count;
+            RefreshLoginAlertBanner();
+        }
+
+        private void NextLoginAlert_Click(object sender, RoutedEventArgs e)
+        {
+            if (_unconfirmedAuths.Count <= 1) return;
+            _loginAlertIndex = (_loginAlertIndex + 1) % _unconfirmedAuths.Count;
+            RefreshLoginAlertBanner();
+        }
+
+        private async void ConfirmLoginButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_loginAlertIndex < 0 || _loginAlertIndex >= _unconfirmedAuths.Count) return;
+            var hash = _unconfirmedAuths[_loginAlertIndex].hash;
+            ConfirmLoginButton.IsEnabled = false;
+            try
+            {
+                await TelegramAppService.Instance.ConfirmAuthorizationAsync(hash);
+                RefreshLoginAlertBanner();
+            }
+            catch (Exception ex)
+            {
+                Log.Write("ConfirmLogin error: " + ex.Message);
+            }
+            finally
+            {
+                ConfirmLoginButton.IsEnabled = true;
+            }
+        }
+
+        private async void RejectLoginButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_loginAlertIndex < 0 || _loginAlertIndex >= _unconfirmedAuths.Count) return;
+            var hash = _unconfirmedAuths[_loginAlertIndex].hash;
+            RejectLoginButton.IsEnabled = false;
+            try
+            {
+                await TelegramAppService.Instance.TerminateAuthorizationAsync(hash);
+                RefreshLoginAlertBanner();
+            }
+            catch (Exception ex)
+            {
+                Log.Write("TerminateAuthorization error: " + ex.Message);
+            }
+            finally
+            {
+                RejectLoginButton.IsEnabled = true;
+            }
+        }
+
+        private void OpenDevicesButton_Click(object sender, RoutedEventArgs e)
+        {
+            Frame.Navigate(typeof(DevicesView));
+        }
+
+        // --- Archived Strip ---
+
+        private void ArchivedStrip_Tapped(object sender, TappedRoutedEventArgs e)
+        {
+            _viewingArchive = !_viewingArchive;
+            SyncDialogsInPlace();
         }
 
         private void OnUserStatusUpdated(object sender, long userId)
@@ -184,30 +517,106 @@ namespace TelegramClient.UWP.Views
             }
         }
 
-        private void RebuildDialogsFromCache()
+        private void SyncDialogsInPlace()
         {
             var svc = TelegramAppService.Instance;
             var cached = svc.GetCachedDialogs();
             var selfId = svc.CurrentUserId;
 
-            _dialogs.Clear();
-            if (cached != null)
+            DialogFilterBase activeFilter = null;
+            if (_activeFilterId != 0)
             {
-                foreach (var d in cached)
+                var tab = _folderTabs.FirstOrDefault(t => !t.IsContacts && t.FilterId == _activeFilterId);
+                activeFilter = tab?.Filter;
+            }
+
+            int archivedCount = cached.Count(d => d?.peer != null && d.folder_id == 1);
+            if (_activeFilterId == 0 && archivedCount > 0)
+            {
+                ArchivedStrip.Visibility = Visibility.Visible;
+                if (_viewingArchive)
                 {
-                    if (d?.peer == null) continue;
-                    var item = BuildDialogItem(d, selfId, svc);
-                    _dialogs.Add(item);
+                    ArchivedGlyphText.Text = "\uE72B";
+                    ArchivedLabelText.Text = "Back to all chats";
+                    ArchivedCountText.Text = string.Empty;
+                }
+                else
+                {
+                    ArchivedGlyphText.Text = "\uE7B8";
+                    ArchivedLabelText.Text = "Archived Chats";
+                    ArchivedCountText.Text = archivedCount.ToString(CultureInfo.InvariantCulture);
+                }
+            }
+            else
+            {
+                ArchivedStrip.Visibility = Visibility.Collapsed;
+            }
+
+            var filtered = new List<Dialog>();
+            foreach (var d in cached)
+            {
+                if (d?.peer == null) continue;
+                if (activeFilter != null)
+                {
+                    if (svc.MatchesDialogFilter(d, activeFilter))
+                        filtered.Add(d);
+                }
+                else if (_viewingArchive)
+                {
+                    if (d.folder_id == 1) filtered.Add(d);
+                }
+                else
+                {
+                    if (d.folder_id == 0) filtered.Add(d);
+                }
+            }
+
+            var desiredKeys = new HashSet<string>(filtered.Select(d => TelegramAppService.GetPeerKey(d.peer)));
+
+            for (int i = _dialogs.Count - 1; i >= 0; i--)
+            {
+                var existingKey = TelegramAppService.GetPeerKey(_dialogs[i].Peer);
+                if (!desiredKeys.Contains(existingKey))
+                {
+                    _dialogIndex.Remove(existingKey);
+                    _dialogs.RemoveAt(i);
+                }
+            }
+
+            for (int targetIdx = 0; targetIdx < filtered.Count; targetIdx++)
+            {
+                var d = filtered[targetIdx];
+                var key = TelegramAppService.GetPeerKey(d.peer);
+                if (_dialogIndex.TryGetValue(key, out var item))
+                {
+                    UpdateDialogItemInPlace(item, d, selfId, svc);
+                    int curIdx = _dialogs.IndexOf(item);
+                    if (curIdx != targetIdx && curIdx >= 0)
+                        _dialogs.Move(curIdx, targetIdx);
+                }
+                else
+                {
+                    item = BuildDialogItem(d, selfId, svc);
+                    _dialogIndex[key] = item;
+                    _dialogs.Insert(targetIdx, item);
                     LoadAvatarAsync(item);
                 }
             }
 
             EmptyChatsText.Visibility = _dialogs.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-            LoadMoreDialogsButton.Visibility = _dialogs.Count >= 20 ? Visibility.Visible : Visibility.Collapsed;
-            svc.UpdateTileAndBadge();
         }
 
         private DialogItem BuildDialogItem(Dialog d, long selfId, TelegramAppService svc)
+        {
+            var item = new DialogItem
+            {
+                Peer = d.peer
+            };
+            UpdateDialogItemInPlace(item, d, selfId, svc);
+            return item;
+        }
+
+        private void UpdateDialogItemInPlace(DialogItem item, Dialog d, long selfId, TelegramAppService svc)
         {
             bool isSaved = d.peer is PeerUser pu && pu.user_id == selfId;
             var with = svc.GetPeerObject(d.peer);
@@ -266,29 +675,30 @@ namespace TelegramClient.UWP.Views
             }
 
             var timeText = msg != null ? PeerUiHelper.FormatShortTime(msg.Date) : string.Empty;
+            long newPhotoId = PeerUiHelper.GetPhotoId(with);
+            bool photoChanged = item.PhotoId != newPhotoId;
 
-            return new DialogItem
-            {
-                RawDialog = d,
-                Peer = d.peer,
-                With = with,
-                Title = title,
-                SenderPrefix = senderPrefix,
-                Preview = preview,
-                TimeText = timeText,
-                UnreadCount = d.unread_count,
-                IsMuted = isMuted,
-                IsPinned = d.flags.HasFlag(Dialog.Flags.pinned),
-                IsChannel = isChannel,
-                IsGroup = isGroup,
-                IsVerified = PeerUiHelper.IsVerified(with),
-                IsSavedMessages = isSaved,
-                IsOnline = !isSaved && PeerUiHelper.IsOnline(with),
-                StatusGlyph = statusGlyph,
-                Initials = isSaved ? "\uE8F1" : PeerUiHelper.GetInitials(title, false),
-                AvatarBrush = PeerUiHelper.GetAvatarBrush(d.peer.ID, isSaved),
-                PhotoId = PeerUiHelper.GetPhotoId(with)
-            };
+            item.RawDialog = d;
+            item.With = with;
+            item.IsSavedMessages = isSaved;
+            item.IsChannel = isChannel;
+            item.IsGroup = isGroup;
+            item.IsVerified = PeerUiHelper.IsVerified(with);
+            item.AvatarBrush = PeerUiHelper.GetAvatarBrush(d.peer.ID, isSaved);
+            item.Initials = PeerUiHelper.GetInitials(title, isSaved);
+            item.PhotoId = newPhotoId;
+            item.Title = title;
+            item.SenderPrefix = senderPrefix;
+            item.Preview = preview;
+            item.TimeText = timeText;
+            item.UnreadCount = d.unread_count;
+            item.IsMuted = isMuted;
+            item.IsPinned = d.flags.HasFlag(Dialog.Flags.pinned);
+            item.IsOnline = !isSaved && PeerUiHelper.IsOnline(with);
+            item.StatusGlyph = statusGlyph;
+
+            if (photoChanged && !isSaved && newPhotoId != 0)
+                LoadAvatarAsync(item);
         }
 
         private async void LoadAvatarAsync(DialogItem item)
@@ -307,21 +717,23 @@ namespace TelegramClient.UWP.Views
                 item.AvatarImage = bmp;
         }
 
-        private async void RefreshDialogsAsync()
+        private async void RefreshAllSilentAsync()
         {
             var svc = TelegramAppService.Instance;
             LoadingBar.Visibility = Visibility.Visible;
-            ConnectionBannerText.Text = AppResources.Get("Updating", "Updating...");
             try
             {
-                await svc.GetDialogsAsync(60);
-                RebuildDialogsFromCache();
-                ConnectionBannerText.Text = string.Empty;
+                await svc.GetDialogsAsync(100);
+                try { await svc.RefreshDialogFiltersAsync(); } catch { }
+                try { await svc.RefreshAuthorizationsAsync(); } catch { }
+                RebuildFolderTabs();
+                SyncDialogsInPlace();
+                RefreshLoginAlertBanner();
+                svc.UpdateTileAndBadge();
             }
             catch (Exception ex)
             {
-                Log.Write("ShellView.RefreshDialogsAsync error: " + ex);
-                ConnectionBannerText.Text = svc.ConnectionStateText ?? string.Empty;
+                Log.Write("ShellView.RefreshAllSilentAsync error: " + ex);
             }
             finally
             {
@@ -329,20 +741,21 @@ namespace TelegramClient.UWP.Views
             }
         }
 
-        private async void LoadMoreDialogsButton_Click(object sender, RoutedEventArgs e)
+        private async void LoadMoreDialogsAsync()
         {
+            if (_loadingMoreDialogs) return;
             var last = _dialogs.LastOrDefault();
             if (last?.RawDialog == null) return;
 
-            var svc = TelegramAppService.Instance;
-            var msg = svc.GetCachedMessage(last.Peer, last.RawDialog.top_message);
-            var offsetDate = msg != null ? msg.Date : default(DateTime);
-            LoadMoreDialogsButton.IsEnabled = false;
+            _loadingMoreDialogs = true;
             LoadingBar.Visibility = Visibility.Visible;
             try
             {
-                await svc.GetDialogsPagedAsync(offsetDate, last.RawDialog.top_message, last.Peer, 60);
-                RebuildDialogsFromCache();
+                var svc = TelegramAppService.Instance;
+                var msg = svc.GetCachedMessage(last.Peer, last.RawDialog.top_message);
+                var offsetDate = msg != null ? msg.Date : default(DateTime);
+                await svc.GetDialogsPagedAsync(offsetDate, last.RawDialog.top_message, last.Peer, 60, _viewingArchive ? 1 : 0);
+                SyncDialogsInPlace();
             }
             catch (Exception ex)
             {
@@ -350,7 +763,7 @@ namespace TelegramClient.UWP.Views
             }
             finally
             {
-                LoadMoreDialogsButton.IsEnabled = true;
+                _loadingMoreDialogs = false;
                 LoadingBar.Visibility = Visibility.Collapsed;
             }
         }
@@ -474,6 +887,62 @@ namespace TelegramClient.UWP.Views
             };
             menu.Items.Add(openItem);
 
+            var pinItem = new MenuFlyoutItem { Text = item.IsPinned ? "Unpin from top" : "Pin to top" };
+            pinItem.Click += async (s, a) =>
+            {
+                try
+                {
+                    await TelegramAppService.Instance.ToggleDialogPinAsync(item.Peer, !item.IsPinned);
+                    SyncDialogsInPlace();
+                }
+                catch (Exception ex)
+                {
+                    Log.Write("Pin toggle failed: " + ex.Message);
+                }
+            };
+            menu.Items.Add(pinItem);
+
+            if (item.UnreadCount > 0 && item.RawDialog != null && item.RawDialog.top_message > 0)
+            {
+                var markRead = new MenuFlyoutItem { Text = "Mark as read" };
+                markRead.Click += (s, a) =>
+                {
+                    TelegramAppService.Instance.ReadHistoryAsync(item.Peer, item.RawDialog.top_message);
+                    item.RawDialog.unread_count = 0;
+                    SyncDialogsInPlace();
+                };
+                menu.Items.Add(markRead);
+            }
+            else
+            {
+                var markUnread = new MenuFlyoutItem { Text = "Mark as unread" };
+                markUnread.Click += async (s, a) =>
+                {
+                    try
+                    {
+                        await TelegramAppService.Instance.MarkDialogUnreadAsync(item.Peer, true);
+                        SyncDialogsInPlace();
+                    }
+                    catch { }
+                };
+                menu.Items.Add(markUnread);
+            }
+
+            var muteItem = new MenuFlyoutItem { Text = item.IsMuted ? "Unmute notifications" : "Mute notifications" };
+            muteItem.Click += async (s, a) =>
+            {
+                try
+                {
+                    await TelegramAppService.Instance.SetMutePeerAsync(item.Peer, !item.IsMuted);
+                    SyncDialogsInPlace();
+                }
+                catch (Exception ex)
+                {
+                    Log.Write("Mute toggle failed: " + ex);
+                }
+            };
+            menu.Items.Add(muteItem);
+
             var infoItem = new MenuFlyoutItem { Text = AppResources.Get("Info", "Info") };
             infoItem.Click += (s, a) =>
             {
@@ -483,56 +952,8 @@ namespace TelegramClient.UWP.Views
             };
             menu.Items.Add(infoItem);
 
-            if (item.UnreadCount > 0 && item.RawDialog != null && item.RawDialog.top_message > 0)
-            {
-                var markRead = new MenuFlyoutItem { Text = "Mark as read" };
-                markRead.Click += (s, a) =>
-                {
-                    TelegramAppService.Instance.ReadHistoryAsync(item.Peer, item.RawDialog.top_message);
-                    item.RawDialog.unread_count = 0;
-                    RebuildDialogsFromCache();
-                };
-                menu.Items.Add(markRead);
-            }
-
-            var muteItem = new MenuFlyoutItem { Text = item.IsMuted ? "Unmute notifications" : "Mute notifications" };
-            muteItem.Click += async (s, a) =>
-            {
-                try
-                {
-                    await TelegramAppService.Instance.SetMutePeerAsync(item.Peer, !item.IsMuted);
-                    RefreshDialogsAsync();
-                }
-                catch (Exception ex)
-                {
-                    Log.Write("Mute toggle failed: " + ex);
-                }
-            };
-            menu.Items.Add(muteItem);
-
             FlyoutBase.SetAttachedFlyout(anchor, menu);
             menu.ShowAt(anchor);
-        }
-
-        private void ChatsTabButton_Click(object sender, RoutedEventArgs e)
-        {
-            MainPivot.SelectedIndex = 0;
-        }
-
-        private void ContactsTabButton_Click(object sender, RoutedEventArgs e)
-        {
-            MainPivot.SelectedIndex = 1;
-        }
-
-        private void MainPivot_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            var idx = MainPivot.SelectedIndex;
-            ChatsTabButton.Foreground = new SolidColorBrush(idx == 0 ? Colors.White : Color.FromArgb(160, 255, 255, 255));
-            ContactsTabButton.Foreground = new SolidColorBrush(idx == 1 ? Colors.White : Color.FromArgb(160, 255, 255, 255));
-            ChatsTabIndicator.Visibility = idx == 0 ? Visibility.Visible : Visibility.Collapsed;
-            ContactsTabIndicator.Visibility = idx == 1 ? Visibility.Visible : Visibility.Collapsed;
-            if (idx == 1 && !_contactsLoaded)
-                LoadContactsAsync();
         }
 
         private void SearchAppBarButton_Click(object sender, RoutedEventArgs e)
@@ -543,7 +964,7 @@ namespace TelegramClient.UWP.Views
         private void RefreshAppBarButton_Click(object sender, RoutedEventArgs e)
         {
             if (MainPivot.SelectedIndex == 1) LoadContactsAsync();
-            else RefreshDialogsAsync();
+            else RefreshAllSilentAsync();
         }
 
         private void SettingsAppBarButton_Click(object sender, RoutedEventArgs e)
@@ -561,25 +982,12 @@ namespace TelegramClient.UWP.Views
             Frame.Navigate(typeof(DialogDetailsView));
         }
 
-        private async void LogMenuButton_Click(object sender, RoutedEventArgs e)
-        {
-            var logs = string.Join("\n", Log.GetRecentLogs());
-            if (string.IsNullOrEmpty(logs)) logs = "(no log entries yet)";
-            var dlg = new ContentDialog
-            {
-                Title = "MTProto Log",
-                Content = new TextBox { Text = logs, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, AcceptsReturn = true, Height = 320, FontSize = 11 },
-                PrimaryButtonText = AppResources.Get("Ok", "OK")
-            };
-            await dlg.ShowAsync();
-        }
-
         private async void AboutMenuButton_Click(object sender, RoutedEventArgs e)
         {
             var dlg = new ContentDialog
             {
-                Title = "Telegram W10M",
-                Content = "Version 3.5.3.0\nPure C# UWP (MinVersion 10.0.10240.0)\nMTProto 2.0 Layer " + Layer.Version + "\nPure-C# WebP Stickers & Opus Voice Codecs",
+                Title = "Telegram",
+                Content = "Telegram for Windows 10 Mobile\nVersion 3.6.0",
                 PrimaryButtonText = AppResources.Get("Ok", "OK")
             };
             await dlg.ShowAsync();

@@ -15,7 +15,6 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock x:Name="TitleText"
                            Text="YOUR PHONE"
@@ -29,12 +28,6 @@
                         Foreground="#FFFFFFFF"
                         Style="{StaticResource TelegramHeaderButtonStyle}"
                         Click="ProxyButton_Click" />
-                <Button x:Name="LogButton"
-                        Grid.Column="2"
-                        Content="log"
-                        Foreground="#FFFFFFFF"
-                        Style="{StaticResource TelegramHeaderButtonStyle}"
-                        Click="LogButton_Click" />
             </Grid>
         </Border>
 

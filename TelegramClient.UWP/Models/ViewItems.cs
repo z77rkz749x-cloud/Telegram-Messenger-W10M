@@ -92,8 +92,8 @@ namespace TelegramClient.UWP.Models
 
         public static string GetInitials(string name, bool isSavedMessages = false)
         {
-            if (isSavedMessages) return "\uE8F1";
-            if (string.IsNullOrWhiteSpace(name)) return "?";
+            if (isSavedMessages) return string.Empty;
+            if (string.IsNullOrWhiteSpace(name)) return "T";
             var parts = name.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length >= 2)
                 return string.Concat(char.ToUpperInvariant(parts[0][0]), char.ToUpperInvariant(parts[1][0]));
@@ -226,7 +226,7 @@ namespace TelegramClient.UWP.Models
                 string mediaTag = FormatMediaTag(msg.media);
                 if (string.IsNullOrWhiteSpace(text))
                     return mediaTag;
-                return string.Format("[{0}] {1}", mediaTag, text.Replace("\r\n", " ").Replace("\n", " "));
+                return string.Format("{0} · {1}", mediaTag, text.Replace("\r\n", " ").Replace("\n", " "));
             }
 
             return text.Replace("\r\n", " ").Replace("\n", " ");
@@ -257,19 +257,55 @@ namespace TelegramClient.UWP.Models
                 return "Document";
             }
             if (media is MessageMediaGeo || media is MessageMediaVenue || media is MessageMediaGeoLive) return "Location";
-            if (media is MessageMediaContact) return "Contact";
+            if (media is MessageMediaContact mc) return string.IsNullOrWhiteSpace(mc.first_name) ? "Contact" : ("Contact · " + mc.first_name);
             if (media is MessageMediaWebPage wp && wp.webpage is WebPage w && !string.IsNullOrEmpty(w.title))
                 return w.title;
-            if (media is MessageMediaWebPage) return "Web link";
+            if (media is MessageMediaWebPage) return "Link";
             if (media is MessageMediaPoll poll && poll.poll?.question != null && !string.IsNullOrEmpty(poll.poll.question.text))
-                return "Poll: " + poll.poll.question.text;
+                return "Poll · " + poll.poll.question.text;
             if (media is MessageMediaPoll) return "Poll";
             if (media is MessageMediaDice dice) return string.IsNullOrEmpty(dice.emoticon) ? "Dice" : dice.emoticon;
-            if (media is MessageMediaGame) return "Game";
-            if (media is MessageMediaInvoice) return "Invoice";
+            if (media is MessageMediaGame mg && mg.game != null) return mg.game.title ?? "Game";
+            if (media is MessageMediaInvoice mi) return mi.title ?? "Invoice";
             if (media is MessageMediaStory) return "Story";
-            if (media is MessageMediaUnsupported) return "Unsupported media";
+            if (media is MessageMediaUnsupported) return "Media";
             return "Media";
+        }
+
+        public static ObservableCollection<WaveformBarItem> DecodeWaveformBars(byte[] raw, int targetBars = 24)
+        {
+            var bars = new ObservableCollection<WaveformBarItem>();
+            if (raw != null && raw.Length >= 4)
+            {
+                int total5Bit = (raw.Length * 8) / 5;
+                if (total5Bit > 0)
+                {
+                    var vals = new int[total5Bit];
+                    for (int i = 0; i < total5Bit; i++)
+                    {
+                        int bitOff = i * 5;
+                        int bi = bitOff >> 3;
+                        int bb = bitOff & 7;
+                        int v = (raw[bi] >> bb) & 0x1F;
+                        if (bb > 3 && bi + 1 < raw.Length)
+                            v |= (raw[bi + 1] << (8 - bb)) & 0x1F;
+                        vals[i] = v;
+                    }
+                    for (int b = 0; b < targetBars; b++)
+                    {
+                        int idx = (int)((long)b * total5Bit / targetBars);
+                        double ratio = vals[Math.Min(idx, total5Bit - 1)] / 31.0;
+                        bars.Add(new WaveformBarItem { BarHeight = 4.0 + Math.Round(ratio * 18.0) });
+                    }
+                    return bars;
+                }
+            }
+
+            // Fallback calm voice curve when no waveform bytes stored
+            double[] pattern = { 0.3, 0.55, 0.8, 0.45, 0.9, 0.65, 0.4, 0.75, 0.95, 0.6, 0.5, 0.85, 0.7, 0.4, 0.9, 0.6, 0.5, 0.75, 0.85, 0.45, 0.65, 0.55, 0.4, 0.3 };
+            for (int b = 0; b < targetBars; b++)
+                bars.Add(new WaveformBarItem { BarHeight = 4.0 + Math.Round(pattern[b % pattern.Length] * 16.0) });
+            return bars;
         }
 
         public static string FormatServiceAction(MessageAction action, Func<long, string> resolveUser = null, string actorName = null)
@@ -414,39 +450,176 @@ namespace TelegramClient.UWP.Models
         public Peer Peer { get; set; }
         public IPeerInfo With { get; set; }
 
-        public string Title { get; set; }
-        public string SenderPrefix { get; set; }
-        public Visibility SenderPrefixVisibility => string.IsNullOrEmpty(SenderPrefix) ? Visibility.Collapsed : Visibility.Visible;
-        public string Preview { get; set; }
-        public string TimeText { get; set; }
-        public int UnreadCount { get; set; }
-        public Visibility UnreadVisibility => UnreadCount > 0 ? Visibility.Visible : Visibility.Collapsed;
-        public bool IsMuted { get; set; }
-        public Visibility MutedVisibility => IsMuted ? Visibility.Visible : Visibility.Collapsed;
-        public bool IsPinned { get; set; }
-        public Visibility PinnedVisibility => IsPinned && UnreadCount == 0 ? Visibility.Visible : Visibility.Collapsed;
+        private string _title;
+        public string Title
+        {
+            get => _title;
+            set { if (_title != value) { _title = value; RaisePropertyChanged(); } }
+        }
+
+        private string _senderPrefix;
+        public string SenderPrefix
+        {
+            get => _senderPrefix;
+            set
+            {
+                if (_senderPrefix != value)
+                {
+                    _senderPrefix = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(SenderPrefixVisibility));
+                    RaisePropertyChanged(nameof(EffectiveSenderPrefixVisibility));
+                }
+            }
+        }
+        public Visibility SenderPrefixVisibility => string.IsNullOrEmpty(_senderPrefix) ? Visibility.Collapsed : Visibility.Visible;
+        public Visibility EffectiveSenderPrefixVisibility => !string.IsNullOrEmpty(_typingText) || string.IsNullOrEmpty(_senderPrefix)
+            ? Visibility.Collapsed : Visibility.Visible;
+
+        private string _preview;
+        public string Preview
+        {
+            get => _preview;
+            set
+            {
+                if (_preview != value)
+                {
+                    _preview = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(DisplayPreview));
+                }
+            }
+        }
+
+        private string _typingText;
+        public string TypingText
+        {
+            get => _typingText;
+            set
+            {
+                if (_typingText != value)
+                {
+                    _typingText = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(DisplayPreview));
+                    RaisePropertyChanged(nameof(DisplayPreviewBrush));
+                    RaisePropertyChanged(nameof(EffectiveSenderPrefixVisibility));
+                }
+            }
+        }
+
+        public string DisplayPreview => !string.IsNullOrEmpty(_typingText) ? _typingText : _preview;
+        public Brush DisplayPreviewBrush => !string.IsNullOrEmpty(_typingText)
+            ? new SolidColorBrush(Color.FromArgb(255, 25, 137, 205))
+            : PeerUiHelper.GetThemeBrush("AppSubtleBrush", Color.FromArgb(255, 142, 142, 147));
+
+        private string _timeText;
+        public string TimeText
+        {
+            get => _timeText;
+            set { if (_timeText != value) { _timeText = value; RaisePropertyChanged(); } }
+        }
+
+        private int _unreadCount;
+        public int UnreadCount
+        {
+            get => _unreadCount;
+            set
+            {
+                if (_unreadCount != value)
+                {
+                    _unreadCount = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(UnreadVisibility));
+                    RaisePropertyChanged(nameof(PinnedVisibility));
+                }
+            }
+        }
+        public Visibility UnreadVisibility => _unreadCount > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        private bool _isMuted;
+        public bool IsMuted
+        {
+            get => _isMuted;
+            set
+            {
+                if (_isMuted != value)
+                {
+                    _isMuted = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(MutedVisibility));
+                    RaisePropertyChanged(nameof(BadgeBrush));
+                }
+            }
+        }
+        public Visibility MutedVisibility => _isMuted ? Visibility.Visible : Visibility.Collapsed;
+
+        private bool _isPinned;
+        public bool IsPinned
+        {
+            get => _isPinned;
+            set
+            {
+                if (_isPinned != value)
+                {
+                    _isPinned = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(PinnedVisibility));
+                    RaisePropertyChanged(nameof(RowBackground));
+                }
+            }
+        }
+        public Visibility PinnedVisibility => _isPinned && _unreadCount == 0 ? Visibility.Visible : Visibility.Collapsed;
 
         public bool IsChannel { get; set; }
         public bool IsGroup { get; set; }
         public bool IsVerified { get; set; }
         public bool IsSavedMessages { get; set; }
-        public bool IsOnline { get; set; }
 
-        public Brush RowBackground => IsPinned
+        private bool _isOnline;
+        public bool IsOnline
+        {
+            get => _isOnline;
+            set
+            {
+                if (_isOnline != value)
+                {
+                    _isOnline = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(OnlineDotVisibility));
+                }
+            }
+        }
+
+        public Brush RowBackground => _isPinned
             ? PeerUiHelper.GetThemeBrush("PinnedRowBrush", Color.FromArgb(255, 21, 21, 21))
             : new SolidColorBrush(Colors.Transparent);
 
         public Visibility ChannelIconVisibility => IsChannel ? Visibility.Visible : Visibility.Collapsed;
         public Visibility GroupIconVisibility => IsGroup ? Visibility.Visible : Visibility.Collapsed;
         public Visibility VerifiedVisibility => IsVerified ? Visibility.Visible : Visibility.Collapsed;
-        public Visibility OnlineDotVisibility => IsOnline ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility OnlineDotVisibility => _isOnline ? Visibility.Visible : Visibility.Collapsed;
 
-        public Brush BadgeBrush => IsMuted
+        public Brush BadgeBrush => _isMuted
             ? new SolidColorBrush(Color.FromArgb(255, 120, 120, 125))
             : new SolidColorBrush(Color.FromArgb(255, 25, 137, 205));
 
-        public string StatusGlyph { get; set; }
-        public Visibility StatusGlyphVisibility => string.IsNullOrEmpty(StatusGlyph) ? Visibility.Collapsed : Visibility.Visible;
+        private string _statusGlyph;
+        public string StatusGlyph
+        {
+            get => _statusGlyph;
+            set
+            {
+                if (_statusGlyph != value)
+                {
+                    _statusGlyph = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(StatusGlyphVisibility));
+                }
+            }
+        }
+        public Visibility StatusGlyphVisibility => string.IsNullOrEmpty(_statusGlyph) ? Visibility.Collapsed : Visibility.Visible;
+
         public string Initials { get; set; }
         public SolidColorBrush AvatarBrush { get; set; }
         public long PhotoId { get; set; }
@@ -457,13 +630,19 @@ namespace TelegramClient.UWP.Models
             get => _avatarImage;
             set
             {
-                _avatarImage = value;
-                RaisePropertyChanged();
-                RaisePropertyChanged(nameof(InitialsVisibility));
+                if (_avatarImage != value)
+                {
+                    _avatarImage = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(InitialsVisibility));
+                    RaisePropertyChanged(nameof(LettersVisibility));
+                }
             }
         }
 
         public Visibility InitialsVisibility => _avatarImage == null ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility LettersVisibility => _avatarImage == null && !IsSavedMessages ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility SavedIconVisibility => IsSavedMessages ? Visibility.Visible : Visibility.Collapsed;
     }
 
     public class ContactItem : NotifyBase
@@ -532,12 +711,36 @@ namespace TelegramClient.UWP.Models
 
         public HorizontalAlignment StickerAlignment => IsOut ? HorizontalAlignment.Right : HorizontalAlignment.Left;
 
-        public Thickness BubbleMargin => IsChannelPost
-            ? new Thickness(10, 2, 10, 4)
-            : (IsOut ? new Thickness(48, 2, 6, 2) : new Thickness(6, 2, 48, 2));
+        private bool _isGroupedWithPrevious;
+        public bool IsGroupedWithPrevious
+        {
+            get => _isGroupedWithPrevious;
+            set
+            {
+                if (_isGroupedWithPrevious != value)
+                {
+                    _isGroupedWithPrevious = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(BubbleMargin));
+                    RaisePropertyChanged(nameof(TailInVisibility));
+                    RaisePropertyChanged(nameof(TailOutVisibility));
+                }
+            }
+        }
 
-        public Visibility TailInVisibility => !IsOut && !IsChannelPost && BubbleVisibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
-        public Visibility TailOutVisibility => IsOut && !IsChannelPost && BubbleVisibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
+        public Thickness BubbleMargin
+        {
+            get
+            {
+                double top = _isGroupedWithPrevious ? 1 : 5;
+                if (IsChannelPost) return new Thickness(10, top, 10, 3);
+                if (IsOut) return new Thickness(48, top, _isGroupedWithPrevious ? 14 : 6, 1);
+                return new Thickness(_isGroupedWithPrevious ? 14 : 6, top, 48, 1);
+            }
+        }
+
+        public Visibility TailInVisibility => !IsOut && !IsChannelPost && !_isGroupedWithPrevious && BubbleVisibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility TailOutVisibility => IsOut && !IsChannelPost && !_isGroupedWithPrevious && BubbleVisibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
 
         public Brush BubbleBackground { get; set; }
         public Brush BubbleBorder { get; set; }
@@ -682,9 +885,32 @@ namespace TelegramClient.UWP.Models
                 RaisePropertyChanged(nameof(PlayGlyph));
             }
         }
+        private MessageEntity[] _entities;
+        public MessageEntity[] Entities
+        {
+            get => _entities;
+            set { _entities = value; RaisePropertyChanged(); }
+        }
+
+        public bool HasSpoilers { get; set; }
+
+        private bool _spoilersRevealed;
+        public bool SpoilersRevealed
+        {
+            get => _spoilersRevealed;
+            set { if (_spoilersRevealed != value) { _spoilersRevealed = value; RaisePropertyChanged(); } }
+        }
+
+        public ObservableCollection<ReactionChipItem> Reactions { get; set; }
+        public Visibility ReactionsVisibility => Reactions != null && Reactions.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        public ObservableCollection<WaveformBarItem> WaveformBars { get; set; }
+        public Visibility WaveformVisibility => MediaKind == MessageMediaKind.Voice && WaveformBars != null && WaveformBars.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
         public string PlayGlyph => _isPlaying ? "\uE769" : "\uE768";
 
         public Visibility PhotoCardVisibility => MediaKind == MessageMediaKind.Photo ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility PhotoLoadingVisibility => MediaKind == MessageMediaKind.Photo && _mediaImage == null ? Visibility.Visible : Visibility.Collapsed;
         public Visibility PhotoImageVisibility => MediaKind == MessageMediaKind.Photo && _mediaImage != null ? Visibility.Visible : Visibility.Collapsed;
         public Visibility StickerImageVisibility => IsSticker && _mediaImage != null ? Visibility.Visible : Visibility.Collapsed;
         public Visibility StickerFallbackVisibility => IsSticker && _mediaImage == null ? Visibility.Visible : Visibility.Collapsed;
@@ -713,6 +939,79 @@ namespace TelegramClient.UWP.Models
         public string PollMetaText { get; set; }
         public ObservableCollection<PollOptionItem> PollOptions { get; set; }
         public Visibility PollVisibility => PollOptions != null && PollOptions.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    public class WaveformBarItem
+    {
+        public double BarHeight { get; set; }
+    }
+
+    public class ReactionChipItem
+    {
+        public int MessageId { get; set; }
+        public string Emoji { get; set; }
+        public int Count { get; set; }
+        public bool IsChosen { get; set; }
+        public string DisplayText => Count > 1 ? string.Format("{0} {1}", Emoji, Count) : Emoji;
+        public Brush ChipBackground => IsChosen
+            ? new SolidColorBrush(Color.FromArgb(90, 25, 137, 205))
+            : new SolidColorBrush(Color.FromArgb(40, 128, 128, 128));
+        public Brush ChipBorder => IsChosen
+            ? new SolidColorBrush(Color.FromArgb(255, 25, 137, 205))
+            : new SolidColorBrush(Color.FromArgb(90, 128, 128, 128));
+    }
+
+    public class FolderTabItem : NotifyBase
+    {
+        public int FilterId { get; set; }
+        public bool IsAllChats { get; set; }
+        public bool IsContacts { get; set; }
+        public DialogFilterBase Filter { get; set; }
+        public string Title { get; set; }
+
+        private int _unreadBadge;
+        public int UnreadBadge
+        {
+            get => _unreadBadge;
+            set { if (_unreadBadge != value) { _unreadBadge = value; RaisePropertyChanged(); RaisePropertyChanged(nameof(UnreadText)); RaisePropertyChanged(nameof(BadgeVisibility)); } }
+        }
+        public string UnreadText => _unreadBadge > 99 ? "99+" : _unreadBadge.ToString(CultureInfo.InvariantCulture);
+        public Visibility BadgeVisibility => _unreadBadge > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        private bool _isSelected;
+        public bool IsSelected
+        {
+            get => _isSelected;
+            set
+            {
+                if (_isSelected != value)
+                {
+                    _isSelected = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(TitleForeground));
+                    RaisePropertyChanged(nameof(IndicatorVisibility));
+                }
+            }
+        }
+
+        public Brush TitleForeground => _isSelected
+            ? new SolidColorBrush(Colors.White)
+            : new SolidColorBrush(Color.FromArgb(165, 255, 255, 255));
+        public Visibility IndicatorVisibility => _isSelected ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    public class DeviceSessionItem
+    {
+        public long Hash { get; set; }
+        public Authorization RawAuth { get; set; }
+        public bool IsCurrent { get; set; }
+        public bool IsUnconfirmed { get; set; }
+        public string PlatformGlyph { get; set; }
+        public string DeviceTitle { get; set; }
+        public string AppSubtitle { get; set; }
+        public string LocationLine { get; set; }
+        public Visibility ConfirmVisibility => IsUnconfirmed && !IsCurrent ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility TerminateVisibility => !IsCurrent ? Visibility.Visible : Visibility.Collapsed;
     }
 
     public class StickerPickerItem : NotifyBase
