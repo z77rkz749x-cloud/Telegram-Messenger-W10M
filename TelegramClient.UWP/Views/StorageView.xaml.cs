@@ -88,24 +88,31 @@ namespace TelegramClient.UWP.Views
 
             if (totalBytes <= 0)
             {
-                PhotosCol.Width = new GridLength(0, GridUnitType.Star);
-                VideosCol.Width = new GridLength(0, GridUnitType.Star);
-                VoiceCol.Width = new GridLength(0, GridUnitType.Star);
-                DocsCol.Width = new GridLength(0, GridUnitType.Star);
-                AvatarsCol.Width = new GridLength(0, GridUnitType.Star);
+                PhotosCol.Width = new GridLength(0, GridUnitType.Pixel);
+                VideosCol.Width = new GridLength(0, GridUnitType.Pixel);
+                VoiceCol.Width = new GridLength(0, GridUnitType.Pixel);
+                DocsCol.Width = new GridLength(0, GridUnitType.Pixel);
+                AvatarsCol.Width = new GridLength(0, GridUnitType.Pixel);
                 EmptyCol.Width = new GridLength(1, GridUnitType.Star);
             }
             else
             {
-                PhotosCol.Width = new GridLength(photos.TotalBytes > 0 ? Math.Max(1.0, photos.TotalBytes) : 0.0, GridUnitType.Star);
-                VideosCol.Width = new GridLength(videos.TotalBytes > 0 ? Math.Max(1.0, videos.TotalBytes) : 0.0, GridUnitType.Star);
-                VoiceCol.Width = new GridLength(voice.TotalBytes > 0 ? Math.Max(1.0, voice.TotalBytes) : 0.0, GridUnitType.Star);
-                DocsCol.Width = new GridLength(docs.TotalBytes > 0 ? Math.Max(1.0, docs.TotalBytes) : 0.0, GridUnitType.Star);
-                AvatarsCol.Width = new GridLength(avatars.TotalBytes > 0 ? Math.Max(1.0, avatars.TotalBytes) : 0.0, GridUnitType.Star);
-                EmptyCol.Width = new GridLength(0, GridUnitType.Star);
+                PhotosCol.Width = MakeSegmentWidth(photos.TotalBytes, totalBytes);
+                VideosCol.Width = MakeSegmentWidth(videos.TotalBytes, totalBytes);
+                VoiceCol.Width = MakeSegmentWidth(voice.TotalBytes, totalBytes);
+                DocsCol.Width = MakeSegmentWidth(docs.TotalBytes, totalBytes);
+                AvatarsCol.Width = MakeSegmentWidth(avatars.TotalBytes, totalBytes);
+                EmptyCol.Width = new GridLength(0, GridUnitType.Pixel);
             }
 
             UpdateClearButtonState();
+        }
+
+        private static GridLength MakeSegmentWidth(long bytes, long totalBytes)
+        {
+            if (bytes <= 0 || totalBytes <= 0)
+                return new GridLength(0, GridUnitType.Pixel);
+            return new GridLength(Math.Max(1.0, Math.Round((double)bytes * 1000.0 / totalBytes)), GridUnitType.Star);
         }
 
         private static StorageCategoryStats GetStats(Dictionary<StorageCategory, StorageCategoryStats> map, StorageCategory cat)

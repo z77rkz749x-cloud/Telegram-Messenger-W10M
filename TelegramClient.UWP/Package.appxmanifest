@@ -8,7 +8,7 @@
   <Identity
     Name="TelegramMetroW10M"
     Publisher="CN=TelegramMetroW10M"
-    Version="3.9.1.0" />
+    Version="3.9.2.0" />
 
   <mp:PhoneIdentity
     PhoneProductId="d8a7e5c2-4b61-4d9f-9a2e-7b5e9c1d4a01"
@@ -56,6 +56,7 @@
             <Task Type="systemEvent" />
             <Task Type="timer" />
             <Task Type="pushNotification" />
+            <Task Type="general" />
           </BackgroundTasks>
         </Extension>
       </Extensions>

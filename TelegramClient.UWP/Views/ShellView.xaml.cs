@@ -120,6 +120,12 @@ namespace TelegramClient.UWP.Views
             LoadLocalizedLabels();
 
             var svc = TelegramAppService.Instance;
+            if (svc.LiteModeEnabled)
+            {
+                try { DialogsListView.ItemContainerTransitions?.Clear(); } catch { }
+                try { NewsFeedListView.ItemContainerTransitions?.Clear(); } catch { }
+                try { ContactsListView.ItemContainerTransitions?.Clear(); } catch { }
+            }
             if (svc.IsAuthorized)
                 _ = App.RegisterBackgroundTasksAsync();
             svc.ConnectionStateChanged += OnConnectionStateChanged;
@@ -1303,6 +1309,27 @@ namespace TelegramClient.UWP.Views
             };
             menu.Items.Add(muteItem);
 
+            bool isArchived = item.RawDialog != null && item.RawDialog.folder_id == 1;
+            var archiveItem = new MenuFlyoutItem
+            {
+                Text = isArchived
+                    ? AppResources.Get("UnarchiveChat", "Unarchive chat")
+                    : AppResources.Get("ArchiveChat", "Archive chat")
+            };
+            archiveItem.Click += async (s, a) =>
+            {
+                try
+                {
+                    await TelegramAppService.Instance.ToggleArchivePeerAsync(item.Peer, !isArchived);
+                    SyncDialogsInPlace();
+                }
+                catch (Exception ex)
+                {
+                    Log.Write("Archive toggle failed: " + ex);
+                }
+            };
+            menu.Items.Add(archiveItem);
+
             var infoItem = new MenuFlyoutItem { Text = AppResources.Get("Info", "Info") };
             infoItem.Click += (s, a) =>
             {
@@ -1771,7 +1798,7 @@ namespace TelegramClient.UWP.Views
             var dlg = new ContentDialog
             {
                 Title = AppResources.Get("AppName", "Telegram Messenger"),
-                Content = AppResources.Get("AboutDescriptionFull", "Telegram Messenger 3.9.1.0\n\nFast, synced, and secure cloud messaging service.\nOriginal Telegram created by Pavel Durov and Nikolai Durov (Telegram FZ-LLC, 2013).\nWindows Phone client by Evgeny Nadymov."),
+                Content = AppResources.Get("AboutDescriptionFull", "Telegram Messenger 3.9.2.0\n\nFast, synced, and secure cloud messaging service originally created by Pavel Durov and Nikolai Durov at Telegram FZ-LLC in 2013."),
                 PrimaryButtonText = AppResources.Get("Ok", "OK")
             };
             await UiDialogHelper.ShowSafeAsync(dlg);

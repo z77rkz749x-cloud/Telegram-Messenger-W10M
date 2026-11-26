@@ -110,6 +110,10 @@ namespace TelegramClient.UWP.Views
             MessageBoxInput.PlaceholderText = AppResources.Get("YourMessage", "message...");
 
             var svc = TelegramAppService.Instance;
+            if (svc.LiteModeEnabled)
+            {
+                try { MessagesListView.ItemContainerTransitions?.Clear(); } catch { }
+            }
             _peer = svc.SelectedPeer;
             _with = svc.SelectedWith ?? svc.GetPeerObject(_peer);
             svc.CachePeerObject(_with);
@@ -378,7 +382,9 @@ namespace TelegramClient.UWP.Views
 
             bool needJoin = PeerUiHelper.NeedJoinPeer(_with);
             bool canSend = PeerUiHelper.CanSendMessages(_with, _peer);
+            MenuSendSilentItem.Visibility = canSend ? Visibility.Visible : Visibility.Collapsed;
             MenuScheduleItem.Visibility = canSend ? Visibility.Visible : Visibility.Collapsed;
+            MenuAutoDeleteItem.Visibility = (canSend && !needJoin) ? Visibility.Visible : Visibility.Collapsed;
             AttachChecklistItem.Visibility = (canSend && svc.IsCurrentUserPremium) ? Visibility.Visible : Visibility.Collapsed;
             AttachPollItem.Visibility = (canSend && !(_peer is PeerUser cpu && cpu.user_id != svc.CurrentUserId))
                 ? Visibility.Visible
@@ -1390,7 +1396,7 @@ namespace TelegramClient.UWP.Views
                 {
                     var th = await svc.LoadDocumentThumbAsync(item.DocumentMedia);
                     if (th != null) item.MediaImage = th;
-                    if (item.MediaKind == MessageMediaKind.Gif && svc.AutoPlayGifs && item.InlineVideoUri == null)
+                    if (item.MediaKind == MessageMediaKind.Gif && svc.AutoPlayGifs && !svc.LiteModeEnabled && item.InlineVideoUri == null)
                     {
                         var uri = await svc.GetGifPlaybackUriAsync(item.DocumentMedia);
                         if (uri != null) item.InlineVideoUri = uri;
@@ -1651,7 +1657,7 @@ namespace TelegramClient.UWP.Views
             {
                 e.Handled = true;
                 _suppressNextSendClickUntilUtc = DateTime.UtcNow.AddSeconds(1.5);
-                ShowScheduleDialogAsync();
+                ShowSendOptionsMenu();
             }
         }
 
@@ -1659,7 +1665,33 @@ namespace TelegramClient.UWP.Views
         {
             e.Handled = true;
             _suppressNextSendClickUntilUtc = DateTime.UtcNow.AddSeconds(1.5);
-            ShowScheduleDialogAsync();
+            ShowSendOptionsMenu();
+        }
+
+        private void ShowSendOptionsMenu()
+        {
+            var flyout = new MenuFlyout();
+            var silentItem = new MenuFlyoutItem { Text = AppResources.Get("SendSilentMenu", "Send without sound") };
+            silentItem.Click += (s, a) => SendCurrentText(silent: true);
+            flyout.Items.Add(silentItem);
+
+            bool isSaved = _peer is PeerUser spu && spu.user_id == TelegramAppService.Instance.CurrentUserId;
+            var schedItem = new MenuFlyoutItem
+            {
+                Text = isSaved
+                    ? AppResources.Get("SetReminderMenu", "Set reminder")
+                    : AppResources.Get("ScheduleMessageMenu", "Schedule message")
+            };
+            schedItem.Click += (s, a) => ShowScheduleDialogAsync();
+            flyout.Items.Add(schedItem);
+
+            FlyoutBase.SetAttachedFlyout(SendButton, flyout);
+            flyout.ShowAt(SendButton);
+        }
+
+        private void MenuSendSilentItem_Click(object sender, RoutedEventArgs e)
+        {
+            SendCurrentText(silent: true);
         }
 
         private void MenuScheduleItem_Click(object sender, RoutedEventArgs e)
@@ -1949,7 +1981,7 @@ namespace TelegramClient.UWP.Views
             try { await dlg.ShowAsync(); } catch { }
         }
 
-        private async void SendCurrentText()
+        private async void SendCurrentText(bool silent = false)
         {
             if (_peer == null) return;
 
@@ -1973,9 +2005,9 @@ namespace TelegramClient.UWP.Views
                     var svc = TelegramAppService.Instance;
                     var jpegs = photosToSend.Select(p => p.JpegBytes).Where(b => b != null && b.Length > 0).ToList();
                     if (jpegs.Count == 1)
-                        await svc.SendPhotoAsync(_peer, jpegs[0], caption, photoReplyId);
+                        await svc.SendPhotoAsync(_peer, jpegs[0], caption, photoReplyId, silent: silent);
                     else if (jpegs.Count > 1)
-                        await svc.SendPhotoAlbumAsync(_peer, jpegs, caption, photoReplyId);
+                        await svc.SendPhotoAlbumAsync(_peer, jpegs, caption, photoReplyId, silent: silent);
 
                     var updatedHistory = svc.GetCachedHistory(_peer);
                     PopulateHistory(updatedHistory, scrollToBottom: true);
@@ -2047,16 +2079,16 @@ namespace TelegramClient.UWP.Views
             RecomputeGrouping(_messages);
             ScrollToBottom();
 
-            await SendOptimisticTextAsync(optimistic, replyId);
+            await SendOptimisticTextAsync(optimistic, replyId, silent);
         }
 
-        private async System.Threading.Tasks.Task SendOptimisticTextAsync(MessageItem optimistic, int replyId)
+        private async System.Threading.Tasks.Task SendOptimisticTextAsync(MessageItem optimistic, int replyId, bool silent = false)
         {
             optimistic.IsFailed = false;
             optimistic.StatusGlyph = "\u23F0";
             try
             {
-                var sent = await TelegramAppService.Instance.SendTextMessageAsync(_peer, optimistic.Text, replyId);
+                var sent = await TelegramAppService.Instance.SendTextMessageAsync(_peer, optimistic.Text, replyId, silent: silent);
                 if (sent != null)
                 {
                     var built = BuildMessageItem(sent);
@@ -3793,6 +3825,49 @@ namespace TelegramClient.UWP.Views
             finally
             {
                 HistoryLoadingBar.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private async void MenuAutoDeleteItem_Click(object sender, RoutedEventArgs e)
+        {
+            if (_peer == null) return;
+            var svc = TelegramAppService.Instance;
+            int currentTtl = await svc.GetPeerHistoryTtlAsync(_peer);
+
+            var combo = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
+            combo.Items.Add(new ComboBoxItem { Tag = "0", Content = AppResources.Get("AutoDeleteOff", "Off") });
+            combo.Items.Add(new ComboBoxItem { Tag = "86400", Content = AppResources.Get("AutoDelete1Day", "24 hours") });
+            combo.Items.Add(new ComboBoxItem { Tag = "604800", Content = AppResources.Get("AutoDelete1Week", "7 days") });
+            combo.Items.Add(new ComboBoxItem { Tag = "2678400", Content = AppResources.Get("AutoDelete1Month", "1 month") });
+
+            int selIdx = 0;
+            if (currentTtl > 0 && currentTtl <= 129600) selIdx = 1;
+            else if (currentTtl > 129600 && currentTtl <= 1209600) selIdx = 2;
+            else if (currentTtl > 1209600) selIdx = 3;
+            combo.SelectedIndex = selIdx;
+
+            var dlg = new ContentDialog
+            {
+                Title = AppResources.Get("AutoDeleteTitle", "Auto-Delete Messages"),
+                Content = combo,
+                PrimaryButtonText = AppResources.Get("Save", "Save"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+
+            if (await UiDialogHelper.ShowSafeAsync(dlg) == ContentDialogResult.Primary)
+            {
+                var tag = (combo.SelectedItem as ComboBoxItem)?.Tag as string ?? "0";
+                if (int.TryParse(tag, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int secs))
+                {
+                    try
+                    {
+                        await svc.SetPeerHistoryTtlAsync(_peer, secs);
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Write("SetPeerHistoryTtl error: " + ex);
+                    }
+                }
             }
         }
 

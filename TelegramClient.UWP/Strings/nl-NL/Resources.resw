@@ -4260,7 +4260,7 @@ Oorspronkelijke makers van Telegram:
 • Pavel Doerov en Nikolaj Doerov — oprichters en makers van Telegram, 2013.
 • Telegram Messenger LLP en Telegram FZ-LLC — oorspronkelijk platform, ontwerp en wereldwijde cloudinfrastructuur.
 • Evgeny Nadymov — maker van de oorspronkelijke Telegram-app voor Windows Phone.
-• Windows 10 Mobile-editie 3.9.1.0 — snelle berichten, live pushmeldingen, samengevoegde fotoalbums, kanalen-nieuwsfeed, spraakberichten, bellen en klassiek Metro-ontwerp.</value>
+• Windows 10 Mobile-editie 3.9.2.0 — snelle berichten, meldingen met geluid en trillen, opslagbeheer, lichte modus, stil verzenden, timer voor automatisch verwijderen en klassiek Metro-ontwerp.</value>
   </data>
   <data name="PrivacyPolicyLabel" xml:space="preserve">
     <value>Privacybeleid</value>
@@ -5155,5 +5155,65 @@ Oorspronkelijke makers van Telegram:
   </data>
   <data name="AttachFailedFmt" xml:space="preserve">
     <value>Kan media niet bijvoegen: {0}</value>
+  </data>
+  <data name="ArchiveChat" xml:space="preserve">
+    <value>Chat archiveren</value>
+  </data>
+  <data name="UnarchiveChat" xml:space="preserve">
+    <value>Uit archief halen</value>
+  </data>
+  <data name="AutoDeleteMenu" xml:space="preserve">
+    <value>Berichten automatisch verwijderen</value>
+  </data>
+  <data name="AutoDeleteTitle" xml:space="preserve">
+    <value>Automatisch verwijderen</value>
+  </data>
+  <data name="AutoDeleteOff" xml:space="preserve">
+    <value>Uit</value>
+  </data>
+  <data name="AutoDelete1Day" xml:space="preserve">
+    <value>24 uur</value>
+  </data>
+  <data name="AutoDelete1Week" xml:space="preserve">
+    <value>7 dagen</value>
+  </data>
+  <data name="AutoDelete1Month" xml:space="preserve">
+    <value>1 maand</value>
+  </data>
+  <data name="AutoDeleteStatusFmt" xml:space="preserve">
+    <value>Auto-verwijderen · {0}</value>
+  </data>
+  <data name="LiteModeLabel" xml:space="preserve">
+    <value>Lichte modus</value>
+  </data>
+  <data name="LiteModeDesc" xml:space="preserve">
+    <value>Vermindert animaties, afbeeldingsgrootte en geheugengebruik voor maximale snelheid.</value>
+  </data>
+  <data name="MemoryUsageFmt" xml:space="preserve">
+    <value>Geheugengebruik: {0} van {1}</value>
+  </data>
+  <data name="OptimizeNowBtn" xml:space="preserve">
+    <value>Nu optimaliseren &amp; geheugen vrijmaken</value>
+  </data>
+  <data name="PerformanceUpper" xml:space="preserve">
+    <value>PRESTATIES &amp; OPTIMALISATIE</value>
+  </data>
+  <data name="SendSilentMenu" xml:space="preserve">
+    <value>Zonder geluid verzenden</value>
+  </data>
+  <data name="SetReminderMenu" xml:space="preserve">
+    <value>Herinnering instellen</value>
+  </data>
+  <data name="SoundSystemDefault" xml:space="preserve">
+    <value>Systeemstandaard</value>
+  </data>
+  <data name="TestNotificationBody" xml:space="preserve">
+    <value>Meldingen, geluid en trillen zijn actief.</value>
+  </data>
+  <data name="TestNotificationBtn" xml:space="preserve">
+    <value>Melding testen</value>
+  </data>
+  <data name="VibrationLabel" xml:space="preserve">
+    <value>Trillen</value>
   </data>
 </root>

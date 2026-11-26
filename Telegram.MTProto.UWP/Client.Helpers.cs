@@ -117,7 +117,7 @@ namespace WTelegram
 		/// <param name="entities">Text formatting entities for the caption. You can use <see cref="Markdown.MarkdownToEntities">MarkdownToEntities</see> to create these</param>
 		/// <param name="schedule_date">UTC timestamp when the message should be sent</param>
 		/// <returns>The transmitted message confirmed by Telegram</returns>
-		public Task<Message> SendMediaAsync(InputPeer peer, string caption, InputFileBase uploadedFile, string mimeType = null, int reply_to_msg_id = 0, MessageEntity[] entities = null, DateTime schedule_date = default)
+		public Task<Message> SendMediaAsync(InputPeer peer, string caption, InputFileBase uploadedFile, string mimeType = null, int reply_to_msg_id = 0, MessageEntity[] entities = null, DateTime schedule_date = default, bool silent = false)
 		{
 			mimeType ??= Path.GetExtension(uploadedFile.Name)?.ToLowerInvariant() switch
 			{
@@ -130,11 +130,11 @@ namespace WTelegram
 				_ => "", // send as generic document with undefined MIME type
 			};
 			if (mimeType == "photo")
-				return SendMessageAsync(peer, caption, new InputMediaUploadedPhoto { file = uploadedFile }, reply_to_msg_id, entities, schedule_date);
+				return SendMessageAsync(peer, caption, new InputMediaUploadedPhoto { file = uploadedFile }, reply_to_msg_id, entities, schedule_date, silent: silent);
 			else if (mimeType == "video")
-				return SendMessageAsync(peer, caption, new InputMediaUploadedDocument(uploadedFile, "video/mp4", new DocumentAttributeVideo { flags = DocumentAttributeVideo.Flags.supports_streaming }), reply_to_msg_id, entities, schedule_date);
+				return SendMessageAsync(peer, caption, new InputMediaUploadedDocument(uploadedFile, "video/mp4", new DocumentAttributeVideo { flags = DocumentAttributeVideo.Flags.supports_streaming }), reply_to_msg_id, entities, schedule_date, silent: silent);
 			else
-				return SendMessageAsync(peer, caption, new InputMediaUploadedDocument(uploadedFile, mimeType), reply_to_msg_id, entities, schedule_date);
+				return SendMessageAsync(peer, caption, new InputMediaUploadedDocument(uploadedFile, mimeType), reply_to_msg_id, entities, schedule_date, silent: silent);
 		}
 
 		public enum LinkPreview { Disabled = 0, BelowText = 1, AboveText = 2 };
@@ -146,17 +146,18 @@ namespace WTelegram
 		/// <param name="entities">Text formatting entities. You can use <see cref="HtmlText.HtmlToEntities">HtmlToEntities</see> or <see cref="Markdown.MarkdownToEntities">MarkdownToEntities</see> to create these</param>
 		/// <param name="schedule_date">UTC timestamp when the message should be sent</param>
 		/// <param name="preview">Should website/media preview be shown below, above or not, for URL links in your message</param>
+		/// <param name="silent">Whether to send the message silently without triggering notification sound</param>
 		/// <returns>The transmitted message as confirmed by Telegram</returns>
-		public async Task<Message> SendMessageAsync(InputPeer peer, string text, InputMedia media = null, int reply_to_msg_id = 0, MessageEntity[] entities = null, DateTime schedule_date = default, LinkPreview preview = LinkPreview.BelowText)
+		public async Task<Message> SendMessageAsync(InputPeer peer, string text, InputMedia media = null, int reply_to_msg_id = 0, MessageEntity[] entities = null, DateTime schedule_date = default, LinkPreview preview = LinkPreview.BelowText, bool silent = false)
 		{
 			UpdatesBase updates;
 			long random_id = Helpers.RandomLong();
 			if (media == null)
 				updates = await this.Messages_SendMessage(peer, text, random_id, entities: entities,
-					no_webpage: preview == LinkPreview.Disabled, invert_media: preview == LinkPreview.AboveText,
+					no_webpage: preview == LinkPreview.Disabled, invert_media: preview == LinkPreview.AboveText, silent: silent,
 					reply_to: reply_to_msg_id == 0 ? null : new InputReplyToMessage { reply_to_msg_id = reply_to_msg_id }, schedule_date: schedule_date == default ? null : schedule_date);
 			else
-				updates = await this.Messages_SendMedia(peer, media, text, random_id, entities: entities,
+				updates = await this.Messages_SendMedia(peer, media, text, random_id, entities: entities, silent: silent,
 					reply_to: reply_to_msg_id == 0 ? null : new InputReplyToMessage { reply_to_msg_id = reply_to_msg_id }, schedule_date: schedule_date == default ? null : schedule_date);
 			if (updates is UpdateShortSentMessage sent)
 				return new Message
@@ -199,7 +200,7 @@ namespace WTelegram
 		///   WTelegramClient proxy settings don't apply to HttpClient<br/>
 		/// * You may run into errors if you mix, in the same album, photos and file documents having no thumbnails/video attributes
 		/// </remarks>
-		public async Task<Message[]> SendAlbumAsync(InputPeer peer, ICollection<InputMedia> medias, string caption = null, int reply_to_msg_id = 0, MessageEntity[] entities = null, DateTime schedule_date = default, bool videoUrlAsFile = false)
+		public async Task<Message[]> SendAlbumAsync(InputPeer peer, ICollection<InputMedia> medias, string caption = null, int reply_to_msg_id = 0, MessageEntity[] entities = null, DateTime schedule_date = default, bool videoUrlAsFile = false, bool silent = false)
 		{
 			System.Net.Http.HttpClient httpClient = null;
 			int i = 0, length = medias.Count;
@@ -269,7 +270,7 @@ namespace WTelegram
 			firstMedia.entities = entities;
 			if (entities != null) firstMedia.flags = InputSingleMedia.Flags.has_entities;
 
-			var updates = await this.Messages_SendMultiMedia(peer, multiMedia, reply_to: reply_to_msg_id == 0 ? null : new InputReplyToMessage { reply_to_msg_id = reply_to_msg_id }, schedule_date: schedule_date);
+			var updates = await this.Messages_SendMultiMedia(peer, multiMedia, reply_to: reply_to_msg_id == 0 ? null : new InputReplyToMessage { reply_to_msg_id = reply_to_msg_id }, schedule_date: schedule_date, silent: silent);
 			var msgIds = new int[length];
 			var result = new Message[length];
 			foreach (var update in updates.UpdateList)

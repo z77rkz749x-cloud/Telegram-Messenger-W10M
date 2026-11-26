@@ -120,14 +120,16 @@ namespace TelegramClient.UWP.Resources
             if (d is ToggleSwitch tsw)
             {
                 var onKey = GetOnContent(d);
-                tsw.OnContent = !string.IsNullOrEmpty(onKey)
-                    ? ResolveValue(onKey, upper: false)
-                    : AppResources.Get("SwitchOn", "On");
+                if (!string.IsNullOrEmpty(onKey))
+                    tsw.OnContent = ResolveValue(onKey, upper: false);
+                else if (!(tsw.OnContent is string existingOn && existingOn.Length == 0))
+                    tsw.OnContent = AppResources.Get("SwitchOn", "On");
 
                 var offKey = GetOffContent(d);
-                tsw.OffContent = !string.IsNullOrEmpty(offKey)
-                    ? ResolveValue(offKey, upper: false)
-                    : AppResources.Get("SwitchOff", "Off");
+                if (!string.IsNullOrEmpty(offKey))
+                    tsw.OffContent = ResolveValue(offKey, upper: false);
+                else if (!(tsw.OffContent is string existingOff && existingOff.Length == 0))
+                    tsw.OffContent = AppResources.Get("SwitchOff", "Off");
             }
 
             var labelKey = GetLabel(d);

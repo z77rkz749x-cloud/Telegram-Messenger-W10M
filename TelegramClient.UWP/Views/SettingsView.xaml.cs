@@ -41,7 +41,7 @@ namespace TelegramClient.UWP.Views
             var svc = TelegramAppService.Instance;
 
             Loc.RefreshTree(this);
-            AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.1.0");
+            AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.2.0");
             RefreshProfileHeaderUi(svc);
 
             SelectComboByTag(ThemeComboBox, svc.AppThemePreference ?? "System");
@@ -49,9 +49,12 @@ namespace TelegramClient.UWP.Views
             LiveTileSwitch.IsOn = svc.LiveTileEnabled;
             SoundsSwitch.IsOn = svc.SoundsEnabled;
             InAppSoundsSwitch.IsOn = svc.InAppSoundsEnabled;
+            VibrationSwitch.IsOn = svc.VibrationEnabled;
+            LiteModeSwitch.IsOn = svc.LiteModeEnabled;
+            UpdateMemoryUsageText();
             RefreshSoundOptionLabels();
             SelectComboByTag(NotificationSoundComboBox, svc.NotificationSoundFile ?? "Default.wav");
-            if (NotificationSoundComboBox.SelectedIndex < 0) NotificationSoundComboBox.SelectedIndex = 0;
+            if (NotificationSoundComboBox.SelectedIndex < 0) NotificationSoundComboBox.SelectedIndex = 1;
             PreviewSwitch.IsOn = svc.ShowNotificationPreview;
             SendByEnterSwitch.IsOn = svc.SendByEnter;
             AutoDownloadPhotosSwitch.IsOn = svc.AutoDownloadPhotos;
@@ -158,7 +161,11 @@ namespace TelegramClient.UWP.Views
             foreach (ComboBoxItem item in NotificationSoundComboBox.Items)
             {
                 var tag = item.Tag as string ?? string.Empty;
-                if (string.Equals(tag, "Default.wav", StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(tag, "System", StringComparison.OrdinalIgnoreCase))
+                {
+                    item.Content = AppResources.Get("SoundSystemDefault", "System default");
+                }
+                else if (string.Equals(tag, "Default.wav", StringComparison.OrdinalIgnoreCase))
                 {
                     item.Content = AppResources.Get("SoundDefault", "Default · Telegram");
                 }
@@ -168,6 +175,24 @@ namespace TelegramClient.UWP.Views
                     if (int.TryParse(numStr, NumberStyles.Integer, CultureInfo.InvariantCulture, out int num))
                         item.Content = AppResources.Format("SoundOptionFmt", "Alert {0}", num);
                 }
+            }
+        }
+
+        private void UpdateMemoryUsageText()
+        {
+            try
+            {
+                var used = Windows.System.MemoryManager.AppMemoryUsage;
+                var limit = Windows.System.MemoryManager.AppMemoryUsageLimit;
+                MemoryUsageText.Text = AppResources.Format(
+                    "MemoryUsageFmt",
+                    "Memory usage: {0} / {1}",
+                    PeerUiHelper.FormatFileSize((long)used),
+                    PeerUiHelper.FormatFileSize((long)limit));
+            }
+            catch
+            {
+                MemoryUsageText.Text = string.Empty;
             }
         }
 
@@ -704,7 +729,7 @@ namespace TelegramClient.UWP.Views
             if (_initializing) return;
             TelegramAppService.Instance.NotificationsEnabled = NotificationsSwitch.IsOn;
             if (NotificationsSwitch.IsOn)
-                _ = App.RegisterBackgroundTasksAsync();
+                _ = App.RegisterBackgroundTasksAsync(forceReregister: true);
         }
 
         private void LiveTileSwitch_Toggled(object sender, RoutedEventArgs e)
@@ -725,6 +750,47 @@ namespace TelegramClient.UWP.Views
         {
             if (_initializing) return;
             TelegramAppService.Instance.InAppSoundsEnabled = InAppSoundsSwitch.IsOn;
+        }
+
+        private void VibrationSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing) return;
+            var svc = TelegramAppService.Instance;
+            svc.VibrationEnabled = VibrationSwitch.IsOn;
+            if (VibrationSwitch.IsOn)
+                svc.VibrateNotification(180, ignoreCooldown: true);
+        }
+
+        private void TestNotificationButton_Click(object sender, RoutedEventArgs e)
+        {
+            TelegramAppService.Instance.SendTestNotification();
+        }
+
+        private void LiteModeSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing) return;
+            TelegramAppService.Instance.LiteModeEnabled = LiteModeSwitch.IsOn;
+            UpdateMemoryUsageText();
+        }
+
+        private async void OptimizeNowButton_Click(object sender, RoutedEventArgs e)
+        {
+            OptimizeNowButton.IsEnabled = false;
+            try
+            {
+                var (used, limit) = await TelegramAppService.Instance.OptimizePerformanceNowAsync();
+                MemoryUsageText.Text = AppResources.Format(
+                    "MemoryUsageFmt",
+                    "Memory usage: {0} / {1}",
+                    PeerUiHelper.FormatFileSize((long)used),
+                    PeerUiHelper.FormatFileSize((long)limit));
+                RefreshCacheStatsAsync();
+            }
+            catch { }
+            finally
+            {
+                OptimizeNowButton.IsEnabled = true;
+            }
         }
 
         private void NotificationSoundComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -931,8 +997,9 @@ namespace TelegramClient.UWP.Views
                 _initializing = true;
                 RefreshSoundOptionLabels();
                 _initializing = false;
-                AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.1.0");
+                AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.2.0");
                 RefreshProfileHeaderUi(TelegramAppService.Instance);
+                UpdateMemoryUsageText();
                 RefreshCacheStatsAsync();
                 RefreshDevicesSummaryAsync();
                 TransportStatusText.Text = TelegramAppService.Instance.GetTransportInfo();

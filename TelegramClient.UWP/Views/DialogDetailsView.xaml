@@ -106,7 +106,9 @@
                         <MenuFlyout>
                             <MenuFlyoutItem x:Name="MenuInfoItem" Text="Info" res:Loc.Text="InfoMenu" Click="MenuInfoItem_Click" />
                             <MenuFlyoutItem x:Name="MenuSearchItem" Text="Search" res:Loc.Text="Search" Click="MenuSearchItem_Click" />
+                            <MenuFlyoutItem x:Name="MenuSendSilentItem" Text="Send without sound" res:Loc.Text="SendSilentMenu" Click="MenuSendSilentItem_Click" />
                             <MenuFlyoutItem x:Name="MenuScheduleItem" Text="Schedule message" res:Loc.Text="ScheduleMessageMenu" Click="MenuScheduleItem_Click" />
+                            <MenuFlyoutItem x:Name="MenuAutoDeleteItem" Text="Auto-delete messages" res:Loc.Text="AutoDeleteMenu" Click="MenuAutoDeleteItem_Click" />
                             <MenuFlyoutItem x:Name="MenuMuteItem" Text="Mute / Unmute" res:Loc.Text="MuteUnmuteMenu" Click="MenuMuteItem_Click" />
                             <MenuFlyoutItem x:Name="MenuRefreshItem" Text="Refresh" res:Loc.Text="Refresh" Click="RefreshChatButton_Click" />
                         </MenuFlyout>
@@ -220,7 +222,7 @@
                       Loaded="MessagesListView_Loaded">
                 <ListView.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <ItemsStackPanel />
+                        <ItemsStackPanel CacheLength="1.5" />
                     </ItemsPanelTemplate>
                 </ListView.ItemsPanel>
                 <ListView.Header>

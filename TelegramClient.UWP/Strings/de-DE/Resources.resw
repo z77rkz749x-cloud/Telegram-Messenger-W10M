@@ -4259,7 +4259,7 @@ Urheber und Entwickler des originalen Telegram:
 • Pawel Durow und Nikolai Durow — Gründer und Entwickler von Telegram, 2013.
 • Telegram Messenger LLP und Telegram FZ-LLC — Originalplattform, Design und globale Cloud-Infrastruktur.
 • Jewgeni Nadymow — ursprünglicher Entwickler der Telegram-App für Windows Phone.
-• Windows 10 Mobile Edition 3.9.1.0 — schnelle Nachrichten, Push-Benachrichtigungen in Echtzeit, gebündelte Fotoalben, Kanal-Newsfeed, Sprachnachrichten, Anrufe und klassisches Metro-Design.</value>
+• Windows 10 Mobile Edition 3.9.2.0 — schnelle Nachrichten, Push-Benachrichtigungen mit Ton und Vibration, Speicherverwaltung, Leicht-Modus, lautloses Senden, Timer zum automatischen Löschen und klassisches Metro-Design.</value>
   </data>
   <data name="PrivacyPolicyLabel" xml:space="preserve">
     <value>Datenschutzerklärung</value>
@@ -5154,5 +5154,65 @@ Urheber und Entwickler des originalen Telegram:
   </data>
   <data name="AttachFailedFmt" xml:space="preserve">
     <value>Medien konnten nicht angehängt werden: {0}</value>
+  </data>
+  <data name="ArchiveChat" xml:space="preserve">
+    <value>Chat archivieren</value>
+  </data>
+  <data name="UnarchiveChat" xml:space="preserve">
+    <value>Aus Archiv holen</value>
+  </data>
+  <data name="AutoDeleteMenu" xml:space="preserve">
+    <value>Nachrichten automatisch löschen</value>
+  </data>
+  <data name="AutoDeleteTitle" xml:space="preserve">
+    <value>Automatisch löschen</value>
+  </data>
+  <data name="AutoDeleteOff" xml:space="preserve">
+    <value>Aus</value>
+  </data>
+  <data name="AutoDelete1Day" xml:space="preserve">
+    <value>24 Stunden</value>
+  </data>
+  <data name="AutoDelete1Week" xml:space="preserve">
+    <value>7 Tage</value>
+  </data>
+  <data name="AutoDelete1Month" xml:space="preserve">
+    <value>1 Monat</value>
+  </data>
+  <data name="AutoDeleteStatusFmt" xml:space="preserve">
+    <value>Auto-Löschung · {0}</value>
+  </data>
+  <data name="LiteModeLabel" xml:space="preserve">
+    <value>Leicht-Modus</value>
+  </data>
+  <data name="LiteModeDesc" xml:space="preserve">
+    <value>Reduziert Animationen, Bildgröße und Speicherverbrauch für maximale Geschwindigkeit.</value>
+  </data>
+  <data name="MemoryUsageFmt" xml:space="preserve">
+    <value>Speichernutzung: {0} / {1}</value>
+  </data>
+  <data name="OptimizeNowBtn" xml:space="preserve">
+    <value>Jetzt optimieren &amp; Speicher leeren</value>
+  </data>
+  <data name="PerformanceUpper" xml:space="preserve">
+    <value>LEISTUNG &amp; OPTIMIERUNG</value>
+  </data>
+  <data name="SendSilentMenu" xml:space="preserve">
+    <value>Lautlos senden</value>
+  </data>
+  <data name="SetReminderMenu" xml:space="preserve">
+    <value>Erinnerung erstellen</value>
+  </data>
+  <data name="SoundSystemDefault" xml:space="preserve">
+    <value>Systemstandard</value>
+  </data>
+  <data name="TestNotificationBody" xml:space="preserve">
+    <value>Benachrichtigungen, Ton und Vibration sind aktiv.</value>
+  </data>
+  <data name="TestNotificationBtn" xml:space="preserve">
+    <value>Benachrichtigung testen</value>
+  </data>
+  <data name="VibrationLabel" xml:space="preserve">
+    <value>Vibration</value>
   </data>
 </root>

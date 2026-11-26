@@ -283,37 +283,129 @@ namespace WTelegram
 		}
 	}
 
-	internal sealed class SessionStore : FileStream // This class is designed to be high-performance and failure-resilient with Writes
+	internal sealed class SessionStore : Stream // Lock-free atomic snapshot store so background tasks can read/write while foreground app is suspended
 	{
-		public override long Length { get; }
-		public override long Position { get => base.Position; set { } }
-		public override void SetLength(long value) { }
+		private readonly string _pathname;
+		private readonly MemoryStream _mem = new MemoryStream();
 		private readonly byte[] _header = new byte[8];
-		private int _nextPosition = 8;
+
+		public override bool CanRead => true;
+		public override bool CanSeek => true;
+		public override bool CanWrite => true;
+		public override long Length => _mem.Length;
+		public override long Position { get => _mem.Position; set => _mem.Position = value; }
 
 		public SessionStore(string pathname)
-			: base(pathname, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 4096)
 		{
-			if (base.Read(_header, 0, 8) == 8)
+			_pathname = pathname;
+			if (string.IsNullOrEmpty(pathname) || !File.Exists(pathname))
+				return;
+
+			for (int attempt = 0; attempt < 4; attempt++)
 			{
-				var position = UwpBinaryPrimitives.ReadInt32LittleEndian(_header, 0);
-				var length = UwpBinaryPrimitives.ReadInt32LittleEndian(_header, 4);
-				base.Position = position;
-				Length = length;
-				_nextPosition = position + length;
+				try
+				{
+					using (var fs = new FileStream(pathname, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 4096))
+					{
+						long fileLen = fs.Length;
+						if (fileLen >= 24 && ReadExact(fs, _header, 0, 8) == 8)
+						{
+							int position = UwpBinaryPrimitives.ReadInt32LittleEndian(_header, 0);
+							int length = UwpBinaryPrimitives.ReadInt32LittleEndian(_header, 4);
+							if (position >= 8 && length > 16 && (long)position + length <= fileLen)
+							{
+								fs.Position = position;
+								var buf = new byte[length];
+								int got = ReadExact(fs, buf, 0, length);
+								_mem.Write(buf, 0, got);
+								_mem.Position = 0;
+								return;
+							}
+						}
+						if (fileLen > 16)
+						{
+							fs.Position = 0;
+							fs.CopyTo(_mem);
+							_mem.Position = 0;
+						}
+					}
+					return;
+				}
+				catch (IOException) when (attempt < 3)
+				{
+					_mem.SetLength(0);
+					System.Threading.Tasks.Task.Delay(35).GetAwaiter().GetResult();
+				}
+				catch (UnauthorizedAccessException) when (attempt < 3)
+				{
+					_mem.SetLength(0);
+					System.Threading.Tasks.Task.Delay(35).GetAwaiter().GetResult();
+				}
 			}
 		}
 
+		private static int ReadExact(Stream s, byte[] buffer, int offset, int count)
+		{
+			int total = 0;
+			while (total < count)
+			{
+				int n = s.Read(buffer, offset + total, count - total);
+				if (n <= 0) break;
+				total += n;
+			}
+			return total;
+		}
+
+		public override int Read(byte[] buffer, int offset, int count) => _mem.Read(buffer, offset, count);
+		public override long Seek(long offset, SeekOrigin origin) => _mem.Seek(offset, origin);
+		public override void SetLength(long value) => _mem.SetLength(value);
+		public override void Flush() => _mem.Flush();
+
 		public override void Write(byte[] buffer, int offset, int count)
 		{
-			if (_nextPosition > count * 3) _nextPosition = 8;
-			base.Position = _nextPosition;
-			base.Write(buffer, offset, count);
-			UwpBinaryPrimitives.WriteInt32LittleEndian(_header, 0, _nextPosition);
+			_mem.SetLength(0);
+			_mem.Write(buffer, offset, count);
+			_mem.Position = 0;
+
+			if (string.IsNullOrEmpty(_pathname)) return;
+			UwpBinaryPrimitives.WriteInt32LittleEndian(_header, 0, 8);
 			UwpBinaryPrimitives.WriteInt32LittleEndian(_header, 4, count);
-			_nextPosition += count;
-			base.Position = 0;
-			base.Write(_header, 0, 8);
+			string tmpPath = _pathname + ".tmp";
+
+			for (int attempt = 0; attempt < 4; attempt++)
+			{
+				try
+				{
+					var dir = Path.GetDirectoryName(_pathname);
+					if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+					using (var fs = new FileStream(tmpPath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete, 4096))
+					{
+						fs.Write(_header, 0, 8);
+						fs.Write(buffer, offset, count);
+						fs.Flush();
+					}
+					File.Copy(tmpPath, _pathname, overwrite: true);
+					try { File.Delete(tmpPath); } catch { }
+					return;
+				}
+				catch (IOException) when (attempt < 3)
+				{
+					System.Threading.Tasks.Task.Delay(35).GetAwaiter().GetResult();
+				}
+				catch (UnauthorizedAccessException) when (attempt < 3)
+				{
+					System.Threading.Tasks.Task.Delay(35).GetAwaiter().GetResult();
+				}
+			}
+		}
+
+		protected override void Dispose(bool disposing)
+		{
+			if (disposing)
+			{
+				try { _mem.Dispose(); } catch { }
+			}
+			base.Dispose(disposing);
 		}
 	}
 

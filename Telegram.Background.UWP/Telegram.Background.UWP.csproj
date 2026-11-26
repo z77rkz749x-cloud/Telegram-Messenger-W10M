@@ -84,5 +84,11 @@
   <PropertyGroup Condition=" '$(VisualStudioVersion)' == '' or '$(VisualStudioVersion)' &lt; '14.0' ">
     <VisualStudioVersion>14.0</VisualStudioVersion>
   </PropertyGroup>
+  <PropertyGroup Condition="Exists('$(MSBuildProgramFiles32)\Windows Kits\10\Extension SDKs\WindowsMobile\$(TargetPlatformVersion)\SDKManifest.xml')">
+    <DefineConstants>$(DefineConstants);HAS_WINDOWS_MOBILE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(MSBuildProgramFiles32)\Windows Kits\10\Extension SDKs\WindowsMobile\$(TargetPlatformVersion)\SDKManifest.xml')">
+    <SDKReference Include="WindowsMobile, Version=$(TargetPlatformVersion)" />
+  </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath)\Microsoft\WindowsXaml\v$(VisualStudioVersion)\Microsoft.Windows.UI.Xaml.CSharp.targets" />
 </Project>

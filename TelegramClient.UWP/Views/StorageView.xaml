@@ -57,11 +57,11 @@
                                    Margin="0,2,0,12" />
                         <Grid Height="10">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition x:Name="PhotosCol" Width="0*" />
-                                <ColumnDefinition x:Name="VideosCol" Width="0*" />
-                                <ColumnDefinition x:Name="VoiceCol" Width="0*" />
-                                <ColumnDefinition x:Name="DocsCol" Width="0*" />
-                                <ColumnDefinition x:Name="AvatarsCol" Width="0*" />
+                                <ColumnDefinition x:Name="PhotosCol" Width="0" />
+                                <ColumnDefinition x:Name="VideosCol" Width="0" />
+                                <ColumnDefinition x:Name="VoiceCol" Width="0" />
+                                <ColumnDefinition x:Name="DocsCol" Width="0" />
+                                <ColumnDefinition x:Name="AvatarsCol" Width="0" />
                                 <ColumnDefinition x:Name="EmptyCol" Width="1*" />
                             </Grid.ColumnDefinitions>
                             <Border Grid.Column="0" Background="#FF1989CD" />

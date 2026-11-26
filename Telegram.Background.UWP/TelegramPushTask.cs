@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,6 +14,7 @@ using Windows.ApplicationModel.Background;
 using Windows.ApplicationModel.Resources.Core;
 using Windows.Data.Xml.Dom;
 using Windows.Foundation;
+using Windows.Foundation.Metadata;
 using Windows.Networking.Connectivity;
 using Windows.Networking.Sockets;
 using Windows.Storage;
@@ -62,9 +65,9 @@ namespace Telegram.Background.UWP
 
                 if (!GetBool(settings, "NotificationsEnabled", true)) return;
 
-                // Avoid fighting active foreground process holding WTelegram.session
+                // Avoid fighting active foreground process holding session sync
                 long fgTicks = GetLong(settings, "FgHeartbeatTicks", 0L);
-                if (fgTicks > 0 && (DateTime.UtcNow.Ticks - fgTicks) < TimeSpan.FromSeconds(18).Ticks)
+                if (fgTicks > 0 && (DateTime.UtcNow.Ticks - fgTicks) < TimeSpan.FromSeconds(12).Ticks)
                     return;
 
                 var profile = NetworkInformation.GetInternetConnectionProfile();
@@ -136,7 +139,7 @@ namespace Telegram.Background.UWP
                         "session_pathname" => sessionPath,
                         "device_model" => "Lumia Windows 10 Mobile",
                         "system_version" => "Windows 10 Mobile",
-                        "app_version" => "3.9.1.0",
+                        "app_version" => "3.9.2.0",
                         "lang_code" => langCode,
                         "system_lang_code" => langCode,
                         "lang_pack" => string.Empty,
@@ -424,7 +427,8 @@ namespace Telegram.Background.UWP
 
                     bool showPreview = GetBool(settings, "ShowNotificationPreview", true);
                     bool soundsEnabled = GetBool(settings, "SoundsEnabled", true);
-                    string soundFile = SanitizeSoundFile(GetString(settings, "NotificationSoundFile", "Default.wav"));
+                    bool vibrateEnabled = GetBool(settings, "VibrationEnabled", true);
+                    string soundFile = SanitizeSoundChoice(GetString(settings, "NotificationSoundFile", "Default.wav"));
                     string langOverride = GetString(settings, "LanguageOverride", string.Empty);
 
                     // Fire at most 5 toasts in one wake cycle so we never flood the Action Center
@@ -443,6 +447,9 @@ namespace Telegram.Background.UWP
                         if (!lastNotifiedMap.TryGetValue(pk, out int cur) || m.id > cur)
                             lastNotifiedMap[pk] = m.id;
                     }
+
+                    if (toShow.Count > 0 && vibrateEnabled)
+                        TryVibrate(280);
 
                     // Even for messages skipped beyond the 5-toast cap, advance lastNotifiedMap so they aren't replayed next wake
                     for (int i = 0; i < startIdx; i++)
@@ -530,10 +537,11 @@ namespace Telegram.Background.UWP
             return false;
         }
 
-        private static string SanitizeSoundFile(string s)
+        private static string SanitizeSoundChoice(string s)
         {
             switch ((s ?? string.Empty).Trim())
             {
+                case "System":
                 case "Sound1.wav":
                 case "Sound2.wav":
                 case "Sound3.wav":
@@ -546,6 +554,34 @@ namespace Telegram.Background.UWP
             }
         }
 
+        private static void TryVibrate(int ms)
+        {
+            try
+            {
+                if (!ApiInformation.IsTypePresent("Windows.Phone.Devices.Notification.VibrationDevice"))
+                    return;
+#if HAS_WINDOWS_MOBILE
+                TriggerVibrateNative(ms);
+#else
+                var vibType = Type.GetType("Windows.Phone.Devices.Notification.VibrationDevice, Windows.Phone.Devices.Notification, ContentType=WindowsRuntime")
+                    ?? Type.GetType("Windows.Phone.Devices.Notification.VibrationDevice, Windows, ContentType=WindowsRuntime");
+                var getDef = vibType?.GetRuntimeMethod("GetDefault", new Type[0]);
+                var dev = getDef?.Invoke(null, null);
+                var vibMeth = vibType?.GetRuntimeMethod("Vibrate", new[] { typeof(TimeSpan) });
+                vibMeth?.Invoke(dev, new object[] { TimeSpan.FromMilliseconds(Math.Max(50, Math.Min(1500, ms))) });
+#endif
+            }
+            catch { }
+        }
+
+#if HAS_WINDOWS_MOBILE
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void TriggerVibrateNative(int ms)
+        {
+            Windows.Phone.Devices.Notification.VibrationDevice.GetDefault()?.Vibrate(TimeSpan.FromMilliseconds(Math.Max(50, Math.Min(1500, ms))));
+        }
+#endif
+
         private static void ShowBackgroundToast(
             Message msg,
             string peerKey,
@@ -557,11 +593,13 @@ namespace Telegram.Background.UWP
             string soundFile,
             string langOverride)
         {
+            string title = "Telegram Messenger";
+            string body = GetLoc("NewMessage", "New message", langOverride);
             try
             {
                 IPeerInfo chatObj = GetPeerInfo(msg.Peer, users, chats);
-                string title = GetPeerTitle(chatObj, selfId, langOverride);
-                string body = showPreview ? FormatMessagePreview(msg, langOverride) : GetLoc("NewMessage", "New message", langOverride);
+                title = GetPeerTitle(chatObj, selfId, langOverride);
+                body = showPreview ? FormatMessagePreview(msg, langOverride) : GetLoc("NewMessage", "New message", langOverride);
                 if (string.IsNullOrWhiteSpace(body)) body = GetLoc("NewMessage", "New message", langOverride);
 
                 if (showPreview && IsGroup(chatObj) && msg.from_id != null)
@@ -595,9 +633,16 @@ namespace Telegram.Background.UWP
                         "</actions>";
                 }
 
-                string audioXml = soundsEnabled
-                    ? "<audio src='ms-appx:///Assets/Sounds/" + EscapeXml(soundFile) + "'/>"
-                    : "<audio silent='true'/>";
+                bool supportsCustomAudio = true;
+                try { supportsCustomAudio = ApiInformation.IsApiContractPresent("Windows.Foundation.UniversalApiContract", 2); } catch { supportsCustomAudio = false; }
+
+                string audioXml;
+                if (!soundsEnabled)
+                    audioXml = "<audio silent='true'/>";
+                else if (string.Equals(soundFile, "System", StringComparison.OrdinalIgnoreCase) || !supportsCustomAudio)
+                    audioXml = "<audio src='ms-winsoundevent:Notification.IM'/>";
+                else
+                    audioXml = "<audio src='ms-appx:///Assets/Sounds/" + EscapeXml(soundFile) + "'/>";
 
                 string xml =
                     "<toast launch='action=open&amp;peer=" + EscapeXml(peerKey) + "'>" +
@@ -606,8 +651,8 @@ namespace Telegram.Background.UWP
                     "<text>" + EscapeXml(title) + "</text>" +
                     "<text>" + EscapeXml(body) + "</text>" +
                     "</binding></visual>" +
-                    actionsXml +
                     audioXml +
+                    actionsXml +
                     "</toast>";
 
                 var doc = new XmlDocument();
@@ -620,7 +665,29 @@ namespace Telegram.Background.UWP
                 };
                 ToastNotificationManager.CreateToastNotifier().Show(toast);
             }
-            catch { }
+            catch
+            {
+                try
+                {
+                    string fallbackXml =
+                        "<toast launch='action=open&amp;peer=" + EscapeXml(peerKey) + "'>" +
+                        "<visual><binding template='ToastGeneric'>" +
+                        "<text>" + EscapeXml(title ?? "Telegram Messenger") + "</text>" +
+                        "<text>" + EscapeXml(body ?? "New message") + "</text>" +
+                        "</binding></visual>" +
+                        (soundsEnabled ? "<audio src='ms-winsoundevent:Notification.IM'/>" : "<audio silent='true'/>") +
+                        "</toast>";
+                    var fdoc = new XmlDocument();
+                    fdoc.LoadXml(fallbackXml);
+                    ToastNotificationManager.CreateToastNotifier().Show(new ToastNotification(fdoc)
+                    {
+                        Group = ClampToastKey(peerKey),
+                        Tag = (msg.id & 0x7FFFFFFF).ToString(CultureInfo.InvariantCulture),
+                        SuppressPopup = false
+                    });
+                }
+                catch { }
+            }
         }
 
         private static void UpdateBadgeAndTile(

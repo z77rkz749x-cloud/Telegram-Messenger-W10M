@@ -4254,7 +4254,7 @@
 • Павел Дуров и Николай Дуров — основатели и создатели Telegram, 2013 год.
 • Telegram Messenger LLP и Telegram FZ-LLC — оригинальная платформа, дизайн и мировая облачная инфраструктура Telegram.
 • Евгений Надымов — автор оригинального клиента Telegram для Windows Phone.
-• Издание для Windows 10 Mobile, версия 3.9.1.0 — быстрый обмен сообщениями, мгновенные push-уведомления, объединённые фотоальбомы, лента новостей каналов, голосовые сообщения, звонки и классический интерфейс Metro.</value>
+• Издание для Windows 10 Mobile, версия 3.9.2.0 — мгновенный обмен сообщениями, внешние уведомления со звуком и вибрацией, управление памятью, режим лёгкости, тихая отправка, таймер автоудаления и классический интерфейс Metro.</value>
   </data>
   <data name="PrivacyPolicyLabel" xml:space="preserve">
     <value>Политика конфиденциальности</value>
@@ -5149,5 +5149,65 @@
   </data>
   <data name="AttachFailedFmt" xml:space="preserve">
     <value>Не удалось прикрепить файл: {0}</value>
+  </data>
+  <data name="ArchiveChat" xml:space="preserve">
+    <value>В архив</value>
+  </data>
+  <data name="UnarchiveChat" xml:space="preserve">
+    <value>Вернуть из архива</value>
+  </data>
+  <data name="AutoDeleteMenu" xml:space="preserve">
+    <value>Автоудаление сообщений</value>
+  </data>
+  <data name="AutoDeleteTitle" xml:space="preserve">
+    <value>Автоудаление сообщений</value>
+  </data>
+  <data name="AutoDeleteOff" xml:space="preserve">
+    <value>Выкл.</value>
+  </data>
+  <data name="AutoDelete1Day" xml:space="preserve">
+    <value>24 часа</value>
+  </data>
+  <data name="AutoDelete1Week" xml:space="preserve">
+    <value>7 дней</value>
+  </data>
+  <data name="AutoDelete1Month" xml:space="preserve">
+    <value>1 месяц</value>
+  </data>
+  <data name="AutoDeleteStatusFmt" xml:space="preserve">
+    <value>Автоудаление · {0}</value>
+  </data>
+  <data name="LiteModeLabel" xml:space="preserve">
+    <value>Режим максимальной лёгкости</value>
+  </data>
+  <data name="LiteModeDesc" xml:space="preserve">
+    <value>Отключает лишние анимации, облегчает загрузку фото и экономит память для максимальной плавности.</value>
+  </data>
+  <data name="MemoryUsageFmt" xml:space="preserve">
+    <value>Память приложения: {0} из {1}</value>
+  </data>
+  <data name="OptimizeNowBtn" xml:space="preserve">
+    <value>Ускорить и освободить память</value>
+  </data>
+  <data name="PerformanceUpper" xml:space="preserve">
+    <value>ОПТИМИЗАЦИЯ И ЛЁГКОСТЬ</value>
+  </data>
+  <data name="SendSilentMenu" xml:space="preserve">
+    <value>Отправить без звука</value>
+  </data>
+  <data name="SetReminderMenu" xml:space="preserve">
+    <value>Создать напоминание</value>
+  </data>
+  <data name="SoundSystemDefault" xml:space="preserve">
+    <value>Системный звук</value>
+  </data>
+  <data name="TestNotificationBody" xml:space="preserve">
+    <value>Уведомления, звук и вибрация работают.</value>
+  </data>
+  <data name="TestNotificationBtn" xml:space="preserve">
+    <value>Проверить уведомление</value>
+  </data>
+  <data name="VibrationLabel" xml:space="preserve">
+    <value>Вибрация</value>
   </data>
 </root>

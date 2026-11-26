@@ -241,6 +241,14 @@
                                 Margin="0,6,0,2"
                                 Visibility="Collapsed"
                                 Click="BlockButton_Click" />
+                        <Button x:Name="AutoDeleteButton"
+                                Content="Auto-delete messages"
+                                res:Loc.Content="AutoDeleteMenu"
+                                Style="{StaticResource TelegramMetroOutlineButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Margin="0,8,0,0"
+                                Visibility="Collapsed"
+                                Click="AutoDeleteButton_Click" />
                     </StackPanel>
                 </Border>
 

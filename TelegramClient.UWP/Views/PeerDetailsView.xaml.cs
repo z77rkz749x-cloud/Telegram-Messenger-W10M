@@ -90,6 +90,10 @@ namespace TelegramClient.UWP.Views
             NoteCard.Visibility = Visibility.Collapsed;
             AddEditContactButton.Visibility = Visibility.Collapsed;
             DeleteContactButton.Visibility = Visibility.Collapsed;
+            AutoDeleteButton.Visibility = (_peer != null && PeerUiHelper.CanSendMessages(_with, _peer))
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+            RefreshAutoDeleteButtonText(0);
 
             if (isSaved)
             {
@@ -246,6 +250,7 @@ namespace TelegramClient.UWP.Views
                         BlockButton.Content = _isBlocked
                             ? AppResources.Get("UnblockUserLabel", "Unblock User")
                             : AppResources.Get("BlockUserLabel", "Block User");
+                        RefreshAutoDeleteButtonText(fullUser.full_user.ttl_period);
                     }
                 }
                 else if (_with is ChatBase cb)
@@ -253,6 +258,7 @@ namespace TelegramClient.UWP.Views
                     var fullChat = await svc.GetFullChatOrChannelAsync(cb);
                     if (fullChat?.full_chat != null)
                     {
+                        RefreshAutoDeleteButtonText(fullChat.full_chat.TtlPeriod);
                         if (!string.IsNullOrWhiteSpace(fullChat.full_chat.About))
                         {
                             AboutText.Text = fullChat.full_chat.About;
@@ -908,6 +914,69 @@ namespace TelegramClient.UWP.Views
             finally
             {
                 BlockButton.IsEnabled = true;
+            }
+        }
+
+        private int _ttlPeriod;
+
+        private void RefreshAutoDeleteButtonText(int ttlSeconds)
+        {
+            _ttlPeriod = Math.Max(0, ttlSeconds);
+            string val;
+            if (_ttlPeriod <= 0)
+                val = AppResources.Get("AutoDeleteOff", "Off");
+            else if (_ttlPeriod <= 129600)
+                val = AppResources.Get("AutoDelete1Day", "24 hours");
+            else if (_ttlPeriod <= 1209600)
+                val = AppResources.Get("AutoDelete1Week", "7 days");
+            else
+                val = AppResources.Get("AutoDelete1Month", "1 month");
+            AutoDeleteButton.Content = AppResources.Format("AutoDeleteStatusFmt", "Auto-delete · {0}", val);
+        }
+
+        private async void AutoDeleteButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_peer == null) return;
+            var combo = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
+            combo.Items.Add(new ComboBoxItem { Tag = "0", Content = AppResources.Get("AutoDeleteOff", "Off") });
+            combo.Items.Add(new ComboBoxItem { Tag = "86400", Content = AppResources.Get("AutoDelete1Day", "24 hours") });
+            combo.Items.Add(new ComboBoxItem { Tag = "604800", Content = AppResources.Get("AutoDelete1Week", "7 days") });
+            combo.Items.Add(new ComboBoxItem { Tag = "2678400", Content = AppResources.Get("AutoDelete1Month", "1 month") });
+
+            int selIdx = 0;
+            if (_ttlPeriod > 0 && _ttlPeriod <= 129600) selIdx = 1;
+            else if (_ttlPeriod > 129600 && _ttlPeriod <= 1209600) selIdx = 2;
+            else if (_ttlPeriod > 1209600) selIdx = 3;
+            combo.SelectedIndex = selIdx;
+
+            var dlg = new ContentDialog
+            {
+                Title = AppResources.Get("AutoDeleteTitle", "Auto-Delete Messages"),
+                Content = combo,
+                PrimaryButtonText = AppResources.Get("Save", "Save"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+
+            if (await UiDialogHelper.ShowSafeAsync(dlg) == ContentDialogResult.Primary)
+            {
+                var tag = (combo.SelectedItem as ComboBoxItem)?.Tag as string ?? "0";
+                if (int.TryParse(tag, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int secs))
+                {
+                    AutoDeleteButton.IsEnabled = false;
+                    try
+                    {
+                        await TelegramAppService.Instance.SetPeerHistoryTtlAsync(_peer, secs);
+                        RefreshAutoDeleteButtonText(secs);
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Write("PeerDetails AutoDelete error: " + ex);
+                    }
+                    finally
+                    {
+                        AutoDeleteButton.IsEnabled = true;
+                    }
+                }
             }
         }
 

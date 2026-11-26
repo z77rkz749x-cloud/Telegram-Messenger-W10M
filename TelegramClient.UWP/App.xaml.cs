@@ -10,13 +10,14 @@ using Windows.ApplicationModel.ExtendedExecution;
 using Windows.Foundation;
 using Windows.Foundation.Metadata;
 using Windows.Globalization;
+using Windows.Storage;
+using Windows.Storage.Streams;
 using Windows.System;
 using Windows.UI;
 using Windows.UI.Core;
 using Windows.UI.ViewManagement;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
-using Windows.UI.Xaml.Controls.Primitives;
 using Windows.UI.Xaml.Media;
 using Windows.UI.Xaml.Navigation;
 using TelegramClient.UWP.Services;
@@ -34,8 +35,11 @@ namespace TelegramClient.UWP
         private bool _memoryWatcherHooked;
         private bool _bgRequested;
         private bool _soundHooked;
-        private Popup _soundPopup;
+        private bool _visibilityHooked;
+        private Grid _rootHost;
+        private Frame _rootFrame;
         private MediaElement _soundPlayer;
+        private IRandomAccessStream _activeSoundStream;
 
         public App()
         {
@@ -92,25 +96,55 @@ namespace TelegramClient.UWP
                 _ = RegisterBackgroundTasksAsync();
             }
 
-            Frame rootFrame = Window.Current.Content as Frame;
-            if (rootFrame == null)
+            if (!_visibilityHooked && Window.Current != null)
             {
-                rootFrame = new Frame();
+                _visibilityHooked = true;
+                Window.Current.VisibilityChanged += (s, ev) =>
+                {
+                    Execute.IsForegroundApp = ev.Visible;
+                    if (ev.Visible)
+                        Execute.UIDispatcher = Window.Current.Dispatcher;
+                    TelegramAppService.Instance.OnWindowVisibilityChanged(ev.Visible);
+                };
+            }
+
+            _rootHost = Window.Current.Content as Grid;
+            if (_rootHost == null)
+            {
+                _rootFrame = Window.Current.Content as Frame ?? new Frame();
                 if (useSplashBridgeBackground)
                 {
-                    rootFrame.Background = new SolidColorBrush(Color.FromArgb(255, 44, 165, 224));
+                    _rootFrame.Background = new SolidColorBrush(Color.FromArgb(255, 44, 165, 224));
                     NavigatedEventHandler clearBg = null;
                     clearBg = (s, args) =>
                     {
-                        rootFrame.Navigated -= clearBg;
-                        rootFrame.Background = null;
+                        _rootFrame.Navigated -= clearBg;
+                        _rootFrame.Background = null;
                     };
-                    rootFrame.Navigated += clearBg;
+                    _rootFrame.Navigated += clearBg;
                 }
-                rootFrame.NavigationFailed += OnNavigationFailed;
-                Window.Current.Content = rootFrame;
+                _rootFrame.NavigationFailed += OnNavigationFailed;
+
+                _soundPlayer = new MediaElement
+                {
+                    AutoPlay = true,
+                    Width = 0,
+                    Height = 0,
+                    Opacity = 0,
+                    IsHitTestVisible = false
+                };
+                try { _soundPlayer.AudioCategory = AudioCategory.Alerts; } catch { }
+
+                _rootHost = new Grid();
+                _rootHost.Children.Add(_rootFrame);
+                _rootHost.Children.Add(_soundPlayer);
+                Window.Current.Content = _rootHost;
             }
-            return rootFrame;
+            else if (_rootFrame == null)
+            {
+                _rootFrame = _rootHost.Children.Count > 0 ? _rootHost.Children[0] as Frame : null;
+            }
+            return _rootFrame;
         }
 
         protected override void OnLaunched(LaunchActivatedEventArgs e)
@@ -220,9 +254,27 @@ namespace TelegramClient.UWP
             }
         }
 
-        public static async Task RegisterBackgroundTasksAsync()
+        public static async Task RegisterBackgroundTasksAsync(bool forceReregister = false)
         {
             const string entryPoint = "Telegram.Background.UWP.TelegramPushTask";
+            const string taskVer = "3.9.2.0";
+            bool needsReset = forceReregister || !string.Equals(SettingsHelper.GetValue<string>("RegisteredBgTasksVer"), taskVer, StringComparison.Ordinal);
+            if (needsReset)
+            {
+                try
+                {
+                    foreach (var kv in BackgroundTaskRegistration.AllTasks)
+                    {
+                        if (kv.Value?.Name != null && kv.Value.Name.StartsWith("TelegramPush", StringComparison.Ordinal))
+                        {
+                            try { kv.Value.Unregister(false); } catch { }
+                        }
+                    }
+                    try { BackgroundExecutionManager.RemoveAccess(); } catch { }
+                }
+                catch { }
+            }
+
             try
             {
                 await BackgroundExecutionManager.RequestAccessAsync();
@@ -235,9 +287,11 @@ namespace TelegramClient.UWP
                     return;
 
                 EnsureTaskRegistered("TelegramPushTimerTask", entryPoint, new TimeTrigger(15, false), requireInternet: true);
+                EnsureTaskRegistered("TelegramPushMaintenanceTask", entryPoint, new MaintenanceTrigger(15, false), requireInternet: true);
                 EnsureTaskRegistered("TelegramPushNetTask", entryPoint, new SystemTrigger(SystemTriggerType.InternetAvailable, false), requireInternet: false);
                 EnsureTaskRegistered("TelegramPushNetChangeTask", entryPoint, new SystemTrigger(SystemTriggerType.NetworkStateChange, false), requireInternet: false);
                 EnsureTaskRegistered("TelegramPushUserPresentTask", entryPoint, new SystemTrigger(SystemTriggerType.UserPresent, false), requireInternet: true);
+                EnsureTaskRegistered("TelegramPushSessionConnectedTask", entryPoint, new SystemTrigger(SystemTriggerType.SessionConnected, false), requireInternet: true);
                 EnsureTaskRegistered("TelegramPushToastActionTask", entryPoint, new ToastNotificationActionTrigger(), requireInternet: false);
 
                 try
@@ -253,6 +307,8 @@ namespace TelegramClient.UWP
                     EnsureTaskRegistered("TelegramPushWnsTask", entryPoint, new PushNotificationTrigger(), requireInternet: false);
                 }
                 catch { }
+
+                SettingsHelper.SetValue("RegisteredBgTasksVer", taskVer);
             }
             catch (Exception ex)
             {
@@ -461,7 +517,7 @@ namespace TelegramClient.UWP
                 return;
             }
 
-            var rootFrame = Window.Current.Content as Frame;
+            var rootFrame = _rootFrame ?? (Window.Current.Content as Frame);
             if (rootFrame != null && rootFrame.CanGoBack)
             {
                 e.Handled = true;
@@ -507,6 +563,7 @@ namespace TelegramClient.UWP
                         };
                         session.Revoked += async (s, args) =>
                         {
+                            try { SettingsHelper.SetValue("FgHeartbeatTicks", 0L); } catch { }
                             try { TelegramAppService.Instance.UpdateTileAndBadge(); } catch { }
                             try { await TelegramAppService.Instance.OnSuspendingAsync(false); } catch { }
                             DisposeExtendedSession();
@@ -547,31 +604,27 @@ namespace TelegramClient.UWP
 
         private void OnPlaySoundRequested(object sender, string soundFile)
         {
-            Execute.BeginOnUIThread(() =>
+            Execute.BeginOnUIThread(async () =>
             {
                 try
                 {
-                    if (Window.Current?.Content == null) return;
-                    if (_soundPlayer == null)
-                    {
-                        _soundPlayer = new MediaElement
-                        {
-                            AutoPlay = true,
-                            Width = 0,
-                            Height = 0
-                        };
-                        _soundPopup = new Popup
-                        {
-                            Width = 0,
-                            Height = 0,
-                            IsHitTestVisible = false,
-                            Child = _soundPlayer
-                        };
-                    }
-                    _soundPopup.IsOpen = true;
+                    if (_soundPlayer == null) return;
+                    string targetFile = string.IsNullOrEmpty(soundFile) || string.Equals(soundFile, "System", StringComparison.OrdinalIgnoreCase)
+                        ? "Default.wav"
+                        : soundFile;
+                    var sf = await StorageFile.GetFileFromApplicationUriAsync(
+                        new Uri("ms-appx:///Assets/Sounds/" + targetFile)).AsTask();
+                    if (sf == null) return;
+                    var stream = await sf.OpenReadAsync().AsTask();
+                    var prev = _activeSoundStream;
+                    _activeSoundStream = stream;
                     _soundPlayer.Stop();
-                    _soundPlayer.Source = new Uri("ms-appx:///Assets/Sounds/" + (string.IsNullOrEmpty(soundFile) ? "Default.wav" : soundFile));
+                    _soundPlayer.SetSource(stream, sf.ContentType);
                     _soundPlayer.Play();
+                    if (prev != null && !ReferenceEquals(prev, stream))
+                    {
+                        try { prev.Dispose(); } catch { }
+                    }
                 }
                 catch { }
             });

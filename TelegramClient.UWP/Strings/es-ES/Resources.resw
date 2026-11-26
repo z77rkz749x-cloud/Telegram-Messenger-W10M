@@ -4259,7 +4259,7 @@ Creadores de Telegram original:
 • Pável Dúrov y Nikolái Dúrov — fundadores y creadores de Telegram, 2013.
 • Telegram Messenger LLP y Telegram FZ-LLC — plataforma original, diseño e infraestructura global en la nube.
 • Evgeny Nadymov — creador de la aplicación original de Telegram para Windows Phone.
-• Edición Windows 10 Mobile 3.9.1.0 — mensajería rápida, notificaciones push en tiempo real, álbumes de fotos agrupados, feed de canales, reproducción de voz, llamadas y diseño Metro clásico.</value>
+• Edición Windows 10 Mobile 3.9.2.0 — mensajería rápida, notificaciones externas con sonido y vibración, gestión de almacenamiento, modo ligero, envío silencioso, autoeliminación y diseño Metro clásico.</value>
   </data>
   <data name="PrivacyPolicyLabel" xml:space="preserve">
     <value>Política de privacidad</value>
@@ -5154,5 +5154,65 @@ Creadores de Telegram original:
   </data>
   <data name="AttachFailedFmt" xml:space="preserve">
     <value>No se pudo adjuntar el archivo: {0}</value>
+  </data>
+  <data name="ArchiveChat" xml:space="preserve">
+    <value>Archivar chat</value>
+  </data>
+  <data name="UnarchiveChat" xml:space="preserve">
+    <value>Desarchivar chat</value>
+  </data>
+  <data name="AutoDeleteMenu" xml:space="preserve">
+    <value>Autoeliminación de mensajes</value>
+  </data>
+  <data name="AutoDeleteTitle" xml:space="preserve">
+    <value>Autoeliminar mensajes</value>
+  </data>
+  <data name="AutoDeleteOff" xml:space="preserve">
+    <value>Desactivado</value>
+  </data>
+  <data name="AutoDelete1Day" xml:space="preserve">
+    <value>24 horas</value>
+  </data>
+  <data name="AutoDelete1Week" xml:space="preserve">
+    <value>7 días</value>
+  </data>
+  <data name="AutoDelete1Month" xml:space="preserve">
+    <value>1 mes</value>
+  </data>
+  <data name="AutoDeleteStatusFmt" xml:space="preserve">
+    <value>Autoeliminación · {0}</value>
+  </data>
+  <data name="LiteModeLabel" xml:space="preserve">
+    <value>Modo ligero</value>
+  </data>
+  <data name="LiteModeDesc" xml:space="preserve">
+    <value>Reduce animaciones, tamaño de imagen y consumo de memoria para máxima fluidez.</value>
+  </data>
+  <data name="MemoryUsageFmt" xml:space="preserve">
+    <value>Memoria en uso: {0} de {1}</value>
+  </data>
+  <data name="OptimizeNowBtn" xml:space="preserve">
+    <value>Optimizar y liberar memoria</value>
+  </data>
+  <data name="PerformanceUpper" xml:space="preserve">
+    <value>RENDIMIENTO Y OPTIMIZACIÓN</value>
+  </data>
+  <data name="SendSilentMenu" xml:space="preserve">
+    <value>Enviar sin sonido</value>
+  </data>
+  <data name="SetReminderMenu" xml:space="preserve">
+    <value>Crear recordatorio</value>
+  </data>
+  <data name="SoundSystemDefault" xml:space="preserve">
+    <value>Predeterminado del sistema</value>
+  </data>
+  <data name="TestNotificationBody" xml:space="preserve">
+    <value>Las notificaciones, el sonido y la vibración están activos.</value>
+  </data>
+  <data name="TestNotificationBtn" xml:space="preserve">
+    <value>Probar notificación</value>
+  </data>
+  <data name="VibrationLabel" xml:space="preserve">
+    <value>Vibración</value>
   </data>
 </root>
