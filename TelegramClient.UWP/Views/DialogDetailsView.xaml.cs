@@ -584,8 +584,14 @@ namespace TelegramClient.UWP.Views
             try
             {
                 var svc = TelegramAppService.Instance;
-                var existingIds = new HashSet<int>(_messages.SelectMany(m =>
-                    m.AlbumMessageIds != null && m.AlbumMessageIds.Count > 0 ? m.AlbumMessageIds : new[] { m.MessageId }).Where(id => id > 0));
+                var existingIds = new HashSet<int>();
+                foreach (var m in _messages)
+                {
+                    if (m.MessageId > 0) existingIds.Add(m.MessageId);
+                    if (m.AlbumMessageIds != null)
+                        foreach (var aid in m.AlbumMessageIds)
+                            if (aid > 0) existingIds.Add(aid);
+                }
                 var res = await svc.GetHistoryAsync(_peer, anchorId, 40);
                 var fetched = res?.Messages;
                 int newOlderCount = fetched != null
