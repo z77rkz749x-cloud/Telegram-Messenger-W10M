@@ -57,7 +57,7 @@
     <NoWarn>;2008;0168;0169;0219;0414;0618;1998;4014</NoWarn>
     <UseVSHostingProcess>false</UseVSHostingProcess>
     <ErrorReport>prompt</ErrorReport>
-    <Prefer32Bit>true</Prefer32Bit>
+    <Prefer32Bit>false</Prefer32Bit>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
@@ -69,7 +69,7 @@
     <NoWarn>;2008;0168;0169;0219;0414;0618;1998;4014</NoWarn>
     <UseVSHostingProcess>false</UseVSHostingProcess>
     <ErrorReport>prompt</ErrorReport>
-    <Prefer32Bit>true</Prefer32Bit>
+    <Prefer32Bit>false</Prefer32Bit>
     <UseDotNetNativeToolchain>true</UseDotNetNativeToolchain>
     <AppxPackage>True</AppxPackage>
     <GenerateAppxPackageOnBuild>true</GenerateAppxPackageOnBuild>
@@ -104,6 +104,8 @@
     <Compile Include="Utils\MetroAnimationHelper.cs" />
     <Compile Include="Utils\ProxyDialogHelper.cs" />
     <Compile Include="Utils\RichTextHelper.cs" />
+    <Compile Include="Utils\SmartChatIntelligence.cs" />
+    <Compile Include="Utils\ExternalDisplayHelper.cs" />
     <Compile Include="Views\ConfirmView.xaml.cs">
       <DependentUpon>Views\ConfirmView.xaml</DependentUpon>
     </Compile>
@@ -2480,6 +2482,9 @@
     </PackageReference>
     <PackageReference Include="Concentus.Oggfile">
       <Version>1.0.4</Version>
+    </PackageReference>
+    <PackageReference Include="ZXing.Net">
+      <Version>0.16.9</Version>
     </PackageReference>
   </ItemGroup>
   <PropertyGroup Condition="Exists('$(MSBuildProgramFiles32)\Windows Kits\10\Extension SDKs\WindowsMobile\$(TargetPlatformVersion)\SDKManifest.xml')">

@@ -80,7 +80,7 @@ Creatori del Telegram originale:
 • Pavel Durov e Nikolai Durov — fondatori e creatori di Telegram, 2013.
 • Telegram Messenger LLP e Telegram FZ-LLC — piattaforma originale, design e infrastruttura cloud.
 • Evgeny Nadymov — creatore dell'app originale di Telegram per Windows Phone.
-• Edizione Windows 10 Mobile 1.0.0.0 — argomenti nei gruppi, risposte con citazione, velocità voce 1x, 1.5x e 2x, anteprima senza lettura, compleanni e gruppi in comune, schede community, sticker animati, traduzione nella chat, animazioni Metro classiche e 14 lingue.</value>
+• Edizione Windows 10 Mobile 1.0.0.0 — transizioni istantanee, memoria di scorrimento, accesso con codice QR da computer, canali simili, barra di formattazione, timestamp cliccabili, velocità video, riepilogo intelligente e risposte rapide, schermo esterno e 14 lingue.</value>
   </data>
   <data name="AboutText1" xml:space="preserve">
     <value>Telegram Messenger è un'app di messaggistica focalizzata sulla velocità e sulla sicurezza, il tutto completamente gratis e facilmente fruibile.</value>
@@ -1537,6 +1537,9 @@ Ti verrà chiesta durante l'accesso</value>
   <data name="ExternalCamera" xml:space="preserve">
     <value>Fotocamera esterna</value>
   </data>
+  <data name="ExternalDisplayMenu" xml:space="preserve">
+    <value>Schermo esterno</value>
+  </data>
   <data name="ExternalPhotoPicker" xml:space="preserve">
     <value>Selettore foto estern</value>
   </data>
@@ -2263,6 +2266,9 @@ Tutti i media rimarranno nel cloud di Telegram e potranno essere riscaricati ogn
   <data name="LinkCopiedToClipboard" xml:space="preserve">
     <value>Link copiato negli appunti</value>
   </data>
+  <data name="LinkDesktopBtn" xml:space="preserve">
+    <value>Collega dispositivo tramite codice</value>
+  </data>
   <data name="LinkGenitivePlural" xml:space="preserve">
     <value>Link</value>
   </data>
@@ -2444,6 +2450,9 @@ Ricorda, quando ti disconnetti, elimini tutte le Chat Segrete.</value>
   </data>
   <data name="MediaTabPhotos" xml:space="preserve">
     <value>Foto</value>
+  </data>
+  <data name="MediaTabSimilar" xml:space="preserve">
+    <value>SIMILI</value>
   </data>
   <data name="MediaTabVideos" xml:space="preserve">
     <value>Video</value>
@@ -2913,6 +2922,9 @@ Puoi accedere ai siti web che supportano l'iscrizione tramite Telegram.</value>
   </data>
   <data name="NoDialogsHere" xml:space="preserve">
     <value>Nessuna chat qui</value>
+  </data>
+  <data name="NoExternalDisplayMsg" xml:space="preserve">
+    <value>Collega uno schermo esterno o una dock per aprire Telegram su un secondo schermo.</value>
   </data>
   <data name="NoFilesHere" xml:space="preserve">
     <value>Nessun file qui</value>
@@ -4009,6 +4021,24 @@ disattiva il proxy nelle Impostazioni di Telegram.</value>
   <data name="PublisherDescription" xml:space="preserve">
     <value>Può pubblicare come canale e aggiungere ed eliminare contenuti.</value>
   </data>
+  <data name="QrCameraUnavailable" xml:space="preserve">
+    <value>Fotocamera non disponibile. Scegli un'immagine o incolla il link qui sotto.</value>
+  </data>
+  <data name="QrLinkedSuccessFmt" xml:space="preserve">
+    <value>Nuovo dispositivo {0} autorizzato sul tuo account.</value>
+  </data>
+  <data name="QrLinkedSuccessTitle" xml:space="preserve">
+    <value>Dispositivo collegato</value>
+  </data>
+  <data name="QrNotFoundInImage" xml:space="preserve">
+    <value>Nessun codice di accesso Telegram valido trovato in questa immagine o link.</value>
+  </data>
+  <data name="QrPickPhotoBtn" xml:space="preserve">
+    <value>Scegli immagine</value>
+  </data>
+  <data name="QrProtocolPrompt" xml:space="preserve">
+    <value>Confermare l'accesso su un altro dispositivo con il link aperto?</value>
+  </data>
   <data name="Quality" xml:space="preserve">
     <value>Qualità</value>
   </data>
@@ -4270,6 +4300,12 @@ Il gruppo **"{1}"**  diventerà privato.</value>
   <data name="SavedPicturesFolder" xml:space="preserve">
     <value>Foto salvate</value>
   </data>
+  <data name="ScanQrHint" xml:space="preserve">
+    <value>Inquadra il codice QR di Telegram sul computer, scegli uno screenshot oppure incolla il link di accesso.</value>
+  </data>
+  <data name="ScanQrTitle" xml:space="preserve">
+    <value>Scansiona codice QR</value>
+  </data>
   <data name="ScheduleAction" xml:space="preserve">
     <value>Programma</value>
   </data>
@@ -4397,6 +4433,9 @@ dagli attacchi degli hacker.</value>
   </data>
   <data name="SelectChat" xml:space="preserve">
     <value>Seleziona chat</value>
+  </data>
+  <data name="SelectChatHint" xml:space="preserve">
+    <value>Seleziona una chat per iniziare a scrivere</value>
   </data>
   <data name="SelfDestructTimer" xml:space="preserve">
     <value>Timer di autodistruzione</value>
@@ -4845,6 +4884,51 @@ Se dimentichi la tua password, perderai l'accesso al tuo account Telegram. Non c
   </data>
   <data name="SlideToCancel" xml:space="preserve">
     <value>Annulla</value>
+  </data>
+  <data name="SmartCopyCodeFmt" xml:space="preserve">
+    <value>Copia codice {0}</value>
+  </data>
+  <data name="SmartReminderAtFmt" xml:space="preserve">
+    <value>Ricorda alle {0}</value>
+  </data>
+  <data name="SmartRepliesSetting" xml:space="preserve">
+    <value>Risposte rapide e suggerimenti intelligenti</value>
+  </data>
+  <data name="SmartReplyLater" xml:space="preserve">
+    <value>Controllo dopo</value>
+  </data>
+  <data name="SmartReplyOk" xml:space="preserve">
+    <value>Va bene</value>
+  </data>
+  <data name="SmartReplyThanks" xml:space="preserve">
+    <value>Grazie!</value>
+  </data>
+  <data name="SmartReplyYes" xml:space="preserve">
+    <value>Sì</value>
+  </data>
+  <data name="SmartSummaryEmpty" xml:space="preserve">
+    <value>Nessun messaggio da riassumere al momento.</value>
+  </data>
+  <data name="SmartSummaryLinksHdr" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="SmartSummaryMenu" xml:space="preserve">
+    <value>Riepilogo intelligente chat</value>
+  </data>
+  <data name="SmartSummaryNumbersHdr" xml:space="preserve">
+    <value>Codici e orari</value>
+  </data>
+  <data name="SmartSummaryQuestionsHdr" xml:space="preserve">
+    <value>Domande</value>
+  </data>
+  <data name="SmartSummaryRecentHdr" xml:space="preserve">
+    <value>Messaggi recenti</value>
+  </data>
+  <data name="SmartSummaryTitle" xml:space="preserve">
+    <value>Riepilogo intelligente</value>
+  </data>
+  <data name="SmartSummaryUnreadHdr" xml:space="preserve">
+    <value>Punti salienti non letti</value>
   </data>
   <data name="Sms" xml:space="preserve">
     <value>Sms</value>

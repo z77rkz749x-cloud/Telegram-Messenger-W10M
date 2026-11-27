@@ -336,6 +336,33 @@ namespace TelegramClient.UWP
                     Log.Write("OnActivated Toast error: " + ex);
                 }
             }
+            else if (args is ProtocolActivatedEventArgs protoArgs && svc.IsAuthorized)
+            {
+                try
+                {
+                    string uri = protoArgs.Uri?.AbsoluteUri;
+                    if (!string.IsNullOrWhiteSpace(uri) && uri.IndexOf("tg://login", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        var dlg = new ContentDialog
+                        {
+                            Title = TelegramClient.UWP.Resources.AppResources.Get("ScanQrTitle", "Link Desktop Device"),
+                            Content = TelegramClient.UWP.Resources.AppResources.Get("QrProtocolPrompt", "Approve signing in to another device with this Telegram link?"),
+                            PrimaryButtonText = TelegramClient.UWP.Resources.AppResources.Get("LoginConfirmYes", "Yes, it's me"),
+                            SecondaryButtonText = TelegramClient.UWP.Resources.AppResources.Get("Cancel", "Cancel")
+                        };
+                        if (await UiDialogHelper.ShowSafeAsync(dlg) == ContentDialogResult.Primary)
+                        {
+                            var auth = await svc.AcceptQrLoginUrlAsync(uri);
+                            if (auth != null)
+                                rootFrame.Navigate(typeof(DevicesView));
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Write("Protocol login error: " + ex.Message);
+                }
+            }
         }
 
         private static void EnsureSocketTaskReady()

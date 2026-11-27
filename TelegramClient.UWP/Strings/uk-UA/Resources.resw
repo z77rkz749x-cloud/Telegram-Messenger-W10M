@@ -79,8 +79,8 @@
 Творці оригінального Telegram:
 • Павло Дуров і Микола Дуров — засновники та творці Telegram, 2013 рік.
 • Telegram Messenger LLP та Telegram FZ-LLC — оригінальна платформа, дизайн і глобальна хмарна інфраструктура.
-• Євген Надимов — автор оригінального застосунку Telegram для Windows Phone.
-• Версія 1.0.0.0 для Windows 10 Mobile — теми форумів у групах, відповіді з цитатою, швидкість голосу 1x, 1.5x і 2x, перегляд без прочитання, дні народження та спільні групи, картки спільнот, анімовані стікери, переклад у чаті, класична анімація Metro та підтримка 14 мов.</value>
+• Євгеній Надимов — творець оригінального клієнта Telegram для Windows Phone.
+• Видання для Windows 10 Mobile, версія 1.0.0.0 — миттєві переходи та гортання стрічки, пам’ять місця читання, вхід за QR-кодом для комп’ютерів, схожі канали, панель форматування тексту, мітки часу, швидкість відео, розумний підсумок та швидкі відповіді, зовнішній екран і 14 мов.</value>
   </data>
   <data name="AboutText1" xml:space="preserve">
     <value>Telegram Messenger ― это клиент сервиса Telegram с акцентом на скорости и безопасности. Он очень быстрый, простой и бесплатный.</value>
@@ -1534,6 +1534,9 @@
   <data name="ExternalCamera" xml:space="preserve">
     <value>Внешняя камера</value>
   </data>
+  <data name="ExternalDisplayMenu" xml:space="preserve">
+    <value>Зовнішній екран</value>
+  </data>
   <data name="ExternalPhotoPicker" xml:space="preserve">
     <value>Внешнее приложение</value>
   </data>
@@ -2260,6 +2263,9 @@
   <data name="LinkCopiedToClipboard" xml:space="preserve">
     <value>Ссылка скопирована в буфер обмена.</value>
   </data>
+  <data name="LinkDesktopBtn" xml:space="preserve">
+    <value>Підключити пристрій за кодом</value>
+  </data>
   <data name="LinkGenitivePlural" xml:space="preserve">
     <value>Ссылок</value>
   </data>
@@ -2442,6 +2448,9 @@
   </data>
   <data name="MediaTabPhotos" xml:space="preserve">
     <value>Фото</value>
+  </data>
+  <data name="MediaTabSimilar" xml:space="preserve">
+    <value>СХОЖІ</value>
   </data>
   <data name="MediaTabVideos" xml:space="preserve">
     <value>Відео</value>
@@ -2912,6 +2921,9 @@
   </data>
   <data name="NoDialogsHere" xml:space="preserve">
     <value>Чатов пока нет</value>
+  </data>
+  <data name="NoExternalDisplayMsg" xml:space="preserve">
+    <value>Підключіть зовнішній дисплей або док-станцію, щоб відкрити Telegram на другому екрані.</value>
   </data>
   <data name="NoFilesHere" xml:space="preserve">
     <value>Файлов пока нет</value>
@@ -4006,6 +4018,24 @@
   <data name="PublisherDescription" xml:space="preserve">
     <value>Может публиковать от имени канала, добавлять и удалять пользователей,</value>
   </data>
+  <data name="QrCameraUnavailable" xml:space="preserve">
+    <value>Камера недоступна. Виберіть фото з кодом або вставте посилання нижче.</value>
+  </data>
+  <data name="QrLinkedSuccessFmt" xml:space="preserve">
+    <value>Новий пристрій {0} успішно підключено до вашого облікового запису.</value>
+  </data>
+  <data name="QrLinkedSuccessTitle" xml:space="preserve">
+    <value>Пристрій підключено</value>
+  </data>
+  <data name="QrNotFoundInImage" xml:space="preserve">
+    <value>На зображенні або в посиланні не знайдено дійсного коду входу Telegram.</value>
+  </data>
+  <data name="QrPickPhotoBtn" xml:space="preserve">
+    <value>Вибрати картинку</value>
+  </data>
+  <data name="QrProtocolPrompt" xml:space="preserve">
+    <value>Підтвердити вхід на іншому пристрої за відкритим посиланням?</value>
+  </data>
   <data name="Quality" xml:space="preserve">
     <value>Качество</value>
   </data>
@@ -4266,6 +4296,12 @@
   <data name="SavedPicturesFolder" xml:space="preserve">
     <value>Сохраненные фото</value>
   </data>
+  <data name="ScanQrHint" xml:space="preserve">
+    <value>Наведіть камеру на QR-код входу на комп'ютері, виберіть знімок екрана або вставте посилання входу.</value>
+  </data>
+  <data name="ScanQrTitle" xml:space="preserve">
+    <value>Сканувати QR-код</value>
+  </data>
   <data name="ScheduleAction" xml:space="preserve">
     <value>Запланувати</value>
   </data>
@@ -4393,6 +4429,9 @@
   </data>
   <data name="SelectChat" xml:space="preserve">
     <value>Выберите чат</value>
+  </data>
+  <data name="SelectChatHint" xml:space="preserve">
+    <value>Виберіть чат, щоб почати спілкування</value>
   </data>
   <data name="SelfDestructTimer" xml:space="preserve">
     <value>Таймер самоуничтожения сообщений</value>
@@ -4839,6 +4878,51 @@
   </data>
   <data name="SlideToCancel" xml:space="preserve">
     <value>Отмена</value>
+  </data>
+  <data name="SmartCopyCodeFmt" xml:space="preserve">
+    <value>Скопіювати код {0}</value>
+  </data>
+  <data name="SmartReminderAtFmt" xml:space="preserve">
+    <value>Нагадати о {0}</value>
+  </data>
+  <data name="SmartRepliesSetting" xml:space="preserve">
+    <value>Розумні відповіді та підказки в чатах</value>
+  </data>
+  <data name="SmartReplyLater" xml:space="preserve">
+    <value>Подивлюся пізніше</value>
+  </data>
+  <data name="SmartReplyOk" xml:space="preserve">
+    <value>Добре</value>
+  </data>
+  <data name="SmartReplyThanks" xml:space="preserve">
+    <value>Дякую!</value>
+  </data>
+  <data name="SmartReplyYes" xml:space="preserve">
+    <value>Так</value>
+  </data>
+  <data name="SmartSummaryEmpty" xml:space="preserve">
+    <value>У цьому чаті ще немає повідомлень для підсумку.</value>
+  </data>
+  <data name="SmartSummaryLinksHdr" xml:space="preserve">
+    <value>Посилання</value>
+  </data>
+  <data name="SmartSummaryMenu" xml:space="preserve">
+    <value>Розумний підсумок чату</value>
+  </data>
+  <data name="SmartSummaryNumbersHdr" xml:space="preserve">
+    <value>Коди та час</value>
+  </data>
+  <data name="SmartSummaryQuestionsHdr" xml:space="preserve">
+    <value>Питання</value>
+  </data>
+  <data name="SmartSummaryRecentHdr" xml:space="preserve">
+    <value>Останні повідомлення</value>
+  </data>
+  <data name="SmartSummaryTitle" xml:space="preserve">
+    <value>Розумний підсумок</value>
+  </data>
+  <data name="SmartSummaryUnreadHdr" xml:space="preserve">
+    <value>Головне з непрочитаного</value>
   </data>
   <data name="Sms" xml:space="preserve">
     <value>Sms</value>

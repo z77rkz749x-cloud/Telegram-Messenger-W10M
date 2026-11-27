@@ -76,11 +76,11 @@
   <data name="AboutDescriptionFull" xml:space="preserve">
     <value>Telegram Messenger — жылдам, синхрондалған және қауіпсіз бұлтты мессенджер.
 
-Түпнұсқа Telegram жасаушылары:
+Түпнұсқа Telegram авторлары:
 • Павел Дуров және Николай Дуров — Telegram негізін қалаушылар, 2013 жыл.
 • Telegram Messenger LLP және Telegram FZ-LLC — түпнұсқа платформа, дизайн және жаһандық бұлтты инфрақұрылым.
 • Евгений Надымов — Windows Phone жүйесіне арналған түпнұсқа Telegram авторы.
-• Windows 10 Mobile нұсқасы 1.0.0.0 — топтардағы форум тақырыптары, дәйексөзбен жауап беру, 1x, 1.5x және 2x дауыс жылдамдығы, оқымай қарау, туған күндер мен ортақ топтар, қауымдастық карточкалары, анимацияланған стикерлер, чаттағы аударма, классикалық Metro анимациясы және 14 тіл.</value>
+• Windows 10 Mobile басылымы, 1.0.0.0 нұсқасы — лездік анимация мен арнаны ауыстыру, оқу орнын есте сақтау, компьютерге QR кодпен кіру, ұқсас арналар, мәтінді пішімдеу, уақыт белгілері, бейне жылдамдығы, ақылды мазмұндама мен жылдам жауаптар, сыртқы экран және 14 тіл.</value>
   </data>
   <data name="AboutText1" xml:space="preserve">
     <value>Telegram Messenger ― это клиент сервиса Telegram с акцентом на скорости и безопасности. Он очень быстрый, простой и бесплатный.</value>
@@ -1534,6 +1534,9 @@
   <data name="ExternalCamera" xml:space="preserve">
     <value>Внешняя камера</value>
   </data>
+  <data name="ExternalDisplayMenu" xml:space="preserve">
+    <value>Сыртқы экран</value>
+  </data>
   <data name="ExternalPhotoPicker" xml:space="preserve">
     <value>Внешнее приложение</value>
   </data>
@@ -2260,6 +2263,9 @@
   <data name="LinkCopiedToClipboard" xml:space="preserve">
     <value>Ссылка скопирована в буфер обмена.</value>
   </data>
+  <data name="LinkDesktopBtn" xml:space="preserve">
+    <value>Құрылғыны код арқылы қосу</value>
+  </data>
   <data name="LinkGenitivePlural" xml:space="preserve">
     <value>Ссылок</value>
   </data>
@@ -2442,6 +2448,9 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   </data>
   <data name="MediaTabPhotos" xml:space="preserve">
     <value>Фото</value>
+  </data>
+  <data name="MediaTabSimilar" xml:space="preserve">
+    <value>ҰҚСАСТАР</value>
   </data>
   <data name="MediaTabVideos" xml:space="preserve">
     <value>Бейне</value>
@@ -2912,6 +2921,9 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   </data>
   <data name="NoDialogsHere" xml:space="preserve">
     <value>Чатов пока нет</value>
+  </data>
+  <data name="NoExternalDisplayMsg" xml:space="preserve">
+    <value>Екінші экранда Telegram ашу үшін сыртқы дисплейді немесе док-станцияны қосыңыз.</value>
   </data>
   <data name="NoFilesHere" xml:space="preserve">
     <value>Файлов пока нет</value>
@@ -4006,6 +4018,24 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   <data name="PublisherDescription" xml:space="preserve">
     <value>Может публиковать от имени канала, добавлять и удалять пользователей,</value>
   </data>
+  <data name="QrCameraUnavailable" xml:space="preserve">
+    <value>Камера қолжетімсіз. Коды бар суретті таңдаңыз немесе сілтемені төменге қойыңыз.</value>
+  </data>
+  <data name="QrLinkedSuccessFmt" xml:space="preserve">
+    <value>Жаңа құрылғы {0} тіркелгіңізге сәтті қосылды.</value>
+  </data>
+  <data name="QrLinkedSuccessTitle" xml:space="preserve">
+    <value>Құрылғы қосылды</value>
+  </data>
+  <data name="QrNotFoundInImage" xml:space="preserve">
+    <value>Бұл суретте немесе сілтемеде жарамды Telegram кіру коды табылмады.</value>
+  </data>
+  <data name="QrPickPhotoBtn" xml:space="preserve">
+    <value>Сурет таңдау</value>
+  </data>
+  <data name="QrProtocolPrompt" xml:space="preserve">
+    <value>Ашылған сілтеме арқылы басқа құрылғыға кіруді растайсыз ба?</value>
+  </data>
   <data name="Quality" xml:space="preserve">
     <value>Качество</value>
   </data>
@@ -4266,6 +4296,12 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   <data name="SavedPicturesFolder" xml:space="preserve">
     <value>Сохраненные фото</value>
   </data>
+  <data name="ScanQrHint" xml:space="preserve">
+    <value>Камераны компьютердегі QR кодқа бағыттаңыз, скриншот таңдаңыз немесе сілтемені қойыңыз.</value>
+  </data>
+  <data name="ScanQrTitle" xml:space="preserve">
+    <value>QR кодын сканерлеу</value>
+  </data>
   <data name="ScheduleAction" xml:space="preserve">
     <value>Жоспарлау</value>
   </data>
@@ -4393,6 +4429,9 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   </data>
   <data name="SelectChat" xml:space="preserve">
     <value>Выберите чат</value>
+  </data>
+  <data name="SelectChatHint" xml:space="preserve">
+    <value>Сөйлесуді бастау үшін чатты таңдаңыз</value>
   </data>
   <data name="SelfDestructTimer" xml:space="preserve">
     <value>Таймер самоуничтожения сообщений</value>
@@ -4839,6 +4878,51 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   </data>
   <data name="SlideToCancel" xml:space="preserve">
     <value>Отмена</value>
+  </data>
+  <data name="SmartCopyCodeFmt" xml:space="preserve">
+    <value>Кодты көшіру {0}</value>
+  </data>
+  <data name="SmartReminderAtFmt" xml:space="preserve">
+    <value>{0} уақытында еске салу</value>
+  </data>
+  <data name="SmartRepliesSetting" xml:space="preserve">
+    <value>Чаттардағы ақылды жауаптар мен кеңестер</value>
+  </data>
+  <data name="SmartReplyLater" xml:space="preserve">
+    <value>Кейінірек қараймын</value>
+  </data>
+  <data name="SmartReplyOk" xml:space="preserve">
+    <value>Жақсы</value>
+  </data>
+  <data name="SmartReplyThanks" xml:space="preserve">
+    <value>Рахмет!</value>
+  </data>
+  <data name="SmartReplyYes" xml:space="preserve">
+    <value>Иә</value>
+  </data>
+  <data name="SmartSummaryEmpty" xml:space="preserve">
+    <value>Мазмұндау үшін хабарламалар әлі жоқ.</value>
+  </data>
+  <data name="SmartSummaryLinksHdr" xml:space="preserve">
+    <value>Сілтемелер</value>
+  </data>
+  <data name="SmartSummaryMenu" xml:space="preserve">
+    <value>Чаттың ақылды мазмұндамасы</value>
+  </data>
+  <data name="SmartSummaryNumbersHdr" xml:space="preserve">
+    <value>Кодтар мен уақыт</value>
+  </data>
+  <data name="SmartSummaryQuestionsHdr" xml:space="preserve">
+    <value>Сұрақтар</value>
+  </data>
+  <data name="SmartSummaryRecentHdr" xml:space="preserve">
+    <value>Соңғы хабарламалар</value>
+  </data>
+  <data name="SmartSummaryTitle" xml:space="preserve">
+    <value>Ақылды мазмұндама</value>
+  </data>
+  <data name="SmartSummaryUnreadHdr" xml:space="preserve">
+    <value>Оқылмағандардың негізгісі</value>
   </data>
   <data name="Sms" xml:space="preserve">
     <value>Sms</value>

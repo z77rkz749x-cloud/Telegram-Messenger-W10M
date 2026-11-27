@@ -39,7 +39,8 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <Button Grid.Column="0"
+                <Button x:Name="BackButton"
+                        Grid.Column="0"
                         Style="{StaticResource TelegramHeaderButtonStyle}"
                         Width="44" Height="44"
                         Click="BackButton_Click">
@@ -118,6 +119,7 @@
                         <MenuFlyout>
                             <MenuFlyoutItem x:Name="MenuInfoItem" Text="Info" res:Loc.Text="InfoMenu" Click="MenuInfoItem_Click" />
                             <MenuFlyoutItem x:Name="MenuSearchItem" Text="Search" res:Loc.Text="Search" Click="MenuSearchItem_Click" />
+                            <MenuFlyoutItem x:Name="MenuSmartSummaryItem" Text="Smart summary" res:Loc.Text="SmartSummaryMenu" Click="MenuSmartSummaryItem_Click" />
                             <MenuFlyoutItem x:Name="MenuSendSilentItem" Text="Send without sound" res:Loc.Text="SendSilentMenu" Click="MenuSendSilentItem_Click" />
                             <MenuFlyoutItem x:Name="MenuScheduleItem" Text="Schedule message" res:Loc.Text="ScheduleMessageMenu" Click="MenuScheduleItem_Click" />
                             <MenuFlyoutItem x:Name="MenuAutoDeleteItem" Text="Auto-delete messages" res:Loc.Text="AutoDeleteMenu" Click="MenuAutoDeleteItem_Click" />
@@ -296,6 +298,9 @@
                       ShowsScrollingPlaceholders="False"
                       ScrollViewer.VerticalScrollBarVisibility="Auto"
                       Loaded="MessagesListView_Loaded">
+                <ListView.ItemContainerTransitions>
+                    <TransitionCollection />
+                </ListView.ItemContainerTransitions>
                 <ListView.ItemsPanel>
                     <ItemsPanelTemplate>
                         <ItemsStackPanel CacheLength="2.0" ItemsUpdatingScrollMode="KeepItemsInView" />
@@ -728,6 +733,31 @@
                                                TextWrapping="Wrap"
                                                Visibility="{Binding TextVisibility}" />
 
+                                    <!-- Clickable Video/Voice Timestamps -->
+                                    <ItemsControl ItemsSource="{Binding TimestampChips}"
+                                                  Visibility="{Binding TimestampChipsVisibility}"
+                                                  Margin="0,4,0,2">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{Binding Label}"
+                                                        FontSize="11"
+                                                        FontWeight="SemiBold"
+                                                        Padding="7,2"
+                                                        Margin="0,0,5,0"
+                                                        Background="#221989CD"
+                                                        BorderBrush="{StaticResource TelegramBlueBrush}"
+                                                        BorderThickness="1"
+                                                        Foreground="{StaticResource TelegramBlueBrush}"
+                                                        Click="TimestampChip_Click" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
                                     <!-- Inline Translation Result -->
                                     <Border Margin="0,5,0,2"
                                             BorderBrush="{StaticResource TelegramBlueBrush}"
@@ -968,6 +998,53 @@
                 </DataTemplate>
             </ListView.ItemTemplate>
             </ListView>
+
+            <!-- Floating Scroll-to-Bottom + Mark-All-Read Button with Unread Badge -->
+            <Grid x:Name="ScrollDownFloatingPanel"
+                  HorizontalAlignment="Right"
+                  VerticalAlignment="Bottom"
+                  Margin="0,0,14,14"
+                  Visibility="Collapsed">
+                <Border Width="44"
+                        Height="44"
+                        CornerRadius="22"
+                        Background="{ThemeResource AppSurfaceBrush}"
+                        BorderBrush="{StaticResource TelegramBlueBrush}"
+                        BorderThickness="1.5">
+                    <Button x:Name="ScrollDownButton"
+                            Width="44"
+                            Height="44"
+                            Padding="0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="ScrollDownButton_Click">
+                        <TextBlock Text="&#xE74B;"
+                                   FontFamily="Segoe MDL2 Assets"
+                                   FontSize="17"
+                                   Foreground="{StaticResource TelegramBlueBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Button>
+                </Border>
+                <Border x:Name="ScrollDownUnreadBadge"
+                        Background="{StaticResource TelegramBlueBrush}"
+                        CornerRadius="10"
+                        MinWidth="20"
+                        Height="20"
+                        Padding="5,0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Margin="0,-7,-4,0"
+                        Visibility="Collapsed">
+                    <TextBlock x:Name="ScrollDownUnreadText"
+                               Text="0"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               Foreground="White"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                </Border>
+            </Grid>
         </Grid>
 
         <!-- Row 5: Reply / Edit / Voice Warning Banner -->
@@ -1006,6 +1083,33 @@
                     </StackPanel>
                     <Button Grid.Column="2" Content="&#xE711;" FontFamily="Segoe MDL2 Assets" Background="Transparent" BorderThickness="0" Padding="8,4" Click="CancelReplyButton_Click" />
                 </Grid>
+            </Border>
+            <Border x:Name="SmartRepliesBar"
+                    Background="{ThemeResource AppSurfaceBrush}"
+                    BorderBrush="{ThemeResource AppDividerBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="8,5"
+                    Visibility="Collapsed">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel x:Name="SmartRepliesStack" Orientation="Horizontal" />
+                </ScrollViewer>
+            </Border>
+            <Border x:Name="FormattingBar"
+                    Background="{ThemeResource AppSurfaceBrush}"
+                    BorderBrush="{ThemeResource AppDividerBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="8,4"
+                    Visibility="Collapsed">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="B" Tag="**" FontWeight="Bold" FontSize="13" Padding="10,4" Margin="0,0,6,0" Background="#221989CD" Foreground="{StaticResource TelegramBlueBrush}" BorderThickness="0" Click="FormatTokenButton_Click" />
+                        <Button Content="I" Tag="__" FontStyle="Italic" FontSize="13" Padding="10,4" Margin="0,0,6,0" Background="#221989CD" Foreground="{StaticResource TelegramBlueBrush}" BorderThickness="0" Click="FormatTokenButton_Click" />
+                        <Button Content="S" Tag="~~" FontSize="13" Padding="10,4" Margin="0,0,6,0" Background="#221989CD" Foreground="{StaticResource TelegramBlueBrush}" BorderThickness="0" Click="FormatTokenButton_Click" />
+                        <Button Content="||" Tag="||" FontSize="13" FontWeight="SemiBold" Padding="10,4" Margin="0,0,6,0" Background="#221989CD" Foreground="{StaticResource TelegramBlueBrush}" BorderThickness="0" Click="FormatTokenButton_Click" />
+                        <Button Content="&#xAB;&#xBB;" Tag="&gt; " FontSize="13" Padding="10,4" Margin="0,0,6,0" Background="#221989CD" Foreground="{StaticResource TelegramBlueBrush}" BorderThickness="0" Click="FormatTokenButton_Click" />
+                        <Button Content="&lt;&gt;" Tag="&#x60;" FontSize="13" FontFamily="Consolas" Padding="10,4" Background="#221989CD" Foreground="{StaticResource TelegramBlueBrush}" BorderThickness="0" Click="FormatTokenButton_Click" />
+                    </StackPanel>
+                </ScrollViewer>
             </Border>
             <Border x:Name="PendingPhotosBar"
                     Background="{ThemeResource AppSurfaceBrush}"
@@ -1054,6 +1158,7 @@
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
@@ -1061,17 +1166,29 @@
 
                     <Button x:Name="EmojiToggleButton"
                             Grid.Column="0"
-                            Width="40" Height="40"
+                            Width="38" Height="40"
                             Background="Transparent"
                             BorderThickness="0"
-                            Padding="6"
+                            Padding="5"
                             Click="EmojiToggleButton_Click">
                         <Image x:Name="EmojiToggleIcon"
                                Source="ms-appx:///Assets/Images/W10M/ic_emoji_2x.png"
                                Width="24" Height="24" />
                     </Button>
 
-                    <Border Grid.Column="1"
+                    <Button x:Name="FormatToggleButton"
+                            Grid.Column="1"
+                            Content="Aa"
+                            Width="34" Height="40"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource AppSubtleBrush}"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="4"
+                            Click="FormatToggleButton_Click" />
+
+                    <Border Grid.Column="2"
                             CornerRadius="4"
                             BorderThickness="1"
                             BorderBrush="#33888888"
@@ -1094,11 +1211,11 @@
                     </Border>
 
                     <Button x:Name="AttachButton"
-                            Grid.Column="2"
-                            Width="40" Height="40"
+                            Grid.Column="3"
+                            Width="38" Height="40"
                             Background="Transparent"
                             BorderThickness="0"
-                            Padding="6">
+                            Padding="5">
                         <Image Source="ms-appx:///Assets/Images/W10M/ic_attach_2x.png" Width="24" Height="24" />
                         <Button.Flyout>
                             <MenuFlyout>
@@ -1111,20 +1228,20 @@
                         </Button.Flyout>
                     </Button>
 
-                    <Grid Grid.Column="3">
+                    <Grid Grid.Column="4">
                         <Button x:Name="MicButton"
-                                Width="42" Height="40"
+                                Width="40" Height="40"
                                 Background="Transparent"
                                 BorderThickness="0"
-                                Padding="6"
+                                Padding="5"
                                 Click="MicButton_Click">
                             <Image Source="ms-appx:///Assets/Images/W10M/ic_microphone_2x.png" Width="24" Height="24" />
                         </Button>
                         <Button x:Name="SendButton"
-                                Width="42" Height="40"
+                                Width="40" Height="40"
                                 Background="Transparent"
                                 BorderThickness="0"
-                                Padding="6"
+                                Padding="5"
                                 Visibility="Collapsed"
                                 Click="SendButton_Click"
                                 Holding="SendButton_Holding"
@@ -1551,8 +1668,18 @@
             <MediaElement x:Name="FullScreenVideoPlayer"
                           AreTransportControlsEnabled="True"
                           AutoPlay="True"
-                          Stretch="Uniform" />
+                          Stretch="Uniform"
+                          MediaOpened="FullScreenVideoPlayer_MediaOpened" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12">
+                <Button x:Name="VideoSpeedButton"
+                        Content="1x"
+                        FontWeight="SemiBold"
+                        Background="#99000000"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Padding="12,8"
+                        Margin="0,0,8,0"
+                        Click="VideoSpeedButton_Click" />
                 <Button Content="Save"
                         res:Loc.Content="Save"
                         Background="#99000000"

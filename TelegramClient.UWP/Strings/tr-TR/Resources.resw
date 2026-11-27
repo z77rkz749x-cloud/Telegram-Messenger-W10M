@@ -74,13 +74,13 @@
     <value>You can provide an optional description for your channel.</value>
   </data>
   <data name="AboutDescriptionFull" xml:space="preserve">
-    <value>Telegram Messenger hızlı, eşzamanlı ve güvenli bir bulut mesajlaşma hizmetidir.
+    <value>Telegram Messenger hızlı, eşitlenen ve güvenli bir bulut mesajlaşma hizmetidir.
 
 Orijinal Telegram Yaratıcıları:
 • Pavel Durov ve Nikolai Durov — Telegram kurucuları ve geliştiricileri, 2013.
-• Telegram Messenger LLP ve Telegram FZ-LLC — orijinal platform, tasarım ve küresel bulut altyapısı.
-• Evgeny Nadymov — Windows Phone için orijinal Telegram uygulamasının yaratıcısı.
-• Windows 10 Mobile Sürümü 1.0.0.0 — gruplarda forum konuları, alıntılı yanıtlar, 1x, 1.5x ve 2x ses hızı, okundu bilgisi olmadan göz atma, doğum günleri ve ortak gruplar, topluluk kartları, hareketli çıkartmalar, sohbet içi çeviri, klasik Metro animasyonları ve 14 dil desteği.</value>
+• Telegram Messenger LLP ve Telegram FZ-LLC — özgün platform, tasarım ve küresel bulut altyapısı.
+• Evgeny Nadymov — Windows Phone için orijinal Telegram uygulamasının geliştiricisi.
+• Windows 10 Mobile Sürümü 1.0.0.0 — anında geçişler, okuma konumu belleği, bilgisayar için QR kodla giriş, benzer kanallar, metin biçimlendirme araçları, tıklanabilir zaman damgaları, video hızı, akıllı sohbet özeti ve hızlı yanıtlar, harici ekran modu ve 14 dil.</value>
   </data>
   <data name="AboutText1" xml:space="preserve">
     <value>Telegram Messenger is a messaging service with a focus on speed and security. It’s superfast, simple and free.</value>
@@ -1537,6 +1537,9 @@ You'll be asked to enter it when you log in.</value>
   <data name="ExternalCamera" xml:space="preserve">
     <value>External Camera</value>
   </data>
+  <data name="ExternalDisplayMenu" xml:space="preserve">
+    <value>Harici ekran</value>
+  </data>
   <data name="ExternalPhotoPicker" xml:space="preserve">
     <value>External Photo Picker</value>
   </data>
@@ -2263,6 +2266,9 @@ All media will stay in the Telegram cloud and can be re-downloaded if you need i
   <data name="LinkCopiedToClipboard" xml:space="preserve">
     <value>Link copied to clipboard</value>
   </data>
+  <data name="LinkDesktopBtn" xml:space="preserve">
+    <value>Cihazı kodla bağla</value>
+  </data>
   <data name="LinkGenitivePlural" xml:space="preserve">
     <value>Links</value>
   </data>
@@ -2444,6 +2450,9 @@ Unutmayın: çıkış yaparsanız bu cihazdaki Gizli Sohbetler silinir.</value>
   </data>
   <data name="MediaTabPhotos" xml:space="preserve">
     <value>Fotoğraflar</value>
+  </data>
+  <data name="MediaTabSimilar" xml:space="preserve">
+    <value>BENZER</value>
   </data>
   <data name="MediaTabVideos" xml:space="preserve">
     <value>Videolar</value>
@@ -2912,6 +2921,9 @@ You can log in on websites that support signing in with Telegram.</value>
   </data>
   <data name="NoDialogsHere" xml:space="preserve">
     <value>No chats here</value>
+  </data>
+  <data name="NoExternalDisplayMsg" xml:space="preserve">
+    <value>Telegram'ı ikinci ekranda açmak için harici bir ekran veya istasyon bağlayın.</value>
   </data>
   <data name="NoFilesHere" xml:space="preserve">
     <value>No files here</value>
@@ -4008,6 +4020,24 @@ disable the proxy in Telegram Settings.</value>
   <data name="PublisherDescription" xml:space="preserve">
     <value>Can post as channel and add and delete content.</value>
   </data>
+  <data name="QrCameraUnavailable" xml:space="preserve">
+    <value>Kamera kullanılamıyor. Aşağıdan resim seçin veya bağlantıyı yapıştırın.</value>
+  </data>
+  <data name="QrLinkedSuccessFmt" xml:space="preserve">
+    <value>Yeni cihaz {0} hesabınızda yetkilendirildi.</value>
+  </data>
+  <data name="QrLinkedSuccessTitle" xml:space="preserve">
+    <value>Cihaz bağlandı</value>
+  </data>
+  <data name="QrNotFoundInImage" xml:space="preserve">
+    <value>Bu resimde veya bağlantıda geçerli bir Telegram giriş kodu bulunamadı.</value>
+  </data>
+  <data name="QrPickPhotoBtn" xml:space="preserve">
+    <value>Resim seç</value>
+  </data>
+  <data name="QrProtocolPrompt" xml:space="preserve">
+    <value>Açılan bağlantıyı kullanarak başka bir cihazda oturum açmayı onaylıyor musunuz?</value>
+  </data>
   <data name="Quality" xml:space="preserve">
     <value>Quality</value>
   </data>
@@ -4269,6 +4299,12 @@ The group **"{1}"** will become private.</value>
   <data name="SavedPicturesFolder" xml:space="preserve">
     <value>Saved Pictures</value>
   </data>
+  <data name="ScanQrHint" xml:space="preserve">
+    <value>Kamerayı bilgisayardaki Telegram QR koduna doğrultun, ekran görüntüsü seçin veya giriş bağlantısını yapıştırın.</value>
+  </data>
+  <data name="ScanQrTitle" xml:space="preserve">
+    <value>QR kodu tara</value>
+  </data>
   <data name="ScheduleAction" xml:space="preserve">
     <value>Zamanla</value>
   </data>
@@ -4396,6 +4432,9 @@ korsanlarından korur.</value>
   </data>
   <data name="SelectChat" xml:space="preserve">
     <value>Select chat</value>
+  </data>
+  <data name="SelectChatHint" xml:space="preserve">
+    <value>Mesajlaşmaya başlamak için bir sohbet seçin</value>
   </data>
   <data name="SelfDestructTimer" xml:space="preserve">
     <value>Self-destruct timer</value>
@@ -4844,6 +4883,51 @@ If you forget your password, you will be lose access to your Telegram account. T
   </data>
   <data name="SlideToCancel" xml:space="preserve">
     <value>Slide to cancel</value>
+  </data>
+  <data name="SmartCopyCodeFmt" xml:space="preserve">
+    <value>Kodu kopyala {0}</value>
+  </data>
+  <data name="SmartReminderAtFmt" xml:space="preserve">
+    <value>{0} saatinde hatırlat</value>
+  </data>
+  <data name="SmartRepliesSetting" xml:space="preserve">
+    <value>Akıllı yanıtlar ve sohbet ipuçları</value>
+  </data>
+  <data name="SmartReplyLater" xml:space="preserve">
+    <value>Sonra bakarım</value>
+  </data>
+  <data name="SmartReplyOk" xml:space="preserve">
+    <value>Tamam</value>
+  </data>
+  <data name="SmartReplyThanks" xml:space="preserve">
+    <value>Teşekkürler!</value>
+  </data>
+  <data name="SmartReplyYes" xml:space="preserve">
+    <value>Evet</value>
+  </data>
+  <data name="SmartSummaryEmpty" xml:space="preserve">
+    <value>Henüz özetlenecek mesaj yok.</value>
+  </data>
+  <data name="SmartSummaryLinksHdr" xml:space="preserve">
+    <value>Bağlantılar</value>
+  </data>
+  <data name="SmartSummaryMenu" xml:space="preserve">
+    <value>Akıllı sohbet özeti</value>
+  </data>
+  <data name="SmartSummaryNumbersHdr" xml:space="preserve">
+    <value>Kodlar ve saatler</value>
+  </data>
+  <data name="SmartSummaryQuestionsHdr" xml:space="preserve">
+    <value>Sorular</value>
+  </data>
+  <data name="SmartSummaryRecentHdr" xml:space="preserve">
+    <value>Son mesajlar</value>
+  </data>
+  <data name="SmartSummaryTitle" xml:space="preserve">
+    <value>Akıllı Özet</value>
+  </data>
+  <data name="SmartSummaryUnreadHdr" xml:space="preserve">
+    <value>Okunmamış özet</value>
   </data>
   <data name="Sms" xml:space="preserve">
     <value>Sms</value>

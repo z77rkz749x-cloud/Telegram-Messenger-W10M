@@ -74,13 +74,13 @@
     <value>You can provide an optional description for your channel.</value>
   </data>
   <data name="AboutDescriptionFull" xml:space="preserve">
-    <value>Telegram Messenger je rychlá, synchronizovaná a bezpečná cloudová služba pro zasílání zpráv.
+    <value>Telegram Messenger je rychlá, synchronizovaná a bezpečná cloudová služba pro zprávy.
 
 Tvůrci původního Telegramu:
-• Pavel Durov a Nikolaj Durov — zakladatelé a tvůrci Telegramu, 2013.
+• Pavel Durov a Nikolai Durov — zakladatelé a tvůrci Telegramu, 2013.
 • Telegram Messenger LLP a Telegram FZ-LLC — původní platforma, design a globální cloudová infrastruktura.
-• Evgeny Nadymov — autor původní aplikace Telegram pro Windows Phone.
-• Edice Windows 10 Mobile 1.0.0.0 — témata fóra ve skupinách, odpovědi s citací, rychlost hlasových zpráv 1x, 1.5x a 2x, náhled bez přečtení, narozeniny a společné skupiny, karty komunit, animované samolepky, překlad v chatu, klasické animace Metro a podpora 14 jazyků.</value>
+• Evgeny Nadymov — tvůrce původní aplikace Telegram pro Windows Phone.
+• Vydání Windows 10 Mobile 1.0.0.0 — bleskové přechody, paměť polohy čtení, přihlášení QR kódem k počítači, podobné kanály, panel formátování textu, klikací časové značky, rychlost videa, chytré shrnutí a rychlé odpovědi, externí obrazovka a 14 jazyků.</value>
   </data>
   <data name="AboutText1" xml:space="preserve">
     <value>Telegram Messenger is a messaging service with a focus on speed and security. It’s superfast, simple and free.</value>
@@ -1537,6 +1537,9 @@ You'll be asked to enter it when you log in.</value>
   <data name="ExternalCamera" xml:space="preserve">
     <value>External Camera</value>
   </data>
+  <data name="ExternalDisplayMenu" xml:space="preserve">
+    <value>Externí obrazovka</value>
+  </data>
   <data name="ExternalPhotoPicker" xml:space="preserve">
     <value>External Photo Picker</value>
   </data>
@@ -2263,6 +2266,9 @@ All media will stay in the Telegram cloud and can be re-downloaded if you need i
   <data name="LinkCopiedToClipboard" xml:space="preserve">
     <value>Link copied to clipboard</value>
   </data>
+  <data name="LinkDesktopBtn" xml:space="preserve">
+    <value>Připojit zařízení pomocí kódu</value>
+  </data>
   <data name="LinkGenitivePlural" xml:space="preserve">
     <value>Links</value>
   </data>
@@ -2444,6 +2450,9 @@ Pozor: odhlášením dojde k odstranění tajných chatů v tomto zařízení.</
   </data>
   <data name="MediaTabPhotos" xml:space="preserve">
     <value>Fotky</value>
+  </data>
+  <data name="MediaTabSimilar" xml:space="preserve">
+    <value>PODOBNÉ</value>
   </data>
   <data name="MediaTabVideos" xml:space="preserve">
     <value>Videa</value>
@@ -2912,6 +2921,9 @@ You can log in on websites that support signing in with Telegram.</value>
   </data>
   <data name="NoDialogsHere" xml:space="preserve">
     <value>No chats here</value>
+  </data>
+  <data name="NoExternalDisplayMsg" xml:space="preserve">
+    <value>Připojte externí monitor nebo dokovací stanici a otevřete Telegram na druhé obrazovce.</value>
   </data>
   <data name="NoFilesHere" xml:space="preserve">
     <value>No files here</value>
@@ -4008,6 +4020,24 @@ disable the proxy in Telegram Settings.</value>
   <data name="PublisherDescription" xml:space="preserve">
     <value>Can post as channel and add and delete content.</value>
   </data>
+  <data name="QrCameraUnavailable" xml:space="preserve">
+    <value>Fotoaparát není k dispozici. Vyberte obrázek nebo vložte odkaz níže.</value>
+  </data>
+  <data name="QrLinkedSuccessFmt" xml:space="preserve">
+    <value>Nové zařízení {0} bylo připojeno k vašemu účtu.</value>
+  </data>
+  <data name="QrLinkedSuccessTitle" xml:space="preserve">
+    <value>Zařízení připojeno</value>
+  </data>
+  <data name="QrNotFoundInImage" xml:space="preserve">
+    <value>V tomto obrázku nebo odkazu nebyl nalezen platný přihlašovací kód Telegramu.</value>
+  </data>
+  <data name="QrPickPhotoBtn" xml:space="preserve">
+    <value>Vybrat obrázek</value>
+  </data>
+  <data name="QrProtocolPrompt" xml:space="preserve">
+    <value>Potvrdit přihlášení na jiném zařízení pomocí otevřeného odkazu?</value>
+  </data>
   <data name="Quality" xml:space="preserve">
     <value>Quality</value>
   </data>
@@ -4269,6 +4299,12 @@ The group **"{1}"** will become private.</value>
   <data name="SavedPicturesFolder" xml:space="preserve">
     <value>Saved Pictures</value>
   </data>
+  <data name="ScanQrHint" xml:space="preserve">
+    <value>Namiřte fotoaparát na přihlašovací QR kód na počítači, vyberte snímek obrazovky nebo vložte odkaz.</value>
+  </data>
+  <data name="ScanQrTitle" xml:space="preserve">
+    <value>Naskenovat QR kód</value>
+  </data>
   <data name="ScheduleAction" xml:space="preserve">
     <value>Naplánovat</value>
   </data>
@@ -4396,6 +4432,9 @@ The group **"{1}"** will become private.</value>
   </data>
   <data name="SelectChat" xml:space="preserve">
     <value>Select chat</value>
+  </data>
+  <data name="SelectChatHint" xml:space="preserve">
+    <value>Vyberte chat a začněte psát</value>
   </data>
   <data name="SelfDestructTimer" xml:space="preserve">
     <value>Self-destruct timer</value>
@@ -4844,6 +4883,51 @@ If you forget your password, you will be lose access to your Telegram account. T
   </data>
   <data name="SlideToCancel" xml:space="preserve">
     <value>Slide to cancel</value>
+  </data>
+  <data name="SmartCopyCodeFmt" xml:space="preserve">
+    <value>Kopírovat kód {0}</value>
+  </data>
+  <data name="SmartReminderAtFmt" xml:space="preserve">
+    <value>Připomenout v {0}</value>
+  </data>
+  <data name="SmartRepliesSetting" xml:space="preserve">
+    <value>Chytré odpovědi a tipy v chatech</value>
+  </data>
+  <data name="SmartReplyLater" xml:space="preserve">
+    <value>Podívám se později</value>
+  </data>
+  <data name="SmartReplyOk" xml:space="preserve">
+    <value>Dobře</value>
+  </data>
+  <data name="SmartReplyThanks" xml:space="preserve">
+    <value>Děkuji!</value>
+  </data>
+  <data name="SmartReplyYes" xml:space="preserve">
+    <value>Ano</value>
+  </data>
+  <data name="SmartSummaryEmpty" xml:space="preserve">
+    <value>V tomto chatu zatím nejsou žádné zprávy ke shrnutí.</value>
+  </data>
+  <data name="SmartSummaryLinksHdr" xml:space="preserve">
+    <value>Odkazy</value>
+  </data>
+  <data name="SmartSummaryMenu" xml:space="preserve">
+    <value>Chytré shrnutí chatu</value>
+  </data>
+  <data name="SmartSummaryNumbersHdr" xml:space="preserve">
+    <value>Kódy a časy</value>
+  </data>
+  <data name="SmartSummaryQuestionsHdr" xml:space="preserve">
+    <value>Otázky</value>
+  </data>
+  <data name="SmartSummaryRecentHdr" xml:space="preserve">
+    <value>Nedávné zprávy</value>
+  </data>
+  <data name="SmartSummaryTitle" xml:space="preserve">
+    <value>Chytré shrnutí</value>
+  </data>
+  <data name="SmartSummaryUnreadHdr" xml:space="preserve">
+    <value>Nejdůležitější z nepřečtených</value>
   </data>
   <data name="Sms" xml:space="preserve">
     <value>Sms</value>

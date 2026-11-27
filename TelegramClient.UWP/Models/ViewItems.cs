@@ -945,6 +945,7 @@ namespace TelegramClient.UWP.Models
     {
         public MessageBase RawMessage { get; set; }
         public int MessageId { get; set; }
+        public DateTime OptimisticUtc { get; set; }
         public bool IsOut { get; set; }
         public bool IsService { get; set; }
         public bool IsDateSeparator { get; set; }
@@ -1307,6 +1308,19 @@ namespace TelegramClient.UWP.Models
 
         public ObservableCollection<WaveformBarItem> WaveformBars { get; set; }
         public Visibility WaveformVisibility => MediaKind == MessageMediaKind.Voice && WaveformBars != null && WaveformBars.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        private ObservableCollection<TimestampChipItem> _timestampChips;
+        public ObservableCollection<TimestampChipItem> TimestampChips
+        {
+            get => _timestampChips;
+            set
+            {
+                _timestampChips = value;
+                RaisePropertyChanged();
+                RaisePropertyChanged(nameof(TimestampChipsVisibility));
+            }
+        }
+        public Visibility TimestampChipsVisibility => _timestampChips != null && _timestampChips.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         public double MessageFontSize { get; set; } = 15.0;
         public long GroupedId { get; set; }
@@ -1683,6 +1697,13 @@ namespace TelegramClient.UWP.Models
         public Brush ChipForeground => _isSelected
             ? (Brush)new SolidColorBrush(Colors.White)
             : PeerUiHelper.GetThemeBrush("AppForegroundBrush", Colors.White);
+    }
+
+    public sealed class TimestampChipItem
+    {
+        public int MessageId { get; set; }
+        public string Label { get; set; }
+        public int Seconds { get; set; }
     }
 
     public class SharedMediaItem : NotifyBase

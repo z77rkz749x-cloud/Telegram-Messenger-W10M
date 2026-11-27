@@ -36,7 +36,7 @@
         </Grid>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <StackPanel Padding="16,14,16,32" MaxWidth="540">
+            <StackPanel Padding="16,14,16,32" MaxWidth="720">
 
                 <!-- Pending Unconfirmed Logins -->
                 <StackPanel x:Name="PendingSection" Visibility="Collapsed" Margin="0,0,0,18">
@@ -108,6 +108,18 @@
                     </Grid>
                 </Border>
 
+                <Button x:Name="LinkDesktopQrButton"
+                        Style="{StaticResource TelegramPrimaryButtonStyle}"
+                        HorizontalAlignment="Stretch"
+                        Padding="14,11"
+                        Margin="0,0,0,12"
+                        Click="LinkDesktopQrButton_Click">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <TextBlock Text="&#xED14;" FontFamily="Segoe MDL2 Assets" FontSize="17" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="Link Desktop Device" res:Loc.Text="LinkDesktopBtn" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
                 <Button x:Name="TerminateAllButton"
                         Content="Terminate all other sessions"
                         res:Loc.Content="TerminateAllSessions"
@@ -175,5 +187,112 @@
                            Margin="0,6,0,0" />
             </StackPanel>
         </ScrollViewer>
+
+        <!-- QR Code Scanner & Link Input Overlay -->
+        <Grid x:Name="QrScannerOverlay"
+              Grid.RowSpan="2"
+              Background="#F20A0A0C"
+              Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Background="{StaticResource TelegramBlueBrush}" Height="52" Padding="6,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0" Style="{StaticResource TelegramHeaderButtonStyle}" Width="44" Height="44" Click="CloseQrScannerButton_Click">
+                    <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="17" />
+                </Button>
+                <TextBlock Grid.Column="1"
+                           Text="LINK DESKTOP DEVICE"
+                           res:Loc.UpperText="ScanQrTitle"
+                           Foreground="White"
+                           FontSize="17"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           Margin="6,0,0,0" />
+            </Grid>
+
+            <Grid Grid.Row="1">
+                <CaptureElement x:Name="QrCapturePreview" Stretch="UniformToFill" />
+                <Border Width="220"
+                        Height="220"
+                        BorderBrush="#FF2CA5E0"
+                        BorderThickness="3"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        IsHitTestVisible="False" />
+                <Border Background="#99000000"
+                        Padding="14,8"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Bottom"
+                        Margin="16,0,16,18">
+                    <TextBlock x:Name="QrStatusText"
+                               Text="Point camera at the QR code on Telegram Desktop or Web"
+                               res:Loc.Text="ScanQrHint"
+                               FontSize="13"
+                               Foreground="White"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               MaxWidth="360" />
+                </Border>
+            </Grid>
+
+            <Border Grid.Row="2" Background="#FF16181C" BorderBrush="#33FFFFFF" BorderThickness="0,1,0,0" Padding="14,12">
+                <StackPanel MaxWidth="540" HorizontalAlignment="Stretch">
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="QrPickPhotoButton"
+                                Grid.Column="0"
+                                Content="Choose Photo"
+                                res:Loc.Content="QrPickPhotoBtn"
+                                Background="#292D36"
+                                Foreground="White"
+                                BorderBrush="#44FFFFFF"
+                                BorderThickness="1"
+                                Padding="10,9"
+                                HorizontalAlignment="Stretch"
+                                Click="QrPickPhotoButton_Click" />
+                        <Button x:Name="QrPasteLinkButton"
+                                Grid.Column="2"
+                                Content="Paste link"
+                                res:Loc.Content="PasteProxyLinkBtn"
+                                Background="#292D36"
+                                Foreground="White"
+                                BorderBrush="#44FFFFFF"
+                                BorderThickness="1"
+                                Padding="10,9"
+                                HorizontalAlignment="Stretch"
+                                Click="QrPasteLinkButton_Click" />
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="QrLinkInput"
+                                 Grid.Column="0"
+                                 PlaceholderText="tg://login?token=..."
+                                 InputScope="Url" />
+                        <Button x:Name="QrConnectButton"
+                                Grid.Column="2"
+                                Content="Connect"
+                                res:Loc.Content="LoginConfirmYes"
+                                Style="{StaticResource TelegramPrimaryButtonStyle}"
+                                Padding="14,8"
+                                Click="QrConnectButton_Click" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
     </Grid>
 </Page>

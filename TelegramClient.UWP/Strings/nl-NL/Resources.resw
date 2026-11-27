@@ -80,7 +80,7 @@ Makers van het originele Telegram:
 • Pavel Durov en Nikolai Durov — oprichters en makers van Telegram, 2013.
 • Telegram Messenger LLP en Telegram FZ-LLC — oorspronkelijk platform, ontwerp en wereldwijde cloudinfrastructuur.
 • Evgeny Nadymov — maker van de oorspronkelijke Telegram-app voor Windows Phone.
-• Windows 10 Mobile-editie 1.0.0.0 — forumonderwerpen in groepen, antwoorden met citaat, spraaksnelheid 1x, 1.5x en 2x, bekijken zonder leesbevestiging, verjaardagen en gedeelde groepen, communitykaarten, geanimeerde stickers, directe vertaling, klassieke Metro-animaties en 14 talen.</value>
+• Windows 10 Mobile-editie 1.0.0.0 — directe overgangen, onthouden leespositie, QR-aanmelding voor computers, soortgelijke kanalen, tekstopmaak, klikbare tijdstempels, videosnelheid, slimme samenvatting en snelle antwoorden, extern scherm en 14 talen.</value>
   </data>
   <data name="AboutText1" xml:space="preserve">
     <value>Telegram Messenger is een Telegram client met de focus op snelheid en veiligheid. Het is supersnel, eenvoudig en gratis.</value>
@@ -1538,6 +1538,9 @@ We vragen hierom als je inlogt.</value>
   <data name="ExternalCamera" xml:space="preserve">
     <value>Externe Camera</value>
   </data>
+  <data name="ExternalDisplayMenu" xml:space="preserve">
+    <value>Extern scherm</value>
+  </data>
   <data name="ExternalPhotoPicker" xml:space="preserve">
     <value>Externe fotokiezer</value>
   </data>
@@ -2264,6 +2267,9 @@ Media blijven bewaard in de Telegram-cloud en kunnen opnieuw worden gedownload.<
   <data name="LinkCopiedToClipboard" xml:space="preserve">
     <value>Link gekopieerd naar klembord</value>
   </data>
+  <data name="LinkDesktopBtn" xml:space="preserve">
+    <value>Apparaat koppelen via code</value>
+  </data>
   <data name="LinkGenitivePlural" xml:space="preserve">
     <value>Links</value>
   </data>
@@ -2445,6 +2451,9 @@ Als je uitlogt worden al je geheime chats verwijderd.</value>
   </data>
   <data name="MediaTabPhotos" xml:space="preserve">
     <value>Foto's</value>
+  </data>
+  <data name="MediaTabSimilar" xml:space="preserve">
+    <value>SOORTGELIJK</value>
   </data>
   <data name="MediaTabVideos" xml:space="preserve">
     <value>Video's</value>
@@ -2913,6 +2922,9 @@ Je kunt inloggen op websites die authenticatie via Telegram ondersteunen.</value
   </data>
   <data name="NoDialogsHere" xml:space="preserve">
     <value>Nog geen chats</value>
+  </data>
+  <data name="NoExternalDisplayMsg" xml:space="preserve">
+    <value>Sluit een extern beeldscherm of dock aan om Telegram op een tweede scherm te openen.</value>
   </data>
   <data name="NoFilesHere" xml:space="preserve">
     <value>Geen bestanden hier</value>
@@ -4009,6 +4021,24 @@ proxy uitschakelen via de instellingen van Telegram.</value>
   <data name="PublisherDescription" xml:space="preserve">
     <value>Kunnen berichten plaatsen en verwijderen.</value>
   </data>
+  <data name="QrCameraUnavailable" xml:space="preserve">
+    <value>Camera niet beschikbaar. Kies een afbeelding of plak de link hieronder.</value>
+  </data>
+  <data name="QrLinkedSuccessFmt" xml:space="preserve">
+    <value>Nieuw apparaat {0} gemachtigd voor je account.</value>
+  </data>
+  <data name="QrLinkedSuccessTitle" xml:space="preserve">
+    <value>Apparaat gekoppeld</value>
+  </data>
+  <data name="QrNotFoundInImage" xml:space="preserve">
+    <value>Geen geldige Telegram-aanmeldcode gevonden in deze afbeelding of link.</value>
+  </data>
+  <data name="QrPickPhotoBtn" xml:space="preserve">
+    <value>Afbeelding kiezen</value>
+  </data>
+  <data name="QrProtocolPrompt" xml:space="preserve">
+    <value>Aanmelden op een ander apparaat bevestigen met de geopende link?</value>
+  </data>
   <data name="Quality" xml:space="preserve">
     <value>Kwaliteit</value>
   </data>
@@ -4269,6 +4299,12 @@ Groep **"{1}"** is daarna privé.</value>
   <data name="SavedPicturesFolder" xml:space="preserve">
     <value>Opgeslagen Foto's</value>
   </data>
+  <data name="ScanQrHint" xml:space="preserve">
+    <value>Richt de camera op de Telegram-QR-code op je computer, kies een schermafbeelding of plak de aanmeldlink.</value>
+  </data>
+  <data name="ScanQrTitle" xml:space="preserve">
+    <value>QR-code scannen</value>
+  </data>
   <data name="ScheduleAction" xml:space="preserve">
     <value>Plannen</value>
   </data>
@@ -4396,6 +4432,9 @@ tegen aanvallen van hackers.</value>
   </data>
   <data name="SelectChat" xml:space="preserve">
     <value>Kies chat</value>
+  </data>
+  <data name="SelectChatHint" xml:space="preserve">
+    <value>Selecteer een chat om te beginnen</value>
   </data>
   <data name="SelfDestructTimer" xml:space="preserve">
     <value>Zelfvernietigingstimer</value>
@@ -4844,6 +4883,51 @@ Als je je wachtwoord vergeet verlies je toegang tot je Telegram-account. Er is g
   </data>
   <data name="SlideToCancel" xml:space="preserve">
     <value>Sleep om te annuleren</value>
+  </data>
+  <data name="SmartCopyCodeFmt" xml:space="preserve">
+    <value>Kopieer code {0}</value>
+  </data>
+  <data name="SmartReminderAtFmt" xml:space="preserve">
+    <value>Herinner om {0}</value>
+  </data>
+  <data name="SmartRepliesSetting" xml:space="preserve">
+    <value>Slimme antwoorden en chattips</value>
+  </data>
+  <data name="SmartReplyLater" xml:space="preserve">
+    <value>Ik kijk later</value>
+  </data>
+  <data name="SmartReplyOk" xml:space="preserve">
+    <value>Oké</value>
+  </data>
+  <data name="SmartReplyThanks" xml:space="preserve">
+    <value>Bedankt!</value>
+  </data>
+  <data name="SmartReplyYes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="SmartSummaryEmpty" xml:space="preserve">
+    <value>Nog geen berichten om samen te vatten.</value>
+  </data>
+  <data name="SmartSummaryLinksHdr" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="SmartSummaryMenu" xml:space="preserve">
+    <value>Slimme chatsamenvatting</value>
+  </data>
+  <data name="SmartSummaryNumbersHdr" xml:space="preserve">
+    <value>Codes en tijden</value>
+  </data>
+  <data name="SmartSummaryQuestionsHdr" xml:space="preserve">
+    <value>Vragen</value>
+  </data>
+  <data name="SmartSummaryRecentHdr" xml:space="preserve">
+    <value>Recente berichten</value>
+  </data>
+  <data name="SmartSummaryTitle" xml:space="preserve">
+    <value>Slimme samenvatting</value>
+  </data>
+  <data name="SmartSummaryUnreadHdr" xml:space="preserve">
+    <value>Ongelezen hoofdpunten</value>
   </data>
   <data name="Sms" xml:space="preserve">
     <value>Sms-bericht</value>

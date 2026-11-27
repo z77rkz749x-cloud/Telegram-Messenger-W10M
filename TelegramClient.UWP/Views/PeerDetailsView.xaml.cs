@@ -55,7 +55,8 @@ namespace TelegramClient.UWP.Views
         {
             base.OnNavigatedTo(e);
             MetroAnimationHelper.PlayTurnstileEnter(this, e.NavigationMode == NavigationMode.Back);
-            App.UpdateBackButtonVisibility(Frame);
+            if (Frame == (Window.Current.Content as Frame))
+                App.UpdateBackButtonVisibility(Frame);
             Loc.RefreshTree(this);
             App.ActivePageBackHandler = () =>
             {
@@ -90,6 +91,7 @@ namespace TelegramClient.UWP.Views
 
             BirthdayCard.Visibility = Visibility.Collapsed;
             TabGroupsBtn.Visibility = (!isSaved && _with is User uGrp && !uGrp.IsBot) ? Visibility.Visible : Visibility.Collapsed;
+            TabSimilarBtn.Visibility = (!isSaved && _with is Channel chSim && !chSim.flags.HasFlag(Channel.Flags.megagroup)) ? Visibility.Visible : Visibility.Collapsed;
             NoteCard.Visibility = Visibility.Collapsed;
             CallUserButton.Visibility = Visibility.Collapsed;
             AddEditContactButton.Visibility = Visibility.Collapsed;
@@ -348,7 +350,7 @@ namespace TelegramClient.UWP.Views
             var idleFg = PeerUiHelper.GetThemeBrush("AppForegroundBrush", Colors.White);
             var white = new SolidColorBrush(Colors.White);
 
-            Button[] btns = { TabPhotosBtn, TabVideosBtn, TabFilesBtn, TabLinksBtn, TabVoiceBtn, TabGroupsBtn };
+            Button[] btns = { TabPhotosBtn, TabVideosBtn, TabFilesBtn, TabLinksBtn, TabVoiceBtn, TabGroupsBtn, TabSimilarBtn };
             foreach (var b in btns)
             {
                 bool active = string.Equals(b.Tag as string, tab, StringComparison.Ordinal);
@@ -400,6 +402,35 @@ namespace TelegramClient.UWP.Views
                             Chat = chat,
                             Peer = cPeer,
                             TabKind = "groups",
+                            Title = chat.Title ?? string.Empty,
+                            Subtitle = sub
+                        };
+                        _sharedMediaList.Add(item);
+                        _ = LoadSharedChatThumbAsync(item);
+                    }
+                    SharedMediaEmptyText.Visibility = _sharedMediaList.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+                    return;
+                }
+
+                if (_activeMediaTab == "similar" && _with is Channel simCh && !simCh.flags.HasFlag(Channel.Flags.megagroup))
+                {
+                    var sims = await TelegramAppService.Instance.GetSimilarChannelsAsync(_peer);
+                    _hasMoreMedia = false;
+                    foreach (var chat in sims)
+                    {
+                        Peer cPeer = chat is Channel chItem
+                            ? (Peer)new PeerChannel { channel_id = chItem.id }
+                            : new PeerChat { chat_id = chat.ID };
+                        int cnt = chat is Channel chc ? chc.participants_count : 0;
+                        string uname = (chat as Channel)?.MainUsername;
+                        string sub = cnt > 0
+                            ? AppResources.Format("SubscribersCountFmt", "{0} subscribers", cnt)
+                            : (!string.IsNullOrEmpty(uname) ? ("@" + uname) : AppResources.Get("Channel", "Channel"));
+                        var item = new SharedMediaItem
+                        {
+                            Chat = chat,
+                            Peer = cPeer,
+                            TabKind = "similar",
                             Title = chat.Title ?? string.Empty,
                             Subtitle = sub
                         };
@@ -635,7 +666,7 @@ namespace TelegramClient.UWP.Views
             var item = (sender as FrameworkElement)?.DataContext as SharedMediaItem;
             if (item == null) return;
 
-            if (item.TabKind == "groups" && item.Peer != null)
+            if ((item.TabKind == "groups" || item.TabKind == "similar") && item.Peer != null)
             {
                 var svc = TelegramAppService.Instance;
                 svc.SelectedPeer = item.Peer;

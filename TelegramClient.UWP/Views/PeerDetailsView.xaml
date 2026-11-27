@@ -285,7 +285,8 @@
                             <Button x:Name="TabFilesBtn" Tag="files" Content="Files" res:Loc.Content="MediaTabFiles" Background="{ThemeResource AppChromeBrush}" Foreground="{ThemeResource AppForegroundBrush}" BorderThickness="0" Padding="12,7" Margin="0,0,6,0" Click="MediaTab_Click" />
                             <Button x:Name="TabLinksBtn" Tag="links" Content="Links" res:Loc.Content="MediaTabLinks" Background="{ThemeResource AppChromeBrush}" Foreground="{ThemeResource AppForegroundBrush}" BorderThickness="0" Padding="12,7" Margin="0,0,6,0" Click="MediaTab_Click" />
                             <Button x:Name="TabVoiceBtn" Tag="voice" Content="Voice" res:Loc.Content="MediaTabVoice" Background="{ThemeResource AppChromeBrush}" Foreground="{ThemeResource AppForegroundBrush}" BorderThickness="0" Padding="12,7" Margin="0,0,6,0" Click="MediaTab_Click" />
-                            <Button x:Name="TabGroupsBtn" Tag="groups" Content="Groups in common" res:Loc.Content="MediaTabGroups" Background="{ThemeResource AppChromeBrush}" Foreground="{ThemeResource AppForegroundBrush}" BorderThickness="0" Padding="12,7" Visibility="Collapsed" Click="MediaTab_Click" />
+                            <Button x:Name="TabGroupsBtn" Tag="groups" Content="Groups in common" res:Loc.Content="MediaTabGroups" Background="{ThemeResource AppChromeBrush}" Foreground="{ThemeResource AppForegroundBrush}" BorderThickness="0" Padding="12,7" Margin="0,0,6,0" Visibility="Collapsed" Click="MediaTab_Click" />
+                            <Button x:Name="TabSimilarBtn" Tag="similar" Content="Similar" res:Loc.Content="MediaTabSimilar" Background="{ThemeResource AppChromeBrush}" Foreground="{ThemeResource AppForegroundBrush}" BorderThickness="0" Padding="12,7" Visibility="Collapsed" Click="MediaTab_Click" />
                         </StackPanel>
                     </ScrollViewer>
 

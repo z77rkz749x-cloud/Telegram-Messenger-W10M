@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Text;
 using TL;
 using TelegramClient.UWP.Models;
+using Windows.Foundation.Metadata;
 using Windows.System;
 using Windows.UI;
 using Windows.UI.Xaml;
@@ -18,6 +21,8 @@ namespace TelegramClient.UWP.Utils
         private static readonly Brush LinkBrush = new SolidColorBrush(Color.FromArgb(255, 45, 165, 224));
         private static readonly Brush SpoilerBrush = new SolidColorBrush(Color.FromArgb(190, 128, 148, 168));
         private static readonly FontFamily MonoFont = new FontFamily("Consolas");
+        private static readonly bool HasNativeTextDecorations =
+            ApiInformation.IsPropertyPresent("Windows.UI.Xaml.Documents.TextElement", "TextDecorations");
 
         public static readonly DependencyProperty SourceItemProperty =
             DependencyProperty.RegisterAttached(
@@ -95,7 +100,7 @@ namespace TelegramClient.UWP.Utils
 
             if (!hasEntities)
             {
-                AppendTextWithEmojis(tb, text, bold: false, italic: false, underline: false, code: false, foreground: null, emojiSize: emojiSize);
+                AppendTextWithEmojis(tb, text, bold: false, italic: false, underline: false, strike: false, code: false, foreground: null, emojiSize: emojiSize);
                 return;
             }
 
@@ -128,7 +133,7 @@ namespace TelegramClient.UWP.Utils
             {
                 bool jumboFallback = EmojiHelper.IsSingleJumboEmojiOnly(text);
                 tb.FontSize = jumboFallback ? 30.0 : baseFont;
-                AppendTextWithEmojis(tb, text, bold: false, italic: false, underline: false, code: false, foreground: null, emojiSize: jumboFallback ? 34.0 : emojiSize);
+                AppendTextWithEmojis(tb, text, bold: false, italic: false, underline: false, strike: false, code: false, foreground: null, emojiSize: jumboFallback ? 34.0 : emojiSize);
                 return;
             }
 
@@ -139,7 +144,7 @@ namespace TelegramClient.UWP.Utils
                 int segEnd = bounds[i + 1];
                 if (segEnd <= segStart) continue;
 
-                bool bold = false, italic = false, underline = false, code = false, quote = false, spoiler = false, accent = false;
+                bool bold = false, italic = false, underline = false, strike = false, code = false, quote = false, spoiler = false, accent = false;
                 string linkUrl = null;
                 long customEmojiDocId = 0;
 
@@ -156,6 +161,9 @@ namespace TelegramClient.UWP.Utils
                             break;
                         case MessageEntityUnderline _:
                             underline = true;
+                            break;
+                        case MessageEntityStrike _:
+                            strike = true;
                             break;
                         case MessageEntityCode _:
                         case MessageEntityPre _:
@@ -191,7 +199,7 @@ namespace TelegramClient.UWP.Utils
                 string seg = text.Substring(segStart, segEnd - segStart);
                 if (spoiler && !item.SpoilersRevealed)
                 {
-                    AddStyledRun(tb, MaskSpoiler(seg), bold, italic || quote, underline, code, SpoilerBrush);
+                    AddStyledRun(tb, MaskSpoiler(seg), bold, italic || quote, underline, strike, code, SpoilerBrush);
                     continue;
                 }
 
@@ -220,7 +228,7 @@ namespace TelegramClient.UWP.Utils
                         targetUrl = "https://" + targetUrl;
                     if (Uri.TryCreate(targetUrl, UriKind.Absolute, out var uri))
                     {
-                        Inline linkInline = BuildStyledRun(seg, bold, italic || quote, underline, code, LinkBrush);
+                        Inline linkInline = BuildStyledRun(seg, bold, italic || quote, underline, strike, code, LinkBrush);
                         var hl = new Hyperlink();
                         hl.Inlines.Add(linkInline);
                         hl.Click += async (s, args) =>
@@ -235,16 +243,16 @@ namespace TelegramClient.UWP.Utils
                 Brush fg = accent ? LinkBrush : null;
                 if (code)
                 {
-                    AddStyledRun(tb, seg, bold, italic || quote, underline, true, fg);
+                    AddStyledRun(tb, seg, bold, italic || quote, underline, strike, true, fg);
                 }
                 else
                 {
-                    AppendTextWithEmojis(tb, seg, bold, italic || quote, underline, false, fg, emojiSize);
+                    AppendTextWithEmojis(tb, seg, bold, italic || quote, underline, strike, false, fg, emojiSize);
                 }
             }
         }
 
-        private static void AppendTextWithEmojis(TextBlock tb, string segment, bool bold, bool italic, bool underline, bool code, Brush foreground, double emojiSize)
+        private static void AppendTextWithEmojis(TextBlock tb, string segment, bool bold, bool italic, bool underline, bool strike, bool code, Brush foreground, double emojiSize)
         {
             if (string.IsNullOrEmpty(segment)) return;
             var tokens = EmojiHelper.Tokenize(segment);
@@ -272,15 +280,38 @@ namespace TelegramClient.UWP.Utils
                 }
 
                 if (!string.IsNullOrEmpty(tok.Text))
-                    AddStyledRun(tb, tok.Text, bold, italic, underline, code, foreground);
+                    AddStyledRun(tb, tok.Text, bold, italic, underline, strike, code, foreground);
             }
         }
 
-        private static Inline BuildStyledRun(string text, bool bold, bool italic, bool underline, bool code, Brush foreground)
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ApplyNativeStrikethrough(TextElement element)
         {
-            var run = new Run { Text = text };
+            element.TextDecorations = Windows.UI.Text.TextDecorations.Strikethrough;
+        }
+
+        private static string ApplyCombiningStrike(string text)
+        {
+            var sb = new StringBuilder(text.Length * 2);
+            foreach (char ch in text)
+            {
+                sb.Append(ch);
+                if (!char.IsControl(ch) && !char.IsWhiteSpace(ch))
+                    sb.Append('\u0336');
+            }
+            return sb.ToString();
+        }
+
+        private static Inline BuildStyledRun(string text, bool bold, bool italic, bool underline, bool strike, bool code, Brush foreground)
+        {
+            var finalText = (strike && !HasNativeTextDecorations) ? ApplyCombiningStrike(text) : text;
+            var run = new Run { Text = finalText };
             if (code) run.FontFamily = MonoFont;
             if (foreground != null) run.Foreground = foreground;
+            if (strike && HasNativeTextDecorations)
+            {
+                try { ApplyNativeStrikethrough(run); } catch { }
+            }
 
             Inline inline = run;
             if (bold)
@@ -304,9 +335,9 @@ namespace TelegramClient.UWP.Utils
             return inline;
         }
 
-        private static void AddStyledRun(TextBlock tb, string text, bool bold, bool italic, bool underline, bool code, Brush foreground)
+        private static void AddStyledRun(TextBlock tb, string text, bool bold, bool italic, bool underline, bool strike, bool code, Brush foreground)
         {
-            tb.Inlines.Add(BuildStyledRun(text, bold, italic, underline, code, foreground));
+            tb.Inlines.Add(BuildStyledRun(text, bold, italic, underline, strike, code, foreground));
         }
 
         private static string MaskSpoiler(string seg)

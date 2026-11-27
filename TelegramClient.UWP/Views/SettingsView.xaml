@@ -492,7 +492,8 @@
                     </ComboBox>
 
                     <ToggleSwitch x:Name="SendByEnterSwitch" Header="Send by Enter key" res:Loc.Header="SendByEnter" Margin="0,0,0,8" Toggled="SendByEnterSwitch_Toggled" />
-                    <ToggleSwitch x:Name="AutoPlayGifsSwitch" Header="Auto-Play GIFs" res:Loc.Header="AutoPlayGifsLabel" Margin="0,0,0,12" Toggled="AutoPlayGifsSwitch_Toggled" />
+                    <ToggleSwitch x:Name="AutoPlayGifsSwitch" Header="Auto-Play GIFs" res:Loc.Header="AutoPlayGifsLabel" Margin="0,0,0,8" Toggled="AutoPlayGifsSwitch_Toggled" />
+                    <ToggleSwitch x:Name="SmartRepliesSwitch" Header="Smart replies and chat hints" res:Loc.Header="SmartRepliesSetting" Margin="0,0,0,12" Toggled="SmartRepliesSwitch_Toggled" />
 
                     <Button x:Name="StickersManagerButton" Content="Sticker packs" res:Loc.Content="ManageStickersLabel" HorizontalAlignment="Stretch" Style="{StaticResource TelegramMetroOutlineButtonStyle}" Margin="0,0,0,18" Click="StickersManagerButton_Click" />
 

@@ -76,6 +76,7 @@ namespace TelegramClient.UWP.Views
             AutoDownloadVoiceSwitch.IsOn = svc.AutoDownloadVoice;
             SaveToGallerySwitch.IsOn = svc.SavePhotosToGallery;
             AutoPlayGifsSwitch.IsOn = svc.AutoPlayGifs;
+            SmartRepliesSwitch.IsOn = svc.SmartRepliesEnabled;
             SelectComboByTag(ContactSortComboBox, svc.ContactSortByOnline ? "Online" : "Name");
             TransportStatusText.Text = svc.GetTransportInfo();
 
@@ -1653,6 +1654,12 @@ namespace TelegramClient.UWP.Views
         {
             if (_initializing) return;
             TelegramAppService.Instance.SendByEnter = SendByEnterSwitch.IsOn;
+        }
+
+        private void SmartRepliesSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing) return;
+            TelegramAppService.Instance.SmartRepliesEnabled = SmartRepliesSwitch.IsOn;
         }
 
         private void AutoDownloadPhotosSwitch_Toggled(object sender, RoutedEventArgs e)

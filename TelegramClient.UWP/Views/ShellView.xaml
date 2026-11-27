@@ -236,10 +236,18 @@
                          Visibility="Collapsed" />
         </Grid>
 
-        <Pivot x:Name="MainPivot"
-               Grid.Row="1"
-               Loaded="MainPivot_Loaded"
-               SelectionChanged="MainPivot_SelectionChanged">
+        <Grid x:Name="AdaptiveWorkspaceGrid"
+              Grid.Row="1"
+              SizeChanged="AdaptiveWorkspaceGrid_SizeChanged">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="LeftPaneColumn" Width="*" />
+                <ColumnDefinition x:Name="RightPaneColumn" Width="0" />
+            </Grid.ColumnDefinitions>
+
+            <Pivot x:Name="MainPivot"
+                   Grid.Column="0"
+                   Loaded="MainPivot_Loaded"
+                   SelectionChanged="MainPivot_SelectionChanged">
             <Pivot.Resources>
                 <Style TargetType="PivotHeaderItem">
                     <Setter Property="Height" Value="0" />
@@ -422,6 +430,9 @@
                               ItemTemplate="{StaticResource DialogItemTemplate}"
                               Loaded="DialogsListView_Loaded"
                               ItemClick="DialogsListView_ItemClick">
+                        <ListView.ItemContainerTransitions>
+                            <TransitionCollection />
+                        </ListView.ItemContainerTransitions>
                         <ListView.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <ItemsStackPanel CacheLength="1.5" ItemsUpdatingScrollMode="KeepItemsInView" />
@@ -489,6 +500,9 @@
                               SelectionMode="None"
                               ShowsScrollingPlaceholders="False"
                               Loaded="NewsFeedListView_Loaded">
+                        <ListView.ItemContainerTransitions>
+                            <TransitionCollection />
+                        </ListView.ItemContainerTransitions>
                         <ListView.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <ItemsStackPanel CacheLength="1.5" ItemsUpdatingScrollMode="KeepItemsInView" />
@@ -707,6 +721,9 @@
                               SelectionMode="None"
                               ShowsScrollingPlaceholders="False"
                               ItemClick="ContactsListView_ItemClick">
+                        <ListView.ItemContainerTransitions>
+                            <TransitionCollection />
+                        </ListView.ItemContainerTransitions>
                         <ListView.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <ItemsStackPanel CacheLength="1.5" ItemsUpdatingScrollMode="KeepItemsInView" />
@@ -782,7 +799,28 @@
                                Visibility="Collapsed" />
                 </Grid>
             </PivotItem>
-        </Pivot>
+            </Pivot>
+
+            <Border x:Name="DetailPaneHost"
+                    Grid.Column="1"
+                    Visibility="Collapsed"
+                    Background="{ThemeResource AppBackgroundBrush}"
+                    BorderBrush="{ThemeResource AppDividerBrush}"
+                    BorderThickness="1,0,0,0">
+                <Grid>
+                    <TextBlock x:Name="SelectChatPromptText"
+                               Text="Select a chat to start messaging"
+                               res:Loc.Text="SelectChatHint"
+                               FontSize="15"
+                               Foreground="{ThemeResource AppSubtleBrush}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap"
+                               Margin="24" />
+                    <Frame x:Name="DetailFrame" Visibility="Collapsed" />
+                </Grid>
+            </Border>
+        </Grid>
 
         <!-- Fullscreen Feed Photo Viewer Overlay -->
         <Grid x:Name="FeedPhotoOverlay"
@@ -866,6 +904,11 @@
             <CommandBar.SecondaryCommands>
                 <AppBarButton x:Name="SavedMessagesButton" Label="Saved Messages" res:Loc.Label="SavedMessages" Click="SavedMessagesButton_Click" />
                 <AppBarButton x:Name="DevicesMenuButton" Label="Devices" res:Loc.Label="Devices" Click="OpenDevicesButton_Click" />
+                <AppBarButton x:Name="ExternalScreenMenuButton" Label="External screen" res:Loc.Label="ExternalDisplayMenu" Click="ExternalScreenMenuButton_Click">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xEC15;" />
+                    </AppBarButton.Icon>
+                </AppBarButton>
                 <AppBarButton x:Name="ThemeToggleMenuButton" Label="Switch theme" res:Loc.Label="SwitchTheme" Click="ThemeToggleMenuButton_Click" />
                 <AppBarButton x:Name="AboutMenuButton" Label="About" res:Loc.Label="AboutApp" Click="AboutMenuButton_Click" />
             </CommandBar.SecondaryCommands>

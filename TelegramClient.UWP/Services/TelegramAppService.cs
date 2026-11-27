@@ -76,6 +76,7 @@ namespace TelegramClient.UWP.Services
         private readonly Dictionary<int, string> _toastGroupByMsgId = new Dictionary<int, string>();
         private readonly Dictionary<long, (long accessHash, long adminId)> _activeCalls = new Dictionary<long, (long accessHash, long adminId)>();
         private readonly Dictionary<string, int> _lastNotifiedTopMsg = new Dictionary<string, int>(StringComparer.Ordinal);
+        private readonly Dictionary<string, int> _chatScrollAnchors = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly SemaphoreSlim _syncLock = new SemaphoreSlim(1, 1);
         private readonly SemaphoreSlim _mediaDownloadGate = new SemaphoreSlim(3, 3);
         private readonly SemaphoreSlim _fastThumbGate = new SemaphoreSlim(6, 6);
@@ -115,6 +116,7 @@ namespace TelegramClient.UWP.Services
             LoadDismissedAuthHashes();
             LoadPersistedSyncState();
             LoadLastNotifiedTopMsg();
+            LoadChatScrollAnchors();
             LoadDrafts();
         }
 
@@ -202,6 +204,84 @@ namespace TelegramClient.UWP.Services
                 SettingsHelper.SetValue("LastNotifiedTopMsg", sb.ToString());
             }
             catch { }
+        }
+
+        private void LoadChatScrollAnchors()
+        {
+            try
+            {
+                var raw = SettingsHelper.GetValue<string>("ChatScrollAnchorsV1");
+                if (string.IsNullOrEmpty(raw)) return;
+                lock (_cacheLock)
+                {
+                    foreach (var part in raw.Split(';'))
+                    {
+                        int eq = part.IndexOf('=');
+                        if (eq > 0 && int.TryParse(part.Substring(eq + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int msgId) && msgId > 0)
+                            _chatScrollAnchors[part.Substring(0, eq)] = msgId;
+                    }
+                }
+            }
+            catch { }
+        }
+
+        private void SaveChatScrollAnchorsLocked()
+        {
+            try
+            {
+                var sb = new System.Text.StringBuilder();
+                int count = 0;
+                foreach (var kv in _chatScrollAnchors)
+                {
+                    if (kv.Value <= 0) continue;
+                    if (count++ >= 120) break;
+                    if (sb.Length > 0) sb.Append(';');
+                    sb.Append(kv.Key).Append('=').Append(kv.Value.ToString(CultureInfo.InvariantCulture));
+                }
+                SettingsHelper.SetValue("ChatScrollAnchorsV1", sb.ToString());
+            }
+            catch { }
+        }
+
+        public int GetSavedScrollAnchor(Peer peer)
+        {
+            if (peer == null) return 0;
+            var key = GetPeerKey(peer);
+            lock (_cacheLock)
+                return _chatScrollAnchors.TryGetValue(key, out int id) ? id : 0;
+        }
+
+        public void SetSavedScrollAnchor(Peer peer, int messageId)
+        {
+            if (peer == null) return;
+            var key = GetPeerKey(peer);
+            lock (_cacheLock)
+            {
+                int prev = _chatScrollAnchors.TryGetValue(key, out int oldId) ? oldId : 0;
+                if (messageId <= 0)
+                {
+                    if (prev == 0) return;
+                    _chatScrollAnchors.Remove(key);
+                }
+                else
+                {
+                    if (prev == messageId) return;
+                    _chatScrollAnchors[key] = messageId;
+                }
+                SaveChatScrollAnchorsLocked();
+            }
+        }
+
+        public (int readInboxMaxId, int unreadCount, int topMessageId) GetDialogReadState(Peer peer)
+        {
+            if (peer == null) return (0, 0, 0);
+            var key = GetPeerKey(peer);
+            lock (_cacheLock)
+            {
+                var dlg = _dialogs.FirstOrDefault(d => d?.peer != null && GetPeerKey(d.peer) == key);
+                if (dlg == null) return (0, 0, 0);
+                return (dlg.read_inbox_max_id, dlg.unread_count, dlg.top_message);
+            }
         }
 
         private void LoadDrafts()
@@ -363,6 +443,16 @@ namespace TelegramClient.UWP.Services
                 return obj == null || Convert.ToBoolean(obj, CultureInfo.InvariantCulture);
             }
             set => SettingsHelper.SetValue("TranslateMessagesEnabled", value);
+        }
+
+        public bool SmartRepliesEnabled
+        {
+            get
+            {
+                var obj = SettingsHelper.GetValue("SmartRepliesEnabled");
+                return obj == null || Convert.ToBoolean(obj, CultureInfo.InvariantCulture);
+            }
+            set => SettingsHelper.SetValue("SmartRepliesEnabled", value);
         }
 
         public static void CacheCurrentUserProfile(User u)
@@ -2255,14 +2345,15 @@ namespace TelegramClient.UWP.Services
             return res;
         }
 
-        public async Task<Message> SendTextMessageAsync(Peer peer, string text, int replyToMsgId = 0, bool silent = false, long? effectId = null, string quoteText = null, int quoteOffset = 0, int topicId = 0)
+        public async Task<Message> SendTextMessageAsync(Peer peer, string text, int replyToMsgId = 0, bool silent = false, long? effectId = null, string quoteText = null, int quoteOffset = 0, int topicId = 0, MessageEntity[] entities = null)
         {
             await EnsureConnectedAsync().ConfigureAwait(false);
             var inputPeer = ToInputPeer(peer);
             Message sent = null;
             bool hasQuote = !string.IsNullOrWhiteSpace(quoteText);
             bool hasTopic = topicId > 0;
-            bool useExtendedSend = (effectId.HasValue && effectId.Value != 0) || hasQuote || hasTopic;
+            bool hasEntities = entities != null && entities.Length > 0;
+            bool useExtendedSend = (effectId.HasValue && effectId.Value != 0) || hasQuote || hasTopic || hasEntities;
 
             if (!useExtendedSend)
             {
@@ -2300,6 +2391,7 @@ namespace TelegramClient.UWP.Services
                     text,
                     rnd,
                     reply_to: replyHdr,
+                    entities: hasEntities ? entities : null,
                     effect: effParam,
                     silent: silent).ConfigureAwait(false);
                 if (upd is UpdateShortSentMessage ssm)
@@ -2318,15 +2410,19 @@ namespace TelegramClient.UWP.Services
                             sentReply.flags |= MessageReplyHeader.Flags.has_quote_text;
                         }
                     }
+                    var resolvedEntities = ssm.entities ?? entities;
                     sent = new Message
                     {
-                        flags = (Message.Flags)ssm.flags | (targetReplyId == 0 ? 0 : Message.Flags.has_reply_to) | (inputPeer is InputPeerSelf ? 0 : Message.Flags.has_from_id),
+                        flags = (Message.Flags)ssm.flags
+                            | (targetReplyId == 0 ? 0 : Message.Flags.has_reply_to)
+                            | (inputPeer is InputPeerSelf ? 0 : Message.Flags.has_from_id)
+                            | (resolvedEntities != null && resolvedEntities.Length > 0 ? Message.Flags.has_entities : 0),
                         flags2 = effParam.HasValue ? Message.Flags2.has_effect : (Message.Flags2)0,
                         effect = effParam ?? 0L,
                         id = ssm.id,
                         date = ssm.date,
                         message = text,
-                        entities = ssm.entities,
+                        entities = resolvedEntities,
                         media = ssm.media,
                         ttl_period = ssm.ttl_period,
                         reply_to = sentReply,
@@ -3096,6 +3192,31 @@ namespace TelegramClient.UWP.Services
             return new List<ChatBase>();
         }
 
+        public async Task<List<ChatBase>> GetSimilarChannelsAsync(Peer peer)
+        {
+            if (peer == null) return new List<ChatBase>();
+            var ch = GetChat(peer.ID) as Channel;
+            if (ch == null && peer is PeerChannel pch)
+                ch = await ResolveChannelByIdAsync(pch.channel_id).ConfigureAwait(false) as Channel;
+            if (ch == null) return new List<ChatBase>();
+
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            try
+            {
+                var res = await _client.Channels_GetChannelRecommendations(new InputChannel(ch.id, ch.access_hash)).ConfigureAwait(false);
+                if (res?.chats != null)
+                {
+                    CacheUsersAndChats(null, res.chats);
+                    return res.chats.Values.Where(c => c != null && c.ID != ch.id).ToList();
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("GetSimilarChannelsAsync error: " + ex.Message);
+            }
+            return new List<ChatBase>();
+        }
+
         public async Task<bool> UpdateBirthdayAsync(Birthday birthday)
         {
             await EnsureConnectedAsync().ConfigureAwait(false);
@@ -3829,6 +3950,45 @@ namespace TelegramClient.UWP.Services
             }
             Execute.BeginOnUIThread(() => AuthorizationsUpdated?.Invoke(this, EventArgs.Empty));
             return ok;
+        }
+
+        public async Task<Authorization> AcceptQrLoginUrlAsync(string qrTextOrToken)
+        {
+            if (string.IsNullOrWhiteSpace(qrTextOrToken))
+                throw new ArgumentException("Empty QR link.");
+
+            string raw = qrTextOrToken.Trim();
+            string tokenPart = raw;
+            if (raw.StartsWith("tg://", StringComparison.OrdinalIgnoreCase) || raw.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+                int qIdx = raw.IndexOf('?');
+                if (qIdx >= 0)
+                {
+                    tokenPart = null;
+                    string qs = raw.Substring(qIdx + 1);
+                    foreach (var pair in qs.Split('&'))
+                    {
+                        int eq = pair.IndexOf('=');
+                        if (eq > 0 && string.Equals(pair.Substring(0, eq), "token", StringComparison.OrdinalIgnoreCase))
+                        {
+                            tokenPart = Uri.UnescapeDataString(pair.Substring(eq + 1));
+                            break;
+                        }
+                    }
+                }
+            }
+            if (string.IsNullOrWhiteSpace(tokenPart))
+                throw new FormatException("Invalid tg://login token link.");
+
+            string b64 = tokenPart.Trim().Replace('-', '+').Replace('_', '/');
+            int mod = b64.Length % 4;
+            if (mod > 0) b64 = b64.PadRight(b64.Length + (4 - mod), '=');
+            byte[] tokenBytes = Convert.FromBase64String(b64);
+
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var auth = await _client.Auth_AcceptLoginToken(tokenBytes).ConfigureAwait(false);
+            try { await RefreshAuthorizationsAsync().ConfigureAwait(false); } catch { }
+            return auth;
         }
 
         public async Task<bool> TerminateAuthorizationAsync(long hash)

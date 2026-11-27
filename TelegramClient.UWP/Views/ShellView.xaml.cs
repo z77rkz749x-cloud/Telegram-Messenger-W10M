@@ -18,6 +18,7 @@ using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Controls.Primitives;
 using Windows.UI.Xaml.Input;
 using Windows.UI.Xaml.Media;
+using Windows.UI.Xaml.Media.Animation;
 using Windows.UI.Xaml.Media.Imaging;
 using Windows.UI.Xaml.Navigation;
 
@@ -53,6 +54,7 @@ namespace TelegramClient.UWP.Views
         private DispatcherTimer _dialogsDebounceTimer;
         private List<(Photo photo, ImageSource preview)> _feedViewerPhotos = new List<(Photo, ImageSource)>();
         private int _feedViewerPhotoIndex = -1;
+        private bool _isWideLayout;
 
         public ShellView()
         {
@@ -139,6 +141,8 @@ namespace TelegramClient.UWP.Views
             RebuildFolderTabs();
             SyncDialogsInPlace();
             RefreshLoginAlertBanner();
+            PrewarmPivotCachesAsync();
+            UpdateAdaptiveLayout(AdaptiveWorkspaceGrid != null ? AdaptiveWorkspaceGrid.ActualWidth : 0);
 
             if (!_loadedFromNetwork)
             {
@@ -454,6 +458,7 @@ namespace TelegramClient.UWP.Views
                         ItemTemplate = template,
                         ItemContainerStyle = containerStyle,
                         ItemsPanel = DialogsListView?.ItemsPanel,
+                        ItemContainerTransitions = new TransitionCollection(),
                         IsItemClickEnabled = true,
                         SelectionMode = ListViewSelectionMode.None,
                         ShowsScrollingPlaceholders = false
@@ -577,7 +582,32 @@ namespace TelegramClient.UWP.Views
             SyncDialogsInPlace();
         }
 
-        private void MainPivot_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private async void PrewarmPivotCachesAsync()
+        {
+            try
+            {
+                await System.Threading.Tasks.Task.Delay(180);
+                var svc = TelegramAppService.Instance;
+                if (_newsFeed.Count == 0)
+                {
+                    var cachedFeed = svc.CollectCachedNewsFeed(_feedUnmutedOnly);
+                    if (cachedFeed != null && cachedFeed.Count > 0)
+                        PopulateNewsFeed(cachedFeed);
+                }
+                if (_contacts.Count == 0)
+                {
+                    var cachedContacts = svc.GetCachedContacts();
+                    if (cachedContacts != null && cachedContacts.Count > 0)
+                    {
+                        _allContacts = cachedContacts.ToList();
+                        ApplyContactsFilter();
+                    }
+                }
+            }
+            catch { }
+        }
+
+        private async void MainPivot_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (_suppressPivotSync || MainPivot == null) return;
             var selected = MainPivot.SelectedItem as PivotItem;
@@ -589,14 +619,29 @@ namespace TelegramClient.UWP.Views
                 _showingNewsFeed = false;
                 UpdateFolderTabSelection(scrollTabIntoView: true);
                 if (!_contactsLoaded)
-                    LoadContactsAsync();
+                {
+                    await System.Threading.Tasks.Task.Delay(140);
+                    if (_showingContacts && !_contactsLoaded)
+                        LoadContactsAsync();
+                }
             }
             else if (selected == NewsFeedPivotItem)
             {
                 _showingNewsFeed = true;
                 _showingContacts = false;
                 UpdateFolderTabSelection(scrollTabIntoView: true);
-                LoadNewsFeedAsync(forceNetwork: !_newsFeedLoadedOnce);
+                if (_newsFeed.Count == 0)
+                {
+                    var cached = TelegramAppService.Instance.CollectCachedNewsFeed(_feedUnmutedOnly);
+                    if (cached != null && cached.Count > 0)
+                        PopulateNewsFeed(cached);
+                }
+                if (!_newsFeedLoadedOnce)
+                {
+                    await System.Threading.Tasks.Task.Delay(160);
+                    if (_showingNewsFeed && !_newsFeedLoadedOnce)
+                        LoadNewsFeedAsync(forceNetwork: true);
+                }
             }
             else if (selected == ChatsPivotItem)
             {
@@ -604,7 +649,8 @@ namespace TelegramClient.UWP.Views
                 _showingNewsFeed = false;
                 _activeFilterId = 0;
                 UpdateFolderTabSelection(scrollTabIntoView: true);
-                SyncDialogsInPlace();
+                if (_dialogs.Count == 0 || _viewingArchive)
+                    SyncDialogsInPlace();
             }
             else if (selected.Tag is int fid)
             {
@@ -613,7 +659,6 @@ namespace TelegramClient.UWP.Views
                 _activeFilterId = fid;
                 _viewingArchive = false;
                 UpdateFolderTabSelection(scrollTabIntoView: true);
-                SyncDialogsInPlace();
             }
         }
 
@@ -1225,7 +1270,7 @@ namespace TelegramClient.UWP.Views
             if (item == null || item.Peer == null) return;
             TelegramAppService.Instance.SelectedPeer = item.Peer;
             TelegramAppService.Instance.SelectedWith = item.With;
-            Frame.Navigate(typeof(DialogDetailsView));
+            OpenSelectedDialog();
         }
 
         private void ContactsListView_ItemClick(object sender, ItemClickEventArgs e)
@@ -1234,7 +1279,7 @@ namespace TelegramClient.UWP.Views
             if (item == null || item.User == null) return;
             TelegramAppService.Instance.SelectedPeer = new PeerUser { user_id = item.User.ID };
             TelegramAppService.Instance.SelectedWith = item.User;
-            Frame.Navigate(typeof(DialogDetailsView));
+            OpenSelectedDialog();
         }
 
         private void DialogRow_Holding(object sender, HoldingRoutedEventArgs e)
@@ -1259,7 +1304,7 @@ namespace TelegramClient.UWP.Views
             {
                 TelegramAppService.Instance.SelectedPeer = item.Peer;
                 TelegramAppService.Instance.SelectedWith = item.With;
-                Frame.Navigate(typeof(DialogDetailsView));
+                OpenSelectedDialog();
             };
             menu.Items.Add(openItem);
 
@@ -1616,9 +1661,9 @@ namespace TelegramClient.UWP.Views
 
         private void PopulateNewsFeed(IList<Message> posts)
         {
-            _newsFeed.Clear();
             if (posts == null || posts.Count == 0)
             {
+                _newsFeed.Clear();
                 if (EmptyFeedText != null) EmptyFeedText.Visibility = Visibility.Visible;
                 return;
             }
@@ -1639,6 +1684,7 @@ namespace TelegramClient.UWP.Views
                 lst.Add(p);
             }
 
+            var desired = new List<NewsFeedItem>(posts.Count);
             foreach (var p in posts)
             {
                 if (p?.Peer == null) continue;
@@ -1695,7 +1741,7 @@ namespace TelegramClient.UWP.Views
                     postAlign = HorizontalAlignment.Left;
                 }
 
-                var item = new NewsFeedItem
+                desired.Add(new NewsFeedItem
                 {
                     ChannelPeer = p.Peer,
                     Channel = ch,
@@ -1718,9 +1764,37 @@ namespace TelegramClient.UWP.Views
                     PostImageAlignment = postAlign,
                     MediaBadgeText = badge,
                     ViewsText = (p.flags.HasFlag(Message.Flags.has_views) && p.views > 0) ? PeerUiHelper.FormatViews(p.views) : null
-                };
-                _newsFeed.Add(item);
-                _ = LoadFeedItemMediaAsync(item);
+                });
+            }
+
+            string FeedKey(NewsFeedItem fi) => (fi.ChannelPeer != null ? TelegramAppService.GetPeerKey(fi.ChannelPeer) : string.Empty) + ":" + fi.MessageId;
+            var desiredMap = new HashSet<string>(desired.Select(FeedKey), StringComparer.Ordinal);
+            for (int i = _newsFeed.Count - 1; i >= 0; i--)
+            {
+                if (!desiredMap.Contains(FeedKey(_newsFeed[i])))
+                    _newsFeed.RemoveAt(i);
+            }
+
+            var existingByKey = new Dictionary<string, NewsFeedItem>(StringComparer.Ordinal);
+            foreach (var cur in _newsFeed)
+                existingByKey[FeedKey(cur)] = cur;
+
+            for (int i = 0; i < desired.Count; i++)
+            {
+                var target = desired[i];
+                var key = FeedKey(target);
+                if (existingByKey.TryGetValue(key, out var existing))
+                {
+                    existing.ViewsText = target.ViewsText;
+                    int curIdx = _newsFeed.IndexOf(existing);
+                    if (curIdx >= 0 && curIdx != i)
+                        _newsFeed.Move(curIdx, i);
+                }
+                else
+                {
+                    _newsFeed.Insert(Math.Min(i, _newsFeed.Count), target);
+                    _ = LoadFeedItemMediaAsync(target);
+                }
             }
         }
 
@@ -1777,7 +1851,7 @@ namespace TelegramClient.UWP.Views
             var svc = TelegramAppService.Instance;
             svc.SelectedPeer = item.ChannelPeer;
             svc.SelectedWith = item.Channel ?? svc.GetPeerObject(item.ChannelPeer);
-            Frame.Navigate(typeof(DialogDetailsView));
+            OpenSelectedDialog();
         }
 
         private List<(Photo photo, ImageSource preview)> CollectAllFeedPhotos()
@@ -1949,7 +2023,50 @@ namespace TelegramClient.UWP.Views
             if (selfId == 0) return;
             svc.SelectedPeer = new PeerUser { user_id = selfId };
             svc.SelectedWith = svc.CurrentUser;
+            OpenSelectedDialog();
+        }
+
+        private void AdaptiveWorkspaceGrid_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            UpdateAdaptiveLayout(e.NewSize.Width);
+        }
+
+        private void UpdateAdaptiveLayout(double width)
+        {
+            if (AdaptiveWorkspaceGrid == null || LeftPaneColumn == null || RightPaneColumn == null || DetailPaneHost == null)
+                return;
+            bool wide = width >= 760.0;
+            _isWideLayout = wide;
+            if (wide)
+            {
+                LeftPaneColumn.Width = new GridLength(360);
+                RightPaneColumn.Width = new GridLength(1, GridUnitType.Star);
+                DetailPaneHost.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                LeftPaneColumn.Width = new GridLength(1, GridUnitType.Star);
+                RightPaneColumn.Width = new GridLength(0);
+                DetailPaneHost.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void OpenSelectedDialog()
+        {
+            if (_isWideLayout && DetailFrame != null && DetailPaneHost != null)
+            {
+                DetailPaneHost.Visibility = Visibility.Visible;
+                SelectChatPromptText.Visibility = Visibility.Collapsed;
+                DetailFrame.Visibility = Visibility.Visible;
+                DetailFrame.Navigate(typeof(DialogDetailsView), DateTime.UtcNow.Ticks);
+                return;
+            }
             Frame.Navigate(typeof(DialogDetailsView));
+        }
+
+        private async void ExternalScreenMenuButton_Click(object sender, RoutedEventArgs e)
+        {
+            await ExternalDisplayHelper.ToggleProjectionAsync();
         }
 
         private void OnPasscodeStateChanged(object sender, EventArgs e)

@@ -1,4 +1,4 @@
-name: Build Pure-C# UWP ARM32
+name: Build Pure-C# UWP ARM32 & x64
 
 on:
   push:
@@ -9,8 +9,12 @@ permissions:
   contents: write
 
 jobs:
-  build-arm32:
+  build-arch:
     runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [ARM, x64]
 
     steps:
       - name: Checkout repository
@@ -32,29 +36,27 @@ jobs:
           Write-Host "Using UWP_SDK_VER=$($chosen.Name)"
           "UWP_SDK_VER=$($chosen.Name)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
-      - name: Build MTProtoGenerator (Roslyn Source Generator)
+      - name: Build MTProtoGenerator and run self-tests
+        if: matrix.arch == 'ARM'
         shell: powershell
         run: |
           dotnet build MTProtoGenerator\MTProtoGenerator.csproj -c Release
-
-      - name: Run WebP, PNG, Opus & TGS Pure-C# Codec Self-Tests
-        shell: powershell
-        run: |
           dotnet run --project Tools\WebpSelfTest\WebpSelfTest.csproj -c Release
 
-      - name: NuGet Restore (UWP ARM32)
+      - name: NuGet Restore
         shell: powershell
         run: |
-          msbuild TelegramW10M.sln /t:Restore /p:Configuration=Release /p:Platform=ARM /p:TargetPlatformVersion=$env:UWP_SDK_VER /verbosity:minimal
+          msbuild TelegramW10M.sln /t:Restore /p:Configuration=Release /p:Platform=${{ matrix.arch }} /p:TargetPlatformVersion=$env:UWP_SDK_VER /verbosity:minimal
 
-      - name: Build Release ARM32 AppX (Telegram Messenger)
+      - name: Build Release AppX (Telegram Messenger)
         shell: powershell
         run: |
-          $outDir = Join-Path $env:GITHUB_WORKSPACE "out\"
+          $arch = "${{ matrix.arch }}"
+          $outDir = Join-Path $env:GITHUB_WORKSPACE "out_$arch\"
           New-Item -ItemType Directory -Force -Path $outDir | Out-Null
           msbuild TelegramClient.UWP\TelegramClient.UWP.csproj `
             /p:Configuration=Release `
-            /p:Platform=ARM `
+            /p:Platform=$arch `
             /p:TargetPlatformVersion=$env:UWP_SDK_VER `
             /p:AppxBundle=Never `
             /p:UapAppxPackageBuildMode=SideloadOnly `
@@ -67,30 +69,26 @@ jobs:
             Where-Object { $_.FullName -notmatch '[\\/]Dependencies[\\/]' } |
             Sort-Object Length -Descending |
             Select-Object -First 1
-          if (-not $appx) { throw "No Telegram Messenger .appx package produced!" }
+          if (-not $appx) { throw "No Telegram Messenger .appx package produced for $arch" }
 
-          $unsDir = Join-Path $env:RUNNER_TEMP "unsigned"
-          New-Item -ItemType Directory -Force -Path $unsDir | Out-Null
-          $dest = Join-Path $unsDir "TelegramMessenger_1.0.0.0_ARM32.appx"
+          $stageDir = Join-Path $env:RUNNER_TEMP "staged_$arch"
+          $depDir = Join-Path $stageDir "deps\$arch"
+          New-Item -ItemType Directory -Force -Path $stageDir, $depDir | Out-Null
+          $dest = Join-Path $stageDir "TelegramMessenger_1.0.0.0_${arch}.appx"
           Copy-Item $appx.FullName $dest -Force
-          Write-Host "Main unsigned package: $dest ($((Get-Item $dest).Length) bytes)"
+          Write-Host "Main unsigned ($arch): $dest ($((Get-Item $dest).Length) bytes)"
 
-          $artDir = Join-Path $env:GITHUB_WORKSPACE "artifact"
-          $depArtDir = Join-Path $artDir "Dependencies"
-          New-Item -ItemType Directory -Force -Path $depArtDir | Out-Null
           $deps = Get-ChildItem -Path "$outDir" -Filter *.appx -Recurse |
-            Where-Object { $_.FullName -match '[\\/]Dependencies[\\/]ARM[\\/]' }
+            Where-Object { $_.FullName -match "[\\/]Dependencies[\\/]$arch[\\/]" }
           foreach ($d in $deps) {
-            Copy-Item $d.FullName (Join-Path $depArtDir $d.Name) -Force
-            Write-Host "Collected ARM dependency: $($d.Name)"
-          }
-          if ((Get-ChildItem $depArtDir -Filter *.appx).Count -gt 0) {
-            Compress-Archive -Path "$depArtDir\*.appx" -DestinationPath (Join-Path $artDir "Dependencies_ARM32.zip") -Force
+            Copy-Item $d.FullName (Join-Path $depDir $d.Name) -Force
+            Write-Host "Collected $arch dependency: $($d.Name)"
           }
 
-      - name: Build Release ARM32 AppX (Telegram Beta Russian)
+      - name: Build Release AppX (Telegram Beta Russian)
         shell: powershell
         run: |
+          $arch = "${{ matrix.arch }}"
           Remove-Item -Recurse -Force -ErrorAction SilentlyContinue TelegramClient.UWP\bin, TelegramClient.UWP\obj, Telegram.Background.UWP\bin, Telegram.Background.UWP\obj
           $manifestPath = Join-Path $env:GITHUB_WORKSPACE "TelegramClient.UWP\Package.appxmanifest"
           $manifestText = Get-Content -Raw -Encoding UTF8 $manifestPath
@@ -101,13 +99,13 @@ jobs:
           $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
           [System.IO.File]::WriteAllText($manifestPath, $manifestText, $utf8NoBom)
 
-          msbuild TelegramW10M.sln /t:Restore /p:Configuration=Release /p:Platform=ARM /p:TargetPlatformVersion=$env:UWP_SDK_VER /p:DefaultLanguage=ru-RU /verbosity:minimal
+          msbuild TelegramW10M.sln /t:Restore /p:Configuration=Release /p:Platform=$arch /p:TargetPlatformVersion=$env:UWP_SDK_VER /p:DefaultLanguage=ru-RU /verbosity:minimal
 
-          $betaOut = Join-Path $env:GITHUB_WORKSPACE "out_beta\"
+          $betaOut = Join-Path $env:GITHUB_WORKSPACE "out_beta_$arch\"
           New-Item -ItemType Directory -Force -Path $betaOut | Out-Null
           msbuild TelegramClient.UWP\TelegramClient.UWP.csproj `
             /p:Configuration=Release `
-            /p:Platform=ARM `
+            /p:Platform=$arch `
             /p:TargetPlatformVersion=$env:UWP_SDK_VER `
             /p:AppxBundle=Never `
             /p:UapAppxPackageBuildMode=SideloadOnly `
@@ -122,15 +120,42 @@ jobs:
             Where-Object { $_.FullName -notmatch '[\\/]Dependencies[\\/]' } |
             Sort-Object Length -Descending |
             Select-Object -First 1
-          if (-not $betaAppx) { throw "No Telegram Beta .appx package produced!" }
+          if (-not $betaAppx) { throw "No Telegram Beta .appx package produced for $arch" }
 
-          $unsDir = Join-Path $env:RUNNER_TEMP "unsigned"
-          New-Item -ItemType Directory -Force -Path $unsDir | Out-Null
-          $betaDest = Join-Path $unsDir "TelegramBeta_1.0.0.0_ARM32.appx"
+          $stageDir = Join-Path $env:RUNNER_TEMP "staged_$arch"
+          New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
+          $betaDest = Join-Path $stageDir "TelegramBeta_1.0.0.0_${arch}.appx"
           Copy-Item $betaAppx.FullName $betaDest -Force
-          Write-Host "Beta unsigned package: $betaDest ($((Get-Item $betaDest).Length) bytes)"
+          Write-Host "Beta unsigned ($arch): $betaDest ($((Get-Item $betaDest).Length) bytes)"
 
-      - name: Sign & Verify Both ARM32 AppX Packages
+      - name: Upload Architecture Packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-${{ matrix.arch }}
+          path: ${{ runner.temp }}\staged_${{ matrix.arch }}\**\*
+          if-no-files-found: error
+
+  bundle-sign-release:
+    needs: build-arch
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download ARM packages
+        uses: actions/download-artifact@v4
+        with:
+          name: unsigned-ARM
+          path: ${{ runner.temp }}\merged
+
+      - name: Download x64 packages
+        uses: actions/download-artifact@v4
+        with:
+          name: unsigned-x64
+          path: ${{ runner.temp }}\merged
+
+      - name: Bundle, Sign and Verify ARM32, x64 and Multi-Arch Releases
         shell: powershell
         env:
           SIGNING_PFX_BASE64: ${{ secrets.SIGNING_PFX_BASE64 }}
@@ -139,9 +164,10 @@ jobs:
           if ([string]::IsNullOrWhiteSpace($env:SIGNING_PFX_BASE64)) {
             throw "SIGNING_PFX_BASE64 secret is missing!"
           }
+
+          $merged = Join-Path $env:RUNNER_TEMP "merged"
           $artDir = Join-Path $env:GITHUB_WORKSPACE "artifact"
           New-Item -ItemType Directory -Force -Path $artDir | Out-Null
-          $unsDir = Join-Path $env:RUNNER_TEMP "unsigned"
 
           $cerSrc = Join-Path $env:GITHUB_WORKSPACE "certs\TelegramMessenger.cer"
           if (-not (Test-Path $cerSrc)) { throw "Missing certs\TelegramMessenger.cer" }
@@ -166,46 +192,108 @@ jobs:
               Select-Object -First 1
           }
           if (-not $signtool) { throw "signtool.exe not found under Windows Kits\10\bin!" }
-          Write-Host "Using signtool: $($signtool.FullName)"
 
+          $makeappx = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Filter makeappx.exe -Recurse |
+            Where-Object { $_.FullName -match '\\x64\\' } |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1
+          if (-not $makeappx) {
+            $makeappx = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Filter makeappx.exe -Recurse |
+              Sort-Object FullName -Descending |
+              Select-Object -First 1
+          }
+          if (-not $makeappx) { throw "makeappx.exe not found under Windows Kits\10\bin!" }
+
+          Add-Type -AssemblyName System.IO.Compression
           Add-Type -AssemblyName System.IO.Compression.FileSystem
+
           try {
-            foreach ($name in @("TelegramMessenger_1.0.0.0_ARM32.appx", "TelegramBeta_1.0.0.0_ARM32.appx")) {
-              $src = Join-Path $unsDir $name
-              $dst = Join-Path $artDir $name
-              Copy-Item $src $dst -Force
-              & $signtool.FullName sign /fd sha256 /f "$pfxPath" /p "$($env:SIGNING_PFX_PASSWORD)" "$dst"
-              if ($LASTEXITCODE -ne 0) { throw "signtool sign failed on $name (exit $LASTEXITCODE)" }
+            $mainArmSrc = Join-Path $merged "TelegramMessenger_1.0.0.0_ARM.appx"
+            $mainX64Src = Join-Path $merged "TelegramMessenger_1.0.0.0_x64.appx"
+            $betaArmSrc = Join-Path $merged "TelegramBeta_1.0.0.0_ARM.appx"
+            $betaX64Src = Join-Path $merged "TelegramBeta_1.0.0.0_x64.appx"
 
-              & $signtool.FullName verify /pa "$dst" | Out-Host
-              $verifyExit = $LASTEXITCODE
-              $sig = Get-AuthenticodeSignature "$dst"
-              Write-Host "Verify /pa exit=$verifyExit ; Authenticode Status=$($sig.Status) Message=$($sig.StatusMessage) Thumb=$($sig.SignerCertificate.Thumbprint)"
-              if ($verifyExit -ne 0) { throw "signtool verify /pa failed on $name (exit $verifyExit)" }
-              if ($sig.Status -ne 'Valid') {
-                throw "Authenticode signature invalid for $name : $($sig.Status) $($sig.StatusMessage)"
-              }
-              if ($sig.SignerCertificate.Thumbprint -ne $expectedThumb) {
-                throw "Signer thumbprint mismatch for $name : $($sig.SignerCertificate.Thumbprint) vs $expectedThumb"
-              }
+            $mainArmDst = Join-Path $artDir "TelegramMessenger_1.0.0.0_ARM32.appx"
+            $mainX64Dst = Join-Path $artDir "TelegramMessenger_1.0.0.0_x64.appx"
+            $betaArmDst = Join-Path $artDir "TelegramBeta_1.0.0.0_ARM32.appx"
+            $betaX64Dst = Join-Path $artDir "TelegramBeta_1.0.0.0_x64.appx"
 
-              $bytes = (Get-Item $dst).Length
-              $mb = [Math]::Round($bytes / 1MB, 2)
-              $zip = [System.IO.Compression.ZipFile]::OpenRead($dst)
+            Copy-Item $mainArmSrc $mainArmDst -Force
+            Copy-Item $mainX64Src $mainX64Dst -Force
+            Copy-Item $betaArmSrc $betaArmDst -Force
+            Copy-Item $betaX64Src $betaX64Dst -Force
+
+            foreach ($p in @($mainArmDst, $mainX64Dst, $betaArmDst, $betaX64Dst)) {
+              & $signtool.FullName sign /fd sha256 /f "$pfxPath" /p "$($env:SIGNING_PFX_PASSWORD)" "$p"
+              if ($LASTEXITCODE -ne 0) { throw "signtool sign failed on $p (exit $LASTEXITCODE)" }
+            }
+
+            $bundleMainIn = Join-Path $env:RUNNER_TEMP "bundle_main_in"
+            $bundleBetaIn = Join-Path $env:RUNNER_TEMP "bundle_beta_in"
+            New-Item -ItemType Directory -Force -Path $bundleMainIn, $bundleBetaIn | Out-Null
+            Copy-Item $mainArmDst (Join-Path $bundleMainIn "TelegramMessenger_1.0.0.0_ARM32.appx") -Force
+            Copy-Item $mainX64Dst (Join-Path $bundleMainIn "TelegramMessenger_1.0.0.0_x64.appx") -Force
+            Copy-Item $betaArmDst (Join-Path $bundleBetaIn "TelegramBeta_1.0.0.0_ARM32.appx") -Force
+            Copy-Item $betaX64Dst (Join-Path $bundleBetaIn "TelegramBeta_1.0.0.0_x64.appx") -Force
+
+            $mainBundleDst = Join-Path $artDir "TelegramMessenger_1.0.0.0.appxbundle"
+            $betaBundleDst = Join-Path $artDir "TelegramBeta_1.0.0.0.appxbundle"
+            & $makeappx.FullName bundle /d "$bundleMainIn" /p "$mainBundleDst" /bv 1.0.0.0 /o
+            if ($LASTEXITCODE -ne 0) { throw "makeappx bundle failed on main (exit $LASTEXITCODE)" }
+            & $makeappx.FullName bundle /d "$bundleBetaIn" /p "$betaBundleDst" /bv 1.0.0.0 /o
+            if ($LASTEXITCODE -ne 0) { throw "makeappx bundle failed on beta (exit $LASTEXITCODE)" }
+
+            foreach ($b in @($mainBundleDst, $betaBundleDst)) {
+              & $signtool.FullName sign /fd sha256 /f "$pfxPath" /p "$($env:SIGNING_PFX_PASSWORD)" "$b"
+              if ($LASTEXITCODE -ne 0) { throw "signtool sign failed on $b (exit $LASTEXITCODE)" }
+            }
+
+            foreach ($pkg in @($mainArmDst, $mainX64Dst, $mainBundleDst, $betaArmDst, $betaX64Dst, $betaBundleDst)) {
+              $fn = [System.IO.Path]::GetFileName($pkg)
+              & $signtool.FullName verify /pa "$pkg" | Out-Host
+              if ($LASTEXITCODE -ne 0) { throw "signtool verify /pa failed on $fn (exit $LASTEXITCODE)" }
+              $sig = Get-AuthenticodeSignature "$pkg"
+              if ($sig.Status -ne 'Valid') { throw "Authenticode invalid on ${fn}: $($sig.Status)" }
+              if ($sig.SignerCertificate.Thumbprint -ne $expectedThumb) { throw "Thumbprint mismatch on $fn" }
+              $zip = [System.IO.Compression.ZipFile]::OpenRead($pkg)
               try {
                 $hasSig = ($zip.Entries | Where-Object { $_.FullName -eq 'AppxSignature.p7x' } | Select-Object -First 1) -ne $null
-                if (-not $hasSig) { throw "$name is missing AppxSignature.p7x after signing!" }
-                Write-Host "=== SIGNED $name : $bytes bytes / $mb MB, entries=$($zip.Entries.Count), p7x=$hasSig, status=$($sig.Status), signer=$($sig.SignerCertificate.Subject) ==="
-                $me = $zip.Entries | Where-Object { $_.FullName -eq 'AppxManifest.xml' } | Select-Object -First 1
-                if ($me) {
-                  $sr = New-Object System.IO.StreamReader($me.Open())
-                  Write-Host $sr.ReadToEnd()
-                  $sr.Dispose()
-                }
+                if (-not $hasSig) { throw "$fn missing AppxSignature.p7x!" }
+                $mb = [Math]::Round((Get-Item $pkg).Length / 1MB, 2)
+                Write-Host "VERIFIED $fn : $mb MB, entries=$($zip.Entries.Count), status=$($sig.Status)"
               } finally {
                 $zip.Dispose()
               }
             }
+
+            $depsStage = Join-Path $artDir "Dependencies"
+            New-Item -ItemType Directory -Force -Path (Join-Path $depsStage "ARM"), (Join-Path $depsStage "x64") | Out-Null
+            if (Test-Path (Join-Path $merged "deps\ARM")) {
+              Copy-Item (Join-Path $merged "deps\ARM\*.appx") (Join-Path $depsStage "ARM") -Force -ErrorAction SilentlyContinue
+            }
+            if (Test-Path (Join-Path $merged "deps\x64")) {
+              Copy-Item (Join-Path $merged "deps\x64\*.appx") (Join-Path $depsStage "x64") -Force -ErrorAction SilentlyContinue
+            }
+
+            if ((Get-ChildItem (Join-Path $depsStage "ARM") -Filter *.appx -ErrorAction SilentlyContinue).Count -gt 0) {
+              Compress-Archive -Path (Join-Path $depsStage "ARM\*.appx") -DestinationPath (Join-Path $artDir "Dependencies_ARM32.zip") -Force
+            }
+            if ((Get-ChildItem (Join-Path $depsStage "x64") -Filter *.appx -ErrorAction SilentlyContinue).Count -gt 0) {
+              Compress-Archive -Path (Join-Path $depsStage "x64\*.appx") -DestinationPath (Join-Path $artDir "Dependencies_x64.zip") -Force
+            }
+            [System.IO.Compression.ZipFile]::CreateFromDirectory($depsStage, (Join-Path $artDir "Dependencies_ARM_x64.zip"))
+
+            $fullMainDir = Join-Path $env:RUNNER_TEMP "full_main"
+            New-Item -ItemType Directory -Force -Path $fullMainDir | Out-Null
+            Copy-Item $mainBundleDst, $mainArmDst, $mainX64Dst, $cerDest $fullMainDir -Force
+            Copy-Item $depsStage (Join-Path $fullMainDir "Dependencies") -Recurse -Force
+            [System.IO.Compression.ZipFile]::CreateFromDirectory($fullMainDir, (Join-Path $artDir "TelegramMessenger_1.0.0.0_Full_Bundle.zip"))
+
+            $fullBetaDir = Join-Path $env:RUNNER_TEMP "full_beta"
+            New-Item -ItemType Directory -Force -Path $fullBetaDir | Out-Null
+            Copy-Item $betaBundleDst, $betaArmDst, $betaX64Dst, $cerDest $fullBetaDir -Force
+            Copy-Item $depsStage (Join-Path $fullBetaDir "Dependencies") -Recurse -Force
+            [System.IO.Compression.ZipFile]::CreateFromDirectory($fullBetaDir, (Join-Path $artDir "TelegramBeta_1.0.0.0_Full_Bundle.zip"))
           } finally {
             Remove-Item -Force -ErrorAction SilentlyContinue $pfxPath
           }
@@ -216,9 +304,10 @@ jobs:
           name: Telegram-Messenger-1.0.0.0-W10M
           path: |
             artifact/*.appx
+            artifact/*.appxbundle
             artifact/*.zip
             artifact/*.cer
-            artifact/Dependencies/*.appx
+            artifact/Dependencies/**/*
           if-no-files-found: error
 
       - name: Create or Update GitHub Release v1.0.0.0
@@ -230,23 +319,20 @@ jobs:
           if (-not (Test-Path $notesFile)) { throw "Missing .github\release_notes_v1.md" }
 
           $artDir = Join-Path $env:GITHUB_WORKSPACE "artifact"
-          $files = @(
-            (Join-Path $artDir "TelegramMessenger_1.0.0.0_ARM32.appx"),
-            (Join-Path $artDir "TelegramBeta_1.0.0.0_ARM32.appx"),
-            (Join-Path $artDir "TelegramMessenger.cer")
-          )
-          $zipDep = Join-Path $artDir "Dependencies_ARM32.zip"
-          if (Test-Path $zipDep) { $files += $zipDep }
+          $files = @()
+          foreach ($f in Get-ChildItem -Path $artDir -File) {
+            $files += $f.FullName
+          }
 
           cmd /c "gh release view v1.0.0.0 >nul 2>&1"
           $exists = ($LASTEXITCODE -eq 0)
 
           if ($exists) {
-            gh release edit v1.0.0.0 --title "Telegram Messenger 1.0.0.0 - Windows 10 Mobile" --notes-file "$notesFile"
+            gh release edit v1.0.0.0 --title "Telegram Messenger 1.0.0.0 - Windows 10 Mobile & PC" --notes-file "$notesFile"
             if ($LASTEXITCODE -ne 0) { throw "gh release edit failed" }
             gh release upload v1.0.0.0 $files --clobber
             if ($LASTEXITCODE -ne 0) { throw "gh release upload failed" }
           } else {
-            gh release create v1.0.0.0 $files --title "Telegram Messenger 1.0.0.0 - Windows 10 Mobile" --notes-file "$notesFile"
+            gh release create v1.0.0.0 $files --title "Telegram Messenger 1.0.0.0 - Windows 10 Mobile & PC" --notes-file "$notesFile"
             if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
           }
