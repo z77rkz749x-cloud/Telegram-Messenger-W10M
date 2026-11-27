@@ -352,7 +352,7 @@ namespace Telegram.Background.UWP
             }
         }
 
-        private static async Task SyncAndNotifyAsync(IDictionary<string, object> settings, string sessionPath, Guid socketTaskId, CancellationToken ct)
+        private static async Task SyncAndNotifyAsync(IDictionary<string, object> settings, string sessionPath, Guid socketTaskId, bool isPushWake, CancellationToken ct)
         {
             var client = await TryCreateAndConnectClientAsync(settings, sessionPath, 6, ct, socketTaskId).ConfigureAwait(false);
             if (client == null) return;
@@ -365,6 +365,7 @@ namespace Telegram.Background.UWP
                 var freshIncoming = new List<Message>();
                 var phoneCalls = new List<PhoneCallBase>();
                 var seenKeys = new HashSet<string>(StringComparer.Ordinal);
+                bool gotDiffEmpty = false;
 
                 int pts = GetInt(settings, "SyncPts", 0);
                 int qts = GetInt(settings, "SyncQts", 0);
@@ -381,6 +382,7 @@ namespace Telegram.Background.UWP
                             if (diffBase is Updates_DifferenceEmpty empty)
                             {
                                 stateDate = empty.date;
+                                if (page == 0) gotDiffEmpty = true;
                                 break;
                             }
                             else if (diffBase is Updates_Difference diff)
