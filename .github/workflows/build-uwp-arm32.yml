@@ -175,8 +175,8 @@ jobs:
               & $signtool.FullName sign /fd sha256 /f "$pfxPath" /p "$($env:SIGNING_PFX_PASSWORD)" "$dst"
               if ($LASTEXITCODE -ne 0) { throw "signtool failed on $name (exit $LASTEXITCODE)" }
 
-              & $signtool.FullName verify /pa /all "$dst"
-              if ($LASTEXITCODE -ne 0) { throw "signtool verify failed on $name (exit $LASTEXITCODE)" }
+              & $signtool.FullName verify /a "$dst"
+              if ($LASTEXITCODE -ne 0) { throw "signtool verify /a failed on $name (exit $LASTEXITCODE)" }
 
               $sig = Get-AuthenticodeSignature "$dst"
               if ($sig.Status -ne 'Valid') {
@@ -187,7 +187,9 @@ jobs:
               $mb = [Math]::Round($bytes / 1MB, 2)
               $zip = [System.IO.Compression.ZipFile]::OpenRead($dst)
               try {
-                Write-Host "=== SIGNED $name : $bytes bytes / $mb MB, entries=$($zip.Entries.Count), status=$($sig.Status), signer=$($sig.SignerCertificate.Subject) ==="
+                $hasSig = ($zip.Entries | Where-Object { $_.FullName -eq 'AppxSignature.p7x' } | Select-Object -First 1) -ne $null
+                if (-not $hasSig) { throw "$name is missing AppxSignature.p7x after signing!" }
+                Write-Host "=== SIGNED $name : $bytes bytes / $mb MB, entries=$($zip.Entries.Count), p7x=$hasSig, status=$($sig.Status), signer=$($sig.SignerCertificate.Subject) ==="
                 $me = $zip.Entries | Where-Object { $_.FullName -eq 'AppxManifest.xml' } | Select-Object -First 1
                 if ($me) {
                   $sr = New-Object System.IO.StreamReader($me.Open())

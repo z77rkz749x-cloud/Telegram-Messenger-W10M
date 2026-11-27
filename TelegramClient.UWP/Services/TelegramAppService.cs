@@ -1639,7 +1639,7 @@ namespace TelegramClient.UWP.Services
             if (_client == null || !_client.IsConnected) return null;
             try
             {
-                var res = await _client.Channels_GetChannels(new InputChannelBase[] { new InputChannel { channel_id = channelId, access_hash = 0 } }).ConfigureAwait(false);
+                var res = await _client.Channels_GetChannels(new InputChannelBase[] { new InputChannel(channelId, 0) }).ConfigureAwait(false);
                 if (res?.chats != null)
                 {
                     CacheUsersAndChats(null, res.chats);

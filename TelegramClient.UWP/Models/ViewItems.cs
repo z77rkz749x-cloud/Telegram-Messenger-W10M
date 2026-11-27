@@ -1676,12 +1676,12 @@ namespace TelegramClient.UWP.Models
             }
         }
 
-        public SolidColorBrush ChipBackground => _isSelected
-            ? PeerUiHelper.TelegramAccentBrush
+        public Brush ChipBackground => _isSelected
+            ? (Brush)PeerUiHelper.TelegramAccentBrush
             : PeerUiHelper.GetThemeBrush("AppChromeBrush", Color.FromArgb(255, 42, 42, 42));
 
-        public SolidColorBrush ChipForeground => _isSelected
-            ? new SolidColorBrush(Colors.White)
+        public Brush ChipForeground => _isSelected
+            ? (Brush)new SolidColorBrush(Colors.White)
             : PeerUiHelper.GetThemeBrush("AppForegroundBrush", Colors.White);
     }
 

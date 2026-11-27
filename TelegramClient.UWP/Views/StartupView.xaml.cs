@@ -4,6 +4,7 @@ using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Media;
 using Windows.UI.Xaml.Navigation;
 using TelegramClient.UWP.Resources;
+using TelegramClient.UWP.Utils;
 
 namespace TelegramClient.UWP.Views
 {
