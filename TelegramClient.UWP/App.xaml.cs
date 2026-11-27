@@ -79,6 +79,7 @@ namespace TelegramClient.UWP
             catch { }
 
             ConfigureWindowAndChrome();
+            EnsureSocketTaskReady();
             TelegramAppService.Instance.EnsureStarted();
             if (!_soundHooked)
             {
@@ -254,10 +255,23 @@ namespace TelegramClient.UWP
             }
         }
 
+        private static void EnsureSocketTaskReady()
+        {
+            const string entryPoint = "Telegram.Background.UWP.TelegramPushTask";
+            try
+            {
+                if (!TelegramAppService.Instance.NotificationsEnabled) return;
+                var sockReg = EnsureTaskRegistered("TelegramPushSocketTask", entryPoint, new SocketActivityTrigger(), requireInternet: false);
+                if (sockReg != null)
+                    SettingsHelper.SetValue("SocketTaskId", sockReg.TaskId.ToString());
+            }
+            catch { }
+        }
+
         public static async Task RegisterBackgroundTasksAsync(bool forceReregister = false)
         {
             const string entryPoint = "Telegram.Background.UWP.TelegramPushTask";
-            const string taskVer = "3.9.2.0";
+            const string taskVer = "3.9.2.1";
             bool needsReset = forceReregister || !string.Equals(SettingsHelper.GetValue<string>("RegisteredBgTasksVer"), taskVer, StringComparison.Ordinal);
             if (needsReset)
             {
@@ -265,12 +279,17 @@ namespace TelegramClient.UWP
                 {
                     foreach (var kv in BackgroundTaskRegistration.AllTasks)
                     {
-                        if (kv.Value?.Name != null && kv.Value.Name.StartsWith("TelegramPush", StringComparison.Ordinal))
+                        if (kv.Value?.Name != null
+                            && kv.Value.Name.StartsWith("TelegramPush", StringComparison.Ordinal)
+                            && (forceReregister || !string.Equals(kv.Value.Name, "TelegramPushSocketTask", StringComparison.Ordinal)))
                         {
                             try { kv.Value.Unregister(false); } catch { }
                         }
                     }
-                    try { BackgroundExecutionManager.RemoveAccess(); } catch { }
+                    if (forceReregister)
+                    {
+                        try { BackgroundExecutionManager.RemoveAccess(); } catch { }
+                    }
                 }
                 catch { }
             }

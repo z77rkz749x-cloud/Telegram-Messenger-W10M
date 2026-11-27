@@ -22,6 +22,7 @@ namespace WTelegram
 		public event Func<IObject, Task> OnOther;
 		/// <summary>Use this handler to intercept Updates that resulted from your own API calls</summary>
 		public event Func<UpdatesBase, Task> OnOwnUpdates;
+		public Guid SocketBrokerTaskId { get; set; }
 		internal TcpFactory TcpHandler { get; set; } = DefaultTcpHandler;
 		internal delegate Task<UwpSocketClient> TcpFactory(string host, int port);
 		/// <summary>Url for using a MTProxy. https://t.me/proxy?server=... </summary>
@@ -194,6 +195,84 @@ namespace WTelegram
 			_networkStream = null;
 			if (IsMainDC) _session.Dispose();
 			GC.SuppressFinalize(this);
+		}
+
+		public async Task<bool> TransferMainSocketToBrokerAsync(string socketId = "TgPushSocket", int keepAliveSeconds = 240)
+		{
+			if (!IsMainDC || _tcpClient == null || !_tcpClient.IsConnected || _httpClient != null)
+			{
+				await DisposeAsync().ConfigureAwait(false);
+				return false;
+			}
+			Helpers.Log(2, $"{_dcSession.DcID}>Transferring socket to OS Socket Broker ({socketId})");
+			try
+			{
+				if (CheckMsgsToAck() is MsgsAck msgsAck)
+					await SendAsync(msgsAck, false).WaitAsync(350).ConfigureAwait(false);
+			}
+			catch { }
+			try
+			{
+				await this.PingDelayDisconnect(_random.Next(), 900).WaitAsync(450).ConfigureAwait(false);
+			}
+			catch { }
+
+			_cts?.Cancel();
+			bool transferred = false;
+			try
+			{
+				transferred = await _tcpClient.DetachAndTransferOwnershipAsync(
+					socketId,
+					TimeSpan.FromSeconds(Math.Max(60, keepAliveSeconds))).ConfigureAwait(false);
+			}
+			catch
+			{
+				transferred = false;
+			}
+
+			try { await _reactorTask.WaitAsync(250).ConfigureAwait(false); } catch { }
+			_reactorTask = null;
+
+			if (!transferred)
+			{
+				try { _networkStream?.Dispose(); } catch { }
+				try { _tcpClient?.Dispose(); } catch { }
+			}
+#if OBFUSCATION
+			try { _sendCtr?.Dispose(); } catch { }
+			try { _recvCtr?.Dispose(); } catch { }
+#endif
+			_paddedMode = false;
+			_connecting = null;
+			_bareRpc = null;
+			_networkStream = null;
+			_tcpClient = null;
+
+			foreach (var altSession in _session.DCSessions.Values)
+			{
+				if (altSession.Client != null && altSession.Client != this)
+				{
+					try { await altSession.Client.DisposeAsync().WaitAsync(400).ConfigureAwait(false); } catch { }
+					altSession.Client = null;
+				}
+			}
+
+			var ex = new ObjectDisposedException("WTelegram.Client transferred socket to broker");
+			lock (_pendingRpcs)
+			{
+				foreach (var rpc in _pendingRpcs.Values)
+					rpc.tcs.TrySetException(ex);
+				_pendingRpcs.Clear();
+			}
+			try { _sendSemaphore.Dispose(); } catch { }
+			_httpClient?.Dispose();
+			if (IsMainDC)
+			{
+				lock (_session) { try { _session.Save(); } catch { } }
+				_session.Dispose();
+			}
+			GC.SuppressFinalize(this);
+			return transferred;
 		}
 
 		public void DisableUpdates(bool disable = true) => _dcSession.DisableUpdates(disable);
@@ -829,6 +908,20 @@ namespace WTelegram
 			return tcpClient;
 		}
 
+		private async Task<UwpSocketClient> ConnectTcpAsync(string host, int port)
+		{
+			if (TcpHandler != DefaultTcpHandler)
+				return await TcpHandler(host, port).ConfigureAwait(false);
+			var tcpClient = new UwpSocketClient();
+			if (IsMainDC && SocketBrokerTaskId != Guid.Empty)
+			{
+				tcpClient.EnableBrokerTransfer = true;
+				tcpClient.BrokerTaskId = SocketBrokerTaskId;
+			}
+			await tcpClient.ConnectAsync(host, port).ConfigureAwait(false);
+			return tcpClient;
+		}
+
 		private NetEndPoint GetDefaultEndpoint(out int dcId)
 		{
 			string addr = Config("server_address");
@@ -898,7 +991,7 @@ namespace WTelegram
 				}
 				else if (secret.Length != 16) throw new ArgumentException("Invalid/unsupported secret");
 				Helpers.Log(2, $"Connecting to DC {dcId} via MTProxy {server}:{port}...");
-				_tcpClient = await TcpHandler(server, port);
+				_tcpClient = await ConnectTcpAsync(server, port);
 				_networkStream = _tcpClient.GetStream();
 				if (tlsMode)
 					_networkStream = await TlsStream.HandshakeAsync(_networkStream, secret, Compat.Slice(secretBytes, 17), _cts.Token);
@@ -920,7 +1013,7 @@ namespace WTelegram
 				{
 					try
 					{
-						tcpClient = await TcpHandler(endpoint.Address, endpoint.Port);
+						tcpClient = await ConnectTcpAsync(endpoint.Address, endpoint.Port);
 					}
 					catch (Exception ex) when (!_cts.IsCancellationRequested) // cannot connect to target endpoint, try to find an alternate
 					{
@@ -938,7 +1031,7 @@ namespace WTelegram
 								Helpers.Log(2, $"Connecting to {endpoint}...");
 								try
 								{
-									tcpClient = await TcpHandler(endpoint.Address, endpoint.Port);
+									tcpClient = await ConnectTcpAsync(endpoint.Address, endpoint.Port);
 									_dcSession.DataCenter = dcOption;
 									break;
 								}
@@ -958,7 +1051,7 @@ namespace WTelegram
 							_dcSession.Client = this;
 							_dcSession.DataCenter = null;
 							Helpers.Log(2, $"Connecting to {endpoint}...");
-							tcpClient = await TcpHandler(endpoint.Address, endpoint.Port);
+							tcpClient = await ConnectTcpAsync(endpoint.Address, endpoint.Port);
 						}
 					}
 				}

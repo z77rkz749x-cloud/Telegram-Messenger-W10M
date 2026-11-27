@@ -1577,6 +1577,15 @@ namespace TelegramClient.UWP.Views
                 if (albumSlots == null && primaryPhoto == null && p.media != null && !(p.media is MessageMediaWebPage))
                     badge = PeerUiHelper.FormatMediaTag(p.media);
 
+                double postMaxW = 420, postMaxH = 280;
+                HorizontalAlignment postAlign = HorizontalAlignment.Stretch;
+                if (albumSlots == null && primaryPhoto != null && PeerUiHelper.TryGetPhotoDimensions(primaryPhoto, out int pw, out int ph) && pw < 320)
+                {
+                    postMaxW = Math.Max(48.0, pw);
+                    postMaxH = Math.Max(48.0, Math.Min(280.0, ph));
+                    postAlign = HorizontalAlignment.Left;
+                }
+
                 var item = new NewsFeedItem
                 {
                     ChannelPeer = p.Peer,
@@ -1595,6 +1604,9 @@ namespace TelegramClient.UWP.Views
                     TimeText = timeText,
                     Text = caption,
                     PrimaryPhoto = primaryPhoto,
+                    PostImageMaxWidth = postMaxW,
+                    PostImageMaxHeight = postMaxH,
+                    PostImageAlignment = postAlign,
                     MediaBadgeText = badge,
                     ViewsText = (p.flags.HasFlag(Message.Flags.has_views) && p.views > 0) ? PeerUiHelper.FormatViews(p.views) : null
                 };
@@ -1798,7 +1810,7 @@ namespace TelegramClient.UWP.Views
             var dlg = new ContentDialog
             {
                 Title = AppResources.Get("AppName", "Telegram Messenger"),
-                Content = AppResources.Get("AboutDescriptionFull", "Telegram Messenger 3.9.2.0\n\nFast, synced, and secure cloud messaging service originally created by Pavel Durov and Nikolai Durov at Telegram FZ-LLC in 2013."),
+                Content = AppResources.Get("AboutDescriptionFull", "Telegram Messenger 3.9.2.1\n\nFast, synced, and secure cloud messaging service originally created by Pavel Durov and Nikolai Durov at Telegram FZ-LLC in 2013."),
                 PrimaryButtonText = AppResources.Get("Ok", "OK")
             };
             await UiDialogHelper.ShowSafeAsync(dlg);

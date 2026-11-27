@@ -198,9 +198,14 @@ namespace WTelegram
 		public static string Socks5Username { get; set; }
 		public static string Socks5Password { get; set; }
 
+		public bool EnableBrokerTransfer { get; set; }
+		public Guid BrokerTaskId { get; set; }
+
 		private StreamSocket _socket;
 		private UwpNetworkStream _stream;
 		private volatile bool _connected;
+		private bool _brokerEnabled;
+		private volatile bool _transferred;
 
 		public bool IsConnected => _connected && _socket != null;
 
@@ -214,8 +219,32 @@ namespace WTelegram
 			try
 			{
 				socket.Control.NoDelay = true;
+				socket.Control.KeepAlive = true;
 			}
 			catch { }
+
+			_brokerEnabled = false;
+			_transferred = false;
+			if (EnableBrokerTransfer && BrokerTaskId != Guid.Empty)
+			{
+				try
+				{
+					socket.EnableTransferOwnership(BrokerTaskId, SocketActivityConnectedStandbyAction.Wake);
+					_brokerEnabled = true;
+				}
+				catch
+				{
+					try
+					{
+						socket.EnableTransferOwnership(BrokerTaskId);
+						_brokerEnabled = true;
+					}
+					catch
+					{
+						_brokerEnabled = false;
+					}
+				}
+			}
 
 			if (Socks5Enabled && !string.IsNullOrWhiteSpace(Socks5Host) && Socks5Port > 0)
 			{
@@ -278,11 +307,70 @@ namespace WTelegram
 
 		public Stream GetStream() => _stream;
 
+		public async Task<bool> DetachAndTransferOwnershipAsync(string socketId, TimeSpan keepAliveTime)
+		{
+			if (!_connected || _socket == null || !_brokerEnabled || _transferred || string.IsNullOrEmpty(socketId))
+				return false;
+
+			_transferred = true;
+			_connected = false;
+			if (_stream != null)
+				_stream.SuppressSocketClose = true;
+
+			try
+			{
+				var existing = SocketActivityInformation.AllSockets;
+				if (existing != null)
+				{
+					foreach (var kv in existing)
+					{
+						if (kv.Value?.StreamSocket != null && !ReferenceEquals(kv.Value.StreamSocket, _socket))
+						{
+							try { kv.Value.StreamSocket.Dispose(); } catch { }
+						}
+					}
+				}
+			}
+			catch { }
+
+			try
+			{
+				await _socket.CancelIOAsync().AsTask().ConfigureAwait(false);
+			}
+			catch { }
+
+			var sock = _socket;
+			_socket = null;
+			_stream = null;
+			try
+			{
+				var ctx = new SocketActivityContext((new byte[] { 1 }).AsBuffer());
+				sock.TransferOwnership(socketId, ctx, keepAliveTime);
+				return true;
+			}
+			catch
+			{
+				try
+				{
+					sock.TransferOwnership(socketId);
+					return true;
+				}
+				catch
+				{
+					try { sock.Dispose(); } catch { }
+					return false;
+				}
+			}
+		}
+
 		public void Dispose()
 		{
 			_connected = false;
-			try { _stream?.Dispose(); } catch { }
-			try { _socket?.Dispose(); } catch { }
+			if (!_transferred)
+			{
+				try { _stream?.Dispose(); } catch { }
+				try { _socket?.Dispose(); } catch { }
+			}
 			_stream = null;
 			_socket = null;
 		}
@@ -358,6 +446,8 @@ namespace WTelegram
 			private readonly Stream _out;
 			private readonly StreamSocket _socket;
 
+			public bool SuppressSocketClose { get; set; }
+
 			public UwpNetworkStream(StreamSocket socket)
 			{
 				_socket = socket;
@@ -385,7 +475,7 @@ namespace WTelegram
 
 			protected override void Dispose(bool disposing)
 			{
-				if (disposing)
+				if (disposing && !SuppressSocketClose)
 				{
 					try { _in.Dispose(); } catch { }
 					try { _out.Dispose(); } catch { }

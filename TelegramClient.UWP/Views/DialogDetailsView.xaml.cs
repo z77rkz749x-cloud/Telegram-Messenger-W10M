@@ -1089,6 +1089,8 @@ namespace TelegramClient.UWP.Views
             ObservableCollection<PollOptionItem> pollOpts = null;
             string todoTitle = null;
             ObservableCollection<TodoRowItem> todoItems = null;
+            double photoMaxW = 256, photoMaxH = 280, photoPhW = 220, photoPhH = 148;
+            double stickerW = 170, stickerH = 170;
 
             if (msg?.media != null)
             {
@@ -1113,6 +1115,13 @@ namespace TelegramClient.UWP.Views
                     {
                         kind = MessageMediaKind.Sticker;
                         stickerEmoji = string.IsNullOrEmpty(st.alt) ? "🖼" : st.alt;
+                        var imgSz = doc.attributes?.OfType<DocumentAttributeImageSize>().FirstOrDefault();
+                        if (imgSz != null && imgSz.w > 0 && imgSz.h > 0 && (imgSz.w < 170 || imgSz.h < 170))
+                        {
+                            double sScale = Math.Min(1.0, Math.Min(170.0 / imgSz.w, 170.0 / imgSz.h));
+                            stickerW = Math.Max(48.0, Math.Round(imgSz.w * sScale));
+                            stickerH = Math.Max(48.0, Math.Round(imgSz.h * sScale));
+                        }
                     }
                     else if (aud != null)
                     {
@@ -1261,6 +1270,15 @@ namespace TelegramClient.UWP.Views
                 }
             }
 
+            if (photoMedia != null && PeerUiHelper.TryGetPhotoDimensions(photoMedia, out int pw, out int ph))
+            {
+                double scale = Math.Min(1.0, Math.Min(256.0 / pw, 280.0 / ph));
+                photoMaxW = Math.Max(36.0, Math.Round(pw * scale));
+                photoMaxH = Math.Max(36.0, Math.Round(ph * scale));
+                photoPhW = Math.Max(72.0, photoMaxW);
+                photoPhH = Math.Max(56.0, photoMaxH);
+            }
+
             string glyph = string.Empty;
             if (isOut && msg != null)
             {
@@ -1321,6 +1339,12 @@ namespace TelegramClient.UWP.Views
                 StatusGlyph = glyph,
                 PhotoMedia = photoMedia,
                 PhotoSizeBytes = photoBytes,
+                PhotoDisplayMaxWidth = photoMaxW,
+                PhotoDisplayMaxHeight = photoMaxH,
+                PhotoPlaceholderWidth = photoPhW,
+                PhotoPlaceholderHeight = photoPhH,
+                StickerDisplayWidth = stickerW,
+                StickerDisplayHeight = stickerH,
                 DocumentMedia = docMedia,
                 DocumentFileName = docName,
                 DocumentSizeText = docSizeText,
@@ -1605,6 +1629,10 @@ namespace TelegramClient.UWP.Views
                 StatusGlyph = src.StatusGlyph,
                 PhotoMedia = src.PhotoMedia,
                 PhotoSizeBytes = src.PhotoSizeBytes,
+                PhotoDisplayMaxWidth = src.PhotoDisplayMaxWidth,
+                PhotoDisplayMaxHeight = src.PhotoDisplayMaxHeight,
+                PhotoPlaceholderWidth = src.PhotoPlaceholderWidth,
+                PhotoPlaceholderHeight = src.PhotoPlaceholderHeight,
                 GroupedId = src.GroupedId,
                 AlbumMessageIds = src.AlbumMessageIds,
                 FullAlbumSlots = src.FullAlbumSlots,
@@ -3648,7 +3676,14 @@ namespace TelegramClient.UWP.Views
             NextPhotoButton.Visibility = (index + 1) < _viewerPhotos.Count ? Visibility.Visible : Visibility.Collapsed;
 
             if (entry.preview != null)
+            {
+                ApplyFullScreenPhotoBounds(FullScreenPhotoImage, entry.preview, entry.photo);
                 FullScreenPhotoImage.Source = entry.preview;
+            }
+            else
+            {
+                ApplyFullScreenPhotoBounds(FullScreenPhotoImage, null, entry.photo);
+            }
             PhotoViewerOverlay.Visibility = Visibility.Visible;
 
             if (entry.photo != null)
@@ -3659,10 +3694,38 @@ namespace TelegramClient.UWP.Views
                 {
                     _viewerPhotos[index] = (entry.msgId, entry.photo, full);
                     if (_viewerPhotoIndex == index)
+                    {
+                        ApplyFullScreenPhotoBounds(FullScreenPhotoImage, full, photoRef);
                         FullScreenPhotoImage.Source = full;
+                    }
                     _ = TryAutoSavePhotoToGalleryAsync(photoRef);
                 }
             }
+        }
+
+        private static void ApplyFullScreenPhotoBounds(Image img, ImageSource src, Photo photo)
+        {
+            if (img == null) return;
+            double maxW = double.PositiveInfinity;
+            double maxH = double.PositiveInfinity;
+            int pxW = 0, pxH = 0;
+            if (src is BitmapImage bmp && bmp.PixelWidth > 0 && bmp.PixelHeight > 0)
+            {
+                pxW = bmp.PixelWidth;
+                pxH = bmp.PixelHeight;
+            }
+            else if (PeerUiHelper.TryGetPhotoDimensions(photo, out int pw, out int ph))
+            {
+                pxW = pw;
+                pxH = ph;
+            }
+            if (pxW > 0 && pxW < 360 && pxH > 0 && pxH < 360)
+            {
+                maxW = Math.Max(48, pxW);
+                maxH = Math.Max(48, pxH);
+            }
+            img.MaxWidth = maxW;
+            img.MaxHeight = maxH;
         }
 
         private async System.Threading.Tasks.Task TryAutoSavePhotoToGalleryAsync(Photo photo)

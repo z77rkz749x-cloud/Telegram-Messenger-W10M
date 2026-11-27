@@ -288,8 +288,8 @@
                                            Visibility="{Binding SenderVisibility}" />
                                 <Grid>
                                     <Image Source="{Binding MediaImage}"
-                                           Width="170"
-                                           Height="170"
+                                           Width="{Binding StickerDisplayWidth}"
+                                           Height="{Binding StickerDisplayHeight}"
                                            Stretch="Uniform"
                                            Visibility="{Binding StickerImageVisibility}" />
                                     <TextBlock Text="{Binding StickerEmoji}"
@@ -387,18 +387,19 @@
 
                                     <!-- Photo Media + Loading Placeholder -->
                                     <Grid Margin="0,2,0,4" Visibility="{Binding PhotoCardVisibility}" Tapped="MessageImage_Tapped">
-                                        <Border Width="220" Height="148"
+                                        <Border Width="{Binding PhotoPlaceholderWidth}" Height="{Binding PhotoPlaceholderHeight}"
                                                 Background="#1F888888"
                                                 Visibility="{Binding PhotoLoadingVisibility}">
-                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="120">
+                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MinWidth="48" MaxWidth="120" Margin="8,0">
                                                 <TextBlock Text="&#xE722;" FontFamily="Segoe MDL2 Assets" FontSize="24" Foreground="{Binding MetaForeground}" HorizontalAlignment="Center" Margin="0,0,0,8" />
                                                 <ProgressBar IsIndeterminate="True" Foreground="{StaticResource TelegramBlueBrush}" Background="Transparent" />
                                             </StackPanel>
                                         </Border>
                                         <Image Source="{Binding MediaImage}"
                                                Stretch="Uniform"
-                                               MaxWidth="256"
-                                               MaxHeight="280"
+                                               HorizontalAlignment="Left"
+                                               MaxWidth="{Binding PhotoDisplayMaxWidth}"
+                                               MaxHeight="{Binding PhotoDisplayMaxHeight}"
                                                Visibility="{Binding PhotoImageVisibility}" />
                                     </Grid>
 

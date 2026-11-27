@@ -328,7 +328,7 @@
                     <StackPanel Margin="0,0,0,18">
                         <TextBlock Text="ABOUT" res:Loc.Text="AboutUpper" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,6" />
                         <TextBlock Text="Telegram Messenger" FontSize="18" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" Margin="0,0,0,2" />
-                        <TextBlock x:Name="AboutVersionText" Text="Version 3.9.2.0" FontSize="14" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,8" />
+                        <TextBlock x:Name="AboutVersionText" Text="Version 3.9.2.1" FontSize="14" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,8" />
                         <TextBlock x:Name="AboutDescriptionText"
                                    res:Loc.Text="AboutDescriptionFull"
                                    Text="Telegram Messenger is a fast, synced, and secure cloud messaging service originally created by Pavel Durov and Nikolai Durov at Telegram FZ-LLC in 2013."

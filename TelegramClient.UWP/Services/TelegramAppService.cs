@@ -658,7 +658,7 @@ namespace TelegramClient.UWP.Services
                 case "session_pathname": return SessionFilePath;
                 case "device_model": return "Lumia Windows 10 Mobile";
                 case "system_version": return "Windows 10 Mobile";
-                case "app_version": return "3.9.2.0";
+                case "app_version": return "3.9.2.1";
                 case "lang_code": return langCode;
                 case "system_lang_code": return langCode;
                 case "lang_pack": return string.Empty;
@@ -686,7 +686,7 @@ namespace TelegramClient.UWP.Services
 
         private void AttachClientEvents(Client client)
         {
-            client.PingInterval = 15;
+            client.PingInterval = 10;
             client.OnUpdates += HandleUpdatesAsync;
             client.OnOther += HandleOtherAsync;
         }
@@ -730,6 +730,8 @@ namespace TelegramClient.UWP.Services
                     ApplySavedProxySettings();
                     var client = new Client(ConfigCallback);
                     client.MaxAutoReconnects = 20;
+                    if (Guid.TryParse(SettingsHelper.GetValue<string>("SocketTaskId"), out Guid socketGuid))
+                        client.SocketBrokerTaskId = socketGuid;
                     AttachClientEvents(client);
                     var mtp = MtProxyUrl;
                     client.MTProxyUrl = string.IsNullOrWhiteSpace(mtp) ? null : mtp.Trim();
@@ -755,8 +757,8 @@ namespace TelegramClient.UWP.Services
                 try
                 {
                     int delayMs = Execute.IsForegroundApp
-                        ? (LiteModeEnabled ? 30000 : 18000)
-                        : (LiteModeEnabled ? 16000 : 10000);
+                        ? (LiteModeEnabled ? 4800 : 3200)
+                        : (LiteModeEnabled ? 6500 : 4500);
                     await Task.Delay(delayMs).ConfigureAwait(false);
                     if (_isSuspendedNoKeepAlive)
                     {
@@ -797,13 +799,13 @@ namespace TelegramClient.UWP.Services
                     {
                         if (Execute.IsForegroundApp)
                         {
-                            if (tick % 4 == 1)
+                            if (tick % 8 == 1)
                             {
                                 try { await _client.Account_UpdateStatus(false).ConfigureAwait(false); } catch { }
                             }
 
                             var activeKey = ActiveChatPeerKey;
-                            double chInterval = LiteModeEnabled ? 28.0 : 14.0;
+                            double chInterval = LiteModeEnabled ? 9.0 : 5.0;
                             if (!string.IsNullOrEmpty(activeKey)
                                 && activeKey.StartsWith("ch:", StringComparison.Ordinal)
                                 && (DateTime.UtcNow - _lastActiveChannelFetchUtc).TotalSeconds >= chInterval)
@@ -821,7 +823,10 @@ namespace TelegramClient.UWP.Services
                                 }
                             }
 
-                            try { await GetDialogsAsync(LiteModeEnabled ? 30 : 40).ConfigureAwait(false); } catch { }
+                            if (!LiteModeEnabled || (tick % 2 == 0))
+                            {
+                                try { await GetDialogsAsync(LiteModeEnabled ? 25 : 35).ConfigureAwait(false); } catch { }
+                            }
                         }
                         else
                         {
@@ -1181,12 +1186,15 @@ namespace TelegramClient.UWP.Services
                 try
                 {
                     if (toDispose.IsConnected)
-                        await Task.WhenAny(toDispose.Account_UpdateStatus(true), Task.Delay(500)).ConfigureAwait(false);
+                        await Task.WhenAny(toDispose.Account_UpdateStatus(true), Task.Delay(350)).ConfigureAwait(false);
                 }
                 catch { }
                 try
                 {
-                    await Task.WhenAny(toDispose.DisposeAsync(), Task.Delay(1200)).ConfigureAwait(false);
+                    if (NotificationsEnabled && IsAuthorized)
+                        await Task.WhenAny(toDispose.TransferMainSocketToBrokerAsync("TgPushSocket", 240), Task.Delay(1200)).ConfigureAwait(false);
+                    else
+                        await Task.WhenAny(toDispose.DisposeAsync(), Task.Delay(1200)).ConfigureAwait(false);
                 }
                 catch { }
             }
@@ -1233,6 +1241,8 @@ namespace TelegramClient.UWP.Services
         {
             _isSuspendedNoKeepAlive = false;
             SettingsHelper.SetValue("FgHeartbeatTicks", DateTime.UtcNow.Ticks);
+            LoadPersistedSyncState();
+            LoadLastNotifiedTopMsg();
             try
             {
                 if (!IsAuthorized) return;
@@ -3787,15 +3797,21 @@ namespace TelegramClient.UWP.Services
             if (photo == null || photo.id == 0) return Task.FromResult<BitmapImage>(null);
             string fileName = string.Format(CultureInfo.InvariantCulture, "ph_{0}.jpg", photo.id);
             int px = fullRes ? 0 : (LiteModeEnabled ? 200 : 280);
+            var preferredSize = photo.sizes?
+                .OfType<PhotoSize>()
+                .OrderByDescending(s => s.w)
+                .FirstOrDefault(s => s.w <= 1280)
+                ?? photo.sizes?.OfType<PhotoSizeProgressive>().FirstOrDefault() as PhotoSizeBase
+                ?? photo.LargestPhotoSize;
+            int prefW = preferredSize is PhotoSize ps ? ps.w : (preferredSize is PhotoSizeProgressive psp ? psp.w : 0);
+            if (prefW == 0 && PeerUiHelper.TryGetPhotoDimensions(photo, out int maxW, out _))
+                prefW = maxW;
+            if (px > 0 && prefW > 0 && prefW < px)
+                px = 0;
+
             return LoadOrFetchCachedImageAsync(fileName, async ms =>
             {
                 if (_client == null) return false;
-                var preferredSize = photo.sizes?
-                    .OfType<PhotoSize>()
-                    .OrderByDescending(s => s.w)
-                    .FirstOrDefault(s => s.w <= 1280)
-                    ?? photo.sizes?.OfType<PhotoSizeProgressive>().FirstOrDefault() as PhotoSizeBase
-                    ?? photo.LargestPhotoSize;
                 var type = await _client.DownloadFileAsync(photo, ms, preferredSize).ConfigureAwait(false);
                 return type != 0 && ms.Length > 0;
             }, decodePixelWidth: px);
@@ -3826,13 +3842,18 @@ namespace TelegramClient.UWP.Services
             if (!isStaticWebp)
                 return LoadDocumentThumbAsync(doc);
 
+            int targetPx = LiteModeEnabled ? 112 : 150;
+            var imgSize = doc.attributes?.OfType<DocumentAttributeImageSize>().FirstOrDefault();
+            if (imgSize != null && imgSize.w > 0 && imgSize.w < targetPx)
+                targetPx = 0;
+
             string fileName = string.Format(CultureInfo.InvariantCulture, "st_{0}.png", doc.id);
             return LoadOrFetchCachedImageAsync(fileName, async ms =>
             {
                 if (_client == null) return false;
                 await _client.DownloadFileAsync(doc, ms).ConfigureAwait(false);
                 return ms.Length > 0;
-            }, convertWebpOnSave: true, decodePixelWidth: LiteModeEnabled ? 112 : 150);
+            }, convertWebpOnSave: true, decodePixelWidth: targetPx);
         }
 
         public Task<BitmapImage> LoadDocumentThumbAsync(Document doc)
@@ -4125,6 +4146,140 @@ namespace TelegramClient.UWP.Services
             return png;
         }
 
+        private static bool TryReadImageDimensions(Stream stream, out int width, out int height)
+        {
+            width = 0;
+            height = 0;
+            if (stream == null || !stream.CanRead) return false;
+            try
+            {
+                long origPos = stream.CanSeek ? stream.Position : 0;
+                int cap = stream.CanSeek ? (int)Math.Min(32768L, Math.Max(0L, stream.Length - origPos)) : 32768;
+                if (cap < 10) return false;
+                var buf = new byte[cap];
+                int read = 0;
+                while (read < cap)
+                {
+                    int n = stream.Read(buf, read, cap - read);
+                    if (n <= 0) break;
+                    read += n;
+                }
+                if (stream.CanSeek) stream.Position = origPos;
+                return TryReadImageDimensions(buf, read, out width, out height);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static bool TryReadImageDimensions(byte[] data, out int width, out int height)
+            => TryReadImageDimensions(data, data != null ? data.Length : 0, out width, out height);
+
+        private static bool TryReadImageDimensions(byte[] data, int len, out int width, out int height)
+        {
+            width = 0;
+            height = 0;
+            if (data == null || len < 10) return false;
+
+            // PNG: 8-byte signature + IHDR chunk
+            if (len >= 24 && data[0] == 0x89 && data[1] == 0x50 && data[2] == 0x4E && data[3] == 0x47
+                && data[4] == 0x0D && data[5] == 0x0A && data[6] == 0x1A && data[7] == 0x0A)
+            {
+                width = (data[16] << 24) | (data[17] << 16) | (data[18] << 8) | data[19];
+                height = (data[20] << 24) | (data[21] << 16) | (data[22] << 8) | data[23];
+                return width > 0 && height > 0;
+            }
+
+            // GIF87a / GIF89a
+            if (data[0] == 'G' && data[1] == 'I' && data[2] == 'F')
+            {
+                width = data[6] | (data[7] << 8);
+                height = data[8] | (data[9] << 8);
+                return width > 0 && height > 0;
+            }
+
+            // BMP
+            if (len >= 26 && data[0] == 'B' && data[1] == 'M')
+            {
+                int dibSize = data[14] | (data[15] << 8) | (data[16] << 16) | (data[17] << 24);
+                if (dibSize >= 40)
+                {
+                    width = data[18] | (data[19] << 8) | (data[20] << 16) | (data[21] << 24);
+                    int rawH = data[22] | (data[23] << 8) | (data[24] << 16) | (data[25] << 24);
+                    height = Math.Abs(rawH);
+                    return width > 0 && height > 0;
+                }
+                if (dibSize == 12)
+                {
+                    width = data[18] | (data[19] << 8);
+                    height = data[20] | (data[21] << 8);
+                    return width > 0 && height > 0;
+                }
+            }
+
+            // WebP (RIFF....WEBP)
+            if (len >= 25 && data[0] == 'R' && data[1] == 'I' && data[2] == 'F' && data[3] == 'F'
+                && data[8] == 'W' && data[9] == 'E' && data[10] == 'B' && data[11] == 'P')
+            {
+                if (len >= 30 && data[12] == 'V' && data[13] == 'P' && data[14] == '8' && data[15] == ' '
+                    && data[23] == 0x9D && data[24] == 0x01 && data[25] == 0x2A)
+                {
+                    width = (data[26] | (data[27] << 8)) & 0x3FFF;
+                    height = (data[28] | (data[29] << 8)) & 0x3FFF;
+                    return width > 0 && height > 0;
+                }
+                if (data[12] == 'V' && data[13] == 'P' && data[14] == '8' && data[15] == 'L' && data[20] == 0x2F)
+                {
+                    int bits = data[21] | (data[22] << 8) | (data[23] << 16) | (data[24] << 24);
+                    width = (bits & 0x3FFF) + 1;
+                    height = ((bits >> 14) & 0x3FFF) + 1;
+                    return width > 0 && height > 0;
+                }
+                if (len >= 30 && data[12] == 'V' && data[13] == 'P' && data[14] == '8' && data[15] == 'X')
+                {
+                    width = (data[24] | (data[25] << 8) | (data[26] << 16)) + 1;
+                    height = (data[27] | (data[28] << 8) | (data[29] << 16)) + 1;
+                    return width > 0 && height > 0;
+                }
+            }
+
+            // JPEG SOF0..SOF15
+            if (data[0] == 0xFF && data[1] == 0xD8)
+            {
+                int i = 2;
+                while (i + 1 < len)
+                {
+                    if (data[i] != 0xFF) { i++; continue; }
+                    while (i < len && data[i] == 0xFF) i++;
+                    if (i >= len) break;
+                    byte marker = data[i++];
+                    if (marker == 0x00 || marker == 0x01 || (marker >= 0xD0 && marker <= 0xD9))
+                    {
+                        if (marker == 0xD9) break;
+                        continue;
+                    }
+                    if (marker == 0xDA || i + 1 >= len) break;
+                    int segLen = (data[i] << 8) | data[i + 1];
+                    if (segLen < 2 || i + segLen > len) break;
+                    if ((marker >= 0xC0 && marker <= 0xC3) || (marker >= 0xC5 && marker <= 0xC7)
+                        || (marker >= 0xC9 && marker <= 0xCB) || (marker >= 0xCD && marker <= 0xCF))
+                    {
+                        if (segLen >= 7 && i + 7 <= len)
+                        {
+                            height = (data[i + 3] << 8) | data[i + 4];
+                            width = (data[i + 5] << 8) | data[i + 6];
+                            return width > 0 && height > 0;
+                        }
+                        break;
+                    }
+                    i += segLen;
+                }
+            }
+
+            return false;
+        }
+
         private static async Task<BitmapImage> CreateBitmapFromFilePathAsync(string filePath, int decodePixelWidth = 0)
         {
             if (string.IsNullOrEmpty(filePath)) return null;
@@ -4134,14 +4289,20 @@ namespace TelegramClient.UWP.Services
                 try
                 {
                     using (var fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-                    using (var ras = fs.AsRandomAccessStream())
                     {
-                        var bmp = new BitmapImage();
-                        try { bmp.DecodePixelType = DecodePixelType.Logical; } catch { }
-                        if (decodePixelWidth > 0)
-                            bmp.DecodePixelWidth = decodePixelWidth;
-                        await bmp.SetSourceAsync(ras).AsTask();
-                        tcs.TrySetResult(bmp);
+                        int effectiveDecodeW = decodePixelWidth;
+                        if (effectiveDecodeW > 0 && TryReadImageDimensions(fs, out int nativeW, out _) && nativeW > 0 && nativeW < effectiveDecodeW)
+                            effectiveDecodeW = 0;
+
+                        using (var ras = fs.AsRandomAccessStream())
+                        {
+                            var bmp = new BitmapImage();
+                            try { bmp.DecodePixelType = DecodePixelType.Logical; } catch { }
+                            if (effectiveDecodeW > 0)
+                                bmp.DecodePixelWidth = effectiveDecodeW;
+                            await bmp.SetSourceAsync(ras).AsTask();
+                            tcs.TrySetResult(bmp);
+                        }
                     }
                 }
                 catch
@@ -4157,6 +4318,9 @@ namespace TelegramClient.UWP.Services
             if (bytes == null || bytes.Length == 0) return null;
             bytes = NormalizeImageBytes(bytes, false, null);
             if (bytes == null || bytes.Length == 0) return null;
+
+            if (decodePixelWidth > 0 && TryReadImageDimensions(bytes, out int nativeW, out _) && nativeW > 0 && nativeW < decodePixelWidth)
+                decodePixelWidth = 0;
 
             var tcs = new TaskCompletionSource<BitmapImage>();
             Execute.BeginOnUIThread(async () =>
@@ -5280,7 +5444,8 @@ namespace TelegramClient.UWP.Services
                 body = ShowNotificationPreview
                     ? PeerUiHelper.FormatMessagePreview(msg)
                     : AppResources.Get("NewMessage", "New message");
-                if (string.IsNullOrWhiteSpace(body)) return;
+                if (string.IsNullOrWhiteSpace(body))
+                    body = AppResources.Get("NewMessage", "New message");
 
                 if (ShowNotificationPreview && PeerUiHelper.IsGroup(chatObj) && msg.from_id != null)
                 {

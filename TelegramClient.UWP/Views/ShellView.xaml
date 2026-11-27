@@ -547,7 +547,9 @@
 
                                         <Image Source="{Binding PostImage}"
                                                Stretch="Uniform"
-                                               MaxHeight="280"
+                                               HorizontalAlignment="{Binding PostImageAlignment}"
+                                               MaxWidth="{Binding PostImageMaxWidth}"
+                                               MaxHeight="{Binding PostImageMaxHeight}"
                                                Margin="0,8,0,0"
                                                Visibility="{Binding PostImageVisibility}"
                                                Tapped="FeedPhoto_Tapped" />

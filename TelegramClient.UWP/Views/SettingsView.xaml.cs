@@ -41,7 +41,7 @@ namespace TelegramClient.UWP.Views
             var svc = TelegramAppService.Instance;
 
             Loc.RefreshTree(this);
-            AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.2.0");
+            AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.2.1");
             RefreshProfileHeaderUi(svc);
 
             SelectComboByTag(ThemeComboBox, svc.AppThemePreference ?? "System");
@@ -997,7 +997,7 @@ namespace TelegramClient.UWP.Views
                 _initializing = true;
                 RefreshSoundOptionLabels();
                 _initializing = false;
-                AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.2.0");
+                AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.2.1");
                 RefreshProfileHeaderUi(TelegramAppService.Instance);
                 UpdateMemoryUsageText();
                 RefreshCacheStatsAsync();

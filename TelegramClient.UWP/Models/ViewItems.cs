@@ -361,10 +361,18 @@ namespace TelegramClient.UWP.Models
         public static string FormatFileSize(long bytes)
         {
             if (bytes <= 0) return string.Empty;
-            if (bytes < 1024) return bytes + " B";
-            if (bytes < 1024 * 1024) return (bytes / 1024.0).ToString("0.0", CultureInfo.InvariantCulture) + " KB";
-            if (bytes < 1024L * 1024 * 1024) return (bytes / (1024.0 * 1024.0)).ToString("0.1", CultureInfo.InvariantCulture) + " MB";
-            return (bytes / (1024.0 * 1024.0 * 1024.0)).ToString("0.2", CultureInfo.InvariantCulture) + " GB";
+            if (bytes < 1024) return bytes.ToString(CultureInfo.InvariantCulture) + " B";
+            if (bytes < 1024 * 1024)
+            {
+                double kb = bytes / 1024.0;
+                return kb.ToString(kb >= 100.0 ? "0" : "0.#", CultureInfo.InvariantCulture) + " KB";
+            }
+            if (bytes < 1024L * 1024 * 1024)
+            {
+                double mb = bytes / (1024.0 * 1024.0);
+                return mb.ToString("0.0", CultureInfo.InvariantCulture) + " MB";
+            }
+            return (bytes / (1024.0 * 1024.0 * 1024.0)).ToString("0.00", CultureInfo.InvariantCulture) + " GB";
         }
 
         public static string FormatDuration(double totalSeconds)
@@ -388,6 +396,25 @@ namespace TelegramClient.UWP.Models
             if (views >= 1000000) return (views / 1000000.0).ToString("0.#", CultureInfo.InvariantCulture) + "M";
             if (views >= 1000) return (views / 1000.0).ToString("0.#", CultureInfo.InvariantCulture) + "K";
             return views.ToString(CultureInfo.InvariantCulture);
+        }
+
+        public static bool TryGetPhotoDimensions(Photo photo, out int width, out int height)
+        {
+            width = 0;
+            height = 0;
+            if (photo?.sizes == null) return false;
+            foreach (var sz in photo.sizes)
+            {
+                int w = 0, h = 0;
+                if (sz is PhotoSize ps) { w = ps.w; h = ps.h; }
+                else if (sz is PhotoSizeProgressive psp) { w = psp.w; h = psp.h; }
+                if (w > width && h > 0)
+                {
+                    width = w;
+                    height = h;
+                }
+            }
+            return width > 0 && height > 0;
         }
 
         public static string FormatDateHeader(DateTime dtUtc)
@@ -852,6 +879,12 @@ namespace TelegramClient.UWP.Models
         public Photo PhotoMedia { get; set; }
         public int PhotoSizeBytes { get; set; }
         public bool IsPhoto => PhotoMedia != null;
+        public double PhotoDisplayMaxWidth { get; set; } = 256;
+        public double PhotoDisplayMaxHeight { get; set; } = 280;
+        public double PhotoPlaceholderWidth { get; set; } = 220;
+        public double PhotoPlaceholderHeight { get; set; } = 148;
+        public double StickerDisplayWidth { get; set; } = 170;
+        public double StickerDisplayHeight { get; set; } = 170;
 
         // Document / Video / Sticker / Voice / Audio
         public Document DocumentMedia { get; set; }
@@ -1127,6 +1160,9 @@ namespace TelegramClient.UWP.Models
         public Visibility ViewsVisibility => string.IsNullOrEmpty(ViewsText) ? Visibility.Collapsed : Visibility.Visible;
         public string MediaBadgeText { get; set; }
         public Visibility MediaBadgeVisibility => string.IsNullOrEmpty(MediaBadgeText) ? Visibility.Collapsed : Visibility.Visible;
+        public double PostImageMaxWidth { get; set; } = 420;
+        public double PostImageMaxHeight { get; set; } = 280;
+        public HorizontalAlignment PostImageAlignment { get; set; } = HorizontalAlignment.Stretch;
     }
 
     public class WaveformBarItem
