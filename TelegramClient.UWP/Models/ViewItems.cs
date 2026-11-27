@@ -955,6 +955,51 @@ namespace TelegramClient.UWP.Models
         public Visibility DateSeparatorVisibility => IsDateSeparator ? Visibility.Visible : Visibility.Collapsed;
         public Visibility ServiceVisibility => IsService && !IsDateSeparator ? Visibility.Visible : Visibility.Collapsed;
 
+        // Service card community / photo preview
+        public long ServiceCommunityId { get; set; }
+        public Peer ServiceTargetPeer { get; set; }
+        private bool _hasServiceCardImage;
+        public bool HasServiceCardImage
+        {
+            get => _hasServiceCardImage;
+            set
+            {
+                if (_hasServiceCardImage != value)
+                {
+                    _hasServiceCardImage = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(ServiceCardImageVisibility));
+                    RaisePropertyChanged(nameof(ServiceInitialsVisibility));
+                    RaisePropertyChanged(nameof(ServiceImageLoadedVisibility));
+                }
+            }
+        }
+        public Visibility ServiceCardImageVisibility => IsService && _hasServiceCardImage ? Visibility.Visible : Visibility.Collapsed;
+        private string _serviceInitials;
+        public string ServiceInitials
+        {
+            get => _serviceInitials;
+            set { if (!string.Equals(_serviceInitials, value, StringComparison.Ordinal)) { _serviceInitials = value; RaisePropertyChanged(); } }
+        }
+        public SolidColorBrush ServiceAvatarBrush { get; set; }
+        private ImageSource _serviceImage;
+        public ImageSource ServiceImage
+        {
+            get => _serviceImage;
+            set
+            {
+                if (_serviceImage != value)
+                {
+                    _serviceImage = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(ServiceInitialsVisibility));
+                    RaisePropertyChanged(nameof(ServiceImageLoadedVisibility));
+                }
+            }
+        }
+        public Visibility ServiceInitialsVisibility => IsService && _hasServiceCardImage && _serviceImage == null ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility ServiceImageLoadedVisibility => IsService && _hasServiceCardImage && _serviceImage != null ? Visibility.Visible : Visibility.Collapsed;
+
         public bool IsSticker => MediaKind == MessageMediaKind.Sticker && !IsService && !IsDateSeparator;
         public Visibility StickerOnlyVisibility => IsSticker ? Visibility.Visible : Visibility.Collapsed;
         public Visibility BubbleVisibility => !IsService && !IsDateSeparator && !IsSticker ? Visibility.Visible : Visibility.Collapsed;
@@ -1027,10 +1072,33 @@ namespace TelegramClient.UWP.Models
         public string ForwardedFrom { get; set; }
         public Visibility ForwardVisibility => string.IsNullOrEmpty(ForwardedFrom) ? Visibility.Collapsed : Visibility.Visible;
 
-        public int ReplyToMessageId { get; set; }
-        public string ReplySender { get; set; }
-        public string ReplyText { get; set; }
-        public Visibility ReplyVisibility => string.IsNullOrEmpty(ReplyText) ? Visibility.Collapsed : Visibility.Visible;
+        private int _replyToMessageId;
+        public int ReplyToMessageId
+        {
+            get => _replyToMessageId;
+            set { if (_replyToMessageId != value) { _replyToMessageId = value; RaisePropertyChanged(); } }
+        }
+        private string _replySender;
+        public string ReplySender
+        {
+            get => _replySender;
+            set { if (!string.Equals(_replySender, value, StringComparison.Ordinal)) { _replySender = value; RaisePropertyChanged(); } }
+        }
+        private string _replyText;
+        public string ReplyText
+        {
+            get => _replyText;
+            set
+            {
+                if (!string.Equals(_replyText, value, StringComparison.Ordinal))
+                {
+                    _replyText = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(ReplyVisibility));
+                }
+            }
+        }
+        public Visibility ReplyVisibility => string.IsNullOrEmpty(_replyText) ? Visibility.Collapsed : Visibility.Visible;
 
         private string _text;
         public string Text
@@ -1061,8 +1129,21 @@ namespace TelegramClient.UWP.Models
         }
         public Visibility EditedVisibility => string.IsNullOrEmpty(_editedText) ? Visibility.Collapsed : Visibility.Visible;
 
-        public string ViewsText { get; set; }
-        public Visibility ViewsVisibility => string.IsNullOrEmpty(ViewsText) ? Visibility.Collapsed : Visibility.Visible;
+        private string _viewsText;
+        public string ViewsText
+        {
+            get => _viewsText;
+            set
+            {
+                if (!string.Equals(_viewsText, value, StringComparison.Ordinal))
+                {
+                    _viewsText = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(ViewsVisibility));
+                }
+            }
+        }
+        public Visibility ViewsVisibility => string.IsNullOrEmpty(_viewsText) ? Visibility.Collapsed : Visibility.Visible;
 
         private string _statusGlyph;
         public string StatusGlyph
@@ -1132,6 +1213,20 @@ namespace TelegramClient.UWP.Models
         public string DurationText { get; set; }
         public string AudioTitle { get; set; }
         public string AudioSubtitle { get; set; }
+
+        private string _playbackSpeedLabel = "1x";
+        public string PlaybackSpeedLabel
+        {
+            get => _playbackSpeedLabel;
+            set
+            {
+                if (!string.Equals(_playbackSpeedLabel, value, StringComparison.Ordinal))
+                {
+                    _playbackSpeedLabel = value;
+                    RaisePropertyChanged();
+                }
+            }
+        }
         public string StickerEmoji { get; set; }
         public string LocalMediaPath { get; set; }
 
@@ -1197,8 +1292,18 @@ namespace TelegramClient.UWP.Models
             set { if (_spoilersRevealed != value) { _spoilersRevealed = value; RaisePropertyChanged(); } }
         }
 
-        public ObservableCollection<ReactionChipItem> Reactions { get; set; }
-        public Visibility ReactionsVisibility => Reactions != null && Reactions.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        private ObservableCollection<ReactionChipItem> _reactions;
+        public ObservableCollection<ReactionChipItem> Reactions
+        {
+            get => _reactions;
+            set
+            {
+                _reactions = value;
+                RaisePropertyChanged();
+                RaisePropertyChanged(nameof(ReactionsVisibility));
+            }
+        }
+        public Visibility ReactionsVisibility => _reactions != null && _reactions.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         public ObservableCollection<WaveformBarItem> WaveformBars { get; set; }
         public Visibility WaveformVisibility => MediaKind == MessageMediaKind.Voice && WaveformBars != null && WaveformBars.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -1395,8 +1500,21 @@ namespace TelegramClient.UWP.Models
         public Visibility AlbumVisibility => AlbumItems != null && AlbumItems.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
         public Visibility PostImageVisibility => PrimaryPhoto != null && AlbumVisibility != Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
 
-        public string ViewsText { get; set; }
-        public Visibility ViewsVisibility => string.IsNullOrEmpty(ViewsText) ? Visibility.Collapsed : Visibility.Visible;
+        private string _viewsText;
+        public string ViewsText
+        {
+            get => _viewsText;
+            set
+            {
+                if (!string.Equals(_viewsText, value, StringComparison.Ordinal))
+                {
+                    _viewsText = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(ViewsVisibility));
+                }
+            }
+        }
+        public Visibility ViewsVisibility => string.IsNullOrEmpty(_viewsText) ? Visibility.Collapsed : Visibility.Visible;
         public string MediaBadgeText { get; set; }
         public Visibility MediaBadgeVisibility => string.IsNullOrEmpty(MediaBadgeText) ? Visibility.Collapsed : Visibility.Visible;
         public double PostImageMaxWidth { get; set; } = 420;
@@ -1533,12 +1651,48 @@ namespace TelegramClient.UWP.Models
         }
     }
 
+    public class ForumTopicChipItem : NotifyBase
+    {
+        public int TopicId { get; set; }
+        public string Title { get; set; }
+        public int UnreadCount { get; set; }
+        public string DisplayLabel => UnreadCount > 0
+            ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} · {1}", Title, UnreadCount)
+            : Title;
+
+        private bool _isSelected;
+        public bool IsSelected
+        {
+            get => _isSelected;
+            set
+            {
+                if (_isSelected != value)
+                {
+                    _isSelected = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(ChipBackground));
+                    RaisePropertyChanged(nameof(ChipForeground));
+                }
+            }
+        }
+
+        public SolidColorBrush ChipBackground => _isSelected
+            ? PeerUiHelper.TelegramAccentBrush
+            : PeerUiHelper.GetThemeBrush("AppChromeBrush", Color.FromArgb(255, 42, 42, 42));
+
+        public SolidColorBrush ChipForeground => _isSelected
+            ? new SolidColorBrush(Colors.White)
+            : PeerUiHelper.GetThemeBrush("AppForegroundBrush", Colors.White);
+    }
+
     public class SharedMediaItem : NotifyBase
     {
         public int MessageId { get; set; }
         public Message RawMessage { get; set; }
         public Photo Photo { get; set; }
         public Document Document { get; set; }
+        public Peer Peer { get; set; }
+        public ChatBase Chat { get; set; }
         public string TabKind { get; set; }
         public string Title { get; set; }
         public string Subtitle { get; set; }

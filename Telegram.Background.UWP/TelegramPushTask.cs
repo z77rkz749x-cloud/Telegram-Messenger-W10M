@@ -164,7 +164,7 @@ namespace Telegram.Background.UWP
                         "session_pathname" => sessionPath,
                         "device_model" => "Lumia Windows 10 Mobile",
                         "system_version" => "Windows 10 Mobile",
-                        "app_version" => "3.9.4.0",
+                        "app_version" => "1.0.0.0",
                         "lang_code" => langCode,
                         "system_lang_code" => langCode,
                         "lang_pack" => string.Empty,

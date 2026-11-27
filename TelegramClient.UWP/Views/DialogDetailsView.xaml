@@ -25,6 +25,7 @@
         <MediaElement x:Name="VoiceAudioElement"
                       AutoPlay="True"
                       Visibility="Collapsed"
+                      MediaOpened="VoiceAudioElement_MediaOpened"
                       MediaEnded="VoiceAudioElement_MediaEnded"
                       MediaFailed="VoiceAudioElement_MediaFailed" />
 
@@ -185,9 +186,38 @@
             </Grid>
         </Border>
 
-        <!-- Row 3: Scheduled Messages / Reminders Strip -->
-        <!-- Row 3: Saved Messages Reaction Tags + Scheduled Banner -->
+        <!-- Row 3: Forum Topics + Saved Messages Reaction Tags + Scheduled Banner -->
         <StackPanel Grid.Row="3">
+            <ScrollViewer x:Name="ForumTopicsBar"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Disabled"
+                          Background="{ThemeResource AppSurfaceBrush}"
+                          BorderBrush="{ThemeResource AppDividerBrush}"
+                          BorderThickness="0,0,0,1"
+                          Padding="8,5"
+                          Visibility="Collapsed">
+                <ItemsControl x:Name="ForumTopicsItemsControl">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Margin="0,0,6,0"
+                                    Padding="9,3"
+                                    Content="{Binding DisplayLabel}"
+                                    Background="{Binding ChipBackground}"
+                                    Foreground="{Binding ChipForeground}"
+                                    BorderBrush="{ThemeResource AppDividerBrush}"
+                                    BorderThickness="1"
+                                    FontSize="12"
+                                    Click="ForumTopicChip_Click" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
             <ScrollViewer x:Name="SavedTagsBar"
                           HorizontalScrollBarVisibility="Auto"
                           VerticalScrollBarVisibility="Disabled"
@@ -268,7 +298,7 @@
                       Loaded="MessagesListView_Loaded">
                 <ListView.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <ItemsStackPanel CacheLength="1.5" />
+                        <ItemsStackPanel CacheLength="2.0" ItemsUpdatingScrollMode="KeepItemsInView" />
                     </ItemsPanelTemplate>
                 </ListView.ItemsPanel>
                 <ListView.Header>
@@ -307,18 +337,40 @@
                                            Foreground="{ThemeResource AppSubtleBrush}" />
                             </Border>
 
-                            <!-- Service Action Pill -->
+                            <!-- Service Action Pill & Community/Photo Card -->
                             <Border HorizontalAlignment="Center"
                                     Margin="20,4"
-                                    Padding="10,4"
+                                    Padding="12,6"
                                     CornerRadius="0"
                                     Background="{StaticResource ServicePillBrush}"
-                                    Visibility="{Binding ServiceVisibility}">
-                                <TextBlock Text="{Binding Text}"
-                                           FontSize="12"
-                                           Foreground="{ThemeResource AppForegroundBrush}"
-                                           TextAlignment="Center"
-                                           TextWrapping="Wrap" />
+                                    Visibility="{Binding ServiceVisibility}"
+                                    Tapped="ServiceCard_Tapped">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="{Binding Text}"
+                                               FontSize="12"
+                                               Foreground="{ThemeResource AppForegroundBrush}"
+                                               TextAlignment="Center"
+                                               TextWrapping="Wrap" />
+                                    <Grid Width="68"
+                                          Height="68"
+                                          Margin="0,8,0,2"
+                                          HorizontalAlignment="Center"
+                                          Visibility="{Binding ServiceCardImageVisibility}">
+                                        <Ellipse Width="68" Height="68" Fill="{Binding ServiceAvatarBrush}" />
+                                        <TextBlock Text="{Binding ServiceInitials}"
+                                                   FontSize="22"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="White"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   Visibility="{Binding ServiceInitialsVisibility}" />
+                                        <Ellipse Width="68" Height="68" Visibility="{Binding ServiceImageLoadedVisibility}">
+                                            <Ellipse.Fill>
+                                                <ImageBrush ImageSource="{Binding ServiceImage}" Stretch="UniformToFill" />
+                                            </Ellipse.Fill>
+                                        </Ellipse>
+                                    </Grid>
+                                </StackPanel>
                             </Border>
 
                         <!-- Frameless Transparent Sticker -->
@@ -562,6 +614,7 @@
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Grid.Column="0"
                                                            Text="{Binding AudioTitle}"
@@ -572,6 +625,17 @@
                                                            MaxLines="1"
                                                            VerticalAlignment="Center" />
                                                 <Button Grid.Column="1"
+                                                        Content="{Binding PlaybackSpeedLabel}"
+                                                        FontSize="11"
+                                                        FontWeight="SemiBold"
+                                                        Padding="6,2"
+                                                        Margin="6,0,0,0"
+                                                        Background="#221989CD"
+                                                        BorderBrush="{StaticResource TelegramBlueBrush}"
+                                                        BorderThickness="1"
+                                                        Foreground="{StaticResource TelegramBlueBrush}"
+                                                        Click="VoiceSpeedButton_Click" />
+                                                <Button Grid.Column="2"
                                                         Content="Аа"
                                                         FontSize="11"
                                                         FontWeight="SemiBold"

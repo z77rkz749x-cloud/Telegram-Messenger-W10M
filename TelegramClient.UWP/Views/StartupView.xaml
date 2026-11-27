@@ -99,16 +99,6 @@
         </StackPanel>
 
         <StackPanel Grid.Row="2">
-            <Button x:Name="BetaShowcaseButton"
-                    Visibility="Collapsed"
-                    HorizontalAlignment="Stretch"
-                    Height="42"
-                    FontSize="14"
-                    FontWeight="SemiBold"
-                    Foreground="#FF2CA5E0"
-                    Background="Transparent"
-                    BorderThickness="0"
-                    Click="BetaShowcaseButton_Click" />
             <Border Background="#FF2CA5E0">
                 <Button x:Name="StartMessagingButton"
                         HorizontalAlignment="Stretch"

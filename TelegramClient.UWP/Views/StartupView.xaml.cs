@@ -15,18 +15,6 @@ namespace TelegramClient.UWP.Views
         public StartupView()
         {
             InitializeComponent();
-#if TELEGRAM_BETA
-            if (string.IsNullOrEmpty(TelegramClient.UWP.Services.TelegramAppService.Instance.LanguageOverride))
-            {
-                TelegramClient.UWP.Services.TelegramAppService.Instance.LanguageOverride = "ru-RU";
-                AppResources.SetLanguageOverride("ru-RU");
-            }
-            if (BetaShowcaseButton != null)
-            {
-                BetaShowcaseButton.Content = "Открыть обзор на русском языке";
-                BetaShowcaseButton.Visibility = Visibility.Visible;
-            }
-#endif
             LoadStrings();
         }
 
@@ -56,6 +44,7 @@ namespace TelegramClient.UWP.Views
         protected override void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
+            MetroAnimationHelper.PlayTurnstileEnter(this, e.NavigationMode == NavigationMode.Back);
             App.ActivePageBackHandler = null;
             App.UpdateBackButtonVisibility(Frame);
         }
@@ -77,13 +66,6 @@ namespace TelegramClient.UWP.Views
         private void StartMessagingButton_Click(object sender, RoutedEventArgs e)
         {
             Frame.Navigate(typeof(SignInView));
-        }
-
-        private void BetaShowcaseButton_Click(object sender, RoutedEventArgs e)
-        {
-#if TELEGRAM_BETA
-            TelegramClient.UWP.Services.BetaShowcaseSeeder.ActivateAndNavigate(Frame);
-#endif
         }
     }
 }

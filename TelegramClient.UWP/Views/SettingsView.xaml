@@ -255,7 +255,7 @@
                             </Border>
                             <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                 <TextBlock Text="Telegram Messenger" res:Loc.Text="AppFullName" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" />
-                                <TextBlock x:Name="HubAboutSubText" Text="Version 3.9.4.0" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                                <TextBlock x:Name="HubAboutSubText" Text="Version 1.0.0.0" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" />
                             </StackPanel>
                             <TextBlock Grid.Column="3" Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{ThemeResource AppSubtleBrush}" VerticalAlignment="Center" />
                         </Grid>
@@ -304,6 +304,18 @@
                         <Button x:Name="EditNameButton" Grid.Column="0" Content="Edit name" res:Loc.Content="EditName" Style="{StaticResource TelegramMetroOutlineButtonStyle}" HorizontalAlignment="Stretch" Click="EditNameButton_Click" />
                         <Button x:Name="EditUsernameButton" Grid.Column="2" Content="Edit username" res:Loc.Content="EditUsername" Style="{StaticResource TelegramMetroOutlineButtonStyle}" HorizontalAlignment="Stretch" Click="EditUsernameButton_Click" />
                     </Grid>
+
+                    <Button x:Name="EditBirthdayButton"
+                            Style="{StaticResource TelegramMetroOutlineButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Margin="0,0,0,12"
+                            Click="EditBirthdayButton_Click">
+                        <StackPanel>
+                            <TextBlock Text="Birthday" res:Loc.Text="BirthdayLabel" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" />
+                            <TextBlock x:Name="BirthdaySubText" Text="Not set" res:Loc.Text="BirthdayNotSet" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" />
+                        </StackPanel>
+                    </Button>
 
                     <TextBlock Text="BIO" res:Loc.UpperText="Bio" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,4,0,6" />
                     <Grid Margin="0,0,0,16">
@@ -577,12 +589,19 @@
                     <ComboBox x:Name="LanguageComboBox" HorizontalAlignment="Stretch" Margin="0,0,0,14" SelectionChanged="LanguageComboBox_SelectionChanged">
                         <ComboBoxItem Content="System Default" res:Loc.Content="SystemDefaultLang" Tag="" />
                         <ComboBoxItem Content="Русский" Tag="ru-RU" />
+                        <ComboBoxItem Content="Українська" Tag="uk-UA" />
+                        <ComboBoxItem Content="Беларуская" Tag="be-BY" />
+                        <ComboBoxItem Content="Қазақша" Tag="kk-KZ" />
                         <ComboBoxItem Content="English" Tag="en-US" />
                         <ComboBoxItem Content="Deutsch" Tag="de-DE" />
                         <ComboBoxItem Content="Español" Tag="es-ES" />
+                        <ComboBoxItem Content="Français" Tag="fr-FR" />
                         <ComboBoxItem Content="Italiano" Tag="it-IT" />
                         <ComboBoxItem Content="Nederlands" Tag="nl-NL" />
+                        <ComboBoxItem Content="Polski" Tag="pl-PL" />
                         <ComboBoxItem Content="Português" Tag="pt-PT" />
+                        <ComboBoxItem Content="Türkçe" Tag="tr-TR" />
+                        <ComboBoxItem Content="Čeština" Tag="cs-CZ" />
                     </ComboBox>
                     <ToggleSwitch x:Name="ShowTranslateOptionSwitch"
                                   Header="Показать кнопку перевода сообщений"
@@ -594,7 +613,7 @@
                 <!-- SECTION 8: ABOUT -->
                 <StackPanel x:Name="SectionAbout" Visibility="Collapsed" Padding="16,20,16,24">
                     <TextBlock Text="Telegram Messenger" FontSize="22" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" Margin="0,0,0,4" />
-                    <TextBlock x:Name="AboutVersionText" Text="Version 3.9.4.0" FontSize="15" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,12" />
+                    <TextBlock x:Name="AboutVersionText" Text="Version 1.0.0.0" FontSize="15" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,12" />
                     <TextBlock x:Name="AboutDescriptionText"
                                res:Loc.Text="AboutDescriptionFull"
                                Text="Telegram Messenger is a fast, synced, and secure cloud messaging service originally created by Pavel Durov and Nikolai Durov at Telegram FZ-LLC in 2013."

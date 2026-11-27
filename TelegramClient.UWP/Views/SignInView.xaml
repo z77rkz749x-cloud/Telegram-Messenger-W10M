@@ -118,13 +118,6 @@
                             Height="44"
                             Style="{StaticResource TelegramPrimaryButtonStyle}"
                             Click="NextButton_Click" />
-
-                    <Button x:Name="BetaShowcaseButton"
-                            Visibility="Collapsed"
-                            HorizontalAlignment="Left"
-                            Margin="0,14,0,0"
-                            Style="{StaticResource TelegramMetroOutlineButtonStyle}"
-                            Click="BetaShowcaseButton_Click" />
                 </StackPanel>
             </Border>
         </ScrollViewer>

@@ -27,18 +27,6 @@ namespace TelegramClient.UWP.Views
 
         private void LoadStrings()
         {
-#if TELEGRAM_BETA
-            if (string.IsNullOrEmpty(TelegramAppService.Instance.LanguageOverride))
-            {
-                TelegramAppService.Instance.LanguageOverride = "ru-RU";
-                AppResources.SetLanguageOverride("ru-RU");
-            }
-            if (BetaShowcaseButton != null)
-            {
-                BetaShowcaseButton.Content = "Открыть обзор на русском языке";
-                BetaShowcaseButton.Visibility = Visibility.Visible;
-            }
-#endif
             TitleText.Text = AppResources.Get("YourPhone", "Your phone").ToUpper();
             CountryLabel.Text = AppResources.Get("Country", "Country");
             PhoneLabel.Text = AppResources.Get("PhoneNumber", "Phone number");
@@ -66,6 +54,7 @@ namespace TelegramClient.UWP.Views
         protected override void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
+            MetroAnimationHelper.PlayTurnstileEnter(this, e.NavigationMode == NavigationMode.Back);
             App.ActivePageBackHandler = null;
             App.UpdateBackButtonVisibility(Frame);
             TelegramAppService.Instance.ConnectionStateChanged += OnConnectionStateChanged;
@@ -235,13 +224,6 @@ namespace TelegramClient.UWP.Views
         private async void ProxyButton_Click(object sender, RoutedEventArgs e)
         {
             await ProxyDialogHelper.ShowProxyDialogAsync();
-        }
-
-        private void BetaShowcaseButton_Click(object sender, RoutedEventArgs e)
-        {
-#if TELEGRAM_BETA
-            BetaShowcaseSeeder.ActivateAndNavigate(Frame);
-#endif
         }
     }
 }

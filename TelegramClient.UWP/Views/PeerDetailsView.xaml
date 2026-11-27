@@ -127,6 +127,18 @@
                     </StackPanel>
                 </Border>
 
+                <!-- Birthday -->
+                <Border x:Name="BirthdayCard"
+                        Padding="16,12"
+                        BorderBrush="{ThemeResource AppDividerBrush}"
+                        BorderThickness="0,0,0,1"
+                        Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="Birthday" res:Loc.Text="BirthdayLabel" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" />
+                        <TextBlock x:Name="BirthdayText" FontSize="15" Foreground="{ThemeResource AppForegroundBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+
                 <!-- Private Contact Note (Official Telegram feature: synced per-contact private note) -->
                 <Border x:Name="NoteCard"
                         Padding="16,12"
@@ -272,7 +284,8 @@
                             <Button x:Name="TabVideosBtn" Tag="videos" Content="Videos" res:Loc.Content="MediaTabVideos" Background="{ThemeResource AppChromeBrush}" Foreground="{ThemeResource AppForegroundBrush}" BorderThickness="0" Padding="12,7" Margin="0,0,6,0" Click="MediaTab_Click" />
                             <Button x:Name="TabFilesBtn" Tag="files" Content="Files" res:Loc.Content="MediaTabFiles" Background="{ThemeResource AppChromeBrush}" Foreground="{ThemeResource AppForegroundBrush}" BorderThickness="0" Padding="12,7" Margin="0,0,6,0" Click="MediaTab_Click" />
                             <Button x:Name="TabLinksBtn" Tag="links" Content="Links" res:Loc.Content="MediaTabLinks" Background="{ThemeResource AppChromeBrush}" Foreground="{ThemeResource AppForegroundBrush}" BorderThickness="0" Padding="12,7" Margin="0,0,6,0" Click="MediaTab_Click" />
-                            <Button x:Name="TabVoiceBtn" Tag="voice" Content="Voice" res:Loc.Content="MediaTabVoice" Background="{ThemeResource AppChromeBrush}" Foreground="{ThemeResource AppForegroundBrush}" BorderThickness="0" Padding="12,7" Click="MediaTab_Click" />
+                            <Button x:Name="TabVoiceBtn" Tag="voice" Content="Voice" res:Loc.Content="MediaTabVoice" Background="{ThemeResource AppChromeBrush}" Foreground="{ThemeResource AppForegroundBrush}" BorderThickness="0" Padding="12,7" Margin="0,0,6,0" Click="MediaTab_Click" />
+                            <Button x:Name="TabGroupsBtn" Tag="groups" Content="Groups in common" res:Loc.Content="MediaTabGroups" Background="{ThemeResource AppChromeBrush}" Foreground="{ThemeResource AppForegroundBrush}" BorderThickness="0" Padding="12,7" Visibility="Collapsed" Click="MediaTab_Click" />
                         </StackPanel>
                     </ScrollViewer>
 

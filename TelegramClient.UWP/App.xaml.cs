@@ -354,7 +354,7 @@ namespace TelegramClient.UWP
         public static async Task RegisterBackgroundTasksAsync(bool forceReregister = false)
         {
             const string entryPoint = "Telegram.Background.UWP.TelegramPushTask";
-            const string taskVer = "3.9.4.0";
+            const string taskVer = "1.0.0.0";
             bool needsReset = forceReregister || !string.Equals(SettingsHelper.GetValue<string>("RegisteredBgTasksVer"), taskVer, StringComparison.Ordinal);
             if (needsReset)
             {

@@ -62,6 +62,7 @@ namespace TelegramClient.UWP.Views
         protected override void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
+            MetroAnimationHelper.PlayTurnstileEnter(this, e.NavigationMode == NavigationMode.Back);
             App.ActivePageBackHandler = null;
             App.UpdateBackButtonVisibility(Frame);
             Loc.RefreshTree(this);

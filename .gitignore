@@ -11,6 +11,7 @@ BundleArtifacts/
 *.pfx
 *.key
 *.cer
+!certs/TelegramMessenger.cer
 *.pem
 *.pvk
 *.appx

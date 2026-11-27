@@ -29,6 +29,9 @@ namespace TelegramClient.UWP.Views
         private bool _privacyLoading;
         private string _activeCategory;
         private Func<Task> _applyProxyAction;
+        private bool _proxyEditorBuilt;
+        private bool _openedDirectlyToSection;
+        private Birthday _myBirthday;
         private static string _pendingReturnCategory;
 
         public SettingsView()
@@ -37,15 +40,27 @@ namespace TelegramClient.UWP.Views
             InitializeComponent();
         }
 
-        protected override async void OnNavigatedTo(NavigationEventArgs e)
+        private void EnsureProxyEditorBuilt()
+        {
+            if (_proxyEditorBuilt) return;
+            _proxyEditorBuilt = true;
+            ProxyEditorHost.Content = ProxyDialogHelper.BuildProxyEditor(out _applyProxyAction, status =>
+            {
+                TransportStatusText.Text = status;
+            });
+        }
+
+        protected override void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
-            MetroAnimationHelper.PlayTurnstileEnter(this);
+            MetroAnimationHelper.PlayTurnstileEnter(this, e.NavigationMode == NavigationMode.Back);
             _initializing = true;
+            _proxyEditorBuilt = false;
+            _openedDirectlyToSection = false;
 
             var svc = TelegramAppService.Instance;
             Loc.RefreshTree(this);
-            AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.4.0");
+            AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "1.0.0.0");
             RefreshProfileHeaderUi(svc);
 
             SelectComboByTag(ThemeComboBox, svc.AppThemePreference ?? "System");
@@ -53,7 +68,6 @@ namespace TelegramClient.UWP.Views
             SoundsSwitch.IsOn = svc.SoundsEnabled;
             InAppSoundsSwitch.IsOn = svc.InAppSoundsEnabled;
             VibrationSwitch.IsOn = svc.VibrationEnabled;
-            RefreshSoundOptionLabels();
             SelectComboByTag(NotificationSoundComboBox, svc.NotificationSoundFile ?? "Default.wav");
             if (NotificationSoundComboBox.SelectedIndex < 0) NotificationSoundComboBox.SelectedIndex = 1;
             PreviewSwitch.IsOn = svc.ShowNotificationPreview;
@@ -73,17 +87,19 @@ namespace TelegramClient.UWP.Views
             if (LanguageComboBox.SelectedIndex < 0) LanguageComboBox.SelectedIndex = 0;
             ShowTranslateOptionSwitch.IsOn = svc.TranslateMessagesEnabled;
 
-            ProxyEditorHost.Content = ProxyDialogHelper.BuildProxyEditor(out _applyProxyAction, status =>
-            {
-                TransportStatusText.Text = status;
-            });
-
             RefreshPasscodeUi(svc);
             RefreshHubSummaries(svc);
 
             _initializing = false;
 
-            if (e.NavigationMode == NavigationMode.Back && !string.IsNullOrEmpty(_pendingReturnCategory))
+            string directSection = e.Parameter as string;
+            if (!string.IsNullOrEmpty(directSection))
+            {
+                _pendingReturnCategory = null;
+                _openedDirectlyToSection = true;
+                ShowCategory(directSection);
+            }
+            else if (e.NavigationMode == NavigationMode.Back && !string.IsNullOrEmpty(_pendingReturnCategory))
             {
                 var restoreCat = _pendingReturnCategory;
                 _pendingReturnCategory = null;
@@ -92,40 +108,53 @@ namespace TelegramClient.UWP.Views
             else
             {
                 _pendingReturnCategory = null;
-                ShowHub();
+                ShowHub(animateBack: false);
             }
 
-            RefreshCacheStatsAsync();
-            RefreshDevicesSummaryAsync();
-            RefreshFoldersListUi();
-            LoadPrivacyAndNotificationSettingsAsync();
-
-            var me = svc.CurrentUser;
-            if (me != null)
+            _ = Dispatcher.RunAsync(Windows.UI.Core.CoreDispatcherPriority.Low, async () =>
             {
                 try
                 {
-                    await RefreshMyAvatarImageAsync(me);
-                    var fullMe = await svc.GetFullUserAsync(me);
-                    if (fullMe?.full_user != null && !string.IsNullOrEmpty(fullMe.full_user.about))
-                        BioTextBox.Text = fullMe.full_user.about;
+                    _initializing = true;
+                    RefreshSoundOptionLabels();
+                    _initializing = false;
+                    EnsureProxyEditorBuilt();
+                    RefreshCacheStatsAsync();
+                    RefreshDevicesSummaryAsync();
+                    RefreshFoldersListUi();
+                    LoadPrivacyAndNotificationSettingsAsync();
+
+                    var me = svc.CurrentUser;
+                    if (me != null)
+                    {
+                        await RefreshMyAvatarImageAsync(me);
+                        var fullMe = await svc.GetFullUserAsync(me);
+                        if (fullMe?.full_user != null)
+                        {
+                            if (!string.IsNullOrEmpty(fullMe.full_user.about))
+                                BioTextBox.Text = fullMe.full_user.about;
+                            _myBirthday = fullMe.full_user.birthday;
+                            RefreshBirthdayUi();
+                        }
+                    }
                 }
-                catch { }
-            }
+                catch { _initializing = false; }
+            });
         }
 
         protected override void OnNavigatingFrom(NavigatingCancelEventArgs e)
         {
             base.OnNavigatingFrom(e);
             App.ActivePageBackHandler = null;
-            if (e.NavigationMode == NavigationMode.New)
+            if (e.NavigationMode == NavigationMode.New && !_openedDirectlyToSection)
                 _pendingReturnCategory = _activeCategory;
             else
                 _pendingReturnCategory = null;
         }
 
-        private void ShowHub()
+        private void ShowHub(bool animateBack = true)
         {
+            bool wasInCategory = !string.IsNullOrEmpty(_activeCategory);
             _activeCategory = null;
             SettingsHubPanel.Visibility = Visibility.Visible;
             SectionProfile.Visibility = Visibility.Collapsed;
@@ -141,6 +170,8 @@ namespace TelegramClient.UWP.Views
             App.ActivePageBackHandler = null;
             App.UpdateBackButtonVisibility(Frame);
             try { SettingsScrollViewer.ChangeView(null, 0, null, true); } catch { }
+            if (animateBack && wasInCategory)
+                MetroAnimationHelper.PlayContinuumEnter(SettingsHubPanel, offsetX: -20, offsetY: 0, durationMs: 170);
             RefreshHubSummaries(TelegramAppService.Instance);
         }
 
@@ -153,6 +184,9 @@ namespace TelegramClient.UWP.Views
             }
 
             _activeCategory = category;
+            if (category == "data")
+                EnsureProxyEditorBuilt();
+
             SettingsHubPanel.Visibility = Visibility.Collapsed;
             SectionProfile.Visibility = category == "profile" ? Visibility.Visible : Visibility.Collapsed;
             SectionNotifications.Visibility = category == "notifications" ? Visibility.Visible : Visibility.Collapsed;
@@ -167,7 +201,7 @@ namespace TelegramClient.UWP.Views
             App.ActivePageBackHandler = HandleHardwareBack;
             App.UpdateBackButtonVisibility(Frame);
             try { SettingsScrollViewer.ChangeView(null, 0, null, true); } catch { }
-            MetroAnimationHelper.PlayContinuumEnter(SettingsScrollViewer, offsetX: 18, offsetY: 0, durationMs: 180);
+            MetroAnimationHelper.PlayContinuumEnter(SettingsScrollViewer, offsetX: 20, offsetY: 0, durationMs: 180);
 
             if (category == "folders")
                 _ = RefreshFoldersAsync();
@@ -177,9 +211,11 @@ namespace TelegramClient.UWP.Views
 
         private bool HandleHardwareBack()
         {
+            if (_openedDirectlyToSection)
+                return false;
             if (!string.IsNullOrEmpty(_activeCategory))
             {
-                ShowHub();
+                ShowHub(animateBack: true);
                 return true;
             }
             return false;
@@ -223,7 +259,7 @@ namespace TelegramClient.UWP.Views
             HubLanguageSubText.Text = (LanguageComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString()
                 ?? AppResources.Get("SystemDefaultLang", "System Default");
 
-            HubAboutSubText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.4.0");
+            HubAboutSubText.Text = AppResources.Format("VersionFormat", "Version {0}", "1.0.0.0");
 
             var filtersCount = svc.GetCachedDialogFilters().Count;
             HubFoldersSubText.Text = filtersCount > 0
@@ -944,6 +980,135 @@ namespace TelegramClient.UWP.Views
             }
         }
 
+        private void RefreshBirthdayUi()
+        {
+            if (_myBirthday == null || _myBirthday.day <= 0 || _myBirthday.month <= 0 || _myBirthday.month > 12)
+            {
+                BirthdaySubText.Text = AppResources.Get("BirthdayNotSet", "Not set");
+                return;
+            }
+            var culture = AppResources.GetCurrentCulture();
+            string monthName;
+            try
+            {
+                string m = culture.DateTimeFormat.GetMonthName(_myBirthday.month);
+                monthName = string.IsNullOrEmpty(m) ? _myBirthday.month.ToString(CultureInfo.InvariantCulture) : m;
+            }
+            catch { monthName = _myBirthday.month.ToString(CultureInfo.InvariantCulture); }
+            BirthdaySubText.Text = (_myBirthday.flags.HasFlag(Birthday.Flags.has_year) && _myBirthday.year > 1900)
+                ? string.Format(culture, "{0} {1} {2}", _myBirthday.day, monthName, _myBirthday.year)
+                : string.Format(culture, "{0} {1}", _myBirthday.day, monthName);
+        }
+
+        private async void EditBirthdayButton_Click(object sender, RoutedEventArgs e)
+        {
+            var grid = new Grid { Margin = new Thickness(0, 4, 0, 8) };
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.4, GridUnitType.Star) });
+
+            var dayBox = new TextBox
+            {
+                Header = AppResources.Get("BirthdayDayLabel", "Day"),
+                PlaceholderText = "15",
+                MaxLength = 2,
+                InputScope = new InputScope { Names = { new InputScopeName(InputScopeNameValue.Number) } },
+                Text = (_myBirthday != null && _myBirthday.day > 0) ? _myBirthday.day.ToString(CultureInfo.InvariantCulture) : string.Empty
+            };
+            Grid.SetColumn(dayBox, 0);
+
+            var monthBox = new TextBox
+            {
+                Header = AppResources.Get("BirthdayMonthLabel", "Month"),
+                PlaceholderText = "05",
+                MaxLength = 2,
+                InputScope = new InputScope { Names = { new InputScopeName(InputScopeNameValue.Number) } },
+                Text = (_myBirthday != null && _myBirthday.month > 0) ? _myBirthday.month.ToString(CultureInfo.InvariantCulture) : string.Empty
+            };
+            Grid.SetColumn(monthBox, 2);
+
+            var yearBox = new TextBox
+            {
+                Header = AppResources.Get("BirthdayYearLabel", "Year"),
+                PlaceholderText = "1998",
+                MaxLength = 4,
+                InputScope = new InputScope { Names = { new InputScopeName(InputScopeNameValue.Number) } },
+                Text = (_myBirthday != null && _myBirthday.flags.HasFlag(Birthday.Flags.has_year) && _myBirthday.year > 0) ? _myBirthday.year.ToString(CultureInfo.InvariantCulture) : string.Empty
+            };
+            Grid.SetColumn(yearBox, 4);
+
+            grid.Children.Add(dayBox);
+            grid.Children.Add(monthBox);
+            grid.Children.Add(yearBox);
+
+            var wrap = new StackPanel();
+            wrap.Children.Add(grid);
+            bool clearRequested = false;
+            ContentDialog dlg = null;
+            if (_myBirthday != null && _myBirthday.day > 0)
+            {
+                var clrBtn = new Button
+                {
+                    Content = AppResources.Get("ClearBirthdayBtn", "Удалить дату рождения"),
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    Margin = new Thickness(0, 6, 0, 0)
+                };
+                clrBtn.Click += (s, a) =>
+                {
+                    clearRequested = true;
+                    try { dlg?.Hide(); } catch { }
+                };
+                wrap.Children.Add(clrBtn);
+            }
+
+            dlg = new ContentDialog
+            {
+                Title = AppResources.Get("BirthdayLabel", "Birthday"),
+                Content = wrap,
+                PrimaryButtonText = AppResources.Get("Save", "Save"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+
+            var result = await UiDialogHelper.ShowSafeAsync(dlg);
+            if (clearRequested)
+            {
+                try
+                {
+                    await TelegramAppService.Instance.UpdateBirthdayAsync(null);
+                    _myBirthday = null;
+                    RefreshBirthdayUi();
+                }
+                catch { }
+                return;
+            }
+            if (result != ContentDialogResult.Primary) return;
+
+            if (!int.TryParse((dayBox.Text ?? string.Empty).Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int day) || day < 1 || day > 31
+                || !int.TryParse((monthBox.Text ?? string.Empty).Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int month) || month < 1 || month > 12)
+            {
+                return;
+            }
+            var bd = new Birthday { day = day, month = month };
+            if (int.TryParse((yearBox.Text ?? string.Empty).Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int year) && year >= 1900 && year <= DateTime.UtcNow.Year)
+            {
+                bd.flags = Birthday.Flags.has_year;
+                bd.year = year;
+            }
+
+            try
+            {
+                await TelegramAppService.Instance.UpdateBirthdayAsync(bd);
+                _myBirthday = bd;
+                RefreshBirthdayUi();
+            }
+            catch (Exception ex)
+            {
+                await UiDialogHelper.ShowSafeAsync(new ContentDialog { Title = AppResources.Get("ErrorTitle", "Error"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") });
+            }
+        }
+
         private void SavedMessagesShortcutButton_Click(object sender, RoutedEventArgs e)
         {
             var svc = TelegramAppService.Instance;
@@ -1538,12 +1703,13 @@ namespace TelegramClient.UWP.Views
                 RefreshSoundOptionLabels();
                 RefreshPasscodeUi(TelegramAppService.Instance);
                 _initializing = false;
-                AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.4.0");
+                AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "1.0.0.0");
                 if (!string.IsNullOrEmpty(_activeCategory))
                     HeaderTitle.Text = GetCategoryHeaderTitle(_activeCategory).ToUpper();
                 else
                     HeaderTitle.Text = AppResources.Get("Settings", "Settings").ToUpper();
                 RefreshProfileHeaderUi(TelegramAppService.Instance);
+                RefreshBirthdayUi();
                 RefreshCacheStatsAsync();
                 RefreshDevicesSummaryAsync();
                 RefreshFoldersListUi();
@@ -1578,9 +1744,9 @@ namespace TelegramClient.UWP.Views
 
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {
-            if (!string.IsNullOrEmpty(_activeCategory))
+            if (!_openedDirectlyToSection && !string.IsNullOrEmpty(_activeCategory))
             {
-                ShowHub();
+                ShowHub(animateBack: true);
                 return;
             }
             if (Frame.CanGoBack) Frame.GoBack();

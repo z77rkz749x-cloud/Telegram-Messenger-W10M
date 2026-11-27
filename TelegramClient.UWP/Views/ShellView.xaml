@@ -424,7 +424,7 @@
                               ItemClick="DialogsListView_ItemClick">
                         <ListView.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <ItemsStackPanel CacheLength="1.5" />
+                                <ItemsStackPanel CacheLength="1.5" ItemsUpdatingScrollMode="KeepItemsInView" />
                             </ItemsPanelTemplate>
                         </ListView.ItemsPanel>
                     </ListView>
@@ -491,7 +491,7 @@
                               Loaded="NewsFeedListView_Loaded">
                         <ListView.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <ItemsStackPanel CacheLength="1.5" />
+                                <ItemsStackPanel CacheLength="1.5" ItemsUpdatingScrollMode="KeepItemsInView" />
                             </ItemsPanelTemplate>
                         </ListView.ItemsPanel>
                         <ListView.ItemContainerStyle>
@@ -709,7 +709,7 @@
                               ItemClick="ContactsListView_ItemClick">
                         <ListView.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <ItemsStackPanel CacheLength="1.5" />
+                                <ItemsStackPanel CacheLength="1.5" ItemsUpdatingScrollMode="KeepItemsInView" />
                             </ItemsPanelTemplate>
                         </ListView.ItemsPanel>
                         <ListView.ItemContainerStyle>

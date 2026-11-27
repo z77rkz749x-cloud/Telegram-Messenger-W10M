@@ -54,7 +54,7 @@ namespace TelegramClient.UWP.Views
         protected override async void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
-            MetroAnimationHelper.PlayTurnstileEnter(this);
+            MetroAnimationHelper.PlayTurnstileEnter(this, e.NavigationMode == NavigationMode.Back);
             App.UpdateBackButtonVisibility(Frame);
             Loc.RefreshTree(this);
             App.ActivePageBackHandler = () =>
@@ -88,6 +88,8 @@ namespace TelegramClient.UWP.Views
             VerifiedHeaderIcon.Visibility = PeerUiHelper.IsVerified(_with) ? Visibility.Visible : Visibility.Collapsed;
             OnlineDot.Visibility = !isSaved && PeerUiHelper.IsOnline(_with) ? Visibility.Visible : Visibility.Collapsed;
 
+            BirthdayCard.Visibility = Visibility.Collapsed;
+            TabGroupsBtn.Visibility = (!isSaved && _with is User uGrp && !uGrp.IsBot) ? Visibility.Visible : Visibility.Collapsed;
             NoteCard.Visibility = Visibility.Collapsed;
             CallUserButton.Visibility = Visibility.Collapsed;
             AddEditContactButton.Visibility = Visibility.Collapsed;
@@ -245,6 +247,11 @@ namespace TelegramClient.UWP.Views
                             AboutText.Text = fullUser.full_user.about;
                             AboutCard.Visibility = Visibility.Visible;
                         }
+                        if (fullUser.full_user.birthday != null && fullUser.full_user.birthday.day > 0 && fullUser.full_user.birthday.month > 0)
+                        {
+                            BirthdayText.Text = FormatBirthdayDisplay(fullUser.full_user.birthday);
+                            BirthdayCard.Visibility = Visibility.Visible;
+                        }
                         if (fullUser.full_user.note != null && !string.IsNullOrEmpty(fullUser.full_user.note.text))
                         {
                             _contactNoteText = fullUser.full_user.note.text;
@@ -341,7 +348,7 @@ namespace TelegramClient.UWP.Views
             var idleFg = PeerUiHelper.GetThemeBrush("AppForegroundBrush", Colors.White);
             var white = new SolidColorBrush(Colors.White);
 
-            Button[] btns = { TabPhotosBtn, TabVideosBtn, TabFilesBtn, TabLinksBtn, TabVoiceBtn };
+            Button[] btns = { TabPhotosBtn, TabVideosBtn, TabFilesBtn, TabLinksBtn, TabVoiceBtn, TabGroupsBtn };
             foreach (var b in btns)
             {
                 bool active = string.Equals(b.Tag as string, tab, StringComparison.Ordinal);
@@ -375,6 +382,34 @@ namespace TelegramClient.UWP.Views
             DetailsLoadingBar.Visibility = Visibility.Visible;
             try
             {
+                if (_activeMediaTab == "groups" && _with is UserBase grpUser)
+                {
+                    var chats = await TelegramAppService.Instance.GetCommonChatsAsync(grpUser);
+                    _hasMoreMedia = false;
+                    foreach (var chat in chats)
+                    {
+                        Peer cPeer = chat is Channel chItem
+                            ? (Peer)new PeerChannel { channel_id = chItem.id }
+                            : new PeerChat { chat_id = chat.ID };
+                        int cnt = chat is Channel chc ? chc.participants_count : (chat is Chat cg ? cg.participants_count : 0);
+                        string sub = cnt > 0
+                            ? AppResources.Format("MembersCountFmt", "{0} members", cnt)
+                            : AppResources.Get("GroupNoun", "Group");
+                        var item = new SharedMediaItem
+                        {
+                            Chat = chat,
+                            Peer = cPeer,
+                            TabKind = "groups",
+                            Title = chat.Title ?? string.Empty,
+                            Subtitle = sub
+                        };
+                        _sharedMediaList.Add(item);
+                        _ = LoadSharedChatThumbAsync(item);
+                    }
+                    SharedMediaEmptyText.Visibility = _sharedMediaList.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+                    return;
+                }
+
                 var res = await TelegramAppService.Instance.GetSharedMediaAsync(_peer, _activeMediaTab, reset ? 0 : _mediaMinId, 36);
                 var msgs = res?.Messages?.OfType<Message>().ToList() ?? new List<Message>();
                 if (msgs.Count > 0)
@@ -490,6 +525,30 @@ namespace TelegramClient.UWP.Views
             };
         }
 
+        private static string FormatBirthdayDisplay(Birthday b)
+        {
+            if (b == null || b.day <= 0 || b.month <= 0 || b.month > 12) return string.Empty;
+            var culture = AppResources.GetCurrentCulture();
+            string monthName;
+            try
+            {
+                string m = culture.DateTimeFormat.GetMonthName(b.month);
+                monthName = string.IsNullOrEmpty(m) ? b.month.ToString(CultureInfo.InvariantCulture) : m;
+            }
+            catch { monthName = b.month.ToString(CultureInfo.InvariantCulture); }
+
+            if (b.flags.HasFlag(Birthday.Flags.has_year) && b.year > 1900)
+                return string.Format(culture, "{0} {1} {2}", b.day, monthName, b.year);
+            return string.Format(culture, "{0} {1}", b.day, monthName);
+        }
+
+        private async System.Threading.Tasks.Task LoadSharedChatThumbAsync(SharedMediaItem item)
+        {
+            if (item?.Chat == null) return;
+            var bmp = await TelegramAppService.Instance.LoadProfilePhotoAsync(item.Chat, big: false);
+            if (bmp != null) item.Thumbnail = bmp;
+        }
+
         private async System.Threading.Tasks.Task LoadSharedPhotoThumbAsync(SharedMediaItem sp)
         {
             if (sp?.Photo == null) return;
@@ -526,7 +585,10 @@ namespace TelegramClient.UWP.Views
 
             if (item.Thumbnail != null)
                 FullScreenPhotoImage.Source = item.Thumbnail;
+            bool wasVisible = PhotoViewerOverlay.Visibility == Visibility.Visible;
             PhotoViewerOverlay.Visibility = Visibility.Visible;
+            if (!wasVisible)
+                MetroAnimationHelper.PlaySwivelPopup(PhotoViewerOverlay);
 
             if (item.Photo != null)
             {
@@ -573,6 +635,15 @@ namespace TelegramClient.UWP.Views
             var item = (sender as FrameworkElement)?.DataContext as SharedMediaItem;
             if (item == null) return;
 
+            if (item.TabKind == "groups" && item.Peer != null)
+            {
+                var svc = TelegramAppService.Instance;
+                svc.SelectedPeer = item.Peer;
+                svc.SelectedWith = item.Chat;
+                Frame.Navigate(typeof(DialogDetailsView));
+                return;
+            }
+
             if (item.TabKind == "links" && !string.IsNullOrEmpty(item.Url))
             {
                 try
@@ -612,7 +683,10 @@ namespace TelegramClient.UWP.Views
                 {
                     _activeMediaStream?.Dispose();
                     _activeMediaStream = await file.OpenAsync(FileAccessMode.Read);
+                    bool wasVis = VideoViewerOverlay.Visibility == Visibility.Visible;
                     VideoViewerOverlay.Visibility = Visibility.Visible;
+                    if (!wasVis)
+                        MetroAnimationHelper.PlaySwivelPopup(VideoViewerOverlay);
                     FullScreenVideoPlayer.SetSource(_activeMediaStream, string.IsNullOrEmpty(item.Document.mime_type) ? "video/mp4" : item.Document.mime_type);
                     FullScreenVideoPlayer.Play();
                 }
