@@ -85,6 +85,8 @@ jobs:
           $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
           [System.IO.File]::WriteAllText($manifestPath, $manifestText, $utf8NoBom)
 
+          msbuild TelegramW10M.sln /t:Restore /p:Configuration=Release /p:Platform=ARM /p:TargetPlatformVersion=$env:UWP_SDK_VER /p:DefaultLanguage=ru-RU /verbosity:minimal
+
           $betaOut = Join-Path $env:GITHUB_WORKSPACE "out_beta\"
           New-Item -ItemType Directory -Force -Path $betaOut | Out-Null
           msbuild TelegramClient.UWP\TelegramClient.UWP.csproj `
