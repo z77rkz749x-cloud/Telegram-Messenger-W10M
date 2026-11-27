@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using TL;
 using Page = Windows.UI.Xaml.Controls.Page;
@@ -14,6 +15,10 @@ using TelegramClient.UWP.Resources;
 using TelegramClient.UWP.Services;
 using TelegramClient.UWP.Utils;
 using Windows.ApplicationModel.DataTransfer;
+using Windows.Devices.Enumeration;
+using Windows.Foundation.Metadata;
+using Windows.Graphics.Display;
+using Windows.Graphics.Imaging;
 using Windows.Media.Capture;
 using Windows.Media.MediaProperties;
 using Windows.Storage;
@@ -110,6 +115,7 @@ namespace TelegramClient.UWP.Views
             ForumTopicsItemsControl.ItemsSource = _forumTopics;
             GifGridView.ItemsSource = _pickerGifs;
             MessageBoxInput.PlaceholderText = AppResources.Get("YourMessage", "message...");
+            Loc.MarkTreeUpToDate(this);
         }
 
         private void EnsureEmojiPickerInitialized()
@@ -200,13 +206,21 @@ namespace TelegramClient.UWP.Views
             ForumTopicsBar.Visibility = Visibility.Collapsed;
             _savedTags.Clear();
             SavedTagsBar.Visibility = Visibility.Collapsed;
+            MessageActionOverlay.Visibility = Visibility.Collapsed;
+            InAppCameraOverlay.Visibility = Visibility.Collapsed;
+            BotReplyKeyboardPanel.Visibility = Visibility.Collapsed;
+            BotKeyboardToggleButton.Visibility = Visibility.Collapsed;
+            MentionsFloatingPanel.Visibility = Visibility.Collapsed;
+            UnpinBannerButton.Visibility = Visibility.Collapsed;
+            _unreadMentionsQueue.Clear();
+            WireHardwareCameraButton();
             UpdateScrollDownFloatingUi();
             _ = StartInitialLoadsDeferredAsync(loadToken);
         }
 
         private async System.Threading.Tasks.Task StartInitialLoadsDeferredAsync(int loadToken)
         {
-            await System.Threading.Tasks.Task.Delay(65);
+            await System.Threading.Tasks.Task.Delay(340);
             if (loadToken != _navLoadSeq || _peer == null) return;
             FetchRemoteHistoryAsync();
             LoadPinnedMessageAsync();
@@ -234,8 +248,12 @@ namespace TelegramClient.UWP.Views
                     svc.SetSavedScrollAnchor(_peer, 0);
             }
             svc.ActiveChatPeerKey = null;
-            if (_peer != null) svc.SetDraft(_peer, MessageBoxInput.Text);
-            svc.FlushDrafts();
+            ++_draftSyncSeq;
+            if (_peer != null) _ = svc.SaveCloudDraftAsync(_peer, MessageBoxInput.Text, _replyTarget?.MessageId ?? 0);
+            UnwireHardwareCameraButton();
+            MessageActionOverlay.Visibility = Visibility.Collapsed;
+            BotReplyKeyboardPanel.Visibility = Visibility.Collapsed;
+            _ = CloseInAppCameraAsync();
             svc.MessageReceived -= OnLiveMessageReceived;
             svc.UserStatusUpdated -= OnUserStatusUpdated;
             svc.OutboxReadUpdated -= OnOutboxReadUpdated;
@@ -254,6 +272,21 @@ namespace TelegramClient.UWP.Views
 
         private bool HandleHardwareBack()
         {
+            if (InAppCameraOverlay.Visibility == Visibility.Visible)
+            {
+                _ = CloseInAppCameraAsync();
+                return true;
+            }
+            if (MessageActionOverlay.Visibility == Visibility.Visible)
+            {
+                CloseFastMessageActionPopup();
+                return true;
+            }
+            if (BotReplyKeyboardPanel.Visibility == Visibility.Visible)
+            {
+                BotReplyKeyboardPanel.Visibility = Visibility.Collapsed;
+                return true;
+            }
             if (_isRecordingVoice)
             {
                 _ = CancelVoiceRecordingAsync();
@@ -556,8 +589,15 @@ namespace TelegramClient.UWP.Views
                     {
                         _pinnedMsgId = pinId;
                         PinnedMessageRun.Text = TelegramAppService.Instance.FormatMessagePreviewResolved(pinned);
+                        UnpinBannerButton.Visibility = CanPinMessages() ? Visibility.Visible : Visibility.Collapsed;
                         PinnedMessageBanner.Visibility = Visibility.Visible;
                     }
+                }
+                else
+                {
+                    _pinnedMsgId = 0;
+                    UnpinBannerButton.Visibility = Visibility.Collapsed;
+                    PinnedMessageBanner.Visibility = Visibility.Collapsed;
                 }
             }
             catch (Exception ex)
@@ -579,6 +619,21 @@ namespace TelegramClient.UWP.Views
             PinnedMessageBanner.Visibility = Visibility.Collapsed;
         }
 
+        private async void UnpinBannerButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_peer == null || _pinnedMsgId <= 0) return;
+            try
+            {
+                await TelegramAppService.Instance.PinMessageAsync(_peer, _pinnedMsgId, unpin: true);
+                _pinnedMsgId = 0;
+                PinnedMessageBanner.Visibility = Visibility.Collapsed;
+            }
+            catch (Exception ex)
+            {
+                Log.Write("UnpinBannerButton_Click error: " + ex);
+            }
+        }
+
         private void LoadCachedHistory()
         {
             if (_peer == null) return;
@@ -596,6 +651,10 @@ namespace TelegramClient.UWP.Views
         {
             if (_peer == null) return;
             FetchRemoteHistoryAsync(silent: true);
+            LoadPinnedMessageAsync();
+            var syncedDraft = TelegramAppService.Instance.GetDraft(_peer);
+            if (string.IsNullOrEmpty(MessageBoxInput.Text) && !string.IsNullOrWhiteSpace(syncedDraft))
+                MessageBoxInput.Text = syncedDraft;
         }
 
         private async void FetchRemoteHistoryAsync(bool silent = false)
@@ -784,6 +843,7 @@ namespace TelegramClient.UWP.Views
             {
                 ScrollDownUnreadBadge.Visibility = Visibility.Collapsed;
             }
+            RefreshMentionsFloatingUi();
         }
 
         private void ReadLatestVisibleOrTail()
@@ -1110,6 +1170,7 @@ namespace TelegramClient.UWP.Views
 
             if (scrollToBottom) ScrollToBottom();
             RefreshSmartRepliesBar();
+            RefreshBotReplyKeyboardFromHistory();
         }
 
         private static void CoalesceAlbums(List<MessageItem> items, Dictionary<int, ImageSource> cachedSlotThumbs)
@@ -1523,17 +1584,31 @@ namespace TelegramClient.UWP.Views
             double photoMaxW = 256, photoMaxH = 280, photoPhW = 220, photoPhH = 148;
             double photoExactW = double.NaN, photoExactH = double.NaN;
             double stickerW = 170, stickerH = 170;
+            int ttlSeconds = 0;
 
             if (msg?.media != null)
             {
-                if (msg.media is MessageMediaPhoto mp && mp.photo is Photo tp)
+                if (msg.media is MessageMediaPhoto mp)
                 {
-                    kind = MessageMediaKind.Photo;
-                    photoMedia = tp;
-                    photoBytes = tp.LargestPhotoSize != null ? tp.LargestPhotoSize.FileSize : 0;
+                    if (mp.flags.HasFlag(MessageMediaPhoto.Flags.has_ttl_seconds) && mp.ttl_seconds > 0)
+                        ttlSeconds = mp.ttl_seconds;
+                    if (mp.photo is Photo tp)
+                    {
+                        kind = MessageMediaKind.Photo;
+                        photoMedia = tp;
+                        photoBytes = tp.LargestPhotoSize != null ? tp.LargestPhotoSize.FileSize : 0;
+                    }
+                    else if (string.IsNullOrWhiteSpace(text))
+                    {
+                        text = AppResources.Get("ExpiredMediaLabel", "Self-destructed media");
+                    }
                 }
-                else if (msg.media is MessageMediaDocument md && md.document is Document doc)
+                else if (msg.media is MessageMediaDocument md)
                 {
+                    if (md.flags.HasFlag(MessageMediaDocument.Flags.has_ttl_seconds) && md.ttl_seconds > 0)
+                        ttlSeconds = md.ttl_seconds;
+                    if (md.document is Document doc)
+                    {
                     docMedia = doc;
                     docSizeText = PeerUiHelper.FormatFileSize(doc.size);
                     var st = doc.attributes?.OfType<DocumentAttributeSticker>().FirstOrDefault();
@@ -1589,6 +1664,11 @@ namespace TelegramClient.UWP.Views
                     else
                     {
                         kind = MessageMediaKind.Document;
+                    }
+                    }
+                    else if (string.IsNullOrWhiteSpace(text))
+                    {
+                        text = AppResources.Get("ExpiredMediaLabel", "Self-destructed media");
                     }
                 }
                 else if (msg.media is MessageMediaWebPage mwp && mwp.webpage is WebPage wp)
@@ -1672,7 +1752,10 @@ namespace TelegramClient.UWP.Views
                 else if (msg.media is MessageMediaDice dice)
                 {
                     if (string.IsNullOrWhiteSpace(text))
-                        text = string.Format("{0}  {1}", string.IsNullOrEmpty(dice.emoticon) ? "🎲" : dice.emoticon, dice.value);
+                    {
+                        string em = string.IsNullOrEmpty(dice.emoticon) ? "🎲" : dice.emoticon;
+                        text = dice.value > 0 ? string.Format("{0}  {1}", em, dice.value) : em;
+                    }
                 }
                 else if (msg.media is MessageMediaVenue venue)
                 {
@@ -1823,6 +1906,8 @@ namespace TelegramClient.UWP.Views
                 PollOptions = pollOpts,
                 TodoTitle = todoTitle,
                 TodoItems = todoItems,
+                TtlSeconds = ttlSeconds,
+                InlineButtonRows = BuildInlineButtonRows(msg),
                 GroupedId = msg != null ? msg.grouped_id : 0,
                 ShowTranscribeButton = svc.IsCurrentUserPremium,
                 MessageFontSize = svc.MessageFontSize
@@ -2096,6 +2181,7 @@ namespace TelegramClient.UWP.Views
                 UpdateScrollDownFloatingUi();
             }
             RefreshSmartRepliesBar();
+            RefreshBotReplyKeyboardFromHistory();
         }
 
         private void ScrollToBottom()
@@ -2125,6 +2211,7 @@ namespace TelegramClient.UWP.Views
             if (_peer == null) return;
             var txt = MessageBoxInput.Text ?? string.Empty;
             TelegramAppService.Instance.SetDraft(_peer, txt);
+            ScheduleCloudDraftSyncAsync(_peer, txt, _replyTarget?.MessageId ?? 0);
             if (!string.IsNullOrWhiteSpace(txt) && _editTarget == null && (DateTime.UtcNow - _lastTypingSentUtc).TotalSeconds >= 4.0)
             {
                 _lastTypingSentUtc = DateTime.UtcNow;
@@ -2218,11 +2305,14 @@ namespace TelegramClient.UWP.Views
             SendCurrentText();
         }
 
+        private DateTime _lastSendOptionsHoldUtc;
+
         private void SendButton_Holding(object sender, HoldingRoutedEventArgs e)
         {
             if (e.HoldingState == Windows.UI.Input.HoldingState.Started)
             {
                 e.Handled = true;
+                _lastSendOptionsHoldUtc = DateTime.UtcNow;
                 _suppressNextSendClickUntilUtc = DateTime.UtcNow.AddSeconds(1.5);
                 ShowSendOptionsMenu();
             }
@@ -2231,6 +2321,8 @@ namespace TelegramClient.UWP.Views
         private void SendButton_RightTapped(object sender, RightTappedRoutedEventArgs e)
         {
             e.Handled = true;
+            if ((DateTime.UtcNow - _lastSendOptionsHoldUtc).TotalMilliseconds < 900)
+                return;
             _suppressNextSendClickUntilUtc = DateTime.UtcNow.AddSeconds(1.5);
             ShowSendOptionsMenu();
         }
@@ -2425,7 +2517,8 @@ namespace TelegramClient.UWP.Views
                 if (string.Equals((MessageBoxInput.Text ?? string.Empty).Trim(), textToSend, StringComparison.Ordinal))
                 {
                     MessageBoxInput.Text = string.Empty;
-                    svc.SetDraft(_peer, string.Empty);
+                    ++_draftSyncSeq;
+                    _ = svc.SaveCloudDraftAsync(_peer, string.Empty);
                 }
                 ClearReplyOrEdit();
                 UpdateSendOrMicButton();
@@ -2570,7 +2663,8 @@ namespace TelegramClient.UWP.Views
                 ClearReplyOrEdit();
                 MessageBoxInput.Focus(FocusState.Programmatic);
                 MessageBoxInput.Text = string.Empty;
-                TelegramAppService.Instance.SetDraft(_peer, string.Empty);
+                ++_draftSyncSeq;
+                _ = TelegramAppService.Instance.SaveCloudDraftAsync(_peer, string.Empty);
                 UpdateSendOrMicButton();
 
                 HistoryLoadingBar.Visibility = Visibility.Visible;
@@ -2635,7 +2729,8 @@ namespace TelegramClient.UWP.Views
             }
             MessageBoxInput.Focus(FocusState.Programmatic);
             MessageBoxInput.Text = string.Empty;
-            TelegramAppService.Instance.SetDraft(_peer, string.Empty);
+            ++_draftSyncSeq;
+            _ = TelegramAppService.Instance.SaveCloudDraftAsync(_peer, string.Empty);
             UpdateSendOrMicButton();
             RefreshSmartRepliesBar();
 
@@ -3002,6 +3097,7 @@ namespace TelegramClient.UWP.Views
         private void HideStickerPanel()
         {
             StickerEmojiPanel.Visibility = Visibility.Collapsed;
+            BotReplyKeyboardPanel.Visibility = Visibility.Collapsed;
             EmojiToggleIcon.Source = new BitmapImage(new Uri("ms-appx:///Assets/Images/W10M/ic_emoji_2x.png"));
         }
 
@@ -4041,213 +4137,338 @@ namespace TelegramClient.UWP.Views
             }
         }
 
-        // --- Context Menu & Actions ---
+        // --- Fast Zero-Lag Metro Hold Action Overlay & Actions ---
+
+        private DateTime _lastMessageHoldUtc;
+        private MessageItem _contextMenuTarget;
 
         private void MessageRow_Holding(object sender, HoldingRoutedEventArgs e)
         {
             if (e.HoldingState == Windows.UI.Input.HoldingState.Started)
-                ShowMessageContextMenu(sender as FrameworkElement);
+            {
+                e.Handled = true;
+                _lastMessageHoldUtc = DateTime.UtcNow;
+                OpenFastMessageActionPopup(sender as FrameworkElement);
+            }
         }
 
         private void MessageRow_RightTapped(object sender, RightTappedRoutedEventArgs e)
         {
-            ShowMessageContextMenu(sender as FrameworkElement);
+            e.Handled = true;
+            if ((DateTime.UtcNow - _lastMessageHoldUtc).TotalMilliseconds < 900)
+                return;
+            OpenFastMessageActionPopup(sender as FrameworkElement);
         }
 
-        private void ShowMessageContextMenu(FrameworkElement anchor)
+        private bool CanPinMessages()
+        {
+            if (_peer == null) return false;
+            if (_peer is PeerUser || _peer is PeerChat) return true;
+            if (_with is Channel ch)
+            {
+                if (ch.flags.HasFlag(Channel.Flags.megagroup) && (ch.banned_rights == null || !ch.banned_rights.flags.HasFlag(ChatBannedRights.Flags.pin_messages)))
+                    return true;
+                if (ch.flags.HasFlag(Channel.Flags.creator)) return true;
+                if (ch.admin_rights != null && ch.admin_rights.flags.HasFlag(ChatAdminRights.Flags.pin_messages))
+                    return true;
+            }
+            return false;
+        }
+
+        private void OpenFastMessageActionPopup(FrameworkElement anchor)
         {
             var item = anchor?.DataContext as MessageItem;
             if (item == null || item.IsService || item.IsDateSeparator) return;
 
-            var menu = new MenuFlyout();
+            _contextMenuTarget = item;
             bool canSend = PeerUiHelper.CanSendMessages(_with, _peer);
 
-            if (item.IsFailed && !string.IsNullOrEmpty(item.Text))
+            MsgActRetryBtn.Visibility = (item.IsFailed && !string.IsNullOrEmpty(item.Text)) ? Visibility.Visible : Visibility.Collapsed;
+
+            string otpCode = !string.IsNullOrEmpty(item.Text) ? SmartChatIntelligence.ExtractOtpCode(item.Text) : null;
+            if (!string.IsNullOrEmpty(otpCode))
             {
-                var retryItem = new MenuFlyoutItem { Text = AppResources.Get("Retry", "Retry send") };
-                retryItem.Click += async (s, a) => await SendOptimisticTextAsync(item, item.ReplyToMessageId);
-                menu.Items.Add(retryItem);
+                MsgActSmartCodeBtn.Content = AppResources.Format("SmartCopyCodeFmt", "Copy code {0}", otpCode);
+                MsgActSmartCodeBtn.Tag = otpCode;
+                MsgActSmartCodeBtn.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                MsgActSmartCodeBtn.Visibility = Visibility.Collapsed;
             }
 
-            if (canSend && item.MessageId > 0)
-            {
-                var replyItem = new MenuFlyoutItem { Text = AppResources.Get("Reply", "Reply") };
-                replyItem.Click += (s, a) =>
-                {
-                    _editTarget = null;
-                    _replyQuoteText = null;
-                    _replyQuoteOffset = 0;
-                    _replyTarget = item;
-                    ReplyBannerTitle.Text = AppResources.Format("ReplyToFmt", "Reply to {0}", string.IsNullOrEmpty(item.SenderName) ? _rawPeerTitle : item.SenderName);
-                    ReplyBannerBody.Text = !string.IsNullOrEmpty(item.Text) ? item.Text : PeerUiHelper.FormatMediaTag((item.RawMessage as Message)?.media);
-                    ReplyBanner.Visibility = Visibility.Visible;
-                    MessageBoxInput.Focus(FocusState.Programmatic);
-                    UpdateSendOrMicButton();
-                };
-                menu.Items.Add(replyItem);
+            MsgActReplyBtn.Visibility = (canSend && item.MessageId > 0) ? Visibility.Visible : Visibility.Collapsed;
+            MsgActQuoteBtn.Visibility = (canSend && item.MessageId > 0 && !string.IsNullOrWhiteSpace(item.Text)) ? Visibility.Visible : Visibility.Collapsed;
+            MsgActForwardBtn.Visibility = item.MessageId > 0 ? Visibility.Visible : Visibility.Collapsed;
+            MsgActCopyBtn.Visibility = !string.IsNullOrEmpty(item.Text) ? Visibility.Visible : Visibility.Collapsed;
+            MsgActCopyLinkBtn.Visibility = (item.MessageId > 0 && _peer is PeerChannel) ? Visibility.Visible : Visibility.Collapsed;
 
-                if (!string.IsNullOrWhiteSpace(item.Text))
-                {
-                    var quoteItem = new MenuFlyoutItem { Text = AppResources.Get("QuoteReplyMenu", "Цитировать отрывок") };
-                    quoteItem.Click += (s, a) => _ = ShowQuoteReplyDialogAsync(item);
-                    menu.Items.Add(quoteItem);
-                }
+            if (item.MessageId > 0 && CanPinMessages())
+            {
+                MsgActPinBtn.Content = (item.MessageId == _pinnedMsgId)
+                    ? AppResources.Get("UnpinMessageMenu", "Unpin")
+                    : AppResources.Get("PinMessageMenu", "Pin");
+                MsgActPinBtn.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                MsgActPinBtn.Visibility = Visibility.Collapsed;
             }
 
-            if (item.MessageId > 0)
+            var reminderHint = !string.IsNullOrEmpty(item.Text) ? SmartChatIntelligence.ExtractReminderHint(item.Text) : null;
+            if (reminderHint != null)
             {
-                var reactSub = new MenuFlyoutSubItem { Text = AppResources.Get("ReactMenu", "React") };
-                string[] quickReactions = { "👍", "❤️", "🔥", "😂", "😮", "😢", "👏", "🎉" };
-                foreach (var emoji in quickReactions)
-                {
-                    var capturedEmoji = emoji;
-                    var rItem = new MenuFlyoutItem { Text = capturedEmoji };
-                    rItem.Click += async (s, a) =>
-                    {
-                        try
-                        {
-                            await TelegramAppService.Instance.SendReactionAsync(_peer, item.MessageId, capturedEmoji);
-                        }
-                        catch (Exception ex)
-                        {
-                            Log.Write("SendReactionAsync menu error: " + ex);
-                        }
-                    };
-                    reactSub.Items.Add(rItem);
-                }
-                menu.Items.Add(reactSub);
+                MsgActReminderBtn.Content = AppResources.Format("SmartReminderAtFmt", "Remind at {0}", reminderHint.Label);
+                MsgActReminderBtn.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                MsgActReminderBtn.Visibility = Visibility.Collapsed;
             }
 
-            if (item.MessageId > 0)
+            if (item.MessageId > 0 && !string.IsNullOrEmpty(item.Text) && TelegramAppService.Instance.TranslateMessagesEnabled)
             {
-                var fwdItem = new MenuFlyoutItem { Text = AppResources.Get("Forward", "Forward") };
-                fwdItem.Click += (s, a) => ShowForwardDialogAsync(item);
-                menu.Items.Add(fwdItem);
+                MsgActTranslateBtn.Content = string.IsNullOrEmpty(item.TranslatedText)
+                    ? AppResources.Get("Translate", "Translate")
+                    : AppResources.Get("HideTranslation", "Hide translation");
+                MsgActTranslateBtn.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                MsgActTranslateBtn.Visibility = Visibility.Collapsed;
             }
 
-            if (!string.IsNullOrEmpty(item.Text))
+            MsgActEditBtn.Visibility = (canSend && item.MessageId > 0 && item.IsOut && !string.IsNullOrEmpty(item.Text)) ? Visibility.Visible : Visibility.Collapsed;
+            MsgActSaveMediaBtn.Visibility = (item.PhotoMedia != null || item.DocumentMedia != null) ? Visibility.Visible : Visibility.Collapsed;
+            MsgActSaveGifBtn.Visibility = (item.MediaKind == MessageMediaKind.Gif && item.DocumentMedia != null) ? Visibility.Visible : Visibility.Collapsed;
+
+            bool canDelete = item.MessageId > 0 && (item.IsOut || !PeerUiHelper.IsBroadcastChannel(_with)
+                || (_with is Channel ch && (ch.flags.HasFlag(Channel.Flags.creator) || (ch.admin_rights != null && ch.admin_rights.flags.HasFlag(ChatAdminRights.Flags.delete_messages)))));
+            MsgActDeleteBtn.Visibility = canDelete ? Visibility.Visible : Visibility.Collapsed;
+
+            MessageActionOverlay.Visibility = Visibility.Visible;
+            MetroAnimationHelper.PlaySwivelShow(MessageActionSheet);
+        }
+
+        private void CloseFastMessageActionPopup()
+        {
+            MessageActionOverlay.Visibility = Visibility.Collapsed;
+        }
+
+        private void MessageActionOverlay_BackdropTapped(object sender, TappedRoutedEventArgs e)
+        {
+            CloseFastMessageActionPopup();
+        }
+
+        private void MessageActionSheet_Tapped(object sender, TappedRoutedEventArgs e)
+        {
+            e.Handled = true;
+        }
+
+        private async void MsgQuickReaction_Click(object sender, RoutedEventArgs e)
+        {
+            var item = _contextMenuTarget;
+            var emoji = (sender as FrameworkElement)?.Tag as string;
+            CloseFastMessageActionPopup();
+            if (item == null || item.MessageId <= 0 || string.IsNullOrEmpty(emoji)) return;
+            try
             {
-                var copyItem = new MenuFlyoutItem { Text = AppResources.Get("Copy", "Copy") };
-                copyItem.Click += (s, a) =>
+                await TelegramAppService.Instance.SendReactionAsync(_peer, item.MessageId, emoji);
+            }
+            catch (Exception ex)
+            {
+                Log.Write("SendReactionAsync menu error: " + ex);
+            }
+        }
+
+        private void MsgActSmartCodeBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var code = MsgActSmartCodeBtn.Tag as string;
+            CloseFastMessageActionPopup();
+            if (string.IsNullOrEmpty(code)) return;
+            var pkg = new DataPackage();
+            pkg.SetText(code);
+            Clipboard.SetContent(pkg);
+        }
+
+        private async void MsgActRetryBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var item = _contextMenuTarget;
+            CloseFastMessageActionPopup();
+            if (item != null && item.IsFailed && !string.IsNullOrEmpty(item.Text))
+                await SendOptimisticTextAsync(item, item.ReplyToMessageId);
+        }
+
+        private void MsgActReplyBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var item = _contextMenuTarget;
+            CloseFastMessageActionPopup();
+            if (item == null || item.MessageId <= 0) return;
+            _editTarget = null;
+            _replyQuoteText = null;
+            _replyQuoteOffset = 0;
+            _replyTarget = item;
+            ReplyBannerTitle.Text = AppResources.Format("ReplyToFmt", "Reply to {0}", string.IsNullOrEmpty(item.SenderName) ? _rawPeerTitle : item.SenderName);
+            ReplyBannerBody.Text = !string.IsNullOrEmpty(item.Text) ? item.Text : PeerUiHelper.FormatMediaTag((item.RawMessage as Message)?.media);
+            ReplyBanner.Visibility = Visibility.Visible;
+            MessageBoxInput.Focus(FocusState.Programmatic);
+            UpdateSendOrMicButton();
+        }
+
+        private void MsgActQuoteBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var item = _contextMenuTarget;
+            CloseFastMessageActionPopup();
+            if (item != null && !string.IsNullOrWhiteSpace(item.Text))
+                _ = ShowQuoteReplyDialogAsync(item);
+        }
+
+        private void MsgActForwardBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var item = _contextMenuTarget;
+            CloseFastMessageActionPopup();
+            if (item != null && item.MessageId > 0)
+                ShowForwardDialogAsync(item);
+        }
+
+        private void MsgActCopyBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var item = _contextMenuTarget;
+            CloseFastMessageActionPopup();
+            if (item == null || string.IsNullOrEmpty(item.Text)) return;
+            var pkg = new DataPackage();
+            pkg.SetText(item.Text);
+            Clipboard.SetContent(pkg);
+        }
+
+        private async void MsgActCopyLinkBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var item = _contextMenuTarget;
+            CloseFastMessageActionPopup();
+            if (item == null || item.MessageId <= 0 || _peer == null) return;
+            try
+            {
+                var link = await TelegramAppService.Instance.ExportMessageLinkAsync(_peer, item.MessageId);
+                if (!string.IsNullOrWhiteSpace(link))
                 {
                     var pkg = new DataPackage();
-                    pkg.SetText(item.Text);
+                    pkg.SetText(link);
                     Clipboard.SetContent(pkg);
-                };
-                menu.Items.Add(copyItem);
-
-                var otpCode = SmartChatIntelligence.ExtractOtpCode(item.Text);
-                if (!string.IsNullOrEmpty(otpCode))
-                {
-                    var codeItem = new MenuFlyoutItem { Text = AppResources.Format("SmartCopyCodeFmt", "Copy code {0}", otpCode) };
-                    codeItem.Click += (s, a) =>
-                    {
-                        var pkg = new DataPackage();
-                        pkg.SetText(otpCode);
-                        Clipboard.SetContent(pkg);
-                    };
-                    menu.Items.Insert(0, codeItem);
-                }
-
-                var reminderHint = SmartChatIntelligence.ExtractReminderHint(item.Text);
-                if (reminderHint != null)
-                {
-                    var remItem = new MenuFlyoutItem { Text = AppResources.Format("SmartReminderAtFmt", "Remind at {0}", reminderHint.Label) };
-                    remItem.Click += async (s, a) =>
-                    {
-                        try
-                        {
-                            var svc = TelegramAppService.Instance;
-                            var selfPeer = new PeerUser { user_id = svc.CurrentUserId };
-                            string snippet = item.Text.Replace("\r\n", " ").Replace("\n", " ").Trim();
-                            if (snippet.Length > 180) snippet = snippet.Substring(0, 177) + "...";
-                            string note = string.Format("⏰ {0} — {1}", reminderHint.Label, snippet);
-                            await svc.SendTextMessageAsync(selfPeer, note);
-                        }
-                        catch { }
-                    };
-                    menu.Items.Add(remItem);
-                }
-
-                if (item.MessageId > 0 && TelegramAppService.Instance.TranslateMessagesEnabled)
-                {
-                    var translateItem = new MenuFlyoutItem
-                    {
-                        Text = string.IsNullOrEmpty(item.TranslatedText)
-                            ? AppResources.Get("Translate", "Перевести")
-                            : AppResources.Get("HideTranslation", "Скрыть перевод")
-                    };
-                    translateItem.Click += (s, a) => TranslateMessageItemAsync(item);
-                    menu.Items.Add(translateItem);
                 }
             }
-
-            if (canSend && item.MessageId > 0 && item.IsOut && !string.IsNullOrEmpty(item.Text))
+            catch (Exception ex)
             {
-                var editItem = new MenuFlyoutItem { Text = AppResources.Get("Edit", "Edit") };
-                editItem.Click += (s, a) =>
+                Log.Write("ExportMessageLinkAsync error: " + ex);
+            }
+        }
+
+        private async void MsgActPinBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var item = _contextMenuTarget;
+            CloseFastMessageActionPopup();
+            if (item == null || item.MessageId <= 0 || _peer == null) return;
+            bool unpin = (item.MessageId == _pinnedMsgId);
+            try
+            {
+                await TelegramAppService.Instance.PinMessageAsync(_peer, item.MessageId, unpin: unpin);
+                if (unpin)
                 {
-                    _replyTarget = null;
-                    _editTarget = item;
-                    ReplyBannerTitle.Text = AppResources.Get("EditingMessage", "Editing message");
-                    ReplyBannerBody.Text = item.Text;
-                    ReplyBanner.Visibility = Visibility.Visible;
-                    MessageBoxInput.Text = item.Text;
-                    MessageBoxInput.Focus(FocusState.Programmatic);
-                    UpdateSendOrMicButton();
-                };
-                menu.Items.Add(editItem);
-            }
-
-            if (item.PhotoMedia != null || item.DocumentMedia != null)
-            {
-                var saveItem = new MenuFlyoutItem { Text = AppResources.Get("SaveMediaMenu", "Save media") };
-                saveItem.Click += (s, a) => SaveMessageMediaAsync(item);
-                menu.Items.Add(saveItem);
-            }
-
-            if (item.MediaKind == MessageMediaKind.Gif && item.DocumentMedia != null)
-            {
-                var saveGifItem = new MenuFlyoutItem { Text = AppResources.Get("SaveGifMenu", "Сохранить в GIF") };
-                saveGifItem.Click += async (s, a) =>
+                    _pinnedMsgId = 0;
+                    PinnedMessageBanner.Visibility = Visibility.Collapsed;
+                }
+                else
                 {
-                    try
-                    {
-                        if (await TelegramAppService.Instance.SaveGifAsync(item.DocumentMedia, false))
-                            _gifsLoaded = false;
-                    }
-                    catch { }
-                };
-                menu.Items.Add(saveGifItem);
+                    _pinnedMsgId = item.MessageId;
+                    PinnedMessageRun.Text = TelegramAppService.Instance.FormatMessagePreviewResolved(item.RawMessage);
+                    UnpinBannerButton.Visibility = Visibility.Visible;
+                    PinnedMessageBanner.Visibility = Visibility.Visible;
+                }
             }
-
-            if (item.MessageId > 0 && (item.IsOut || !PeerUiHelper.IsBroadcastChannel(_with) || (_with is Channel ch && (ch.flags.HasFlag(Channel.Flags.creator) || (ch.admin_rights != null && ch.admin_rights.flags.HasFlag(ChatAdminRights.Flags.delete_messages))))))
+            catch (Exception ex)
             {
-                var delItem = new MenuFlyoutItem { Text = AppResources.Get("Delete", "Delete") };
-                delItem.Click += async (s, a) =>
-                {
-                    try
-                    {
-                        var delIds = (item.AlbumMessageIds != null && item.AlbumMessageIds.Count > 1)
-                            ? item.AlbumMessageIds
-                            : new List<int> { item.MessageId };
-                        foreach (int delId in delIds)
-                            await TelegramAppService.Instance.DeleteMessagesAsync(_peer, delId, true);
-                        _messages.Remove(item);
-                        RecomputeGrouping(_messages);
-                    }
-                    catch (Exception ex)
-                    {
-                        Log.Write("DeleteMessagesAsync error: " + ex);
-                    }
-                };
-                menu.Items.Add(delItem);
+                Log.Write("PinMessageAsync error: " + ex);
             }
+        }
 
-            if (menu.Items.Count > 0)
+        private async void MsgActReminderBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var item = _contextMenuTarget;
+            CloseFastMessageActionPopup();
+            if (item == null || string.IsNullOrEmpty(item.Text)) return;
+            var hint = SmartChatIntelligence.ExtractReminderHint(item.Text);
+            if (hint == null) return;
+            try
             {
-                FlyoutBase.SetAttachedFlyout(anchor, menu);
-                menu.ShowAt(anchor);
+                var svc = TelegramAppService.Instance;
+                var selfPeer = new PeerUser { user_id = svc.CurrentUserId };
+                string snippet = item.Text.Replace("\r\n", " ").Replace("\n", " ").Trim();
+                if (snippet.Length > 180) snippet = snippet.Substring(0, 177) + "...";
+                string note = string.Format("⏰ {0} — {1}", hint.Label, snippet);
+                await svc.SendTextMessageAsync(selfPeer, note);
+            }
+            catch { }
+        }
+
+        private void MsgActTranslateBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var item = _contextMenuTarget;
+            CloseFastMessageActionPopup();
+            if (item != null) TranslateMessageItemAsync(item);
+        }
+
+        private void MsgActEditBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var item = _contextMenuTarget;
+            CloseFastMessageActionPopup();
+            if (item == null || string.IsNullOrEmpty(item.Text)) return;
+            _replyTarget = null;
+            _editTarget = item;
+            ReplyBannerTitle.Text = AppResources.Get("EditingMessage", "Editing message");
+            ReplyBannerBody.Text = item.Text;
+            ReplyBanner.Visibility = Visibility.Visible;
+            MessageBoxInput.Text = item.Text;
+            MessageBoxInput.Focus(FocusState.Programmatic);
+            UpdateSendOrMicButton();
+        }
+
+        private void MsgActSaveMediaBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var item = _contextMenuTarget;
+            CloseFastMessageActionPopup();
+            if (item != null) SaveMessageMediaAsync(item);
+        }
+
+        private async void MsgActSaveGifBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var item = _contextMenuTarget;
+            CloseFastMessageActionPopup();
+            if (item?.DocumentMedia == null) return;
+            try
+            {
+                if (await TelegramAppService.Instance.SaveGifAsync(item.DocumentMedia, false))
+                    _gifsLoaded = false;
+            }
+            catch { }
+        }
+
+        private async void MsgActDeleteBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var item = _contextMenuTarget;
+            CloseFastMessageActionPopup();
+            if (item == null || item.MessageId <= 0) return;
+            try
+            {
+                var delIds = (item.AlbumMessageIds != null && item.AlbumMessageIds.Count > 1)
+                    ? item.AlbumMessageIds
+                    : new List<int> { item.MessageId };
+                foreach (int delId in delIds)
+                    await TelegramAppService.Instance.DeleteMessagesAsync(_peer, delId, true);
+                _messages.Remove(item);
+                RecomputeGrouping(_messages);
+            }
+            catch (Exception ex)
+            {
+                Log.Write("DeleteMessagesAsync error: " + ex);
             }
         }
 
@@ -5197,9 +5418,13 @@ namespace TelegramClient.UWP.Views
             }
         }
 
+        private DateTime _lastSavedTagHoldUtc;
+
         private void SavedTagChip_RightTapped(object sender, RightTappedRoutedEventArgs e)
         {
             e.Handled = true;
+            if ((DateTime.UtcNow - _lastSavedTagHoldUtc).TotalMilliseconds < 900)
+                return;
             _suppressTagClickUntilUtc = DateTime.UtcNow.AddSeconds(1.2);
             var tag = (sender as FrameworkElement)?.DataContext as SavedReactionTagItem;
             if (tag != null) _ = RenameSavedTagAsync(tag);
@@ -5210,6 +5435,7 @@ namespace TelegramClient.UWP.Views
             if (e.HoldingState == Windows.UI.Input.HoldingState.Started)
             {
                 e.Handled = true;
+                _lastSavedTagHoldUtc = DateTime.UtcNow;
                 _suppressTagClickUntilUtc = DateTime.UtcNow.AddSeconds(1.2);
                 var tag = (sender as FrameworkElement)?.DataContext as SavedReactionTagItem;
                 if (tag != null) _ = RenameSavedTagAsync(tag);
@@ -5358,5 +5584,981 @@ namespace TelegramClient.UWP.Views
                 HistoryLoadingBar.Visibility = Visibility.Collapsed;
             }
         }
+
+        // --- Bot Inline & Reply Keyboards ---
+
+        private static ObservableCollection<InlineBotButtonRowItem> BuildInlineButtonRows(Message msg)
+        {
+            if (!(msg?.reply_markup is ReplyInlineMarkup rim) || rim.rows == null || rim.rows.Length == 0)
+                return null;
+            var rows = new ObservableCollection<InlineBotButtonRowItem>();
+            foreach (var r in rim.rows)
+            {
+                if (r?.buttons == null || r.buttons.Length == 0) continue;
+                var rowItem = new InlineBotButtonRowItem();
+                foreach (var b in r.buttons)
+                {
+                    if (b == null || string.IsNullOrEmpty(b.text)) continue;
+                    rowItem.Buttons.Add(new InlineBotButtonItem
+                    {
+                        MessageId = msg.id,
+                        Text = b.text,
+                        RawButton = b
+                    });
+                }
+                if (rowItem.Buttons.Count > 0)
+                    rows.Add(rowItem);
+            }
+            return rows.Count > 0 ? rows : null;
+        }
+
+        private bool _botReplySingleUse;
+        private int _botReplySourceMsgId;
+
+        private void RefreshBotReplyKeyboardFromHistory()
+        {
+            if (BotKeyboardToggleButton == null || BotReplyKeyboardRowsControl == null) return;
+            ReplyKeyboardMarkup activeRkm = null;
+            int sourceMsgId = 0;
+            bool hiddenByCommand = false;
+
+            int scanned = 0;
+            for (int i = _messages.Count - 1; i >= 0 && scanned < 40; i--)
+            {
+                scanned++;
+                if (!(_messages[i]?.RawMessage is Message m)) continue;
+                if (m.reply_markup is ReplyKeyboardHide)
+                {
+                    hiddenByCommand = true;
+                    break;
+                }
+                if (m.reply_markup is ReplyKeyboardMarkup rkm && rkm.rows != null && rkm.rows.Length > 0)
+                {
+                    activeRkm = rkm;
+                    sourceMsgId = m.id;
+                    break;
+                }
+            }
+
+            if (hiddenByCommand || activeRkm == null || !PeerUiHelper.CanSendMessages(_with, _peer))
+            {
+                BotKeyboardToggleButton.Visibility = Visibility.Collapsed;
+                BotReplyKeyboardPanel.Visibility = Visibility.Collapsed;
+                BotReplyKeyboardRowsControl.ItemsSource = null;
+                _botReplySourceMsgId = 0;
+                return;
+            }
+
+            var rows = new ObservableCollection<ReplyKeyboardButtonRowItem>();
+            foreach (var r in activeRkm.rows)
+            {
+                if (r?.buttons == null || r.buttons.Length == 0) continue;
+                var rowItem = new ReplyKeyboardButtonRowItem();
+                foreach (var b in r.buttons)
+                {
+                    if (b != null && !string.IsNullOrEmpty(b.text))
+                        rowItem.Buttons.Add(b.text);
+                }
+                if (rowItem.Buttons.Count > 0)
+                    rows.Add(rowItem);
+            }
+
+            if (rows.Count == 0)
+            {
+                BotKeyboardToggleButton.Visibility = Visibility.Collapsed;
+                BotReplyKeyboardPanel.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            _botReplySingleUse = activeRkm.flags.HasFlag(ReplyKeyboardMarkup.Flags.single_use);
+            BotReplyKeyboardRowsControl.ItemsSource = rows;
+            BotKeyboardToggleButton.Visibility = Visibility.Visible;
+            if (sourceMsgId > _botReplySourceMsgId)
+            {
+                _botReplySourceMsgId = sourceMsgId;
+            }
+        }
+
+        private void BotKeyboardToggleButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (BotReplyKeyboardPanel.Visibility == Visibility.Visible)
+            {
+                BotReplyKeyboardPanel.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                StickerEmojiPanel.Visibility = Visibility.Collapsed;
+                EmojiToggleIcon.Source = new BitmapImage(new Uri("ms-appx:///Assets/Images/W10M/ic_emoji_2x.png"));
+                BotReplyKeyboardPanel.Visibility = Visibility.Visible;
+            }
+        }
+
+        private async void BotReplyKeyboardButton_Click(object sender, RoutedEventArgs e)
+        {
+            var text = (sender as FrameworkElement)?.DataContext as string;
+            if (string.IsNullOrEmpty(text) || _peer == null) return;
+            if (_botReplySingleUse)
+                BotReplyKeyboardPanel.Visibility = Visibility.Collapsed;
+            try
+            {
+                await TelegramAppService.Instance.SendTextMessageAsync(_peer, text);
+            }
+            catch (Exception ex)
+            {
+                Log.Write("BotReplyKeyboardButton_Click error: " + ex);
+            }
+        }
+
+        private async void InlineBotButton_Click(object sender, RoutedEventArgs e)
+        {
+            var item = (sender as FrameworkElement)?.DataContext as InlineBotButtonItem;
+            var btn = item?.RawButton;
+            if (btn == null || _peer == null || item.MessageId <= 0) return;
+
+            try
+            {
+                if (btn.type is InlineButtonTypeCallback cb)
+                {
+                    var ans = await TelegramAppService.Instance.ClickInlineButtonAsync(_peer, item.MessageId, cb.data, game: false);
+                    await HandleBotCallbackAnswerAsync(ans);
+                }
+                else if (btn.type is InlineButtonTypeGame)
+                {
+                    var ans = await TelegramAppService.Instance.ClickInlineButtonAsync(_peer, item.MessageId, null, game: true);
+                    await HandleBotCallbackAnswerAsync(ans);
+                }
+                else if (btn.type is InlineButtonTypeUrl urlBtn && Uri.TryCreate(urlBtn.url, UriKind.Absolute, out var u1))
+                {
+                    await Launcher.LaunchUriAsync(u1);
+                }
+                else if (btn.type is InlineButtonTypeWebView wvBtn && Uri.TryCreate(wvBtn.url, UriKind.Absolute, out var u2))
+                {
+                    await Launcher.LaunchUriAsync(u2);
+                }
+                else if (btn.type is InlineButtonTypeUrlAuth uaBtn && Uri.TryCreate(uaBtn.url, UriKind.Absolute, out var u3))
+                {
+                    await Launcher.LaunchUriAsync(u3);
+                }
+                else if (btn.type is InlineButtonTypeCopy cpBtn && !string.IsNullOrEmpty(cpBtn.copy_text))
+                {
+                    var pkg = new DataPackage();
+                    pkg.SetText(cpBtn.copy_text);
+                    Clipboard.SetContent(pkg);
+                    ShowTransientSubtitle(AppResources.Get("CopiedLabel", "Copied"));
+                }
+                else if (btn.type is InlineButtonTypeSwitchInline swBtn)
+                {
+                    var msgObj = _messages.FirstOrDefault(m => m.MessageId == item.MessageId)?.RawMessage as Message;
+                    string botAt = string.Empty;
+                    if (msgObj?.from_id is PeerUser bpu && TelegramAppService.Instance.GetUser(bpu.user_id) is User bu && !string.IsNullOrEmpty(bu.MainUsername))
+                        botAt = "@" + bu.MainUsername + " ";
+                    MessageBoxInput.Text = botAt + (swBtn.query ?? string.Empty);
+                    MessageBoxInput.Focus(FocusState.Programmatic);
+                    MessageBoxInput.Select(MessageBoxInput.Text.Length, 0);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("InlineBotButton_Click error: " + ex.Message);
+            }
+        }
+
+        private async System.Threading.Tasks.Task HandleBotCallbackAnswerAsync(Messages_BotCallbackAnswer ans)
+        {
+            if (ans == null) return;
+            if (!string.IsNullOrEmpty(ans.message))
+            {
+                if (ans.flags.HasFlag(Messages_BotCallbackAnswer.Flags.alert))
+                {
+                    var dlg = new Windows.UI.Popups.MessageDialog(ans.message, _rawPeerTitle ?? "Telegram");
+                    await dlg.ShowAsync();
+                }
+                else
+                {
+                    ShowTransientSubtitle(ans.message);
+                }
+            }
+            if (ans.flags.HasFlag(Messages_BotCallbackAnswer.Flags.has_url) && Uri.TryCreate(ans.url, UriKind.Absolute, out var targetUri))
+            {
+                await Launcher.LaunchUriAsync(targetUri);
+            }
+        }
+
+        private void ShowTransientSubtitle(string msg)
+        {
+            if (string.IsNullOrWhiteSpace(msg)) return;
+            PeerSubtitleText.Text = msg;
+            if (_typingSubtitleTimer == null)
+            {
+                _typingSubtitleTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.5) };
+                _typingSubtitleTimer.Tick += (s, a) =>
+                {
+                    _typingSubtitleTimer.Stop();
+                    PeerSubtitleText.Text = _defaultSubtitleText;
+                };
+            }
+            _typingSubtitleTimer.Stop();
+            _typingSubtitleTimer.Interval = TimeSpan.FromSeconds(2.5);
+            _typingSubtitleTimer.Start();
+        }
+
+        // --- Floating @ Unread Mentions ---
+
+        private readonly Queue<int> _unreadMentionsQueue = new Queue<int>();
+        private DateTime _lastMentionHoldUtc;
+
+        private void RefreshMentionsFloatingUi()
+        {
+            if (MentionsFloatingPanel == null || _peer == null) return;
+            if (_peer is PeerUser)
+            {
+                MentionsFloatingPanel.Visibility = Visibility.Collapsed;
+                return;
+            }
+            int cnt = Math.Max(TelegramAppService.Instance.GetUnreadMentionsCount(_peer), _unreadMentionsQueue.Count);
+            if (cnt <= 0)
+            {
+                MentionsFloatingPanel.Visibility = Visibility.Collapsed;
+                return;
+            }
+            MentionsUnreadText.Text = cnt > 99 ? "99+" : cnt.ToString(CultureInfo.InvariantCulture);
+            double bottomMargin = (ScrollDownFloatingPanel != null && ScrollDownFloatingPanel.Visibility == Visibility.Visible) ? 68 : 14;
+            MentionsFloatingPanel.Margin = new Thickness(0, 0, 14, bottomMargin);
+            MentionsFloatingPanel.Visibility = Visibility.Visible;
+        }
+
+        private async void MentionsButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_peer == null) return;
+            try
+            {
+                if (_unreadMentionsQueue.Count == 0)
+                {
+                    var msgs = await TelegramAppService.Instance.GetUnreadMentionsAsync(_peer, 20);
+                    if (msgs != null)
+                    {
+                        foreach (var m in msgs.OrderBy(x => x.ID))
+                        {
+                            if (m != null && m.ID > 0)
+                                _unreadMentionsQueue.Enqueue(m.ID);
+                        }
+                    }
+                }
+                if (_unreadMentionsQueue.Count == 0)
+                {
+                    await TelegramAppService.Instance.MarkMentionsReadAsync(_peer);
+                    RefreshMentionsFloatingUi();
+                    return;
+                }
+
+                int targetId = _unreadMentionsQueue.Dequeue();
+                var item = _messages.FirstOrDefault(x => x.MessageId == targetId);
+                if (item != null)
+                {
+                    MessagesListView.ScrollIntoView(item, ScrollIntoViewAlignment.Leading);
+                }
+                else
+                {
+                    var mb = await TelegramAppService.Instance.GetSingleMessageAsync(_peer, targetId);
+                    if (mb != null)
+                    {
+                        var built = BuildMessageItem(mb);
+                        int insertIdx = 0;
+                        while (insertIdx < _messages.Count && _messages[insertIdx].MessageId > 0 && _messages[insertIdx].MessageId < targetId)
+                            insertIdx++;
+                        _messages.Insert(insertIdx, built);
+                        RecomputeGrouping(_messages);
+                        LoadMessageMediaAsync(built);
+                        MessagesListView.ScrollIntoView(built, ScrollIntoViewAlignment.Leading);
+                    }
+                }
+
+                if (_unreadMentionsQueue.Count == 0)
+                    await TelegramAppService.Instance.MarkMentionsReadAsync(_peer);
+
+                RefreshMentionsFloatingUi();
+            }
+            catch (Exception ex)
+            {
+                Log.Write("MentionsButton_Click error: " + ex.Message);
+            }
+        }
+
+        private void MentionsButton_Holding(object sender, HoldingRoutedEventArgs e)
+        {
+            if (e.HoldingState == Windows.UI.Input.HoldingState.Started)
+            {
+                e.Handled = true;
+                _lastMentionHoldUtc = DateTime.UtcNow;
+                _ = MarkAllMentionsReadUiAsync();
+            }
+        }
+
+        private void MentionsButton_RightTapped(object sender, RightTappedRoutedEventArgs e)
+        {
+            e.Handled = true;
+            if ((DateTime.UtcNow - _lastMentionHoldUtc).TotalMilliseconds < 900)
+                return;
+            _ = MarkAllMentionsReadUiAsync();
+        }
+
+        private async System.Threading.Tasks.Task MarkAllMentionsReadUiAsync()
+        {
+            _unreadMentionsQueue.Clear();
+            await TelegramAppService.Instance.MarkMentionsReadAsync(_peer);
+            RefreshMentionsFloatingUi();
+        }
+
+        // --- Animated Games (Dice, Darts, Basketball, Football, Bowling) ---
+
+        private async void SendGameEmoji_Click(object sender, RoutedEventArgs e)
+        {
+            var emoji = (sender as FrameworkElement)?.Tag as string;
+            if (string.IsNullOrEmpty(emoji) || _peer == null) return;
+            int replyId = _replyTarget != null && _replyTarget.MessageId > 0 ? _replyTarget.MessageId : 0;
+            ClearReplyOrEdit();
+            try
+            {
+                var sent = await TelegramAppService.Instance.SendDiceAsync(_peer, emoji, replyId);
+                if (sent != null && !_messages.Any(m => m.MessageId == sent.ID))
+                {
+                    var built = BuildMessageItem(sent);
+                    _messages.Add(built);
+                    RecomputeGroupingRange(Math.Max(0, _messages.Count - 2));
+                    ScrollToBottom();
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("SendGameEmoji_Click error: " + ex.Message);
+            }
+        }
+
+        // --- Debounced Cloud Draft Sync ---
+
+        private int _draftSyncSeq;
+
+        private async void ScheduleCloudDraftSyncAsync(Peer peer, string text, int replyToId)
+        {
+            int seq = ++_draftSyncSeq;
+            await System.Threading.Tasks.Task.Delay(1800);
+            if (seq != _draftSyncSeq || _peer == null || peer == null) return;
+            if (TelegramAppService.GetPeerKey(_peer) != TelegramAppService.GetPeerKey(peer)) return;
+            await TelegramAppService.Instance.SaveCloudDraftAsync(peer, text, replyToId);
+        }
+
+        // --- Built-In In-App Camera (Photo, HD Video, Round Video Notes, Self-Destruct TTL) ---
+
+        private MediaCapture _inAppCam;
+        private DeviceInformation _inAppCamDevice;
+        private int _cameraDevicesCount;
+        private bool _cameraUseFront;
+        private string _cameraMode = "photo";
+        private string _cameraFlashMode = "auto";
+        private int _cameraTtlSeconds;
+        private bool _isCameraRecording;
+        private bool _isInAppCamClosing;
+        private DateTime _cameraRecordStartUtc;
+        private DispatcherTimer _cameraRecordTimer;
+        private StorageFile _capturedCameraFile;
+        private bool _capturedIsVideo;
+        private bool _capturedIsRound;
+        private int _capturedVideoDurationSec;
+        private IRandomAccessStream _cameraPreviewVideoStream;
+        private bool _hardwareCamHooked;
+
+        private async void CameraQuickButton_Click(object sender, RoutedEventArgs e)
+        {
+            HideStickerPanel();
+            _cameraMode = "photo";
+            _cameraUseFront = false;
+            _cameraTtlSeconds = 0;
+            _capturedCameraFile = null;
+            _capturedIsVideo = false;
+            _capturedIsRound = false;
+            CameraCapturedReviewPanel.Visibility = Visibility.Collapsed;
+            CameraTopToolbar.Visibility = Visibility.Visible;
+            CameraBottomControls.Visibility = Visibility.Visible;
+            InAppCameraOverlay.Visibility = Visibility.Visible;
+            UpdateCameraModeUi();
+            UpdateCameraTtlUi();
+            UpdateCameraFlashIcon();
+            MetroAnimationHelper.PlayTurnstileEnter(InAppCameraOverlay, isBack: false);
+            await InitializeInAppCameraAsync();
+        }
+
+        private async void CameraCloseButton_Click(object sender, RoutedEventArgs e)
+        {
+            await CloseInAppCameraAsync();
+        }
+
+        private async System.Threading.Tasks.Task CloseInAppCameraAsync()
+        {
+            if (_isInAppCamClosing) return;
+            _isInAppCamClosing = true;
+            try
+            {
+                _cameraRecordTimer?.Stop();
+                if (_isCameraRecording && _inAppCam != null)
+                {
+                    _isCameraRecording = false;
+                    try { await _inAppCam.StopRecordAsync(); } catch { }
+                }
+
+                try
+                {
+                    CameraCapturedVideoPlayer.Stop();
+                    CameraCapturedVideoPlayer.Source = null;
+                }
+                catch { }
+                if (_cameraPreviewVideoStream != null)
+                {
+                    try { _cameraPreviewVideoStream.Dispose(); } catch { }
+                    _cameraPreviewVideoStream = null;
+                }
+                CameraCapturedImage.Source = null;
+
+                var cam = _inAppCam;
+                _inAppCam = null;
+                if (cam != null)
+                {
+                    try { InAppCameraPreview.Source = null; } catch { }
+                    try { await cam.StopPreviewAsync(); } catch { }
+                    try { cam.Dispose(); } catch { }
+                }
+
+                InAppCameraOverlay.Visibility = Visibility.Collapsed;
+                CameraCapturedReviewPanel.Visibility = Visibility.Collapsed;
+                CameraErrorText.Visibility = Visibility.Collapsed;
+            }
+            catch { }
+            finally
+            {
+                _isInAppCamClosing = false;
+            }
+        }
+
+        private async System.Threading.Tasks.Task InitializeInAppCameraAsync()
+        {
+            CameraErrorText.Visibility = Visibility.Collapsed;
+            var oldCam = _inAppCam;
+            _inAppCam = null;
+            if (oldCam != null)
+            {
+                try { InAppCameraPreview.Source = null; } catch { }
+                try { await oldCam.StopPreviewAsync(); } catch { }
+                try { oldCam.Dispose(); } catch { }
+            }
+
+            try
+            {
+                var devices = await DeviceInformation.FindAllAsync(DeviceClass.VideoCapture);
+                _cameraDevicesCount = devices?.Count ?? 0;
+                CameraSwitchButton.Visibility = _cameraDevicesCount > 1 ? Visibility.Visible : Visibility.Collapsed;
+
+                if (devices == null || devices.Count == 0)
+                {
+                    CameraErrorText.Text = AppResources.Get("NoCameraFoundMsg", "Camera is unavailable on this device.");
+                    CameraErrorText.Visibility = Visibility.Visible;
+                    return;
+                }
+
+                var desiredPanel = _cameraUseFront
+                    ? Windows.Devices.Enumeration.Panel.Front
+                    : Windows.Devices.Enumeration.Panel.Back;
+                _inAppCamDevice = devices.FirstOrDefault(d => d.EnclosureLocation != null && d.EnclosureLocation.Panel == desiredPanel)
+                    ?? devices.FirstOrDefault();
+
+                var cam = new MediaCapture();
+                try
+                {
+                    await cam.InitializeAsync(new MediaCaptureInitializationSettings
+                    {
+                        VideoDeviceId = _inAppCamDevice.Id,
+                        StreamingCaptureMode = StreamingCaptureMode.AudioAndVideo
+                    });
+                }
+                catch
+                {
+                    cam.Dispose();
+                    cam = new MediaCapture();
+                    await cam.InitializeAsync(new MediaCaptureInitializationSettings
+                    {
+                        VideoDeviceId = _inAppCamDevice.Id,
+                        StreamingCaptureMode = StreamingCaptureMode.Video
+                    });
+                }
+
+                _inAppCam = cam;
+                InAppCameraPreview.Source = _inAppCam;
+                ApplyCameraRotation();
+                ApplyFlashSettings();
+                await _inAppCam.StartPreviewAsync();
+            }
+            catch (Exception ex)
+            {
+                Log.Write("InitializeInAppCameraAsync error: " + ex.Message);
+                CameraErrorText.Text = AppResources.Get("NoCameraFoundMsg", "Camera is unavailable on this device.");
+                CameraErrorText.Visibility = Visibility.Visible;
+            }
+        }
+
+        private VideoRotation GetCurrentVideoRotation()
+        {
+            bool hasEnclosure = _inAppCamDevice?.EnclosureLocation != null && _inAppCamDevice.EnclosureLocation.Panel != Windows.Devices.Enumeration.Panel.Unknown;
+            if (!hasEnclosure) return VideoRotation.None;
+            try
+            {
+                var ori = DisplayInformation.GetForCurrentView().CurrentOrientation;
+                if (ori == DisplayOrientations.Portrait)
+                    return _cameraUseFront ? VideoRotation.Clockwise270Degrees : VideoRotation.Clockwise90Degrees;
+                if (ori == DisplayOrientations.PortraitFlipped)
+                    return _cameraUseFront ? VideoRotation.Clockwise90Degrees : VideoRotation.Clockwise270Degrees;
+                if (ori == DisplayOrientations.LandscapeFlipped)
+                    return VideoRotation.Clockwise180Degrees;
+            }
+            catch { }
+            return VideoRotation.None;
+        }
+
+        private void ApplyCameraRotation()
+        {
+            if (_inAppCam == null) return;
+            try
+            {
+                var rot = GetCurrentVideoRotation();
+                _inAppCam.SetPreviewRotation(rot);
+                _inAppCam.SetRecordRotation(rot);
+                InAppCameraPreview.FlowDirection = _cameraUseFront ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+            }
+            catch { }
+        }
+
+        private async void CameraSwitchButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isCameraRecording) return;
+            _cameraUseFront = !_cameraUseFront;
+            await InitializeInAppCameraAsync();
+        }
+
+        private void CameraFlashButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_cameraFlashMode == "auto") _cameraFlashMode = "on";
+            else if (_cameraFlashMode == "on") _cameraFlashMode = "off";
+            else _cameraFlashMode = "auto";
+            ApplyFlashSettings();
+            UpdateCameraFlashIcon();
+        }
+
+        private void ApplyFlashSettings()
+        {
+            if (_inAppCam == null) return;
+            try
+            {
+                var fc = _inAppCam.VideoDeviceController.FlashControl;
+                if (fc == null || !fc.Supported)
+                {
+                    CameraFlashButton.Visibility = Visibility.Collapsed;
+                    return;
+                }
+                CameraFlashButton.Visibility = Visibility.Visible;
+                if (_cameraFlashMode == "on")
+                {
+                    fc.Auto = false;
+                    fc.Enabled = true;
+                }
+                else if (_cameraFlashMode == "off")
+                {
+                    fc.Auto = false;
+                    fc.Enabled = false;
+                }
+                else
+                {
+                    fc.Auto = true;
+                    fc.Enabled = true;
+                }
+            }
+            catch
+            {
+                CameraFlashButton.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void UpdateCameraFlashIcon()
+        {
+            string icon = "ms-appx:///Assets/Images/W10M/ic_flash_auto_2x.png";
+            if (_cameraFlashMode == "on") icon = "ms-appx:///Assets/Images/W10M/ic_flash_enabled_2x.png";
+            else if (_cameraFlashMode == "off") icon = "ms-appx:///Assets/Images/W10M/ic_flash_disabled_2x.png";
+            CameraFlashIcon.Source = new BitmapImage(new Uri(icon));
+        }
+
+        private async void CameraModeBtn_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isCameraRecording) return;
+            var mode = (sender as FrameworkElement)?.Tag as string;
+            if (string.IsNullOrEmpty(mode) || string.Equals(mode, _cameraMode, StringComparison.Ordinal)) return;
+
+            bool prevFront = _cameraUseFront;
+            _cameraMode = mode;
+            if (_cameraMode == "round")
+            {
+                _cameraUseFront = true;
+                _cameraTtlSeconds = 0;
+            }
+            else if (prevFront && _cameraDevicesCount > 1)
+            {
+                _cameraUseFront = false;
+            }
+            UpdateCameraModeUi();
+            UpdateCameraTtlUi();
+            if (_cameraUseFront != prevFront)
+                await InitializeInAppCameraAsync();
+        }
+
+        private void UpdateCameraModeUi()
+        {
+            var accent = new SolidColorBrush(Color.FromArgb(255, 25, 137, 205));
+            var clear = new SolidColorBrush(Colors.Transparent);
+            CameraModePhotoBtn.Background = _cameraMode == "photo" ? accent : clear;
+            CameraModeVideoBtn.Background = _cameraMode == "video" ? accent : clear;
+            CameraModeRoundBtn.Background = _cameraMode == "round" ? accent : clear;
+            CameraRoundGuideEllipse.Visibility = _cameraMode == "round" ? Visibility.Visible : Visibility.Collapsed;
+
+            string shutter = _isCameraRecording
+                ? "ms-appx:///Assets/Images/W10M/ic_camera_stop_2x.png"
+                : (_cameraMode == "photo"
+                    ? "ms-appx:///Assets/Images/W10M/ic_camera_photo_2x.png"
+                    : "ms-appx:///Assets/Images/W10M/ic_camera_video_2x.png");
+            CameraShutterIcon.Source = new BitmapImage(new Uri(shutter));
+            CameraRecordStatusPanel.Visibility = _isCameraRecording ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void CameraTtlButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_cameraTtlSeconds == 0) _cameraTtlSeconds = 0x7FFFFFFF;
+            else if (_cameraTtlSeconds == 0x7FFFFFFF) _cameraTtlSeconds = 5;
+            else if (_cameraTtlSeconds == 5) _cameraTtlSeconds = 10;
+            else if (_cameraTtlSeconds == 10) _cameraTtlSeconds = 30;
+            else _cameraTtlSeconds = 0;
+            UpdateCameraTtlUi();
+        }
+
+        private void UpdateCameraTtlUi()
+        {
+            bool isPrivate = _peer is PeerUser && _peer.ID != TelegramAppService.Instance.CurrentUserId && _cameraMode != "round";
+            CameraTtlButton.Visibility = isPrivate ? Visibility.Visible : Visibility.Collapsed;
+            if (_cameraTtlSeconds == 0)
+                CameraTtlLabel.Text = AppResources.Get("TtlOff", "Off");
+            else if (_cameraTtlSeconds == 0x7FFFFFFF)
+                CameraTtlLabel.Text = AppResources.Get("TtlViewOnce", "1x");
+            else
+                CameraTtlLabel.Text = _cameraTtlSeconds.ToString(CultureInfo.InvariantCulture) + "s";
+        }
+
+        private async void CameraShutterButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_inAppCam == null) return;
+            CameraShutterButton.IsEnabled = false;
+            try
+            {
+                if (_cameraMode == "photo")
+                {
+                    var tempFolder = ApplicationData.Current.TemporaryFolder;
+                    var outFile = await tempFolder.CreateFileAsync("tgcam_" + DateTime.UtcNow.Ticks + ".jpg", CreationCollisionOption.GenerateUniqueName);
+                    var rot = GetCurrentVideoRotation();
+                    await _inAppCam.CapturePhotoToStorageFileAsync(ImageEncodingProperties.CreateJpeg(), outFile);
+                    await NormalizeCapturedPhotoOrientationAsync(outFile, rot);
+                    _capturedCameraFile = outFile;
+                    _capturedIsVideo = false;
+                    _capturedIsRound = false;
+                    _capturedVideoDurationSec = 0;
+                    CameraCaptionBox.Text = string.Empty;
+                    CameraCaptionBox.Visibility = Visibility.Visible;
+                    CameraCapturedVideoPlayer.Visibility = Visibility.Collapsed;
+                    CameraCapturedImage.Visibility = Visibility.Visible;
+                    using (var st = await outFile.OpenReadAsync())
+                    {
+                        var bmp = new BitmapImage();
+                        await bmp.SetSourceAsync(st);
+                        CameraCapturedImage.Source = bmp;
+                    }
+                    CameraTopToolbar.Visibility = Visibility.Collapsed;
+                    CameraBottomControls.Visibility = Visibility.Collapsed;
+                    CameraCapturedReviewPanel.Visibility = Visibility.Visible;
+                }
+                else
+                {
+                    if (!_isCameraRecording)
+                        await StartCameraVideoRecordAsync();
+                    else
+                        await StopCameraVideoRecordAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("CameraShutterButton_Click error: " + ex.Message);
+            }
+            finally
+            {
+                CameraShutterButton.IsEnabled = true;
+            }
+        }
+
+        private static async System.Threading.Tasks.Task NormalizeCapturedPhotoOrientationAsync(StorageFile photoFile, VideoRotation rot)
+        {
+            if (photoFile == null || rot == VideoRotation.None) return;
+            try
+            {
+                BitmapRotation bRot = BitmapRotation.None;
+                if (rot == VideoRotation.Clockwise90Degrees) bRot = BitmapRotation.Clockwise90Degrees;
+                else if (rot == VideoRotation.Clockwise180Degrees) bRot = BitmapRotation.Clockwise180Degrees;
+                else if (rot == VideoRotation.Clockwise270Degrees) bRot = BitmapRotation.Clockwise270Degrees;
+                if (bRot == BitmapRotation.None) return;
+
+                byte[] encodedBytes;
+                using (IRandomAccessStream inStream = await photoFile.OpenAsync(FileAccessMode.Read))
+                {
+                    var decoder = await BitmapDecoder.CreateAsync(inStream);
+                    var transform = new BitmapTransform { Rotation = bRot };
+                    var pixels = await decoder.GetPixelDataAsync(
+                        BitmapPixelFormat.Bgra8,
+                        BitmapAlphaMode.Ignore,
+                        transform,
+                        ExifOrientationMode.IgnoreExifOrientation,
+                        ColorManagementMode.DoNotColorManage);
+                    uint outW = (bRot == BitmapRotation.Clockwise90Degrees || bRot == BitmapRotation.Clockwise270Degrees) ? decoder.PixelHeight : decoder.PixelWidth;
+                    uint outH = (bRot == BitmapRotation.Clockwise90Degrees || bRot == BitmapRotation.Clockwise270Degrees) ? decoder.PixelWidth : decoder.PixelHeight;
+                    using (var mem = new InMemoryRandomAccessStream())
+                    {
+                        var props = new BitmapPropertySet { { "ImageQuality", new BitmapTypedValue(0.90f, Windows.Foundation.PropertyType.Single) } };
+                        var enc = await BitmapEncoder.CreateAsync(BitmapEncoder.JpegEncoderId, mem, props);
+                        enc.SetPixelData(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore, outW, outH, 96, 96, pixels.DetachPixelData());
+                        await enc.FlushAsync();
+                        mem.Seek(0);
+                        encodedBytes = new byte[mem.Size];
+                        await mem.AsStreamForRead().ReadAsync(encodedBytes, 0, encodedBytes.Length);
+                    }
+                }
+                await FileIO.WriteBytesAsync(photoFile, encodedBytes);
+            }
+            catch { }
+        }
+
+        private async System.Threading.Tasks.Task StartCameraVideoRecordAsync()
+        {
+            if (_inAppCam == null || _isCameraRecording) return;
+            var tempFolder = ApplicationData.Current.TemporaryFolder;
+            _capturedCameraFile = await tempFolder.CreateFileAsync("tgvid_" + DateTime.UtcNow.Ticks + ".mp4", CreationCollisionOption.GenerateUniqueName);
+            _capturedIsVideo = true;
+            _capturedIsRound = string.Equals(_cameraMode, "round", StringComparison.Ordinal);
+
+            var quality = _capturedIsRound ? VideoEncodingQuality.Qvga : VideoEncodingQuality.HD720p;
+            MediaEncodingProfile profile;
+            try
+            {
+                profile = MediaEncodingProfile.CreateMp4(quality);
+            }
+            catch
+            {
+                profile = MediaEncodingProfile.CreateMp4(VideoEncodingQuality.Vga);
+            }
+
+            try
+            {
+                await _inAppCam.StartRecordToStorageFileAsync(profile, _capturedCameraFile);
+            }
+            catch
+            {
+                profile = MediaEncodingProfile.CreateMp4(VideoEncodingQuality.Qvga);
+                await _inAppCam.StartRecordToStorageFileAsync(profile, _capturedCameraFile);
+            }
+
+            _isCameraRecording = true;
+            _cameraRecordStartUtc = DateTime.UtcNow;
+            CameraRecordTimerText.Text = "0:00";
+            UpdateCameraModeUi();
+
+            if (_cameraRecordTimer == null)
+            {
+                _cameraRecordTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
+                _cameraRecordTimer.Tick += async (s, a) =>
+                {
+                    if (!_isCameraRecording) return;
+                    int elapsed = (int)(DateTime.UtcNow - _cameraRecordStartUtc).TotalSeconds;
+                    CameraRecordTimerText.Text = PeerUiHelper.FormatDuration(elapsed);
+                    if (_capturedIsRound && elapsed >= 60)
+                        await StopCameraVideoRecordAsync();
+                };
+            }
+            _cameraRecordTimer.Start();
+        }
+
+        private async System.Threading.Tasks.Task StopCameraVideoRecordAsync()
+        {
+            if (!_isCameraRecording) return;
+            _isCameraRecording = false;
+            _cameraRecordTimer?.Stop();
+            _capturedVideoDurationSec = Math.Max(1, (int)Math.Round((DateTime.UtcNow - _cameraRecordStartUtc).TotalSeconds));
+            if (_inAppCam != null)
+            {
+                try { await _inAppCam.StopRecordAsync(); } catch { }
+            }
+            UpdateCameraModeUi();
+
+            if (_capturedCameraFile != null)
+            {
+                CameraCapturedImage.Visibility = Visibility.Collapsed;
+                CameraCapturedVideoPlayer.Visibility = Visibility.Visible;
+                CameraCaptionBox.Text = string.Empty;
+                CameraCaptionBox.Visibility = _capturedIsRound ? Visibility.Collapsed : Visibility.Visible;
+                if (_cameraPreviewVideoStream != null)
+                {
+                    try { _cameraPreviewVideoStream.Dispose(); } catch { }
+                    _cameraPreviewVideoStream = null;
+                }
+                _cameraPreviewVideoStream = await _capturedCameraFile.OpenReadAsync();
+                CameraCapturedVideoPlayer.SetSource(_cameraPreviewVideoStream, "video/mp4");
+                CameraCapturedVideoPlayer.Play();
+                CameraTopToolbar.Visibility = Visibility.Collapsed;
+                CameraBottomControls.Visibility = Visibility.Collapsed;
+                CameraCapturedReviewPanel.Visibility = Visibility.Visible;
+            }
+        }
+
+        private void CameraRetakeButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                CameraCapturedVideoPlayer.Stop();
+                CameraCapturedVideoPlayer.Source = null;
+            }
+            catch { }
+            if (_cameraPreviewVideoStream != null)
+            {
+                try { _cameraPreviewVideoStream.Dispose(); } catch { }
+                _cameraPreviewVideoStream = null;
+            }
+            CameraCapturedImage.Source = null;
+            CameraCapturedReviewPanel.Visibility = Visibility.Collapsed;
+            CameraTopToolbar.Visibility = Visibility.Visible;
+            CameraBottomControls.Visibility = Visibility.Visible;
+        }
+
+        private async void CameraConfirmSendButton_Click(object sender, RoutedEventArgs e)
+        {
+            var file = _capturedCameraFile;
+            bool isVid = _capturedIsVideo;
+            bool isRound = _capturedIsRound;
+            int durSec = _capturedVideoDurationSec;
+            string caption = (CameraCaptionBox.Text ?? string.Empty).Trim();
+            int ttl = isRound ? 0 : _cameraTtlSeconds;
+            int replyId = _replyTarget != null && _replyTarget.MessageId > 0 ? _replyTarget.MessageId : 0;
+
+            if (file == null || _peer == null) return;
+            CameraConfirmSendButton.IsEnabled = false;
+            ClearReplyOrEdit();
+            await CloseInAppCameraAsync();
+
+            HistoryLoadingBar.Visibility = Visibility.Visible;
+            try
+            {
+                var svc = TelegramAppService.Instance;
+                Message sent = null;
+                if (!isVid)
+                {
+                    var jpegBytes = await svc.TranscodePhotoForUploadAsync(file);
+                    if (jpegBytes != null && jpegBytes.Length > 0)
+                        sent = await svc.SendPhotoAsync(_peer, jpegBytes, caption, replyId, silent: false, ttlSeconds: ttl);
+                }
+                else
+                {
+                    int w = isRound ? 360 : 640;
+                    int h = isRound ? 360 : 480;
+                    try
+                    {
+                        var vp = await file.Properties.GetVideoPropertiesAsync();
+                        if (!isRound && vp.Width > 0 && vp.Height > 0)
+                        {
+                            w = (int)vp.Width;
+                            h = (int)vp.Height;
+                        }
+                        if (vp.Duration.TotalSeconds > 0.5)
+                            durSec = Math.Max(1, (int)Math.Round(vp.Duration.TotalSeconds));
+                    }
+                    catch { }
+                    sent = await svc.SendCapturedVideoAsync(_peer, file, caption, isRound, durSec, w, h, replyId, silent: false, ttlSeconds: ttl);
+                }
+
+                if (sent != null && !_messages.Any(m => m.MessageId == sent.ID))
+                {
+                    var built = BuildMessageItem(sent);
+                    _messages.Add(built);
+                    RecomputeGroupingRange(Math.Max(0, _messages.Count - 2));
+                    LoadMessageMediaAsync(built);
+                    ScrollToBottom();
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("CameraConfirmSendButton_Click error: " + ex);
+            }
+            finally
+            {
+                CameraConfirmSendButton.IsEnabled = true;
+                HistoryLoadingBar.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void WireHardwareCameraButton()
+        {
+#if HAS_WINDOWS_MOBILE
+            if (_hardwareCamHooked) return;
+            try
+            {
+                if (ApiInformation.IsEventPresent("Windows.Phone.UI.Input.HardwareButtons", "CameraPressed"))
+                    SubscribeHardwareCameraPressed();
+            }
+            catch { }
+#endif
+        }
+
+        private void UnwireHardwareCameraButton()
+        {
+#if HAS_WINDOWS_MOBILE
+            if (!_hardwareCamHooked) return;
+            try
+            {
+                if (ApiInformation.IsEventPresent("Windows.Phone.UI.Input.HardwareButtons", "CameraPressed"))
+                    UnsubscribeHardwareCameraPressed();
+            }
+            catch { }
+#endif
+        }
+
+#if HAS_WINDOWS_MOBILE
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private void SubscribeHardwareCameraPressed()
+        {
+            Windows.Phone.UI.Input.HardwareButtons.CameraPressed += OnHardwareCameraPressed;
+            _hardwareCamHooked = true;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private void UnsubscribeHardwareCameraPressed()
+        {
+            Windows.Phone.UI.Input.HardwareButtons.CameraPressed -= OnHardwareCameraPressed;
+            _hardwareCamHooked = false;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private void OnHardwareCameraPressed(object sender, Windows.Phone.UI.Input.CameraEventArgs e)
+        {
+            _ = Dispatcher.RunAsync(Windows.UI.Core.CoreDispatcherPriority.Normal, () =>
+            {
+                if (InAppCameraOverlay.Visibility == Visibility.Visible && CameraCapturedReviewPanel.Visibility != Visibility.Visible)
+                    CameraShutterButton_Click(CameraShutterButton, new RoutedEventArgs());
+            });
+        }
+#endif
     }
 }

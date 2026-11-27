@@ -145,10 +145,24 @@ namespace TelegramClient.UWP.Resources
             else if (d is ToggleMenuFlyoutItem tmfi) tmfi.Text = val;
         }
 
+        private static int _cultureEpoch = 1;
+
+        private static readonly DependencyProperty AppliedEpochProperty =
+            DependencyProperty.RegisterAttached("AppliedEpoch", typeof(int), typeof(Loc), new PropertyMetadata(0));
+
+        public static void BumpCultureEpoch() => _cultureEpoch++;
+
+        public static void MarkTreeUpToDate(DependencyObject root)
+        {
+            if (root != null) root.SetValue(AppliedEpochProperty, _cultureEpoch);
+        }
+
         public static void RefreshTree(DependencyObject root)
         {
             if (root == null) return;
+            if ((int)root.GetValue(AppliedEpochProperty) == _cultureEpoch) return;
             RefreshNode(root, new HashSet<DependencyObject>());
+            root.SetValue(AppliedEpochProperty, _cultureEpoch);
         }
 
         private static void RefreshNode(DependencyObject node, HashSet<DependencyObject> visited)

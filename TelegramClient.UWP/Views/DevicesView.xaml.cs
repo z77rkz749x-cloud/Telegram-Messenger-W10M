@@ -23,6 +23,7 @@ using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Navigation;
 using ZXing;
 using ZXing.Common;
+using ZXing.QrCode;
 
 namespace TelegramClient.UWP.Views
 {
@@ -42,6 +43,7 @@ namespace TelegramClient.UWP.Views
             InitializeComponent();
             PendingSessionsList.ItemsSource = _pending;
             OtherSessionsList.ItemsSource = _others;
+            Loc.MarkTreeUpToDate(this);
         }
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -382,7 +384,7 @@ namespace TelegramClient.UWP.Views
         {
             try
             {
-                var reader = new BarcodeReaderGeneric
+                var reader = new BarcodeReaderGeneric(new QRCodeReader(), null, null)
                 {
                     AutoRotate = true,
                     Options = new DecodingOptions

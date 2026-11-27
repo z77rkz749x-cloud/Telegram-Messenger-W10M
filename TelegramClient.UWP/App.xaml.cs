@@ -382,7 +382,9 @@ namespace TelegramClient.UWP
         {
             const string entryPoint = "Telegram.Background.UWP.TelegramPushTask";
             const string taskVer = "1.0.0.0";
-            bool needsReset = forceReregister || !string.Equals(SettingsHelper.GetValue<string>("RegisteredBgTasksVer"), taskVer, StringComparison.Ordinal);
+            const string bgSchemaRev = "w10m_wake_v2";
+            bool schemaChanged = !string.Equals(SettingsHelper.GetValue<string>("RegisteredBgSchemaRev"), bgSchemaRev, StringComparison.Ordinal);
+            bool needsReset = forceReregister || schemaChanged || !string.Equals(SettingsHelper.GetValue<string>("RegisteredBgTasksVer"), taskVer, StringComparison.Ordinal);
             if (needsReset)
             {
                 try
@@ -391,12 +393,12 @@ namespace TelegramClient.UWP
                     {
                         if (kv.Value?.Name != null
                             && kv.Value.Name.StartsWith("TelegramPush", StringComparison.Ordinal)
-                            && (forceReregister || !string.Equals(kv.Value.Name, "TelegramPushSocketTask", StringComparison.Ordinal)))
+                            && (forceReregister || schemaChanged || !string.Equals(kv.Value.Name, "TelegramPushSocketTask", StringComparison.Ordinal)))
                         {
                             try { kv.Value.Unregister(false); } catch { }
                         }
                     }
-                    if (forceReregister)
+                    if (forceReregister || schemaChanged)
                     {
                         try { BackgroundExecutionManager.RemoveAccess(); } catch { }
                     }
@@ -438,6 +440,7 @@ namespace TelegramClient.UWP
                 catch { }
 
                 SettingsHelper.SetValue("RegisteredBgTasksVer", taskVer);
+                SettingsHelper.SetValue("RegisteredBgSchemaRev", bgSchemaRev);
             }
             catch (Exception ex)
             {
@@ -684,44 +687,12 @@ namespace TelegramClient.UWP
                 Execute.IsForegroundApp = false;
                 _lastHiddenUtc = DateTime.UtcNow;
                 TelegramAppService.Instance.UpdateTileAndBadge();
-
                 DisposeExtendedSession();
 
-                bool keepAlive = false;
-                if (TelegramAppService.Instance.IsAuthorized && TelegramAppService.Instance.NotificationsEnabled)
-                {
-                    try
-                    {
-                        var session = new ExtendedExecutionSession
-                        {
-                            Reason = ExtendedExecutionReason.Unspecified,
-                            Description = "Telegram incoming messages"
-                        };
-                        session.Revoked += async (s, args) =>
-                        {
-                            try { SettingsHelper.SetValue("FgHeartbeatTicks", 0L); } catch { }
-                            try { TelegramAppService.Instance.UpdateTileAndBadge(); } catch { }
-                            try { await TelegramAppService.Instance.OnSuspendingAsync(false); } catch { }
-                            DisposeExtendedSession();
-                        };
-                        var res = await session.RequestExtensionAsync();
-                        if (res == ExtendedExecutionResult.Allowed)
-                        {
-                            _bgSession = session;
-                            keepAlive = true;
-                        }
-                        else
-                        {
-                            session.Dispose();
-                        }
-                    }
-                    catch
-                    {
-                        keepAlive = false;
-                    }
-                }
-
-                await TelegramAppService.Instance.OnSuspendingAsync(keepAlive);
+                // Transfer the live MTProto socket immediately to the hardware OS Socket Broker
+                // instead of holding ExtendedExecution, so the phone sleeps normally and wakes
+                // instantaneously when incoming TCP packets or WNS pushes arrive.
+                await TelegramAppService.Instance.OnSuspendingAsync(keepAliveForExtendedExecution: false);
             }
             catch { }
             finally

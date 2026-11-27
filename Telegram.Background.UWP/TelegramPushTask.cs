@@ -74,11 +74,14 @@ namespace Telegram.Background.UWP
                 if (!isSocketWake && fgTicks > 0 && (DateTime.UtcNow.Ticks - fgTicks) < maxFgAge)
                     return;
 
+                if (isSocketWake)
+                    CleanupBrokerSockets();
+
                 var profile = NetworkInformation.GetInternetConnectionProfile();
                 if (profile == null || profile.GetNetworkConnectivityLevel() != NetworkConnectivityLevel.InternetAccess)
                     return;
 
-                await SyncAndNotifyAsync(settings, sessionPath, socketTaskId, isPushWake, cts.Token).ConfigureAwait(false);
+                await SyncAndNotifyAsync(settings, sessionPath, socketTaskId, isPushWake || isSocketWake, cts.Token).ConfigureAwait(false);
             }
             catch
             {
@@ -236,8 +239,8 @@ namespace Telegram.Background.UWP
                 bool fgActive = latestFg > 0 && (DateTime.UtcNow.Ticks - latestFg) < TimeSpan.FromSeconds(12).Ticks;
                 if (socketTaskId != Guid.Empty && GetBool(settings, "NotificationsEnabled", true) && !fgActive)
                 {
-                    try { await Task.WhenAny(client.Updates_GetState(), Task.Delay(2000)).ConfigureAwait(false); } catch { }
-                    handedToBroker = await client.TransferMainSocketToBrokerAsync("TgPushSocket", 240).ConfigureAwait(false);
+                    try { await Task.WhenAny(client.Updates_GetState(), Task.Delay(1200)).ConfigureAwait(false); } catch { }
+                    handedToBroker = await client.TransferMainSocketToBrokerAsync("TgPushSocket", 900).ConfigureAwait(false);
                 }
             }
             catch
@@ -791,6 +794,16 @@ namespace Telegram.Background.UWP
         }
 #endif
 
+        private static readonly bool HasToastPriorityApi =
+            ApiInformation.IsPropertyPresent("Windows.UI.Notifications.ToastNotification", "Priority");
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void TrySetToastHighPriority(ToastNotification toast)
+        {
+            if (!HasToastPriorityApi || toast == null) return;
+            try { toast.Priority = ToastNotificationPriority.High; } catch { }
+        }
+
         private static bool ShowIncomingCallToast(
             long callId,
             long accessHash,
@@ -838,12 +851,14 @@ namespace Telegram.Background.UWP
 
                 var doc = new XmlDocument();
                 doc.LoadXml(xml);
-                ToastNotificationManager.CreateToastNotifier().Show(new ToastNotification(doc)
+                var callToast = new ToastNotification(doc)
                 {
                     Group = "calls",
                     Tag = "call_" + callId.ToString(CultureInfo.InvariantCulture),
                     SuppressPopup = false
-                });
+                };
+                TrySetToastHighPriority(callToast);
+                ToastNotificationManager.CreateToastNotifier().Show(callToast);
                 return true;
             }
             catch
@@ -933,6 +948,7 @@ namespace Telegram.Background.UWP
                     Tag = (msg.id & 0x7FFFFFFF).ToString(CultureInfo.InvariantCulture),
                     SuppressPopup = false
                 };
+                TrySetToastHighPriority(toast);
                 ToastNotificationManager.CreateToastNotifier().Show(toast);
                 return true;
             }
@@ -950,12 +966,14 @@ namespace Telegram.Background.UWP
                         "</toast>";
                     var fdoc = new XmlDocument();
                     fdoc.LoadXml(fallbackXml);
-                    ToastNotificationManager.CreateToastNotifier().Show(new ToastNotification(fdoc)
+                    var ftoast = new ToastNotification(fdoc)
                     {
                         Group = ClampToastKey(peerKey),
                         Tag = (msg.id & 0x7FFFFFFF).ToString(CultureInfo.InvariantCulture),
                         SuppressPopup = false
-                    });
+                    };
+                    TrySetToastHighPriority(ftoast);
+                    ToastNotificationManager.CreateToastNotifier().Show(ftoast);
                     return true;
                 }
                 catch

@@ -59,11 +59,13 @@ namespace TelegramClient.UWP.Views
         public ShellView()
         {
             InitializeComponent();
+            NavigationCacheMode = NavigationCacheMode.Enabled;
             FolderTabsControl.ItemsSource = _folderTabs;
             DialogsListView.ItemsSource = _dialogs;
             NewsFeedListView.ItemsSource = _newsFeed;
             ContactsListView.ItemsSource = _contacts;
             LoadLocalizedLabels();
+            Loc.MarkTreeUpToDate(this);
             RebuildFolderTabs();
         }
 
@@ -586,7 +588,7 @@ namespace TelegramClient.UWP.Views
         {
             try
             {
-                await System.Threading.Tasks.Task.Delay(180);
+                await System.Threading.Tasks.Task.Delay(420);
                 var svc = TelegramAppService.Instance;
                 if (_newsFeed.Count == 0)
                 {
@@ -991,6 +993,7 @@ namespace TelegramClient.UWP.Views
             item.PhotoId = newPhotoId;
             item.Title = title;
             item.SenderPrefix = senderPrefix;
+            item.DraftText = svc.GetDraft(d.peer);
             item.Preview = preview;
             item.TimeText = timeText;
             item.UnreadCount = d.unread_count;
@@ -1282,14 +1285,23 @@ namespace TelegramClient.UWP.Views
             OpenSelectedDialog();
         }
 
+        private DateTime _lastDialogHoldUtc;
+
         private void DialogRow_Holding(object sender, HoldingRoutedEventArgs e)
         {
             if (e.HoldingState == Windows.UI.Input.HoldingState.Started)
+            {
+                e.Handled = true;
+                _lastDialogHoldUtc = DateTime.UtcNow;
                 ShowDialogContextMenu(sender as FrameworkElement);
+            }
         }
 
         private void DialogRow_RightTapped(object sender, RightTappedRoutedEventArgs e)
         {
+            e.Handled = true;
+            if ((DateTime.UtcNow - _lastDialogHoldUtc).TotalMilliseconds < 900)
+                return;
             ShowDialogContextMenu(sender as FrameworkElement);
         }
 
@@ -2062,11 +2074,6 @@ namespace TelegramClient.UWP.Views
                 return;
             }
             Frame.Navigate(typeof(DialogDetailsView));
-        }
-
-        private async void ExternalScreenMenuButton_Click(object sender, RoutedEventArgs e)
-        {
-            await ExternalDisplayHelper.ToggleProjectionAsync();
         }
 
         private void OnPasscodeStateChanged(object sender, EventArgs e)

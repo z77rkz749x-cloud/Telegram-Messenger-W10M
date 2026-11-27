@@ -45,6 +45,7 @@
             <uap:ShowOn Tile="square310x310Logo" />
           </uap:ShowNameOnTiles>
         </uap:DefaultTile>
+        <uap:LockScreen Notification="badgeAndTileText" BadgeLogo="Assets\Images\BadgeLogo.png" />
         <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#2CA5E0" />
         <uap:InitialRotationPreference>
           <uap:Rotation Preference="portrait" />
@@ -58,6 +59,7 @@
             <Task Type="systemEvent" />
             <Task Type="timer" />
             <Task Type="pushNotification" />
+            <Task Type="controlChannel" />
             <Task Type="general" />
           </BackgroundTasks>
         </Extension>

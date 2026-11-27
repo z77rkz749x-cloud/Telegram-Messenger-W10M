@@ -49,6 +49,7 @@ namespace TelegramClient.UWP.Views
             SharedPhotosGrid.ItemsSource = _sharedPhotos;
             SharedMediaList.ItemsSource = _sharedMediaList;
             MembersList.ItemsSource = _members;
+            Loc.MarkTreeUpToDate(this);
         }
 
         protected override async void OnNavigatedTo(NavigationEventArgs e)

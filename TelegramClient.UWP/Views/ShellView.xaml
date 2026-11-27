@@ -112,9 +112,9 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0"
-                                           Text="{Binding SenderPrefix}"
+                                           Text="{Binding EffectiveSenderPrefix}"
                                            FontSize="14"
-                                           Foreground="{StaticResource TelegramBlueBrush}"
+                                           Foreground="{Binding EffectiveSenderPrefixBrush}"
                                            Margin="0,0,4,0"
                                            Visibility="{Binding EffectiveSenderPrefixVisibility}" />
                                 <TextBlock Grid.Column="1"
@@ -904,11 +904,6 @@
             <CommandBar.SecondaryCommands>
                 <AppBarButton x:Name="SavedMessagesButton" Label="Saved Messages" res:Loc.Label="SavedMessages" Click="SavedMessagesButton_Click" />
                 <AppBarButton x:Name="DevicesMenuButton" Label="Devices" res:Loc.Label="Devices" Click="OpenDevicesButton_Click" />
-                <AppBarButton x:Name="ExternalScreenMenuButton" Label="External screen" res:Loc.Label="ExternalDisplayMenu" Click="ExternalScreenMenuButton_Click">
-                    <AppBarButton.Icon>
-                        <FontIcon Glyph="&#xEC15;" />
-                    </AppBarButton.Icon>
-                </AppBarButton>
                 <AppBarButton x:Name="ThemeToggleMenuButton" Label="Switch theme" res:Loc.Label="SwitchTheme" Click="ThemeToggleMenuButton_Click" />
                 <AppBarButton x:Name="AboutMenuButton" Label="About" res:Loc.Label="AboutApp" Click="AboutMenuButton_Click" />
             </CommandBar.SecondaryCommands>

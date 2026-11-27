@@ -22,6 +22,7 @@ namespace TelegramClient.UWP.Views
         {
             _initializing = true;
             InitializeComponent();
+            Loc.MarkTreeUpToDate(this);
         }
 
         protected override async void OnNavigatedTo(NavigationEventArgs e)

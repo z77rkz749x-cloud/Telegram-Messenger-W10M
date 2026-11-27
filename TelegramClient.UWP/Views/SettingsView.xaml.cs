@@ -31,6 +31,9 @@ namespace TelegramClient.UWP.Views
         private Func<Task> _applyProxyAction;
         private bool _proxyEditorBuilt;
         private bool _openedDirectlyToSection;
+        private bool _controlsSynced;
+        private bool _remoteDataLoaded;
+        private int _navSeq;
         private Birthday _myBirthday;
         private static string _pendingReturnCategory;
 
@@ -38,6 +41,8 @@ namespace TelegramClient.UWP.Views
         {
             _initializing = true;
             InitializeComponent();
+            NavigationCacheMode = NavigationCacheMode.Enabled;
+            Loc.MarkTreeUpToDate(this);
         }
 
         private void EnsureProxyEditorBuilt()
@@ -53,58 +58,31 @@ namespace TelegramClient.UWP.Views
         protected override void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
+            int navToken = ++_navSeq;
             MetroAnimationHelper.PlayTurnstileEnter(this, e.NavigationMode == NavigationMode.Back);
-            _initializing = true;
-            _proxyEditorBuilt = false;
             _openedDirectlyToSection = false;
+            _controlsSynced = false;
 
             var svc = TelegramAppService.Instance;
             Loc.RefreshTree(this);
             AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "1.0.0.0");
             RefreshProfileHeaderUi(svc);
-
-            SelectComboByTag(ThemeComboBox, svc.AppThemePreference ?? "System");
-            NotificationsSwitch.IsOn = svc.NotificationsEnabled;
-            SoundsSwitch.IsOn = svc.SoundsEnabled;
-            InAppSoundsSwitch.IsOn = svc.InAppSoundsEnabled;
-            VibrationSwitch.IsOn = svc.VibrationEnabled;
-            SelectComboByTag(NotificationSoundComboBox, svc.NotificationSoundFile ?? "Default.wav");
-            if (NotificationSoundComboBox.SelectedIndex < 0) NotificationSoundComboBox.SelectedIndex = 1;
-            PreviewSwitch.IsOn = svc.ShowNotificationPreview;
-            SendByEnterSwitch.IsOn = svc.SendByEnter;
-            AutoDownloadPhotosSwitch.IsOn = svc.AutoDownloadPhotos;
-            AutoDownloadVoiceSwitch.IsOn = svc.AutoDownloadVoice;
-            SaveToGallerySwitch.IsOn = svc.SavePhotosToGallery;
-            AutoPlayGifsSwitch.IsOn = svc.AutoPlayGifs;
-            SmartRepliesSwitch.IsOn = svc.SmartRepliesEnabled;
-            SelectComboByTag(ContactSortComboBox, svc.ContactSortByOnline ? "Online" : "Name");
-            TransportStatusText.Text = svc.GetTransportInfo();
-
-            int targetFont = (int)Math.Round(svc.MessageFontSize);
-            SelectComboByTag(FontSizeComboBox, targetFont.ToString(CultureInfo.InvariantCulture));
-            if (FontSizeComboBox.SelectedIndex < 0) FontSizeComboBox.SelectedIndex = 1;
-
-            SelectComboByTag(LanguageComboBox, svc.LanguageOverride ?? string.Empty);
-            if (LanguageComboBox.SelectedIndex < 0) LanguageComboBox.SelectedIndex = 0;
-            ShowTranslateOptionSwitch.IsOn = svc.TranslateMessagesEnabled;
-
-            RefreshPasscodeUi(svc);
             RefreshHubSummaries(svc);
-
-            _initializing = false;
 
             string directSection = e.Parameter as string;
             if (!string.IsNullOrEmpty(directSection))
             {
                 _pendingReturnCategory = null;
                 _openedDirectlyToSection = true;
-                ShowCategory(directSection);
+                EnsureSettingsControlsSynced(svc);
+                ShowCategory(directSection, animate: false);
             }
             else if (e.NavigationMode == NavigationMode.Back && !string.IsNullOrEmpty(_pendingReturnCategory))
             {
                 var restoreCat = _pendingReturnCategory;
                 _pendingReturnCategory = null;
-                ShowCategory(restoreCat);
+                EnsureSettingsControlsSynced(svc);
+                ShowCategory(restoreCat, animate: false);
             }
             else
             {
@@ -112,25 +90,82 @@ namespace TelegramClient.UWP.Views
                 ShowHub(animateBack: false);
             }
 
-            _ = Dispatcher.RunAsync(Windows.UI.Core.CoreDispatcherPriority.Low, async () =>
+            // Defer secondary section control binding & network/storage probes past the 330ms Turnstile transition
+            // so opening Settings renders smoothly at 60 FPS with zero UI stall.
+            _ = LoadDeferredAfterTransitionAsync(navToken);
+        }
+
+        private void EnsureSettingsControlsSynced(TelegramAppService svc)
+        {
+            if (_controlsSynced || svc == null) return;
+            _controlsSynced = true;
+            _initializing = true;
+            try
             {
-                try
-                {
-                    _initializing = true;
-                    RefreshSoundOptionLabels();
-                    _initializing = false;
+                SelectComboByTag(ThemeComboBox, svc.AppThemePreference ?? "System");
+                NotificationsSwitch.IsOn = svc.NotificationsEnabled;
+                SoundsSwitch.IsOn = svc.SoundsEnabled;
+                InAppSoundsSwitch.IsOn = svc.InAppSoundsEnabled;
+                VibrationSwitch.IsOn = svc.VibrationEnabled;
+                SelectComboByTag(NotificationSoundComboBox, svc.NotificationSoundFile ?? "Default.wav");
+                if (NotificationSoundComboBox.SelectedIndex < 0) NotificationSoundComboBox.SelectedIndex = 1;
+                PreviewSwitch.IsOn = svc.ShowNotificationPreview;
+                SendByEnterSwitch.IsOn = svc.SendByEnter;
+                AutoDownloadPhotosSwitch.IsOn = svc.AutoDownloadPhotos;
+                AutoDownloadVoiceSwitch.IsOn = svc.AutoDownloadVoice;
+                SaveToGallerySwitch.IsOn = svc.SavePhotosToGallery;
+                AutoPlayGifsSwitch.IsOn = svc.AutoPlayGifs;
+                SmartRepliesSwitch.IsOn = svc.SmartRepliesEnabled;
+                SelectComboByTag(ContactSortComboBox, svc.ContactSortByOnline ? "Online" : "Name");
+                TransportStatusText.Text = svc.GetTransportInfo();
+
+                int targetFont = (int)Math.Round(svc.MessageFontSize);
+                SelectComboByTag(FontSizeComboBox, targetFont.ToString(CultureInfo.InvariantCulture));
+                if (FontSizeComboBox.SelectedIndex < 0) FontSizeComboBox.SelectedIndex = 1;
+
+                SelectComboByTag(LanguageComboBox, svc.LanguageOverride ?? string.Empty);
+                if (LanguageComboBox.SelectedIndex < 0) LanguageComboBox.SelectedIndex = 0;
+                ShowTranslateOptionSwitch.IsOn = svc.TranslateMessagesEnabled;
+
+                RefreshSoundOptionLabels();
+                RefreshPasscodeUi(svc);
+                RefreshHubSummaries(svc);
+            }
+            finally
+            {
+                _initializing = false;
+            }
+        }
+
+        private async Task LoadDeferredAfterTransitionAsync(int navToken)
+        {
+            try
+            {
+                await Task.Delay(390);
+                if (navToken != _navSeq) return;
+
+                var svc = TelegramAppService.Instance;
+                EnsureSettingsControlsSynced(svc);
+
+                if (!string.IsNullOrEmpty(_activeCategory) && _activeCategory == "data")
                     EnsureProxyEditorBuilt();
+
+                RefreshFoldersListUi();
+
+                if (!_remoteDataLoaded)
+                {
+                    _remoteDataLoaded = true;
                     RefreshCacheStatsAsync();
                     RefreshDevicesSummaryAsync();
-                    RefreshFoldersListUi();
                     LoadPrivacyAndNotificationSettingsAsync();
 
                     var me = svc.CurrentUser;
                     if (me != null)
                     {
                         await RefreshMyAvatarImageAsync(me);
+                        if (navToken != _navSeq) return;
                         var fullMe = await svc.GetFullUserAsync(me);
-                        if (fullMe?.full_user != null)
+                        if (navToken == _navSeq && fullMe?.full_user != null)
                         {
                             if (!string.IsNullOrEmpty(fullMe.full_user.about))
                                 BioTextBox.Text = fullMe.full_user.about;
@@ -139,8 +174,8 @@ namespace TelegramClient.UWP.Views
                         }
                     }
                 }
-                catch { _initializing = false; }
-            });
+            }
+            catch { _initializing = false; }
         }
 
         protected override void OnNavigatingFrom(NavigatingCancelEventArgs e)
@@ -172,11 +207,11 @@ namespace TelegramClient.UWP.Views
             App.UpdateBackButtonVisibility(Frame);
             try { SettingsScrollViewer.ChangeView(null, 0, null, true); } catch { }
             if (animateBack && wasInCategory)
-                MetroAnimationHelper.PlayContinuumEnter(SettingsHubPanel, offsetX: -20, offsetY: 0, durationMs: 170);
+                MetroAnimationHelper.PlayTurnstileEnter(SettingsHubPanel, isBack: true);
             RefreshHubSummaries(TelegramAppService.Instance);
         }
 
-        private void ShowCategory(string category)
+        private void ShowCategory(string category, bool animate = true)
         {
             if (string.IsNullOrEmpty(category))
             {
@@ -184,6 +219,7 @@ namespace TelegramClient.UWP.Views
                 return;
             }
 
+            EnsureSettingsControlsSynced(TelegramAppService.Instance);
             _activeCategory = category;
             if (category == "data")
                 EnsureProxyEditorBuilt();
@@ -202,7 +238,24 @@ namespace TelegramClient.UWP.Views
             App.ActivePageBackHandler = HandleHardwareBack;
             App.UpdateBackButtonVisibility(Frame);
             try { SettingsScrollViewer.ChangeView(null, 0, null, true); } catch { }
-            MetroAnimationHelper.PlayContinuumEnter(SettingsScrollViewer, offsetX: 20, offsetY: 0, durationMs: 180);
+
+            if (animate)
+            {
+                FrameworkElement targetSection = null;
+                switch (category)
+                {
+                    case "profile": targetSection = SectionProfile; break;
+                    case "notifications": targetSection = SectionNotifications; break;
+                    case "privacy": targetSection = SectionPrivacy; break;
+                    case "chats": targetSection = SectionChats; break;
+                    case "data": targetSection = SectionData; break;
+                    case "folders": targetSection = SectionFolders; break;
+                    case "language": targetSection = SectionLanguage; break;
+                    case "about": targetSection = SectionAbout; break;
+                }
+                if (targetSection != null)
+                    MetroAnimationHelper.PlayTurnstileEnter(targetSection, isBack: false);
+            }
 
             if (category == "folders")
                 _ = RefreshFoldersAsync();

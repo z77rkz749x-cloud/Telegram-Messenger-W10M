@@ -1,5 +1,5 @@
 using System;
-using System.Runtime.CompilerServices;
+using Windows.Foundation;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Media;
 using Windows.UI.Xaml.Media.Animation;
@@ -7,166 +7,258 @@ using Windows.UI.Xaml.Media.Animation;
 namespace TelegramClient.UWP.Utils
 {
     /// <summary>
-    /// Ultra-snappy Windows Phone 8.0 / 8.1 Metro motion primitives using GPU TranslateTransform + Opacity.
-    /// Zero offscreen 3D PlaneProjection allocations and zero blank-frame delays on navigation or Pivot swiping.
+    /// Authentic Windows Phone 8.0 / 8.1 Metro transitions faithfully ported from
+    /// TelegramTurnstileTransition &amp; Storyboards, synchronized with CompositionTarget.Rendering
+    /// so layout completes cleanly before frame 1 and GPUs never drop the opening rotation frames.
     /// </summary>
     public static class MetroAnimationHelper
     {
-        private sealed class ActiveAnimState
-        {
-            public Storyboard Storyboard;
-            public DispatcherTimer CleanupTimer;
-            public RoutedEventHandler LoadedHandler;
-        }
+        private static readonly DependencyProperty ActiveStoryboardProperty =
+            DependencyProperty.RegisterAttached("ActiveStoryboard", typeof(Storyboard), typeof(MetroAnimationHelper), new PropertyMetadata(null));
 
-        private static readonly ConditionalWeakTable<UIElement, ActiveAnimState> _states = new ConditionalWeakTable<UIElement, ActiveAnimState>();
+        private static readonly DependencyProperty PendingTokenProperty =
+            DependencyProperty.RegisterAttached("PendingToken", typeof(int), typeof(MetroAnimationHelper), new PropertyMetadata(0));
 
-        public static void PlayTurnstileEnter(FrameworkElement element, bool backward = false, double durationMs = 115)
+        private static void StopPrevious(UIElement element)
         {
             if (element == null) return;
-            CancelPending(element);
-            RunSlideFade(element, backward ? -24.0 : 28.0, 0.0, 0.62, durationMs);
-        }
-
-        public static void PlayContinuumEnter(UIElement element, double offsetX = 0.0, double offsetY = 16.0, double durationMs = 110)
-        {
-            if (element == null) return;
-            CancelPending(element);
-            RunSlideFade(element, offsetX, offsetY, 0.65, durationMs);
-        }
-
-        public static void PlaySwivelPopup(UIElement element, double durationMs = 115)
-        {
-            if (element == null) return;
-            CancelPending(element);
-            RunSlideFade(element, 0.0, 18.0, 0.60, durationMs);
-        }
-
-        private static void RunSlideFade(UIElement element, double offsetX, double offsetY, double startOpacity, double durationMs)
-        {
-            try
+            if (element.GetValue(ActiveStoryboardProperty) is Storyboard prev)
             {
-                var st = GetOrCreateState(element);
-                if (element.Projection != null)
-                    element.Projection = null;
+                try { prev.Stop(); } catch { }
+                element.ClearValue(ActiveStoryboardProperty);
+            }
+        }
 
-                var tt = new TranslateTransform { X = offsetX, Y = offsetY };
-                element.RenderTransform = tt;
-                element.Opacity = startOpacity;
+        private static void RunOnFirstRender(UIElement element, Action startAction)
+        {
+            int token = (int)element.GetValue(PendingTokenProperty) + 1;
+            element.SetValue(PendingTokenProperty, token);
 
-                var ease = new ExponentialEase { EasingMode = EasingMode.EaseOut, Exponent = 6.0 };
+            bool started = false;
+            EventHandler<object> onRender = null;
+            DispatcherTimer fallbackTimer = null;
+
+            void ExecuteOnce()
+            {
+                if (started) return;
+                started = true;
+                if (onRender != null) CompositionTarget.Rendering -= onRender;
+                if (fallbackTimer != null) fallbackTimer.Stop();
+                if ((int)element.GetValue(PendingTokenProperty) != token) return;
+                startAction();
+            }
+
+            onRender = (s, e) => ExecuteOnce();
+            CompositionTarget.Rendering += onRender;
+
+            fallbackTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(95) };
+            fallbackTimer.Tick += (s, e) => ExecuteOnce();
+            fallbackTimer.Start();
+        }
+
+        public static void PlayTurnstileEnter(UIElement element, bool isBack = false)
+        {
+            if (element == null) return;
+            StopPrevious(element);
+
+            var proj = new PlaneProjection
+            {
+                CenterOfRotationX = 0.0,
+                RotationY = isBack ? 50.0 : -80.0,
+                LocalOffsetX = isBack ? 0.0 : 200.0,
+                GlobalOffsetX = isBack ? -60.0 : 0.0
+            };
+            element.Projection = proj;
+            element.Opacity = 0.0;
+
+            RunOnFirstRender(element, () =>
+            {
+                if (!ReferenceEquals(element.Projection, proj))
+                    element.Projection = proj;
+
                 var sb = new Storyboard();
-                var dur = TimeSpan.FromMilliseconds(durationMs);
+                int durMs = isBack ? 310 : 330;
+
+                if (isBack)
+                {
+                    var rot = new DoubleAnimationUsingKeyFrames();
+                    rot.KeyFrames.Add(new EasingDoubleKeyFrame { KeyTime = TimeSpan.Zero, Value = 50.0 });
+                    rot.KeyFrames.Add(new EasingDoubleKeyFrame
+                    {
+                        KeyTime = TimeSpan.FromMilliseconds(durMs),
+                        Value = 0.0,
+                        EasingFunction = new ExponentialEase { EasingMode = EasingMode.EaseOut, Exponent = 6.0 }
+                    });
+                    Storyboard.SetTarget(rot, proj);
+                    Storyboard.SetTargetProperty(rot, "RotationY");
+                    sb.Children.Add(rot);
+
+                    var gx = new DoubleAnimationUsingKeyFrames();
+                    gx.KeyFrames.Add(new EasingDoubleKeyFrame { KeyTime = TimeSpan.Zero, Value = -60.0 });
+                    gx.KeyFrames.Add(new EasingDoubleKeyFrame
+                    {
+                        KeyTime = TimeSpan.FromMilliseconds(durMs),
+                        Value = 0.0,
+                        EasingFunction = new ExponentialEase { EasingMode = EasingMode.EaseOut, Exponent = 6.0 }
+                    });
+                    Storyboard.SetTarget(gx, proj);
+                    Storyboard.SetTargetProperty(gx, "GlobalOffsetX");
+                    sb.Children.Add(gx);
+                }
+                else
+                {
+                    var rot = new DoubleAnimationUsingKeyFrames();
+                    rot.KeyFrames.Add(new SplineDoubleKeyFrame { KeyTime = TimeSpan.Zero, Value = -80.0 });
+                    rot.KeyFrames.Add(new SplineDoubleKeyFrame
+                    {
+                        KeyTime = TimeSpan.FromMilliseconds(durMs),
+                        Value = 0.0,
+                        KeySpline = new KeySpline { ControlPoint1 = new Point(0.1, 0.9), ControlPoint2 = new Point(0.2, 1.0) }
+                    });
+                    Storyboard.SetTarget(rot, proj);
+                    Storyboard.SetTargetProperty(rot, "RotationY");
+                    sb.Children.Add(rot);
+
+                    var lx = new DoubleAnimationUsingKeyFrames();
+                    lx.KeyFrames.Add(new SplineDoubleKeyFrame { KeyTime = TimeSpan.Zero, Value = 200.0 });
+                    lx.KeyFrames.Add(new SplineDoubleKeyFrame
+                    {
+                        KeyTime = TimeSpan.FromMilliseconds(durMs),
+                        Value = 0.0,
+                        KeySpline = new KeySpline { ControlPoint1 = new Point(0.1, 0.9), ControlPoint2 = new Point(0.2, 1.0) }
+                    });
+                    Storyboard.SetTarget(lx, proj);
+                    Storyboard.SetTargetProperty(lx, "LocalOffsetX");
+                    sb.Children.Add(lx);
+                }
+
+                var op = new DoubleAnimationUsingKeyFrames();
+                op.KeyFrames.Add(new DiscreteDoubleKeyFrame { KeyTime = TimeSpan.Zero, Value = 0.0 });
+                op.KeyFrames.Add(new EasingDoubleKeyFrame { KeyTime = TimeSpan.FromMilliseconds(12), Value = 1.0 });
+                Storyboard.SetTarget(op, element);
+                Storyboard.SetTargetProperty(op, "Opacity");
+                sb.Children.Add(op);
+
+                sb.Completed += (s, e) =>
+                {
+                    if (ReferenceEquals(element.GetValue(ActiveStoryboardProperty), sb))
+                        element.ClearValue(ActiveStoryboardProperty);
+                    element.Opacity = 1.0;
+                    element.Projection = null;
+                };
+
+                element.SetValue(ActiveStoryboardProperty, sb);
+                sb.Begin();
+            });
+        }
+
+        public static void PlaySwivelPopup(UIElement element)
+        {
+            if (element == null) return;
+            StopPrevious(element);
+
+            var proj = new PlaneProjection { CenterOfRotationY = 0.5, RotationX = -60.0 };
+            element.Projection = proj;
+            element.Opacity = 0.0;
+
+            var sb = new Storyboard();
+
+            var rotX = new DoubleAnimationUsingKeyFrames();
+            rotX.KeyFrames.Add(new EasingDoubleKeyFrame { KeyTime = TimeSpan.Zero, Value = -60.0 });
+            rotX.KeyFrames.Add(new EasingDoubleKeyFrame
+            {
+                KeyTime = TimeSpan.FromMilliseconds(185),
+                Value = 0.0,
+                EasingFunction = new ExponentialEase { EasingMode = EasingMode.EaseOut, Exponent = 3.0 }
+            });
+            Storyboard.SetTarget(rotX, proj);
+            Storyboard.SetTargetProperty(rotX, "RotationX");
+            sb.Children.Add(rotX);
+
+            var op = new DoubleAnimationUsingKeyFrames();
+            op.KeyFrames.Add(new DiscreteDoubleKeyFrame { KeyTime = TimeSpan.Zero, Value = 0.0 });
+            op.KeyFrames.Add(new EasingDoubleKeyFrame { KeyTime = TimeSpan.FromMilliseconds(24), Value = 1.0 });
+            Storyboard.SetTarget(op, element);
+            Storyboard.SetTargetProperty(op, "Opacity");
+            sb.Children.Add(op);
+
+            sb.Completed += (s, e) =>
+            {
+                if (ReferenceEquals(element.GetValue(ActiveStoryboardProperty), sb))
+                    element.ClearValue(ActiveStoryboardProperty);
+                element.Opacity = 1.0;
+                element.Projection = null;
+            };
+
+            element.SetValue(ActiveStoryboardProperty, sb);
+            sb.Begin();
+        }
+
+        public static void PlayContinuumEnter(UIElement element, double offsetX = 0, double offsetY = 90, int durationMs = 230)
+        {
+            if (element == null) return;
+            StopPrevious(element);
+
+            var tt = new TranslateTransform { X = offsetX, Y = offsetY };
+            element.RenderTransform = tt;
+            element.Opacity = 0.0;
+
+            RunOnFirstRender(element, () =>
+            {
+                var sb = new Storyboard();
+                var moveEase = new ExponentialEase { EasingMode = EasingMode.EaseOut, Exponent = 3.0 };
+                var fadeEase = new ExponentialEase { EasingMode = EasingMode.EaseOut, Exponent = 6.0 };
 
                 if (Math.Abs(offsetX) > 0.1)
                 {
-                    var animX = new DoubleAnimation
+                    var ax = new DoubleAnimation
                     {
                         From = offsetX,
                         To = 0.0,
-                        Duration = dur,
-                        EasingFunction = ease
+                        Duration = TimeSpan.FromMilliseconds(durationMs),
+                        EasingFunction = moveEase
                     };
-                    Storyboard.SetTarget(animX, tt);
-                    Storyboard.SetTargetProperty(animX, nameof(TranslateTransform.X));
-                    sb.Children.Add(animX);
+                    Storyboard.SetTarget(ax, tt);
+                    Storyboard.SetTargetProperty(ax, "X");
+                    sb.Children.Add(ax);
                 }
 
                 if (Math.Abs(offsetY) > 0.1)
                 {
-                    var animY = new DoubleAnimation
+                    var ay = new DoubleAnimation
                     {
                         From = offsetY,
                         To = 0.0,
-                        Duration = dur,
-                        EasingFunction = ease
+                        Duration = TimeSpan.FromMilliseconds(durationMs),
+                        EasingFunction = moveEase
                     };
-                    Storyboard.SetTarget(animY, tt);
-                    Storyboard.SetTargetProperty(animY, nameof(TranslateTransform.Y));
-                    sb.Children.Add(animY);
+                    Storyboard.SetTarget(ay, tt);
+                    Storyboard.SetTargetProperty(ay, "Y");
+                    sb.Children.Add(ay);
                 }
 
-                var opAnim = new DoubleAnimation
+                var op = new DoubleAnimation
                 {
-                    From = startOpacity,
+                    From = 0.0,
                     To = 1.0,
-                    Duration = TimeSpan.FromMilliseconds(Math.Max(70.0, durationMs * 0.85)),
-                    EasingFunction = ease
+                    Duration = TimeSpan.FromMilliseconds(durationMs),
+                    EasingFunction = fadeEase
                 };
-                Storyboard.SetTarget(opAnim, element);
-                Storyboard.SetTargetProperty(opAnim, nameof(UIElement.Opacity));
-                sb.Children.Add(opAnim);
+                Storyboard.SetTarget(op, element);
+                Storyboard.SetTargetProperty(op, "Opacity");
+                sb.Children.Add(op);
 
-                Action clearTransform = () =>
+                sb.Completed += (s, e) =>
                 {
-                    if (st.CleanupTimer != null)
-                    {
-                        try { st.CleanupTimer.Stop(); } catch { }
-                        st.CleanupTimer = null;
-                    }
-                    if (st.Storyboard != null)
-                    {
-                        try { st.Storyboard.Stop(); } catch { }
-                        st.Storyboard = null;
-                    }
-                    try
-                    {
-                        if (element.RenderTransform == tt)
-                            element.RenderTransform = null;
-                        element.Opacity = 1.0;
-                    }
-                    catch { }
-                };
-
-                var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(durationMs + 45) };
-                timer.Tick += (s, e) => clearTransform();
-                st.CleanupTimer = timer;
-                st.Storyboard = sb;
-                sb.Completed += (s, e) => clearTransform();
-
-                timer.Start();
-                sb.Begin();
-            }
-            catch
-            {
-                try
-                {
-                    element.Projection = null;
-                    element.RenderTransform = null;
+                    if (ReferenceEquals(element.GetValue(ActiveStoryboardProperty), sb))
+                        element.ClearValue(ActiveStoryboardProperty);
                     element.Opacity = 1.0;
-                }
-                catch { }
-            }
-        }
+                    element.RenderTransform = null;
+                };
 
-        private static ActiveAnimState GetOrCreateState(UIElement element)
-        {
-            if (!_states.TryGetValue(element, out var st))
-            {
-                st = new ActiveAnimState();
-                _states.Add(element, st);
-            }
-            return st;
-        }
-
-        private static void CancelPending(UIElement element)
-        {
-            if (element == null || !_states.TryGetValue(element, out var st)) return;
-            if (st.CleanupTimer != null)
-            {
-                try { st.CleanupTimer.Stop(); } catch { }
-                st.CleanupTimer = null;
-            }
-            if (st.Storyboard != null)
-            {
-                try { st.Storyboard.Stop(); } catch { }
-                st.Storyboard = null;
-            }
-            if (st.LoadedHandler != null && element is FrameworkElement fe)
-            {
-                try { fe.Loaded -= st.LoadedHandler; } catch { }
-                st.LoadedHandler = null;
-            }
+                element.SetValue(ActiveStoryboardProperty, sb);
+                sb.Begin();
+            });
         }
     }
 }

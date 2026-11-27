@@ -719,7 +719,7 @@ namespace TelegramClient.UWP.Models
             }
         }
         public Visibility SenderPrefixVisibility => string.IsNullOrEmpty(_senderPrefix) ? Visibility.Collapsed : Visibility.Visible;
-        public Visibility EffectiveSenderPrefixVisibility => !string.IsNullOrEmpty(_typingText) || string.IsNullOrEmpty(_senderPrefix)
+        public Visibility EffectiveSenderPrefixVisibility => !string.IsNullOrEmpty(_typingText) || (string.IsNullOrEmpty(_senderPrefix) && !HasDraft)
             ? Visibility.Collapsed : Visibility.Visible;
 
         private string _preview;
@@ -737,6 +737,34 @@ namespace TelegramClient.UWP.Models
             }
         }
 
+        private string _draftText;
+        public string DraftText
+        {
+            get => _draftText;
+            set
+            {
+                if (!string.Equals(_draftText, value, StringComparison.Ordinal))
+                {
+                    _draftText = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(HasDraft));
+                    RaisePropertyChanged(nameof(EffectiveSenderPrefix));
+                    RaisePropertyChanged(nameof(EffectiveSenderPrefixBrush));
+                    RaisePropertyChanged(nameof(EffectiveSenderPrefixVisibility));
+                    RaisePropertyChanged(nameof(DisplayPreview));
+                    RaisePropertyChanged(nameof(DisplayPreviewBrush));
+                }
+            }
+        }
+
+        public bool HasDraft => !string.IsNullOrWhiteSpace(_draftText);
+        public string EffectiveSenderPrefix => !string.IsNullOrEmpty(_typingText)
+            ? string.Empty
+            : (HasDraft ? AppResources.Get("DraftPrefix", "Draft:") : _senderPrefix);
+        public Brush EffectiveSenderPrefixBrush => HasDraft
+            ? PeerUiHelper.ErrorRedBrush
+            : PeerUiHelper.TelegramAccentBrush;
+
         private string _typingText;
         public string TypingText
         {
@@ -749,12 +777,15 @@ namespace TelegramClient.UWP.Models
                     RaisePropertyChanged();
                     RaisePropertyChanged(nameof(DisplayPreview));
                     RaisePropertyChanged(nameof(DisplayPreviewBrush));
+                    RaisePropertyChanged(nameof(EffectiveSenderPrefix));
                     RaisePropertyChanged(nameof(EffectiveSenderPrefixVisibility));
                 }
             }
         }
 
-        public string DisplayPreview => !string.IsNullOrEmpty(_typingText) ? _typingText : _preview;
+        public string DisplayPreview => !string.IsNullOrEmpty(_typingText)
+            ? _typingText
+            : (HasDraft ? _draftText.Replace("\r\n", " ").Replace('\r', ' ').Replace('\n', ' ').Trim() : _preview);
         public Brush DisplayPreviewBrush => !string.IsNullOrEmpty(_typingText)
             ? PeerUiHelper.TelegramAccentBrush
             : PeerUiHelper.GetThemeBrush("AppSubtleBrush", Color.FromArgb(255, 142, 142, 147));
@@ -1243,6 +1274,8 @@ namespace TelegramClient.UWP.Models
                 RaisePropertyChanged(nameof(StickerImageVisibility));
                 RaisePropertyChanged(nameof(StickerFallbackVisibility));
                 RaisePropertyChanged(nameof(VideoThumbVisibility));
+                RaisePropertyChanged(nameof(RoundThumbVisibility));
+                RaisePropertyChanged(nameof(RectVideoThumbVisibility));
             }
         }
 
@@ -1376,10 +1409,23 @@ namespace TelegramClient.UWP.Models
 
         public Visibility VideoCardVisibility => (MediaKind == MessageMediaKind.Video || MediaKind == MessageMediaKind.Gif || MediaKind == MessageMediaKind.RoundVideo)
             ? Visibility.Visible : Visibility.Collapsed;
+        public bool IsRoundVideo => MediaKind == MessageMediaKind.RoundVideo;
         public Visibility VideoThumbVisibility => VideoCardVisibility == Visibility.Visible && _mediaImage != null ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility RoundThumbVisibility => VideoCardVisibility == Visibility.Visible && IsRoundVideo && _mediaImage != null ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility RectVideoThumbVisibility => VideoCardVisibility == Visibility.Visible && !IsRoundVideo && _mediaImage != null ? Visibility.Visible : Visibility.Collapsed;
         public double VideoFrameWidth => MediaKind == MessageMediaKind.RoundVideo ? 190.0 : 252.0;
         public double VideoFrameHeight => MediaKind == MessageMediaKind.RoundVideo ? 190.0 : 172.0;
         public CornerRadius VideoFrameCorner => MediaKind == MessageMediaKind.RoundVideo ? new CornerRadius(95) : new CornerRadius(2);
+
+        public int TtlSeconds { get; set; }
+        public string TtlBadgeText => TtlSeconds == 0x7FFFFFFF
+            ? AppResources.Get("ViewOnceShort", "1x")
+            : (TtlSeconds > 0 ? TtlSeconds.ToString(CultureInfo.InvariantCulture) + "s" : string.Empty);
+        public Visibility TtlBadgeVisibility => TtlSeconds > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        // Bot inline keyboard buttons
+        public ObservableCollection<InlineBotButtonRowItem> InlineButtonRows { get; set; }
+        public Visibility InlineButtonsVisibility => InlineButtonRows != null && InlineButtonRows.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         public Visibility AudioCardVisibility => (MediaKind == MessageMediaKind.Voice || MediaKind == MessageMediaKind.Audio)
             ? Visibility.Visible : Visibility.Collapsed;
@@ -1403,6 +1449,23 @@ namespace TelegramClient.UWP.Models
         public string TodoTitle { get; set; }
         public ObservableCollection<TodoRowItem> TodoItems { get; set; }
         public Visibility TodoCardVisibility => TodoItems != null && TodoItems.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    public class InlineBotButtonItem : NotifyBase
+    {
+        public int MessageId { get; set; }
+        public string Text { get; set; }
+        public KeyboardInlineButton RawButton { get; set; }
+    }
+
+    public class InlineBotButtonRowItem
+    {
+        public ObservableCollection<InlineBotButtonItem> Buttons { get; } = new ObservableCollection<InlineBotButtonItem>();
+    }
+
+    public class ReplyKeyboardButtonRowItem
+    {
+        public ObservableCollection<string> Buttons { get; } = new ObservableCollection<string>();
     }
 
     public class AlbumPhotoSlot : NotifyBase

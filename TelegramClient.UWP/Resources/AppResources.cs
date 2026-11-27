@@ -73,6 +73,7 @@ namespace TelegramClient.UWP.Resources
                 _resourceMap = null;
                 _resourceContext = null;
             }
+            Loc.BumpCultureEpoch();
         }
 
         public static void SetLanguageOverride(string lang)

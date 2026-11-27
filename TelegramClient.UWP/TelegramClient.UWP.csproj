@@ -105,7 +105,6 @@
     <Compile Include="Utils\ProxyDialogHelper.cs" />
     <Compile Include="Utils\RichTextHelper.cs" />
     <Compile Include="Utils\SmartChatIntelligence.cs" />
-    <Compile Include="Utils\ExternalDisplayHelper.cs" />
     <Compile Include="Views\ConfirmView.xaml.cs">
       <DependentUpon>Views\ConfirmView.xaml</DependentUpon>
     </Compile>
@@ -156,19 +155,29 @@
     <Content Include="Assets\Images\Startup\intro.4-WXGA.png" />
     <Content Include="Assets\Images\Startup\intro.5-WXGA.png" />
     <Content Include="Assets\Images\Startup\intro.6-WXGA.png" />
+    <Content Include="Assets\Images\BadgeLogo.png" />
     <Content Include="Assets\Images\W10M\ic_attach_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_botkeyboard_2x.png" />
     <Content Include="Assets\Images\W10M\ic_call_answer_2x.png" />
     <Content Include="Assets\Images\W10M\ic_call_cancel_2x.png" />
     <Content Include="Assets\Images\W10M\ic_call_chat_2x.png" />
     <Content Include="Assets\Images\W10M\ic_call_mute_2x.png" />
     <Content Include="Assets\Images\W10M\ic_call_speaker_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_camera_photo_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_camera_stop_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_camera_switch_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_camera_video_2x.png" />
     <Content Include="Assets\Images\W10M\ic_emoji_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_flash_auto_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_flash_disabled_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_flash_enabled_2x.png" />
     <Content Include="Assets\Images\W10M\ic_keyboard_2x.png" />
     <Content Include="Assets\Images\W10M\ic_microphone_2x.png" />
     <Content Include="Assets\Images\W10M\ic_mutechannel_2x.png" />
     <Content Include="Assets\Images\W10M\ic_muted_2x.png" />
     <Content Include="Assets\Images\W10M\ic_pinnedchat_2x.png" />
     <Content Include="Assets\Images\W10M\ic_send_2x.png" />
+    <Content Include="Assets\Images\W10M\ic_timer_2x.png" />
     <Content Include="Assets\Images\W10M\ic_unmutechannel_2x.png" />
     <Content Include="Assets\Images\W10M\ic_verification_2x.png" />
     <Content Include="Assets\Sounds\Default.wav" />
@@ -180,7 +189,6 @@
     <Content Include="Assets\Sounds\Sound6.wav" />
     <Content Include="Assets\Sounds\voip_busy.mp3" />
     <Content Include="Assets\Sounds\voip_call.mp3" />
-    <Content Include="Assets\Sounds\voip_call2.mp3" />
     <Content Include="Assets\Sounds\voip_connecting.mp3" />
     <Content Include="Assets\Sounds\voip_end.mp3" />
     <Content Include="Assets\Sounds\voip_failed.mp3" />
