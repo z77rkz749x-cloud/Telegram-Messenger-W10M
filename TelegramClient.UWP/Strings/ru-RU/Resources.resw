@@ -5264,9 +5264,6 @@
   <data name="PasscodeAutoLockLabel" xml:space="preserve">
     <value>Автоблокировка</value>
   </data>
-  <data name="AutoLockDisabled" xml:space="preserve">
-    <value>Выключена</value>
-  </data>
   <data name="AutoLock1Min" xml:space="preserve">
     <value>Через 1 минуту</value>
   </data>

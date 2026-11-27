@@ -5270,9 +5270,6 @@ Makers van het originele Telegram:
   <data name="PasscodeAutoLockLabel" xml:space="preserve">
     <value>Automatisch vergrendelen</value>
   </data>
-  <data name="AutoLockDisabled" xml:space="preserve">
-    <value>Uitgeschakeld</value>
-  </data>
   <data name="AutoLock1Min" xml:space="preserve">
     <value>Na 1 minuut</value>
   </data>

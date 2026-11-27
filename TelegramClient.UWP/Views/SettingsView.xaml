@@ -377,7 +377,7 @@
                             <StackPanel x:Name="PasscodeAutoLockPanel" Visibility="Collapsed" Margin="0,10,0,0">
                                 <TextBlock Text="Auto-lock" res:Loc.Text="PasscodeAutoLockLabel" FontSize="13" Foreground="{ThemeResource AppSubtleBrush}" Margin="0,0,0,4" />
                                 <ComboBox x:Name="PasscodeAutoLockComboBox" HorizontalAlignment="Stretch" SelectionChanged="PasscodeAutoLockComboBox_SelectionChanged">
-                                    <ComboBoxItem Tag="0" Content="Disabled" res:Loc.Content="AutoLockDisabled" />
+                                    <ComboBoxItem Tag="0" Content="Disabled" res:Loc.Content="AutolockDisabled" />
                                     <ComboBoxItem Tag="1" Content="In 1 minute" res:Loc.Content="AutoLock1Min" />
                                     <ComboBoxItem Tag="5" Content="In 5 minutes" res:Loc.Content="AutoLock5Min" />
                                     <ComboBoxItem Tag="60" Content="In 1 hour" res:Loc.Content="AutoLock1Hour" />

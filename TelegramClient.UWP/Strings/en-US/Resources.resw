@@ -5269,9 +5269,6 @@ Creators of Original Telegram:
   <data name="PasscodeAutoLockLabel" xml:space="preserve">
     <value>Auto-lock</value>
   </data>
-  <data name="AutoLockDisabled" xml:space="preserve">
-    <value>Disabled</value>
-  </data>
   <data name="AutoLock1Min" xml:space="preserve">
     <value>In 1 minute</value>
   </data>
