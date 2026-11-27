@@ -80,6 +80,13 @@ namespace TelegramClient.UWP
             try
             {
                 var lang = TelegramAppService.Instance.LanguageOverride;
+#if TELEGRAM_BETA
+                if (string.IsNullOrEmpty(lang))
+                {
+                    lang = "ru-RU";
+                    TelegramAppService.Instance.LanguageOverride = lang;
+                }
+#endif
                 if (!string.IsNullOrEmpty(lang))
                 {
                     ApplicationLanguages.PrimaryLanguageOverride = lang;

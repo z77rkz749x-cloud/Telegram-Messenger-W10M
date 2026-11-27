@@ -15,7 +15,7 @@ namespace TelegramClient.UWP.Services
 {
     public partial class TelegramAppService
     {
-        public bool IsBetaShowcaseActive { get; private set; }
+        public bool IsBetaShowcaseActive { get; internal set; }
 
         public void ActivateBetaShowcase()
         {

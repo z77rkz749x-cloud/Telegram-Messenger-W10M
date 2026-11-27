@@ -75,6 +75,16 @@ namespace TelegramClient.UWP.Resources
             }
         }
 
+        public static void SetLanguageOverride(string lang)
+        {
+            try
+            {
+                Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = lang ?? string.Empty;
+            }
+            catch { }
+            Reset();
+        }
+
         public static CultureInfo GetCurrentCulture()
         {
             try
