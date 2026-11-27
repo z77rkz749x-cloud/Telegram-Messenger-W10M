@@ -1579,10 +1579,10 @@ namespace TelegramClient.UWP.Views
 
                 double postMaxW = 420, postMaxH = 280;
                 HorizontalAlignment postAlign = HorizontalAlignment.Stretch;
-                if (albumSlots == null && primaryPhoto != null && PeerUiHelper.TryGetPhotoDimensions(primaryPhoto, out int pw, out int ph) && pw < 320)
+                if (albumSlots == null && primaryPhoto != null && PeerUiHelper.TryGetPhotoDimensions(primaryPhoto, out int feedW, out int feedH) && feedW < 320)
                 {
-                    postMaxW = Math.Max(48.0, pw);
-                    postMaxH = Math.Max(48.0, Math.Min(280.0, ph));
+                    postMaxW = Math.Max(48.0, feedW);
+                    postMaxH = Math.Max(48.0, Math.Min(280.0, feedH));
                     postAlign = HorizontalAlignment.Left;
                 }
 
