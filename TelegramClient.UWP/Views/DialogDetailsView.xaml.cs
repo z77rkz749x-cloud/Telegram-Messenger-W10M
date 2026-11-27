@@ -4247,7 +4247,7 @@ namespace TelegramClient.UWP.Views
             MsgActDeleteBtn.Visibility = canDelete ? Visibility.Visible : Visibility.Collapsed;
 
             MessageActionOverlay.Visibility = Visibility.Visible;
-            MetroAnimationHelper.PlaySwivelShow(MessageActionSheet);
+            MetroAnimationHelper.PlaySwivelPopup(MessageActionSheet);
         }
 
         private void CloseFastMessageActionPopup()
@@ -5719,12 +5719,12 @@ namespace TelegramClient.UWP.Views
             {
                 if (btn.type is InlineButtonTypeCallback cb)
                 {
-                    var ans = await TelegramAppService.Instance.ClickInlineButtonAsync(_peer, item.MessageId, cb.data, game: false);
+                    var ans = await TelegramAppService.Instance.ClickInlineButtonAsync(_peer, item.MessageId, cb.data, isGame: false);
                     await HandleBotCallbackAnswerAsync(ans);
                 }
                 else if (btn.type is InlineButtonTypeGame)
                 {
-                    var ans = await TelegramAppService.Instance.ClickInlineButtonAsync(_peer, item.MessageId, null, game: true);
+                    var ans = await TelegramAppService.Instance.ClickInlineButtonAsync(_peer, item.MessageId, null, isGame: true);
                     await HandleBotCallbackAnswerAsync(ans);
                 }
                 else if (btn.type is InlineButtonTypeUrl urlBtn && Uri.TryCreate(urlBtn.url, UriKind.Absolute, out var u1))
