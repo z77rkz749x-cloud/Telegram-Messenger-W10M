@@ -29,6 +29,7 @@ namespace TelegramClient.UWP.Views
         protected override void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
+            MetroAnimationHelper.PlayTurnstileEnter(this);
             App.ActivePageBackHandler = null;
             App.UpdateBackButtonVisibility(Frame);
             Loc.RefreshTree(this);
@@ -93,11 +94,12 @@ namespace TelegramClient.UWP.Views
 
             if (current != null)
             {
-                CurrentDeviceTitle.Text = string.IsNullOrWhiteSpace(current.device_model) ? "This Device" : current.device_model;
+                CurrentDeviceTitle.Text = string.IsNullOrWhiteSpace(current.device_model) ? AppResources.Get("ThisDeviceLabel", "Это устройство") : current.device_model;
                 CurrentAppText.Text = string.Format(CultureInfo.InvariantCulture, "{0} {1} • {2}",
                     current.app_name ?? "Telegram", current.app_version ?? "", current.system_version ?? current.platform ?? "").Trim(' ', '•');
                 var loc = FormatLocation(current);
-                CurrentLocationText.Text = string.IsNullOrEmpty(loc) ? "online" : (loc + " • online");
+                string onlineStr = AppResources.Get("Online", "в сети");
+                CurrentLocationText.Text = string.IsNullOrEmpty(loc) ? onlineStr : (loc + " • " + onlineStr);
             }
 
             PendingSection.Visibility = _pending.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -137,7 +139,7 @@ namespace TelegramClient.UWP.Views
                 IsCurrent = isCurrent,
                 IsUnconfirmed = isUnconfirmed,
                 PlatformGlyph = glyph,
-                DeviceTitle = string.IsNullOrWhiteSpace(a.device_model) ? (a.platform ?? "Telegram Device") : a.device_model,
+                DeviceTitle = string.IsNullOrWhiteSpace(a.device_model) ? (a.platform ?? AppResources.Get("DeviceFallbackLabel", "Устройство Telegram")) : a.device_model,
                 AppSubtitle = string.IsNullOrEmpty(platVer) ? appVer : string.Format(CultureInfo.InvariantCulture, "{0} · {1}", appVer, platVer),
                 LocationLine = locLine
             };
@@ -156,12 +158,12 @@ namespace TelegramClient.UWP.Views
 
         private static string FormatSessionTime(DateTime utc)
         {
-            if (utc == default(DateTime)) return "recently";
+            if (utc == default(DateTime)) return AppResources.Get("RecentlyLabel", "недавно");
             var dt = utc.Kind == DateTimeKind.Utc ? utc.ToLocalTime() : utc;
             var diff = DateTime.Now - dt;
-            if (diff.TotalMinutes < 3) return "just now";
-            if (dt.Date == DateTime.Now.Date) return "today at " + dt.ToString("HH:mm");
-            if (dt.Date == DateTime.Now.Date.AddDays(-1)) return "yesterday at " + dt.ToString("HH:mm");
+            if (diff.TotalMinutes < 3) return AppResources.Get("JustNowLabel", "только что");
+            if (dt.Date == DateTime.Now.Date) return AppResources.Format("TodayAtFmt", "сегодня в {0}", dt.ToString("HH:mm"));
+            if (dt.Date == DateTime.Now.Date.AddDays(-1)) return AppResources.Format("YesterdayAtFmt", "вчера в {0}", dt.ToString("HH:mm"));
             return dt.ToString("dd.MM.yy HH:mm");
         }
 

@@ -46,8 +46,8 @@
                         Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock x:Name="TotalSizeText"
-                                   Text="0 B"
-                                   FontSize="28"
+                                   Text="0 Б"
+                                   FontSize="22"
                                    FontWeight="Bold"
                                    Foreground="{ThemeResource AppForegroundBrush}" />
                         <TextBlock x:Name="TotalFilesText"

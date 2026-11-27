@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:utils="using:TelegramClient.UWP.Utils"
+    xmlns:controls="using:TelegramClient.UWP.Controls"
     xmlns:res="using:TelegramClient.UWP.Resources"
     SizeChanged="Page_SizeChanged"
     Background="{ThemeResource AppBackgroundBrush}">
@@ -185,44 +186,78 @@
         </Border>
 
         <!-- Row 3: Scheduled Messages / Reminders Strip -->
-        <Border x:Name="ScheduledMessagesBanner"
-                Grid.Row="3"
-                Background="{ThemeResource AppSurfaceBrush}"
-                BorderBrush="{ThemeResource AppDividerBrush}"
-                BorderThickness="0,0,0,1"
-                Padding="10,6"
-                Visibility="Collapsed"
-                Tapped="ScheduledMessagesBanner_Tapped">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0"
-                           Text="&#xE823;"
-                           FontFamily="Segoe MDL2 Assets"
-                           FontSize="14"
-                           Foreground="{StaticResource TelegramBlueBrush}"
-                           VerticalAlignment="Center"
-                           Margin="0,0,8,0" />
-                <TextBlock x:Name="ScheduledBannerText"
-                           Grid.Column="1"
-                           FontSize="13"
-                           FontWeight="SemiBold"
-                           Foreground="{StaticResource TelegramBlueBrush}"
-                           VerticalAlignment="Center"
-                           TextTrimming="CharacterEllipsis"
-                           MaxLines="1" />
-                <TextBlock Grid.Column="2"
-                           Text="&#xE76C;"
-                           FontFamily="Segoe MDL2 Assets"
-                           FontSize="12"
-                           Foreground="{ThemeResource AppSubtleBrush}"
-                           VerticalAlignment="Center" />
-            </Grid>
-        </Border>
+        <!-- Row 3: Saved Messages Reaction Tags + Scheduled Banner -->
+        <StackPanel Grid.Row="3">
+            <ScrollViewer x:Name="SavedTagsBar"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Disabled"
+                          Background="{ThemeResource AppSurfaceBrush}"
+                          BorderBrush="{ThemeResource AppDividerBrush}"
+                          BorderThickness="0,0,0,1"
+                          Padding="8,5"
+                          Visibility="Collapsed">
+                <ItemsControl x:Name="SavedTagsItemsControl">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Margin="0,0,6,0"
+                                    Padding="9,3"
+                                    Content="{Binding DisplayLabel}"
+                                    Background="{Binding ChipBackground}"
+                                    Foreground="{Binding ChipForeground}"
+                                    BorderBrush="{ThemeResource AppDividerBrush}"
+                                    BorderThickness="1"
+                                    FontSize="12"
+                                    Click="SavedTagChip_Click"
+                                    RightTapped="SavedTagChip_RightTapped"
+                                    Holding="SavedTagChip_Holding" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <Border x:Name="ScheduledMessagesBanner"
+                    Background="{ThemeResource AppSurfaceBrush}"
+                    BorderBrush="{ThemeResource AppDividerBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="10,6"
+                    Visibility="Collapsed"
+                    Tapped="ScheduledMessagesBanner_Tapped">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0"
+                               Text="&#xE823;"
+                               FontFamily="Segoe MDL2 Assets"
+                               FontSize="14"
+                               Foreground="{StaticResource TelegramBlueBrush}"
+                               VerticalAlignment="Center"
+                               Margin="0,0,8,0" />
+                    <TextBlock x:Name="ScheduledBannerText"
+                               Grid.Column="1"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource TelegramBlueBrush}"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"
+                               MaxLines="1" />
+                    <TextBlock Grid.Column="2"
+                               Text="&#xE76C;"
+                               FontFamily="Segoe MDL2 Assets"
+                               FontSize="12"
+                               Foreground="{ThemeResource AppSubtleBrush}"
+                               VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+        </StackPanel>
 
         <!-- Row 4: Messages ListView -->
         <Grid Grid.Row="4">
@@ -298,17 +333,18 @@
                                            Margin="4,0,0,2"
                                            Visibility="{Binding SenderVisibility}" />
                                 <Grid>
-                                    <Image Source="{Binding MediaImage}"
-                                           Width="{Binding StickerDisplayWidth}"
-                                           Height="{Binding StickerDisplayHeight}"
-                                           Stretch="Uniform"
-                                           Visibility="{Binding StickerImageVisibility}" />
                                     <TextBlock Text="{Binding StickerEmoji}"
                                                FontSize="72"
                                                HorizontalAlignment="Center"
                                                VerticalAlignment="Center"
                                                Margin="12"
                                                Visibility="{Binding StickerFallbackVisibility}" />
+                                    <controls:AnimatedStickerControl DocumentMedia="{Binding DocumentMedia}"
+                                                                     FallbackSource="{Binding MediaImage}"
+                                                                     TargetDecodeSize="128"
+                                                                     Width="{Binding StickerDisplayWidth}"
+                                                                     Height="{Binding StickerDisplayHeight}"
+                                                                     Visibility="{Binding StickerOnlyVisibility}" />
                                     <Border Background="#88000000"
                                             CornerRadius="8"
                                             Padding="6,2"
@@ -409,6 +445,8 @@
                                         <Image Source="{Binding MediaImage}"
                                                Stretch="Uniform"
                                                HorizontalAlignment="Left"
+                                               Width="{Binding PhotoDisplayWidth}"
+                                               Height="{Binding PhotoDisplayHeight}"
                                                MaxWidth="{Binding PhotoDisplayMaxWidth}"
                                                MaxHeight="{Binding PhotoDisplayMaxHeight}"
                                                Visibility="{Binding PhotoImageVisibility}" />
@@ -626,6 +664,19 @@
                                                TextWrapping="Wrap"
                                                Visibility="{Binding TextVisibility}" />
 
+                                    <!-- Inline Translation Result -->
+                                    <Border Margin="0,5,0,2"
+                                            BorderBrush="{StaticResource TelegramBlueBrush}"
+                                            BorderThickness="2,0,0,0"
+                                            Padding="8,2,0,2"
+                                            Visibility="{Binding TranslatedVisibility}">
+                                        <TextBlock Text="{Binding TranslatedText}"
+                                                   FontSize="14"
+                                                   Foreground="{Binding TextForeground}"
+                                                   Opacity="0.92"
+                                                   TextWrapping="Wrap" />
+                                    </Border>
+
                                     <!-- WebPage Link Preview -->
                                     <Border Margin="0,5,0,2"
                                             BorderBrush="{StaticResource TelegramBlueBrush}"
@@ -812,6 +863,15 @@
                                         </StackPanel>
 
                                         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <Border Background="Transparent"
+                                                    Padding="3,0"
+                                                    Margin="0,0,4,0"
+                                                    Visibility="{Binding EffectBadgeVisibility}"
+                                                    Tapped="EffectBadge_Tapped">
+                                                <TextBlock Text="{Binding EffectEmoticon}"
+                                                           FontSize="13"
+                                                           VerticalAlignment="Center" />
+                                            </Border>
                                             <TextBlock Text="{Binding EditedText}"
                                                        FontSize="11"
                                                        FontStyle="Italic"
@@ -1133,6 +1193,7 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Button x:Name="EmojiModeButton"
                             Grid.Column="0"
@@ -1161,6 +1222,20 @@
                             FontWeight="SemiBold"
                             Click="StickersModeButton_Click" />
                     <Border x:Name="StickersModeIndicator" Grid.Column="1" Height="2" Background="{StaticResource TelegramBlueBrush}" VerticalAlignment="Bottom" Visibility="Collapsed" />
+
+                    <Button x:Name="GifModeButton"
+                            Grid.Column="2"
+                            Content="GIF"
+                            res:Loc.Content="GifsUpper"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Foreground="{ThemeResource AppSubtleBrush}"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Click="GifModeButton_Click" />
+                    <Border x:Name="GifModeIndicator" Grid.Column="2" Height="2" Background="{StaticResource TelegramBlueBrush}" VerticalAlignment="Bottom" Visibility="Collapsed" />
                 </Grid>
 
                 <Grid x:Name="EmojiCategoryStrip"
@@ -1222,7 +1297,20 @@
                               BorderBrush="{ThemeResource AppDividerBrush}"
                               BorderThickness="0,1,0,1"
                               Visibility="Collapsed">
-                    <ItemsControl x:Name="StickerPackTabs">
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="FeaturedStickersButton"
+                                Content="+"
+                                ToolTipService.ToolTip="Популярные стикеры"
+                                Width="38"
+                                Height="36"
+                                Padding="0"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Foreground="{StaticResource TelegramBlueBrush}"
+                                FontSize="20"
+                                FontWeight="SemiBold"
+                                Click="FeaturedStickersButton_Click" />
+                        <ItemsControl x:Name="StickerPackTabs">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <StackPanel Orientation="Horizontal" />
@@ -1242,6 +1330,7 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    </StackPanel>
                 </ScrollViewer>
 
                 <GridView x:Name="EmojiGridView"
@@ -1269,12 +1358,42 @@
                     <GridView.ItemTemplate>
                         <DataTemplate>
                             <Grid Width="78" Height="78" Padding="4">
-                                <Image Source="{Binding ImageSource}" Stretch="Uniform" />
+                                <controls:AnimatedStickerControl DocumentMedia="{Binding Document}" FallbackSource="{Binding ImageSource}" TargetDecodeSize="72" />
                                 <TextBlock Text="{Binding Emoji}" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.4" Visibility="{Binding FallbackVisibility}" />
                             </Grid>
                         </DataTemplate>
                     </GridView.ItemTemplate>
                 </GridView>
+
+                <Grid x:Name="GifPanelGrid" Grid.Row="2" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBox x:Name="GifSearchBox"
+                             Grid.Row="0"
+                             Margin="8,6,8,4"
+                             PlaceholderText="Поиск GIF..."
+                             res:Loc.Placeholder="SearchGifsPlaceholder"
+                             TextChanged="GifSearchBox_TextChanged" />
+                    <GridView x:Name="GifGridView"
+                              Grid.Row="1"
+                              IsItemClickEnabled="True"
+                              SelectionMode="None"
+                              Padding="6"
+                              ItemClick="GifGridView_ItemClick">
+                        <GridView.ItemTemplate>
+                            <DataTemplate>
+                                <Border Width="104" Height="82" Margin="3" Background="{ThemeResource AppChromeBrush}">
+                                    <Grid>
+                                        <TextBlock Text="GIF" FontSize="13" FontWeight="SemiBold" Opacity="0.45" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding FallbackVisibility}" />
+                                        <Image Source="{Binding PreviewImage}" Stretch="UniformToFill" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </GridView.ItemTemplate>
+                    </GridView>
+                </Grid>
 
                 <ProgressBar x:Name="StickerLoadingBar"
                              Grid.Row="2"

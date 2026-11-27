@@ -38,7 +38,12 @@ namespace TelegramClient.UWP.Views
         private readonly ObservableCollection<StickerPackTabItem> _stickerTabs = new ObservableCollection<StickerPackTabItem>();
         private readonly ObservableCollection<StickerPickerItem> _pickerStickers = new ObservableCollection<StickerPickerItem>();
         private readonly ObservableCollection<PendingPhotoAttachment> _pendingPhotos = new ObservableCollection<PendingPhotoAttachment>();
+        private readonly ObservableCollection<SavedReactionTagItem> _savedTags = new ObservableCollection<SavedReactionTagItem>();
+        private readonly ObservableCollection<GifPickerItem> _pickerGifs = new ObservableCollection<GifPickerItem>();
         private int _activeEmojiCategory = 1;
+        private bool _gifsLoaded;
+        private int _gifSearchSeq;
+        private DateTime _suppressTagClickUntilUtc;
 
         private Peer _peer;
         private IPeerInfo _with;
@@ -85,6 +90,8 @@ namespace TelegramClient.UWP.Views
             StickerPackTabs.ItemsSource = _stickerTabs;
             StickerGridView.ItemsSource = _pickerStickers;
             PendingPhotosItemsControl.ItemsSource = _pendingPhotos;
+            SavedTagsItemsControl.ItemsSource = _savedTags;
+            GifGridView.ItemsSource = _pickerGifs;
             MessageBoxInput.PlaceholderText = AppResources.Get("YourMessage", "message...");
         }
 
@@ -103,6 +110,7 @@ namespace TelegramClient.UWP.Views
         protected override void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
+            MetroAnimationHelper.PlayTurnstileEnter(this);
             App.UpdateBackButtonVisibility(Frame);
             App.ActivePageBackHandler = HandleHardwareBack;
             Loc.RefreshTree(this);
@@ -143,6 +151,10 @@ namespace TelegramClient.UWP.Views
             FetchRemoteHistoryAsync();
             LoadPinnedMessageAsync();
             _ = LoadScheduledCountAsync();
+            _gifsLoaded = false;
+            _savedTags.Clear();
+            SavedTagsBar.Visibility = Visibility.Collapsed;
+            _ = LoadSavedReactionTagsAsync();
         }
 
         protected override void OnNavigatedFrom(NavigationEventArgs e)
@@ -1090,6 +1102,7 @@ namespace TelegramClient.UWP.Views
             string todoTitle = null;
             ObservableCollection<TodoRowItem> todoItems = null;
             double photoMaxW = 256, photoMaxH = 280, photoPhW = 220, photoPhH = 148;
+            double photoExactW = double.NaN, photoExactH = double.NaN;
             double stickerW = 170, stickerH = 170;
 
             if (msg?.media != null)
@@ -1108,13 +1121,13 @@ namespace TelegramClient.UWP.Views
                     var anim = doc.attributes?.OfType<DocumentAttributeAnimated>().FirstOrDefault();
                     var vid = doc.attributes?.OfType<DocumentAttributeVideo>().FirstOrDefault();
                     var aud = doc.attributes?.OfType<DocumentAttributeAudio>().FirstOrDefault();
-                    var fn = doc.attributes?.OfType<DocumentAttributeFilename>().FirstOrDefault();
-                    docName = !string.IsNullOrWhiteSpace(fn?.file_name) ? fn.file_name : ("file_" + doc.id);
+                    docName = PeerUiHelper.GetFriendlyDocumentTitle(doc);
 
-                    if (st != null)
+                    bool isTgsMime = string.Equals(doc.mime_type, "application/x-tgsticker", StringComparison.OrdinalIgnoreCase);
+                    if (st != null || isTgsMime)
                     {
                         kind = MessageMediaKind.Sticker;
-                        stickerEmoji = string.IsNullOrEmpty(st.alt) ? "🖼" : st.alt;
+                        stickerEmoji = (st != null && !string.IsNullOrEmpty(st.alt)) ? st.alt : "🖼";
                         var imgSz = doc.attributes?.OfType<DocumentAttributeImageSize>().FirstOrDefault();
                         if (imgSz != null && imgSz.w > 0 && imgSz.h > 0 && (imgSz.w < 170 || imgSz.h < 170))
                         {
@@ -1277,6 +1290,11 @@ namespace TelegramClient.UWP.Views
                 photoMaxH = Math.Max(36.0, Math.Round(ph * scale));
                 photoPhW = Math.Max(72.0, photoMaxW);
                 photoPhH = Math.Max(56.0, photoMaxH);
+                if (pw < 256 && ph < 280)
+                {
+                    photoExactW = Math.Max(36.0, pw);
+                    photoExactH = Math.Max(36.0, ph);
+                }
             }
 
             string glyph = string.Empty;
@@ -1333,12 +1351,19 @@ namespace TelegramClient.UWP.Views
                 Entities = msg?.entities,
                 HasSpoilers = msg?.entities != null && msg.entities.Any(e => e is MessageEntitySpoiler),
                 Reactions = reactions,
+                EffectId = (msg != null && msg.flags2.HasFlag(Message.Flags2.has_effect) && msg.effect != 0) ? msg.effect : 0L,
+                EffectEmoticon = (msg != null && msg.flags2.HasFlag(Message.Flags2.has_effect) && msg.effect != 0) ? svc.GetEffectEmoticon(msg.effect) : null,
+#if TELEGRAM_BETA
+                TranslatedText = Services.BetaShowcaseSeeder.GetPretranslatedText(msg),
+#endif
                 TimeText = mBase != null ? PeerUiHelper.FormatBubbleTime(mBase.Date) : string.Empty,
                 EditedText = isEdited ? AppResources.Get("EditedLabel", "edited") : null,
                 ViewsText = viewsText,
                 StatusGlyph = glyph,
                 PhotoMedia = photoMedia,
                 PhotoSizeBytes = photoBytes,
+                PhotoDisplayWidth = photoExactW,
+                PhotoDisplayHeight = photoExactH,
                 PhotoDisplayMaxWidth = photoMaxW,
                 PhotoDisplayMaxHeight = photoMaxH,
                 PhotoPlaceholderWidth = photoPhW,
@@ -1629,6 +1654,8 @@ namespace TelegramClient.UWP.Views
                 StatusGlyph = src.StatusGlyph,
                 PhotoMedia = src.PhotoMedia,
                 PhotoSizeBytes = src.PhotoSizeBytes,
+                PhotoDisplayWidth = src.PhotoDisplayWidth,
+                PhotoDisplayHeight = src.PhotoDisplayHeight,
                 PhotoDisplayMaxWidth = src.PhotoDisplayMaxWidth,
                 PhotoDisplayMaxHeight = src.PhotoDisplayMaxHeight,
                 PhotoPlaceholderWidth = src.PhotoPlaceholderWidth,
@@ -1639,7 +1666,10 @@ namespace TelegramClient.UWP.Views
                 AlbumItems = src.AlbumItems,
                 ShowTranscribeButton = src.ShowTranscribeButton,
                 MessageFontSize = src.MessageFontSize,
-                IsGroupedWithPrevious = src.IsGroupedWithPrevious
+                IsGroupedWithPrevious = src.IsGroupedWithPrevious,
+                TranslatedText = src.TranslatedText,
+                EffectId = src.EffectId,
+                EffectEmoticon = src.EffectEmoticon
             };
         }
 
@@ -1712,6 +1742,13 @@ namespace TelegramClient.UWP.Views
             };
             schedItem.Click += (s, a) => ShowScheduleDialogAsync();
             flyout.Items.Add(schedItem);
+
+            if (!string.IsNullOrWhiteSpace(MessageBoxInput.Text))
+            {
+                var effectItem = new MenuFlyoutItem { Text = AppResources.Get("SendWithEffectMenu", "Отправить с эффектом") };
+                effectItem.Click += (s, a) => ShowEffectPickerAndSendAsync();
+                flyout.Items.Add(effectItem);
+            }
 
             FlyoutBase.SetAttachedFlyout(SendButton, flyout);
             flyout.ShowAt(SendButton);
@@ -2009,7 +2046,7 @@ namespace TelegramClient.UWP.Views
             try { await dlg.ShowAsync(); } catch { }
         }
 
-        private async void SendCurrentText(bool silent = false)
+        private async void SendCurrentText(bool silent = false, long? effectId = null, string effectEmoticon = null)
         {
             if (_peer == null) return;
 
@@ -2101,25 +2138,34 @@ namespace TelegramClient.UWP.Views
                 ReplyText = replyRef != null ? replyRef.Text : null,
                 TimeText = DateTime.Now.ToString("HH:mm"),
                 StatusGlyph = "\u23F0",
-                MessageFontSize = TelegramAppService.Instance.MessageFontSize
+                MessageFontSize = TelegramAppService.Instance.MessageFontSize,
+                EffectId = effectId ?? 0L,
+                EffectEmoticon = effectEmoticon
             };
             _messages.Add(optimistic);
             RecomputeGrouping(_messages);
             ScrollToBottom();
+            if (!string.IsNullOrEmpty(effectEmoticon))
+                App.PlayMessageEffect(effectEmoticon);
 
-            await SendOptimisticTextAsync(optimistic, replyId, silent);
+            await SendOptimisticTextAsync(optimistic, replyId, silent, effectId);
         }
 
-        private async System.Threading.Tasks.Task SendOptimisticTextAsync(MessageItem optimistic, int replyId, bool silent = false)
+        private async System.Threading.Tasks.Task SendOptimisticTextAsync(MessageItem optimistic, int replyId, bool silent = false, long? effectId = null)
         {
             optimistic.IsFailed = false;
             optimistic.StatusGlyph = "\u23F0";
             try
             {
-                var sent = await TelegramAppService.Instance.SendTextMessageAsync(_peer, optimistic.Text, replyId, silent: silent);
+                var sent = await TelegramAppService.Instance.SendTextMessageAsync(_peer, optimistic.Text, replyId, silent: silent, effectId: effectId);
                 if (sent != null)
                 {
                     var built = BuildMessageItem(sent);
+                    if (string.IsNullOrEmpty(built.EffectEmoticon) && !string.IsNullOrEmpty(optimistic.EffectEmoticon))
+                    {
+                        built.EffectId = optimistic.EffectId;
+                        built.EffectEmoticon = optimistic.EffectEmoticon;
+                    }
                     int idx = _messages.IndexOf(optimistic);
                     if (idx >= 0) _messages[idx] = built;
                     RecomputeGrouping(_messages);
@@ -2369,37 +2415,63 @@ namespace TelegramClient.UWP.Views
             try { InputPane.GetForCurrentView().TryHide(); } catch { }
             KeyboardSpacer.Height = 0;
             StickerEmojiPanel.Visibility = Visibility.Visible;
+            MetroAnimationHelper.PlayContinuumEnter(StickerEmojiPanel, offsetX: 0, offsetY: 24, durationMs: 180);
             EmojiToggleIcon.Source = new BitmapImage(new Uri("ms-appx:///Assets/Images/W10M/ic_keyboard_2x.png"));
             ShowEmojiTab();
 
             if (!_stickersLoaded)
             {
-                _stickersLoaded = true;
-                StickerLoadingBar.Visibility = Visibility.Visible;
-                try
+                await RefreshStickerTabsAsync();
+            }
+        }
+
+        private async System.Threading.Tasks.Task RefreshStickerTabsAsync()
+        {
+            _stickersLoaded = true;
+            StickerLoadingBar.Visibility = Visibility.Visible;
+            try
+            {
+                var sets = await TelegramAppService.Instance.GetInstalledStickerSetsAsync();
+                _stickerTabs.Clear();
+                if (sets != null)
                 {
-                    var sets = await TelegramAppService.Instance.GetInstalledStickerSetsAsync();
-                    if (sets != null)
+                    foreach (var s in sets.Take(20))
                     {
-                        foreach (var s in sets.Take(20))
+                        _stickerTabs.Add(new StickerPackTabItem
                         {
-                            _stickerTabs.Add(new StickerPackTabItem
-                            {
-                                StickerSet = s,
-                                Title = string.IsNullOrWhiteSpace(s.title) ? "Stickers" : s.title,
-                                IsEmojiTab = false
-                            });
-                        }
+                            StickerSet = s,
+                            Title = string.IsNullOrWhiteSpace(s.title) ? "Stickers" : s.title,
+                            IsEmojiTab = false
+                        });
                     }
                 }
-                catch (Exception ex)
+            }
+            catch (Exception ex)
+            {
+                Log.Write("LoadStickerSets error: " + ex.Message);
+            }
+            finally
+            {
+                StickerLoadingBar.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private async void FeaturedStickersButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (FeaturedStickersButton != null) FeaturedStickersButton.IsEnabled = false;
+            try
+            {
+                if (await UiDialogHelper.ShowFeaturedStickersDialogAsync())
                 {
-                    Log.Write("LoadStickerSets error: " + ex.Message);
+                    _stickerSetsAutoOpened = false;
+                    await RefreshStickerTabsAsync();
+                    if (_stickerTabs.Count > 0)
+                        await LoadStickerSetIntoGridAsync(_stickerTabs[0].StickerSet);
                 }
-                finally
-                {
-                    StickerLoadingBar.Visibility = Visibility.Collapsed;
-                }
+            }
+            finally
+            {
+                if (FeaturedStickersButton != null) FeaturedStickersButton.IsEnabled = true;
             }
         }
 
@@ -2415,10 +2487,13 @@ namespace TelegramClient.UWP.Views
             EmojiCategoryStrip.Visibility = Visibility.Visible;
             StickerGridView.Visibility = Visibility.Collapsed;
             StickerPackStrip.Visibility = Visibility.Collapsed;
+            GifPanelGrid.Visibility = Visibility.Collapsed;
             EmojiModeIndicator.Visibility = Visibility.Visible;
             StickersModeIndicator.Visibility = Visibility.Collapsed;
+            GifModeIndicator.Visibility = Visibility.Collapsed;
             EmojiModeButton.Foreground = PeerUiHelper.GetThemeBrush("AppForegroundBrush", Colors.White);
             StickersModeButton.Foreground = PeerUiHelper.GetThemeBrush("AppSubtleBrush", Color.FromArgb(255, 142, 142, 147));
+            GifModeButton.Foreground = PeerUiHelper.GetThemeBrush("AppSubtleBrush", Color.FromArgb(255, 142, 142, 147));
             if (_activeEmojiCategory == 0)
                 LoadEmojiCategory(0);
         }
@@ -2463,15 +2538,38 @@ namespace TelegramClient.UWP.Views
             EmojiCategoryStrip.Visibility = Visibility.Collapsed;
             StickerGridView.Visibility = Visibility.Visible;
             StickerPackStrip.Visibility = Visibility.Visible;
+            GifPanelGrid.Visibility = Visibility.Collapsed;
             EmojiModeIndicator.Visibility = Visibility.Collapsed;
             StickersModeIndicator.Visibility = Visibility.Visible;
+            GifModeIndicator.Visibility = Visibility.Collapsed;
             StickersModeButton.Foreground = PeerUiHelper.GetThemeBrush("AppForegroundBrush", Colors.White);
             EmojiModeButton.Foreground = PeerUiHelper.GetThemeBrush("AppSubtleBrush", Color.FromArgb(255, 142, 142, 147));
+            GifModeButton.Foreground = PeerUiHelper.GetThemeBrush("AppSubtleBrush", Color.FromArgb(255, 142, 142, 147));
 
             if (!_stickerSetsAutoOpened && _stickerTabs.Count > 0)
             {
                 _stickerSetsAutoOpened = true;
                 await LoadStickerSetIntoGridAsync(_stickerTabs[0].StickerSet);
+            }
+        }
+
+        private async void GifModeButton_Click(object sender, RoutedEventArgs e)
+        {
+            EmojiGridView.Visibility = Visibility.Collapsed;
+            EmojiCategoryStrip.Visibility = Visibility.Collapsed;
+            StickerGridView.Visibility = Visibility.Collapsed;
+            StickerPackStrip.Visibility = Visibility.Collapsed;
+            GifPanelGrid.Visibility = Visibility.Visible;
+            EmojiModeIndicator.Visibility = Visibility.Collapsed;
+            StickersModeIndicator.Visibility = Visibility.Collapsed;
+            GifModeIndicator.Visibility = Visibility.Visible;
+            GifModeButton.Foreground = PeerUiHelper.GetThemeBrush("AppForegroundBrush", Colors.White);
+            EmojiModeButton.Foreground = PeerUiHelper.GetThemeBrush("AppSubtleBrush", Color.FromArgb(255, 142, 142, 147));
+            StickersModeButton.Foreground = PeerUiHelper.GetThemeBrush("AppSubtleBrush", Color.FromArgb(255, 142, 142, 147));
+
+            if (!_gifsLoaded)
+            {
+                await LoadGifPickerAsync(GifSearchBox.Text);
             }
         }
 
@@ -3360,9 +3458,14 @@ namespace TelegramClient.UWP.Views
                 };
                 menu.Items.Add(copyItem);
 
-                if (item.MessageId > 0)
+                if (item.MessageId > 0 && TelegramAppService.Instance.TranslateMessagesEnabled)
                 {
-                    var translateItem = new MenuFlyoutItem { Text = AppResources.Get("Translate", "Translate") };
+                    var translateItem = new MenuFlyoutItem
+                    {
+                        Text = string.IsNullOrEmpty(item.TranslatedText)
+                            ? AppResources.Get("Translate", "Перевести")
+                            : AppResources.Get("HideTranslation", "Скрыть перевод")
+                    };
                     translateItem.Click += (s, a) => TranslateMessageItemAsync(item);
                     menu.Items.Add(translateItem);
                 }
@@ -3390,6 +3493,21 @@ namespace TelegramClient.UWP.Views
                 var saveItem = new MenuFlyoutItem { Text = AppResources.Get("SaveMediaMenu", "Save media") };
                 saveItem.Click += (s, a) => SaveMessageMediaAsync(item);
                 menu.Items.Add(saveItem);
+            }
+
+            if (item.MediaKind == MessageMediaKind.Gif && item.DocumentMedia != null)
+            {
+                var saveGifItem = new MenuFlyoutItem { Text = AppResources.Get("SaveGifMenu", "Сохранить в GIF") };
+                saveGifItem.Click += async (s, a) =>
+                {
+                    try
+                    {
+                        if (await TelegramAppService.Instance.SaveGifAsync(item.DocumentMedia, false))
+                            _gifsLoaded = false;
+                    }
+                    catch { }
+                };
+                menu.Items.Add(saveGifItem);
             }
 
             if (item.MessageId > 0 && (item.IsOut || !PeerUiHelper.IsBroadcastChannel(_with) || (_with is Channel ch && (ch.flags.HasFlag(Channel.Flags.creator) || (ch.admin_rights != null && ch.admin_rights.flags.HasFlag(ChatAdminRights.Flags.delete_messages))))))
@@ -3425,6 +3543,12 @@ namespace TelegramClient.UWP.Views
         private async void TranslateMessageItemAsync(MessageItem item)
         {
             if (item == null || item.MessageId <= 0 || _peer == null) return;
+            if (!string.IsNullOrEmpty(item.TranslatedText))
+            {
+                item.TranslatedText = null;
+                return;
+            }
+
             var svc = TelegramAppService.Instance;
             string targetLang = svc.LanguageOverride;
             if (!string.IsNullOrWhiteSpace(targetLang))
@@ -3437,7 +3561,7 @@ namespace TelegramClient.UWP.Views
                 targetLang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
             }
             if (string.IsNullOrWhiteSpace(targetLang) || targetLang.Length < 2)
-                targetLang = "en";
+                targetLang = "ru";
 
             string translated = null;
             try
@@ -3449,49 +3573,22 @@ namespace TelegramClient.UWP.Views
                 Log.Write("TranslateMessageAsync error: " + ex);
             }
 
-            if (string.IsNullOrWhiteSpace(translated))
+            if (!string.IsNullOrWhiteSpace(translated))
             {
-                var errDlg = new ContentDialog
-                {
-                    Title = AppResources.Get("Translate", "Translation"),
-                    Content = new TextBlock
-                    {
-                        Text = AppResources.Get("TranslateUnavailable", "Unable to translate this message right now."),
-                        TextWrapping = TextWrapping.Wrap
-                    },
-                    PrimaryButtonText = AppResources.Get("Ok", "OK")
-                };
-                try { await errDlg.ShowAsync(); } catch { }
+                item.TranslatedText = translated;
                 return;
             }
 
-            var dlg = new ContentDialog
+            await UiDialogHelper.ShowSafeAsync(new ContentDialog
             {
-                Title = AppResources.Get("Translate", "Translation"),
-                Content = new ScrollViewer
+                Title = AppResources.Get("Translate", "Перевод"),
+                Content = new TextBlock
                 {
-                    MaxHeight = 320,
-                    Content = new TextBlock
-                    {
-                        Text = translated,
-                        TextWrapping = TextWrapping.Wrap,
-                        IsTextSelectionEnabled = true,
-                        FontSize = 15
-                    }
+                    Text = AppResources.Get("TranslateUnavailable", "Не удалось перевести сообщение."),
+                    TextWrapping = TextWrapping.Wrap
                 },
-                PrimaryButtonText = AppResources.Get("Copy", "Copy"),
-                SecondaryButtonText = AppResources.Get("Close", "Close")
-            };
-            try
-            {
-                if (await dlg.ShowAsync() == ContentDialogResult.Primary)
-                {
-                    var pkg = new DataPackage();
-                    pkg.SetText(translated);
-                    Clipboard.SetContent(pkg);
-                }
-            }
-            catch { }
+                PrimaryButtonText = AppResources.Get("Ok", "OK")
+            });
         }
 
         private async void ShowForwardDialogAsync(MessageItem item)
@@ -3985,6 +4082,289 @@ namespace TelegramClient.UWP.Views
             finally
             {
                 HistoryLoadingBar.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void EffectBadge_Tapped(object sender, TappedRoutedEventArgs e)
+        {
+            var item = (sender as FrameworkElement)?.DataContext as MessageItem;
+            if (item != null && !string.IsNullOrEmpty(item.EffectEmoticon))
+            {
+                e.Handled = true;
+                App.PlayMessageEffect(item.EffectEmoticon);
+            }
+        }
+
+        private async void ShowEffectPickerAndSendAsync()
+        {
+            var svc = TelegramAppService.Instance;
+            List<(long id, string emoticon)> effects = null;
+            try { effects = await svc.GetAvailableEffectsAsync(); } catch { }
+            if (effects == null || effects.Count == 0)
+            {
+                effects = new List<(long id, string emoticon)>
+                {
+                    (0L, "🔥"), (0L, "❤️"), (0L, "🎉"), (0L, "👍"), (0L, "✨"), (0L, "🤩")
+                };
+            }
+
+            ContentDialog dlg = null;
+            (long id, string emo)? chosen = null;
+            var wrap = new StackPanel();
+            Grid rowGrid = null;
+            int col = 0;
+            foreach (var ef in effects.Take(12))
+            {
+                if (col == 0)
+                {
+                    rowGrid = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+                    for (int k = 0; k < 4; k++) rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    wrap.Children.Add(rowGrid);
+                }
+                var captured = ef;
+                var btn = new Button
+                {
+                    Content = ef.emoticon,
+                    FontSize = 24,
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    Margin = new Thickness(3, 0, 3, 0),
+                    Padding = new Thickness(4, 8, 4, 8)
+                };
+                btn.Click += (s, a) =>
+                {
+                    chosen = captured;
+                    try { dlg?.Hide(); } catch { }
+                };
+                Grid.SetColumn(btn, col);
+                rowGrid.Children.Add(btn);
+                col = (col + 1) % 4;
+            }
+
+            dlg = new ContentDialog
+            {
+                Title = AppResources.Get("SendWithEffectMenu", "Отправить с эффектом"),
+                Content = wrap,
+                SecondaryButtonText = AppResources.Get("Cancel", "Отмена")
+            };
+            await UiDialogHelper.ShowSafeAsync(dlg);
+            if (chosen.HasValue)
+            {
+                long? effId = chosen.Value.id > 0 ? (long?)chosen.Value.id : null;
+                SendCurrentText(silent: false, effectId: effId, effectEmoticon: chosen.Value.emoticon);
+            }
+        }
+
+        private async void GifSearchBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            int seq = ++_gifSearchSeq;
+            string q = (GifSearchBox.Text ?? string.Empty).Trim();
+            if (q.Length > 0)
+                await System.Threading.Tasks.Task.Delay(320);
+            if (seq != _gifSearchSeq) return;
+            await LoadGifPickerAsync(q);
+        }
+
+        private async System.Threading.Tasks.Task LoadGifPickerAsync(string query)
+        {
+            if (_peer == null) return;
+            _gifsLoaded = true;
+            StickerLoadingBar.Visibility = Visibility.Visible;
+            _pickerGifs.Clear();
+            try
+            {
+                var svc = TelegramAppService.Instance;
+                if (string.IsNullOrWhiteSpace(query))
+                {
+                    var saved = await svc.GetSavedGifsAsync();
+                    foreach (var doc in saved.Take(36))
+                    {
+                        var g = new GifPickerItem { SavedDoc = doc };
+                        _pickerGifs.Add(g);
+                        _ = LoadPickerGifThumbAsync(g);
+                    }
+                }
+                else
+                {
+                    var res = await svc.SearchInlineGifBotAsync(_peer, query.Trim());
+                    if (res?.results != null)
+                    {
+                        foreach (var r in res.results.Take(36))
+                        {
+                            if (r is BotInlineMediaResult mr && mr.document is Document doc)
+                            {
+                                var g = new GifPickerItem { SavedDoc = doc, InlineQueryId = res.query_id, InlineResultId = mr.id };
+                                _pickerGifs.Add(g);
+                                _ = LoadPickerGifThumbAsync(g);
+                            }
+                            else if (r is BotInlineResult br)
+                            {
+                                string url = (br.thumb as WebDocument)?.url ?? (br.content as WebDocument)?.url;
+                                var g = new GifPickerItem { InlineQueryId = res.query_id, InlineResultId = br.id, ThumbUrl = url };
+                                _pickerGifs.Add(g);
+                                _ = LoadPickerGifThumbAsync(g);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("LoadGifPickerAsync error: " + ex.Message);
+            }
+            finally
+            {
+                StickerLoadingBar.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private async System.Threading.Tasks.Task LoadPickerGifThumbAsync(GifPickerItem item)
+        {
+            try
+            {
+                var svc = TelegramAppService.Instance;
+                BitmapImage bmp = item.SavedDoc != null
+                    ? await svc.LoadDocumentThumbAsync(item.SavedDoc)
+                    : (!string.IsNullOrEmpty(item.ThumbUrl) ? await svc.LoadWebThumbAsync(item.ThumbUrl) : null);
+                if (bmp != null) item.PreviewImage = bmp;
+            }
+            catch { }
+        }
+
+        private async void GifGridView_ItemClick(object sender, ItemClickEventArgs e)
+        {
+            var gif = e.ClickedItem as GifPickerItem;
+            if (gif == null || _peer == null) return;
+            int replyId = _replyTarget != null && _replyTarget.MessageId > 0 ? _replyTarget.MessageId : 0;
+            ClearReplyOrEdit();
+            HideStickerPanel();
+
+            try
+            {
+                var svc = TelegramAppService.Instance;
+                if (gif.SavedDoc != null)
+                {
+                    var sent = await svc.SendStickerAsync(_peer, gif.SavedDoc, replyId);
+                    if (sent != null)
+                    {
+                        var built = BuildMessageItem(sent);
+                        if (gif.PreviewImage != null) built.MediaImage = gif.PreviewImage;
+                        _messages.Add(built);
+                        RecomputeGrouping(_messages);
+                        LoadMessageMediaAsync(built);
+                        ScrollToBottom();
+                    }
+                }
+                else if (gif.InlineQueryId != 0 && !string.IsNullOrEmpty(gif.InlineResultId))
+                {
+                    await svc.SendInlineGifResultAsync(_peer, gif.InlineQueryId, gif.InlineResultId, replyId);
+                    FetchRemoteHistoryAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("GifGridView_ItemClick error: " + ex.Message);
+            }
+        }
+
+        private async System.Threading.Tasks.Task LoadSavedReactionTagsAsync()
+        {
+            var svc = TelegramAppService.Instance;
+            if (!(_peer is PeerUser spu && spu.user_id == svc.CurrentUserId)) return;
+            try
+            {
+                var tags = await svc.GetSavedReactionTagsAsync();
+                _savedTags.Clear();
+                foreach (var t in tags)
+                {
+                    string emo = t.reaction is ReactionEmoji re ? re.emoticon : "⭐";
+                    _savedTags.Add(new SavedReactionTagItem
+                    {
+                        Reaction = t.reaction,
+                        Emoticon = string.IsNullOrEmpty(emo) ? "⭐" : emo,
+                        Title = t.title,
+                        Count = t.count
+                    });
+                }
+                SavedTagsBar.Visibility = _savedTags.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            }
+            catch { }
+        }
+
+        private async void SavedTagChip_Click(object sender, RoutedEventArgs e)
+        {
+            if (DateTime.UtcNow < _suppressTagClickUntilUtc) return;
+            var tag = (sender as FrameworkElement)?.DataContext as SavedReactionTagItem;
+            if (tag?.Reaction == null || _peer == null) return;
+
+            bool select = !tag.IsSelected;
+            foreach (var item in _savedTags)
+                item.IsSelected = ReferenceEquals(item, tag) && select;
+
+            HistoryLoadingBar.Visibility = Visibility.Visible;
+            try
+            {
+                if (select)
+                {
+                    var found = await TelegramAppService.Instance.SearchSavedMessagesByTagAsync(tag.Reaction);
+                    PopulateHistory(found, scrollToBottom: false);
+                }
+                else
+                {
+                    FetchRemoteHistoryAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("SavedTagChip_Click error: " + ex.Message);
+            }
+            finally
+            {
+                HistoryLoadingBar.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void SavedTagChip_RightTapped(object sender, RightTappedRoutedEventArgs e)
+        {
+            e.Handled = true;
+            _suppressTagClickUntilUtc = DateTime.UtcNow.AddSeconds(1.2);
+            var tag = (sender as FrameworkElement)?.DataContext as SavedReactionTagItem;
+            if (tag != null) _ = RenameSavedTagAsync(tag);
+        }
+
+        private void SavedTagChip_Holding(object sender, HoldingRoutedEventArgs e)
+        {
+            if (e.HoldingState == Windows.UI.Input.HoldingState.Started)
+            {
+                e.Handled = true;
+                _suppressTagClickUntilUtc = DateTime.UtcNow.AddSeconds(1.2);
+                var tag = (sender as FrameworkElement)?.DataContext as SavedReactionTagItem;
+                if (tag != null) _ = RenameSavedTagAsync(tag);
+            }
+        }
+
+        private async System.Threading.Tasks.Task RenameSavedTagAsync(SavedReactionTagItem tag)
+        {
+            var box = new TextBox
+            {
+                MaxLength = 12,
+                Text = tag.Title ?? string.Empty,
+                PlaceholderText = AppResources.Get("RenameTagPlaceholder", "Название тега")
+            };
+            var dlg = new ContentDialog
+            {
+                Title = AppResources.Get("RenameTagTitle", "Название тега"),
+                Content = box,
+                PrimaryButtonText = AppResources.Get("SaveBtnLabel", "Сохранить"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Отмена")
+            };
+            if (await UiDialogHelper.ShowSafeAsync(dlg) == ContentDialogResult.Primary)
+            {
+                try
+                {
+                    if (await TelegramAppService.Instance.UpdateSavedReactionTagAsync(tag.Reaction, box.Text))
+                        await LoadSavedReactionTagsAsync();
+                }
+                catch { }
             }
         }
     }

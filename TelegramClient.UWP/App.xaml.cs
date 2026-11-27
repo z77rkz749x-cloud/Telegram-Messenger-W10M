@@ -45,6 +45,7 @@ namespace TelegramClient.UWP
         private IRandomAccessStream _activeSoundStream;
         private MediaElement _tonePlayer;
         private IRandomAccessStream _activeToneStream;
+        private MessageEffectOverlayControl _effectOverlay;
         private PasscodeOverlayControl _passcodeOverlay;
         private CallOverlayControl _callOverlay;
         private DateTime _lastHiddenUtc;
@@ -170,6 +171,7 @@ namespace TelegramClient.UWP
                 };
                 try { _tonePlayer.AudioCategory = AudioCategory.Alerts; } catch { }
 
+                _effectOverlay = new MessageEffectOverlayControl();
                 _passcodeOverlay = new PasscodeOverlayControl();
                 _callOverlay = new CallOverlayControl();
 
@@ -177,6 +179,7 @@ namespace TelegramClient.UWP
                 _rootHost.Children.Add(_rootFrame);
                 _rootHost.Children.Add(_soundPlayer);
                 _rootHost.Children.Add(_tonePlayer);
+                _rootHost.Children.Add(_effectOverlay);
                 _rootHost.Children.Add(_passcodeOverlay);
                 _rootHost.Children.Add(_callOverlay);
                 Window.Current.Content = _rootHost;
@@ -186,6 +189,21 @@ namespace TelegramClient.UWP
                 _rootFrame = _rootHost.Children.Count > 0 ? _rootHost.Children[0] as Frame : null;
             }
             return _rootFrame;
+        }
+
+        public static void PlayMessageEffect(string emoticon)
+        {
+            try
+            {
+                if (Current is App app && app._effectOverlay != null)
+                {
+                    _ = app._effectOverlay.Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
+                    {
+                        app._effectOverlay.PlayEffect(emoticon);
+                    });
+                }
+            }
+            catch { }
         }
 
         protected override void OnLaunched(LaunchActivatedEventArgs e)
@@ -329,7 +347,7 @@ namespace TelegramClient.UWP
         public static async Task RegisterBackgroundTasksAsync(bool forceReregister = false)
         {
             const string entryPoint = "Telegram.Background.UWP.TelegramPushTask";
-            const string taskVer = "3.9.3.0";
+            const string taskVer = "3.9.4.0";
             bool needsReset = forceReregister || !string.Equals(SettingsHelper.GetValue<string>("RegisteredBgTasksVer"), taskVer, StringComparison.Ordinal);
             if (needsReset)
             {
@@ -510,13 +528,6 @@ namespace TelegramClient.UWP
         {
             try
             {
-                var frame = Window.Current.Content as FrameworkElement;
-                if (frame != null)
-                {
-                    frame.InvalidateMeasure();
-                    frame.InvalidateArrange();
-                    frame.UpdateLayout();
-                }
                 VisibleBoundsUpdated?.Invoke(null, EventArgs.Empty);
             }
             catch { }
@@ -632,6 +643,7 @@ namespace TelegramClient.UWP
 
         private async void OnSuspending(object sender, SuspendingEventArgs e)
         {
+            Controls.AnimatedStickerControl.PauseAll();
             var deferral = e.SuspendingOperation.GetDeferral();
             try
             {
@@ -690,6 +702,7 @@ namespace TelegramClient.UWP
             Execute.IsForegroundApp = true;
             Execute.UIDispatcher = Window.Current.Dispatcher;
             CheckPasscodeAutoLock();
+            Controls.AnimatedStickerControl.ResumeAll();
             TelegramAppService.Instance.OnResuming();
         }
 

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using TelegramClient.UWP.Media;
+using TelegramClient.UWP.Media.Tgs;
 using TelegramClient.UWP.Media.Webp;
 
 namespace WebpSelfTest
@@ -31,9 +32,49 @@ namespace WebpSelfTest
                 16, 12, expectTransparent: false);
 
             VerifyOpusRoundTrip();
+            VerifyTgsAnimatedStickers();
 
-            Console.WriteLine("All WebP + PNG + Opus self-tests passed.");
+            Console.WriteLine("All WebP + PNG + Opus + TGS self-tests passed.");
             return 0;
+        }
+
+        private static void VerifyTgsAnimatedStickers()
+        {
+            for (int v = 0; v < 3; v++)
+            {
+                byte[] tgs = TgsLottieDecoder.CreateSampleTgsSticker(v);
+                if (!TgsLottieDecoder.IsTgs(tgs))
+                    throw new Exception("tgs-sample-" + v + ": IsTgs returned false");
+
+                DecodedTgsAnimation anim;
+                if (!TgsLottieDecoder.TryDecode(tgs, 64, 24, out anim) || anim == null)
+                    throw new Exception("tgs-sample-" + v + ": TryDecode failed");
+
+                if (anim.Width != 64 || anim.Height != 64 || anim.FrameCount < 8)
+                    throw new Exception("tgs-sample-" + v + ": unexpected dimensions/frames");
+
+                // Ensure frames actually contain visible artwork and motion between frame 0 and mid-frame
+                int nonZeroAlpha = 0;
+                int diffBytes = 0;
+                byte[] f0 = anim.FramesBgra[0];
+                byte[] fMid = anim.FramesBgra[anim.FrameCount / 2];
+                for (int i = 0; i < f0.Length; i += 4)
+                {
+                    if (f0[i + 3] > 20) nonZeroAlpha++;
+                    if (Math.Abs(f0[i] - fMid[i]) + Math.Abs(f0[i + 1] - fMid[i + 1]) + Math.Abs(f0[i + 2] - fMid[i + 2]) + Math.Abs(f0[i + 3] - fMid[i + 3]) > 16)
+                        diffBytes++;
+                }
+                if (nonZeroAlpha < 120)
+                    throw new Exception("tgs-sample-" + v + ": blank rendered frame");
+                if (diffBytes < 20)
+                    throw new Exception("tgs-sample-" + v + ": frames did not animate");
+
+                byte[] png = PngEncoder.EncodeRgba(anim.Width, anim.Height, anim.Frame0Rgba);
+                if (png == null || png.Length < 100)
+                    throw new Exception("tgs-sample-" + v + ": failed PNG encode of frame 0");
+
+                Console.WriteLine($"OK tgs-sample-{v}: {anim.Width}x{anim.Height} x{anim.FrameCount} @ {anim.FrameRate}fps (visPx={nonZeroAlpha}, deltaPx={diffBytes}, png0={png.Length}B)");
+            }
         }
 
         private static void VerifyOpusRoundTrip()

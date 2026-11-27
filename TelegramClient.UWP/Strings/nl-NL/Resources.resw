@@ -4260,7 +4260,7 @@ Makers van het originele Telegram:
 • Pavel Durov en Nikolai Durov — oprichters en makers van Telegram, 2013.
 • Telegram Messenger LLP en Telegram FZ-LLC — oorspronkelijk platform, ontwerp en wereldwijde cloudinfrastructuur.
 • Evgeny Nadymov — maker van de oorspronkelijke Telegram-app voor Windows Phone.
-• Windows 10 Mobile-editie 3.9.3.0 — instellingen per categorie, versleutelde spraakoproepen, toegangscode, chatmappen, opslagbeheer, meldingen met geluid en trillen en klassiek Metro-ontwerp.</value>
+• Windows 10 Mobile-editie 3.9.4.0 — geanimeerde stickers, directe vertaling in chats, berichteffecten, tags in Opgeslagen berichten, cloud-GIF-zoeken, directe meldingen en klassieke Metro-animaties.</value>
   </data>
   <data name="PrivacyPolicyLabel" xml:space="preserve">
     <value>Privacybeleid</value>
@@ -5512,5 +5512,131 @@ Makers van het originele Telegram:
   </data>
   <data name="Chats" xml:space="preserve">
     <value>Chats</value>
+  </data>
+  <data name="FeaturedStickersLabel" xml:space="preserve">
+    <value>Uitgelichte stickers</value>
+  </data>
+  <data name="AddStickerPackBtn" xml:space="preserve">
+    <value>Toevoegen</value>
+  </data>
+  <data name="AddedLabel" xml:space="preserve">
+    <value>Toegevoegd</value>
+  </data>
+  <data name="StickersCountUnit" xml:space="preserve">
+    <value>stickers</value>
+  </data>
+  <data name="DeletedOrHiddenUser" xml:space="preserve">
+    <value>Contact</value>
+  </data>
+  <data name="UnitBytes" xml:space="preserve">
+    <value>B</value>
+  </data>
+  <data name="UnitKB" xml:space="preserve">
+    <value>KB</value>
+  </data>
+  <data name="UnitMB" xml:space="preserve">
+    <value>MB</value>
+  </data>
+  <data name="UnitGB" xml:space="preserve">
+    <value>GB</value>
+  </data>
+  <data name="ProxyModeLabel" xml:space="preserve">
+    <value>Verbindingsmethode</value>
+  </data>
+  <data name="ProxyModeDirect" xml:space="preserve">
+    <value>Directe verbinding</value>
+  </data>
+  <data name="ProxyModeMtProto" xml:space="preserve">
+    <value>Telegram-proxy</value>
+  </data>
+  <data name="ProxyModeSocks5" xml:space="preserve">
+    <value>SOCKS5-proxy</value>
+  </data>
+  <data name="PasteProxyLinkBtn" xml:space="preserve">
+    <value>Link uit klembord plakken</value>
+  </data>
+  <data name="UsernameOptionalLabel" xml:space="preserve">
+    <value>Gebruikersnaam</value>
+  </data>
+  <data name="PasswordOptionalLabel" xml:space="preserve">
+    <value>Wachtwoord</value>
+  </data>
+  <data name="CheckProxyLatencyBtn" xml:space="preserve">
+    <value>Reactietijd testen</value>
+  </data>
+  <data name="ProxyChecking" xml:space="preserve">
+    <value>Controleren...</value>
+  </data>
+  <data name="ProxyInvalidLink" xml:space="preserve">
+    <value>Ongeldige proxylink</value>
+  </data>
+  <data name="ProxyInvalidHostPort" xml:space="preserve">
+    <value>Voer server en poort in</value>
+  </data>
+  <data name="ProxyLatencyOkFmt" xml:space="preserve">
+    <value>Ping: {0} ms</value>
+  </data>
+  <data name="ProxyLatencyFail" xml:space="preserve">
+    <value>Server reageert niet</value>
+  </data>
+  <data name="ProxyLinkParsed" xml:space="preserve">
+    <value>Linkgegevens ingevuld</value>
+  </data>
+  <data name="SaveBtnLabel" xml:space="preserve">
+    <value>Opslaan</value>
+  </data>
+  <data name="ShowTranslateOption" xml:space="preserve">
+    <value>Vertaalknop bij berichten tonen</value>
+  </data>
+  <data name="HideTranslation" xml:space="preserve">
+    <value>Vertaling verbergen</value>
+  </data>
+  <data name="SendWithEffectMenu" xml:space="preserve">
+    <value>Verzenden met effect</value>
+  </data>
+  <data name="GifsUpper" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="SearchGifsPlaceholder" xml:space="preserve">
+    <value>GIF's zoeken...</value>
+  </data>
+  <data name="SaveGifMenu" xml:space="preserve">
+    <value>Opslaan bij GIF's</value>
+  </data>
+  <data name="RenameTagTitle" xml:space="preserve">
+    <value>Tagnaam</value>
+  </data>
+  <data name="RenameTagPlaceholder" xml:space="preserve">
+    <value>Voer een naam in</value>
+  </data>
+  <data name="ThisDeviceLabel" xml:space="preserve">
+    <value>Dit apparaat</value>
+  </data>
+  <data name="DeviceFallbackLabel" xml:space="preserve">
+    <value>Telegram-apparaat</value>
+  </data>
+  <data name="RecentlyLabel" xml:space="preserve">
+    <value>onlangs</value>
+  </data>
+  <data name="JustNowLabel" xml:space="preserve">
+    <value>zojuist</value>
+  </data>
+  <data name="TodayAtFmt" xml:space="preserve">
+    <value>vandaag om {0}</value>
+  </data>
+  <data name="YesterdayAtFmt" xml:space="preserve">
+    <value>gisteren om {0}</value>
+  </data>
+  <data name="MediaPhoto" xml:space="preserve">
+    <value>Foto</value>
+  </data>
+  <data name="MediaVideo" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="MediaAudio" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="MediaDocument" xml:space="preserve">
+    <value>Bestand</value>
   </data>
 </root>

@@ -27,6 +27,18 @@ namespace TelegramClient.UWP.Views
 
         private void LoadStrings()
         {
+#if TELEGRAM_BETA
+            if (string.IsNullOrEmpty(TelegramAppService.Instance.LanguageOverride))
+            {
+                TelegramAppService.Instance.LanguageOverride = "ru-RU";
+                AppResources.SetLanguageOverride("ru-RU");
+            }
+            if (BetaShowcaseButton != null)
+            {
+                BetaShowcaseButton.Content = "Открыть обзор на русском языке";
+                BetaShowcaseButton.Visibility = Visibility.Visible;
+            }
+#endif
             TitleText.Text = AppResources.Get("YourPhone", "Your phone").ToUpper();
             CountryLabel.Text = AppResources.Get("Country", "Country");
             PhoneLabel.Text = AppResources.Get("PhoneNumber", "Phone number");
@@ -222,34 +234,14 @@ namespace TelegramClient.UWP.Views
 
         private async void ProxyButton_Click(object sender, RoutedEventArgs e)
         {
-            var cur = TelegramAppService.Instance.GetSocks5Config();
-            var hostBox = new TextBox { PlaceholderText = "SOCKS5 host or IP", Text = cur.host ?? string.Empty, Margin = new Thickness(0, 0, 0, 8) };
-            var portBox = new TextBox { PlaceholderText = "Port", Text = cur.port > 0 ? cur.port.ToString() : string.Empty, InputScope = new InputScope { Names = { new InputScopeName(InputScopeNameValue.Number) } }, Margin = new Thickness(0, 0, 0, 8) };
-            var userBox = new TextBox { PlaceholderText = "Username", Text = cur.username ?? string.Empty, Margin = new Thickness(0, 0, 0, 8) };
-            var passBox = new PasswordBox { PlaceholderText = "Password", Password = cur.password ?? string.Empty, Margin = new Thickness(0, 0, 0, 8) };
-            var enableToggle = new CheckBox { Content = "Enable SOCKS5 Proxy", IsChecked = cur.enabled };
+            await ProxyDialogHelper.ShowProxyDialogAsync();
+        }
 
-            var panel = new StackPanel();
-            panel.Children.Add(enableToggle);
-            panel.Children.Add(hostBox);
-            panel.Children.Add(portBox);
-            panel.Children.Add(userBox);
-            panel.Children.Add(passBox);
-
-            var dlg = new ContentDialog
-            {
-                Title = AppResources.Get("ChangeProxy", "Proxy"),
-                Content = panel,
-                PrimaryButtonText = AppResources.Get("Ok", "Save"),
-                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
-            };
-
-            if (await dlg.ShowAsync() == ContentDialogResult.Primary)
-            {
-                int port;
-                int.TryParse(portBox.Text, out port);
-                TelegramAppService.Instance.SetSocks5Proxy(enableToggle.IsChecked == true, hostBox.Text, port, userBox.Text, passBox.Password);
-            }
+        private void BetaShowcaseButton_Click(object sender, RoutedEventArgs e)
+        {
+#if TELEGRAM_BETA
+            BetaShowcaseSeeder.ActivateAndNavigate(Frame);
+#endif
         }
     }
 }

@@ -113,20 +113,76 @@ namespace TelegramClient.UWP.Models
             if (with is User user)
             {
                 if (user.id == selfId || user.flags.HasFlag(User.Flags.self))
-                    return AppResources.Get("SavedMessages", "Saved Messages");
-                var full = string.Concat(user.first_name ?? string.Empty, " ", user.last_name ?? string.Empty).Trim();
-                if (!string.IsNullOrWhiteSpace(full)) return full;
-                if (!string.IsNullOrWhiteSpace(user.username)) return "@" + user.username;
-                return "User " + user.id;
+                    return AppResources.Get("SavedMessages", "Избранное");
+                return GetAccountDisplayName(user);
             }
 
             if (with is UserEmpty ue)
-                return ue.id == selfId ? AppResources.Get("SavedMessages", "Saved Messages") : ("User " + ue.id);
+                return ue.id == selfId ? AppResources.Get("SavedMessages", "Избранное") : AppResources.Get("DeletedOrHiddenUser", "Контакт");
 
             if (with is ChatBase chat)
-                return !string.IsNullOrWhiteSpace(chat.Title) ? chat.Title : (chat.IsChannel ? AppResources.Get("Channel", "Channel") : AppResources.Get("ChatTitle", "Chat"));
+                return !string.IsNullOrWhiteSpace(chat.Title) ? chat.Title : (chat.IsChannel ? AppResources.Get("Channel", "Канал") : AppResources.Get("ChatTitle", "Группа"));
 
             return "Telegram Messenger";
+        }
+
+        public static string GetAccountDisplayName(User user, string savedFirst = null, string savedLast = null, string savedUser = null, string savedPhone = null)
+        {
+            if (user != null)
+            {
+                var full = string.Concat(user.first_name ?? string.Empty, " ", user.last_name ?? string.Empty).Trim();
+                if (!string.IsNullOrWhiteSpace(full)) return full;
+                var un = user.MainUsername;
+                if (!string.IsNullOrWhiteSpace(un)) return "@" + un;
+                if (!string.IsNullOrWhiteSpace(user.phone)) return "+" + user.phone;
+            }
+            var cachedFull = string.Concat(savedFirst ?? string.Empty, " ", savedLast ?? string.Empty).Trim();
+            if (!string.IsNullOrWhiteSpace(cachedFull)) return cachedFull;
+            if (!string.IsNullOrWhiteSpace(savedUser)) return "@" + savedUser.TrimStart('@');
+            if (!string.IsNullOrWhiteSpace(savedPhone)) return "+" + savedPhone.TrimStart('+');
+            return AppResources.Get("AccountDefault", "Аккаунт");
+        }
+
+        public static string GetFriendlyDocumentTitle(Document doc, string fallbackLabel = null)
+        {
+            var fn = doc?.attributes?.OfType<DocumentAttributeFilename>().FirstOrDefault()?.file_name;
+            if (!string.IsNullOrWhiteSpace(fn))
+            {
+                string stem = System.IO.Path.GetFileNameWithoutExtension(fn) ?? string.Empty;
+                bool rawGeneratedId = fn.StartsWith("file_", StringComparison.OrdinalIgnoreCase)
+                    || fn.StartsWith("document_", StringComparison.OrdinalIgnoreCase)
+                    || fn.StartsWith("image_", StringComparison.OrdinalIgnoreCase)
+                    || (stem.Length >= 8 && stem.All(char.IsDigit));
+                if (!rawGeneratedId)
+                    return fn;
+            }
+
+            string ext = string.Empty;
+            if (!string.IsNullOrWhiteSpace(fn))
+                ext = (System.IO.Path.GetExtension(fn) ?? string.Empty).TrimStart('.').ToUpperInvariant();
+            string mime = (doc?.mime_type ?? string.Empty).ToLowerInvariant();
+            if (string.IsNullOrEmpty(ext))
+            {
+                if (mime.Contains("pdf")) ext = "PDF";
+                else if (mime.Contains("zip")) ext = "ZIP";
+                else if (mime.Contains("png")) ext = "PNG";
+                else if (mime.Contains("jpeg") || mime.Contains("jpg")) ext = "JPG";
+                else if (mime.Contains("webp")) ext = "WEBP";
+                else if (mime.Contains("mp4")) ext = "MP4";
+                else if (mime.Contains("mpeg") || mime.Contains("mp3")) ext = "MP3";
+            }
+
+            if (!string.IsNullOrEmpty(fallbackLabel))
+                return string.IsNullOrEmpty(ext) ? fallbackLabel : (fallbackLabel + " " + ext);
+            if (mime.StartsWith("image/", StringComparison.Ordinal))
+                return string.IsNullOrEmpty(ext) ? AppResources.Get("MediaPhoto", "Изображение") : (AppResources.Get("MediaPhoto", "Изображение") + " " + ext);
+            if (mime.StartsWith("video/", StringComparison.Ordinal))
+                return string.IsNullOrEmpty(ext) ? AppResources.Get("MediaVideo", "Видео") : (AppResources.Get("MediaVideo", "Видео") + " " + ext);
+            if (mime.StartsWith("audio/", StringComparison.Ordinal))
+                return string.IsNullOrEmpty(ext) ? AppResources.Get("MediaAudio", "Аудио") : (AppResources.Get("MediaAudio", "Аудио") + " " + ext);
+
+            string baseDoc = AppResources.Get("MediaDocument", "Файл");
+            return string.IsNullOrEmpty(ext) ? baseDoc : (baseDoc + " " + ext);
         }
 
         public static long GetPhotoId(IPeerInfo with)
@@ -500,21 +556,22 @@ namespace TelegramClient.UWP.Models
             return AppResources.Format("DaysCountFmt", "{0} days", Math.Max(1, periodSeconds / 86400));
         }
 
-        public static string FormatFileSize(long bytes)
+        public static string FormatFileSize(long bytes, bool showZero = false)
         {
-            if (bytes <= 0) return string.Empty;
-            if (bytes < 1024) return bytes.ToString(CultureInfo.InvariantCulture) + " B";
+            string uB = AppResources.Get("UnitBytes", "Б");
+            if (bytes <= 0) return showZero ? ("0 " + uB) : string.Empty;
+            if (bytes < 1024) return bytes.ToString(CultureInfo.InvariantCulture) + " " + uB;
             if (bytes < 1024 * 1024)
             {
                 double kb = bytes / 1024.0;
-                return kb.ToString(kb >= 100.0 ? "0" : "0.#", CultureInfo.InvariantCulture) + " KB";
+                return kb.ToString(kb >= 100.0 ? "0" : "0.#", CultureInfo.InvariantCulture) + " " + AppResources.Get("UnitKB", "КБ");
             }
             if (bytes < 1024L * 1024 * 1024)
             {
                 double mb = bytes / (1024.0 * 1024.0);
-                return mb.ToString("0.0", CultureInfo.InvariantCulture) + " MB";
+                return mb.ToString("0.0", CultureInfo.InvariantCulture) + " " + AppResources.Get("UnitMB", "МБ");
             }
-            return (bytes / (1024.0 * 1024.0 * 1024.0)).ToString("0.00", CultureInfo.InvariantCulture) + " GB";
+            return (bytes / (1024.0 * 1024.0 * 1024.0)).ToString("0.00", CultureInfo.InvariantCulture) + " " + AppResources.Get("UnitGB", "ГБ");
         }
 
         public static string FormatDuration(double totalSeconds)
@@ -719,11 +776,15 @@ namespace TelegramClient.UWP.Models
                 {
                     _unreadCount = value;
                     RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(UnreadText));
                     RaisePropertyChanged(nameof(UnreadVisibility));
                     RaisePropertyChanged(nameof(PinnedVisibility));
                 }
             }
         }
+        public string UnreadText => _unreadCount <= 0
+            ? string.Empty
+            : (_unreadCount > 999 ? string.Format(CultureInfo.InvariantCulture, "{0:0.#}K", _unreadCount / 1000.0) : _unreadCount.ToString(CultureInfo.InvariantCulture));
         public Visibility UnreadVisibility => _unreadCount > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         private bool _isMuted;
@@ -1021,12 +1082,48 @@ namespace TelegramClient.UWP.Models
         public Photo PhotoMedia { get; set; }
         public int PhotoSizeBytes { get; set; }
         public bool IsPhoto => PhotoMedia != null;
+        public double PhotoDisplayWidth { get; set; } = double.NaN;
+        public double PhotoDisplayHeight { get; set; } = double.NaN;
         public double PhotoDisplayMaxWidth { get; set; } = 256;
         public double PhotoDisplayMaxHeight { get; set; } = 280;
         public double PhotoPlaceholderWidth { get; set; } = 220;
         public double PhotoPlaceholderHeight { get; set; } = 148;
         public double StickerDisplayWidth { get; set; } = 170;
         public double StickerDisplayHeight { get; set; } = 170;
+
+        // Inline Translation & Message Effects
+        private string _translatedText;
+        public string TranslatedText
+        {
+            get => _translatedText;
+            set
+            {
+                if (_translatedText != value)
+                {
+                    _translatedText = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(TranslatedVisibility));
+                }
+            }
+        }
+        public Visibility TranslatedVisibility => !string.IsNullOrWhiteSpace(_translatedText) ? Visibility.Visible : Visibility.Collapsed;
+
+        public long EffectId { get; set; }
+        private string _effectEmoticon;
+        public string EffectEmoticon
+        {
+            get => _effectEmoticon;
+            set
+            {
+                if (_effectEmoticon != value)
+                {
+                    _effectEmoticon = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(EffectBadgeVisibility));
+                }
+            }
+        }
+        public Visibility EffectBadgeVisibility => !string.IsNullOrEmpty(_effectEmoticon) ? Visibility.Visible : Visibility.Collapsed;
 
         // Document / Video / Sticker / Voice / Audio
         public Document DocumentMedia { get; set; }
@@ -1482,5 +1579,63 @@ namespace TelegramClient.UWP.Models
 
         public Visibility AvatarImageVisibility => _avatarImage != null ? Visibility.Visible : Visibility.Collapsed;
         public Visibility InitialsVisibility => _avatarImage == null ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    public class SavedReactionTagItem : NotifyBase
+    {
+        public Reaction Reaction { get; set; }
+        public string Emoticon { get; set; }
+        public string Title { get; set; }
+        public int Count { get; set; }
+
+        private bool _isSelected;
+        public bool IsSelected
+        {
+            get => _isSelected;
+            set
+            {
+                if (_isSelected != value)
+                {
+                    _isSelected = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(ChipBackground));
+                    RaisePropertyChanged(nameof(ChipForeground));
+                }
+            }
+        }
+
+        public string DisplayLabel => !string.IsNullOrWhiteSpace(Title)
+            ? string.Format(CultureInfo.InvariantCulture, "{0} {1} · {2}", Emoticon, Title, Count)
+            : string.Format(CultureInfo.InvariantCulture, "{0} {1}", Emoticon, Count);
+
+        public Brush ChipBackground => _isSelected
+            ? new SolidColorBrush(Color.FromArgb(255, 0, 136, 204))
+            : PeerUiHelper.GetThemeBrush("AppChromeBrush", Color.FromArgb(255, 40, 40, 40));
+
+        public Brush ChipForeground => _isSelected
+            ? new SolidColorBrush(Colors.White)
+            : PeerUiHelper.GetThemeBrush("AppForegroundBrush", Colors.White);
+    }
+
+    public class GifPickerItem : NotifyBase
+    {
+        public Document SavedDoc { get; set; }
+        public long InlineQueryId { get; set; }
+        public string InlineResultId { get; set; }
+        public string ThumbUrl { get; set; }
+
+        private ImageSource _previewImage;
+        public ImageSource PreviewImage
+        {
+            get => _previewImage;
+            set
+            {
+                _previewImage = value;
+                RaisePropertyChanged();
+                RaisePropertyChanged(nameof(FallbackVisibility));
+            }
+        }
+
+        public Visibility FallbackVisibility => _previewImage == null ? Visibility.Visible : Visibility.Collapsed;
     }
 }

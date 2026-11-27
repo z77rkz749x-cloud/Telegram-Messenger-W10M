@@ -54,6 +54,7 @@ namespace TelegramClient.UWP.Views
         protected override async void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
+            MetroAnimationHelper.PlayTurnstileEnter(this);
             App.UpdateBackButtonVisibility(Frame);
             Loc.RefreshTree(this);
             App.ActivePageBackHandler = () =>
@@ -461,7 +462,7 @@ namespace TelegramClient.UWP.Views
             var vidAttr = doc.attributes?.OfType<DocumentAttributeVideo>().FirstOrDefault();
             var audAttr = doc.attributes?.OfType<DocumentAttributeAudio>().FirstOrDefault();
 
-            string name = !string.IsNullOrWhiteSpace(fnAttr?.file_name) ? fnAttr.file_name : ("file_" + doc.id);
+            string name = PeerUiHelper.GetFriendlyDocumentTitle(doc);
             string sub = sizeText;
             if (tab == "videos" && vidAttr != null)
             {

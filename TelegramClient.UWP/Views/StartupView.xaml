@@ -98,16 +98,28 @@
             <Ellipse x:Name="Dot5" Width="8" Height="8" Fill="#55888888" Margin="6,0" />
         </StackPanel>
 
-        <Border Grid.Row="2" Background="#FF2CA5E0">
-            <Button x:Name="StartMessagingButton"
+        <StackPanel Grid.Row="2">
+            <Button x:Name="BetaShowcaseButton"
+                    Visibility="Collapsed"
                     HorizontalAlignment="Stretch"
-                    Height="52"
-                    FontSize="16"
+                    Height="42"
+                    FontSize="14"
                     FontWeight="SemiBold"
-                    Foreground="White"
+                    Foreground="#FF2CA5E0"
                     Background="Transparent"
                     BorderThickness="0"
-                    Click="StartMessagingButton_Click" />
-        </Border>
+                    Click="BetaShowcaseButton_Click" />
+            <Border Background="#FF2CA5E0">
+                <Button x:Name="StartMessagingButton"
+                        HorizontalAlignment="Stretch"
+                        Height="52"
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Foreground="White"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Click="StartMessagingButton_Click" />
+            </Border>
+        </StackPanel>
     </Grid>
 </Page>

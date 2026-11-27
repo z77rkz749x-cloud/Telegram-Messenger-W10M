@@ -10,6 +10,7 @@
     <Compile Include="..\..\TelegramClient.UWP\Media\OpusWavDecoder.cs" Link="Media\OpusWavDecoder.cs" />
     <Compile Include="..\..\TelegramClient.UWP\Media\OpusWavEncoder.cs" Link="Media\OpusWavEncoder.cs" />
     <Compile Include="..\..\TelegramClient.UWP\Media\PngEncoder.cs" Link="Media\PngEncoder.cs" />
+    <Compile Include="..\..\TelegramClient.UWP\Media\Tgs\TgsLottieDecoder.cs" Link="Media\Tgs\TgsLottieDecoder.cs" />
     <Compile Include="..\..\TelegramClient.UWP\Media\Webp\Vp8Decoder.cs" Link="Media\Webp\Vp8Decoder.cs" />
     <Compile Include="..\..\TelegramClient.UWP\Media\Webp\Vp8lDecoder.cs" Link="Media\Webp\Vp8lDecoder.cs" />
     <Compile Include="..\..\TelegramClient.UWP\Media\Webp\WebpDecoder.cs" Link="Media\Webp\WebpDecoder.cs" />

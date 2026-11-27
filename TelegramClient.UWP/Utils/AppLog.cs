@@ -2,10 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.Linq;
 using System.Threading.Tasks;
+using TL;
 using Windows.ApplicationModel.Core;
 using Windows.Storage;
 using Windows.UI.Core;
+using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 
 namespace TelegramClient.UWP.Utils
@@ -217,6 +220,131 @@ namespace TelegramClient.UWP.Utils
             {
                 _isShowing = false;
             }
+        }
+
+        public static async Task<bool> ShowFeaturedStickersDialogAsync()
+        {
+            bool installedAny = false;
+            try
+            {
+                var svc = Services.TelegramAppService.Instance;
+                var featured = await svc.GetFeaturedStickerSetsAsync();
+                var installed = await svc.GetInstalledStickerSetsAsync();
+                var installedIds = new HashSet<long>();
+                if (installed != null)
+                {
+                    foreach (var s in installed)
+                    {
+                        if (s != null) installedIds.Add(s.id);
+                    }
+                }
+
+                if (featured == null || featured.Length == 0)
+                {
+                    await ShowSafeAsync(new ContentDialog
+                    {
+                        Title = Resources.AppResources.Get("FeaturedStickersLabel", "Популярные стикеры"),
+                        Content = Resources.AppResources.Get("NoStickerPacks", "Наборы стикеров не найдены."),
+                        PrimaryButtonText = Resources.AppResources.Get("Ok", "OK")
+                    });
+                    return false;
+                }
+
+                var panel = new StackPanel();
+                int count = 0;
+                foreach (var covered in featured)
+                {
+                    var st = covered?.Set;
+                    if (st == null) continue;
+                    if (++count > 24) break;
+
+                    Document previewDoc = (covered as StickerSetCovered)?.cover as Document
+                        ?? (covered as StickerSetMultiCovered)?.covers?.OfType<Document>().FirstOrDefault();
+
+                    var row = new Grid { Margin = new Thickness(0, 0, 0, 10) };
+                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                    if (previewDoc != null)
+                    {
+                        var animCtrl = new Controls.AnimatedStickerControl
+                        {
+                            DocumentMedia = previewDoc,
+                            TargetDecodeSize = 56,
+                            Width = 42,
+                            Height = 42,
+                            Margin = new Thickness(0, 0, 10, 0),
+                            VerticalAlignment = VerticalAlignment.Center
+                        };
+                        Grid.SetColumn(animCtrl, 0);
+                        row.Children.Add(animCtrl);
+                    }
+
+                    var infoStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+                    infoStack.Children.Add(new TextBlock
+                    {
+                        Text = st.title ?? st.short_name ?? "Stickers",
+                        FontSize = 15,
+                        TextTrimming = TextTrimming.CharacterEllipsis
+                    });
+                    infoStack.Children.Add(new TextBlock
+                    {
+                        Text = string.Format(CultureInfo.InvariantCulture, "{0} {1}", st.count, Resources.AppResources.Get("StickersCountUnit", "шт.")),
+                        FontSize = 12,
+                        Opacity = 0.65
+                    });
+                    Grid.SetColumn(infoStack, 1);
+                    row.Children.Add(infoStack);
+
+                    bool already = installedIds.Contains(st.id);
+                    var addBtn = new Button
+                    {
+                        Content = already
+                            ? Resources.AppResources.Get("AddedLabel", "Добавлено")
+                            : Resources.AppResources.Get("AddStickerPackBtn", "Добавить"),
+                        IsEnabled = !already,
+                        Padding = new Thickness(10, 4, 10, 4),
+                        VerticalAlignment = VerticalAlignment.Center
+                    };
+                    var captured = st;
+                    addBtn.Click += async (s, a) =>
+                    {
+                        addBtn.IsEnabled = false;
+                        try
+                        {
+                            if (await svc.InstallStickerSetAsync(captured))
+                            {
+                                installedAny = true;
+                                addBtn.Content = Resources.AppResources.Get("AddedLabel", "Добавлено");
+                            }
+                            else
+                            {
+                                addBtn.IsEnabled = true;
+                            }
+                        }
+                        catch
+                        {
+                            addBtn.IsEnabled = true;
+                        }
+                    };
+                    Grid.SetColumn(addBtn, 2);
+                    row.Children.Add(addBtn);
+                    panel.Children.Add(row);
+                }
+
+                await ShowSafeAsync(new ContentDialog
+                {
+                    Title = Resources.AppResources.Get("FeaturedStickersLabel", "Популярные стикеры"),
+                    Content = new ScrollViewer { Content = panel, MaxHeight = 360 },
+                    PrimaryButtonText = Resources.AppResources.Get("Close", "Закрыть")
+                });
+            }
+            catch (Exception ex)
+            {
+                Log.Write("FeaturedStickers error: " + ex.Message);
+            }
+            return installedAny;
         }
     }
 }

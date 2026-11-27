@@ -50,7 +50,7 @@ namespace Telegram.Background.UWP
             {
                 try { cts.CancelAfter(24000); } catch { }
                 bool isSocketWake = taskInstance.TriggerDetails is SocketActivityTriggerDetails;
-                CleanupBrokerSockets();
+                bool isPushWake = taskInstance.TriggerDetails is Windows.Networking.PushNotifications.RawNotification;
 
                 var settings = ApplicationData.Current.LocalSettings.Values;
                 if (!GetBool(settings, "IsAuthorized", false)) return;
@@ -68,16 +68,17 @@ namespace Telegram.Background.UWP
 
                 if (!GetBool(settings, "NotificationsEnabled", true)) return;
 
-                // Avoid fighting active foreground process holding session sync (allow immediate wake for brokered socket)
+                // Avoid fighting active foreground process holding session sync (allow immediate wake for push / brokered socket)
                 long fgTicks = GetLong(settings, "FgHeartbeatTicks", 0L);
-                if (!isSocketWake && fgTicks > 0 && (DateTime.UtcNow.Ticks - fgTicks) < TimeSpan.FromSeconds(8).Ticks)
+                long maxFgAge = isPushWake ? TimeSpan.FromSeconds(4).Ticks : TimeSpan.FromSeconds(8).Ticks;
+                if (!isSocketWake && fgTicks > 0 && (DateTime.UtcNow.Ticks - fgTicks) < maxFgAge)
                     return;
 
                 var profile = NetworkInformation.GetInternetConnectionProfile();
                 if (profile == null || profile.GetNetworkConnectivityLevel() != NetworkConnectivityLevel.InternetAccess)
                     return;
 
-                await SyncAndNotifyAsync(settings, sessionPath, socketTaskId, cts.Token).ConfigureAwait(false);
+                await SyncAndNotifyAsync(settings, sessionPath, socketTaskId, isPushWake, cts.Token).ConfigureAwait(false);
             }
             catch
             {
@@ -163,7 +164,7 @@ namespace Telegram.Background.UWP
                         "session_pathname" => sessionPath,
                         "device_model" => "Lumia Windows 10 Mobile",
                         "system_version" => "Windows 10 Mobile",
-                        "app_version" => "3.9.3.0",
+                        "app_version" => "3.9.4.0",
                         "lang_code" => langCode,
                         "system_lang_code" => langCode,
                         "lang_pack" => string.Empty,
@@ -195,7 +196,15 @@ namespace Telegram.Background.UWP
                 using (var connCts = CancellationTokenSource.CreateLinkedTokenSource(ct))
                 {
                     connCts.CancelAfter(12000);
-                    await client.ConnectAsync(quickResume: false).ConfigureAwait(false);
+                    try
+                    {
+                        await client.ConnectAsync(quickResume: true).ConfigureAwait(false);
+                    }
+                    catch
+                    {
+                        CleanupBrokerSockets();
+                        await client.ConnectAsync(quickResume: false).ConfigureAwait(false);
+                    }
                 }
                 if (client.UserId == 0)
                 {
@@ -476,8 +485,14 @@ namespace Telegram.Background.UWP
                     }
                 }
 
-                // Always inspect top dialogs (including Channels/Supergroups & unmuted archived unread) so every chat notifies & updates Live Tile
-                var dlgRes = await client.Messages_GetDialogs(offset_date: default, offset_id: 0, offset_peer: InputPeer.Self, limit: 35, folder_id: 0).ConfigureAwait(false);
+                // Inspect dialogs so channels and archived unmuted unread notify & update Live Tile
+                if (gotDiffEmpty && !isPushWake && freshIncoming.Count == 0 && phoneCalls.Count == 0)
+                {
+                    return;
+                }
+
+                int dlgLimit = (gotDiffEmpty && isPushWake) ? 15 : 35;
+                var dlgRes = await client.Messages_GetDialogs(offset_date: default, offset_id: 0, offset_peer: InputPeer.Self, limit: dlgLimit, folder_id: 0).ConfigureAwait(false);
                 if (dlgRes is Messages_Dialogs md)
                 {
                     CollectUsersChats(md.users, md.chats, users, chats);
@@ -520,15 +535,25 @@ namespace Telegram.Background.UWP
                     }
 
                     var lastNotifiedMap = LoadLastNotifiedMap(settings);
-                    var mutedPeers = new HashSet<string>(StringComparer.Ordinal);
+                    var mutedPeers = LoadPeerSet(settings, "MutedPeerKeys");
+                    var unmutedPeers = LoadPeerSet(settings, "UnmutedPeerKeys");
+                    var dlgByPeer = new Dictionary<string, Dialog>(StringComparer.Ordinal);
                     foreach (var d in allDialogs)
                     {
                         if (d.peer == null) continue;
                         string pk = GetPeerKey(d.peer);
-                        if (IsMutedDialog(d))
+                        dlgByPeer[pk] = d;
+                        bool isMuted = IsPeerMutedEffective(d.peer, d, chats, mutedPeers, unmutedPeers, settings);
+                        if (isMuted)
                         {
                             mutedPeers.Add(pk);
+                            unmutedPeers.Remove(pk);
                             continue;
+                        }
+                        else
+                        {
+                            mutedPeers.Remove(pk);
+                            unmutedPeers.Add(pk);
                         }
                         if (d.unread_count > 0 && d.top_message > d.read_inbox_max_id)
                         {
@@ -548,28 +573,39 @@ namespace Telegram.Background.UWP
                     bool showPreview = GetBool(settings, "ShowNotificationPreview", true);
                     string soundFile = SanitizeSoundChoice(GetString(settings, "NotificationSoundFile", "Default.wav"));
 
-                    // Fire at most 5 toasts in one wake cycle so we never flood the Action Center
                     var toShow = freshIncoming
-                        .Where(m => m != null && m.Peer != null && !m.flags.HasFlag(Message.Flags.out_) && !mutedPeers.Contains(GetPeerKey(m.Peer)))
+                        .Where(m =>
+                        {
+                            if (m == null || m.Peer == null) return false;
+                            if (m.flags.HasFlag(Message.Flags.out_)) return false;
+                            if (m.Peer is PeerUser spu && spu.user_id == selfId && !m.flags.HasFlag(Message.Flags.from_scheduled))
+                                return false;
+                            string pk = GetPeerKey(m.Peer);
+                            dlgByPeer.TryGetValue(pk, out var dlg);
+                            return !IsPeerMutedEffective(m.Peer, dlg, chats, mutedPeers, unmutedPeers, settings);
+                        })
                         .Where(m => !lastNotifiedMap.TryGetValue(GetPeerKey(m.Peer), out int lastId) || m.id > lastId)
                         .OrderBy(m => m.id)
                         .ToList();
 
                     bool anyShown = false;
+                    bool anyLoud = false;
                     int startIdx = Math.Max(0, toShow.Count - 5);
                     for (int i = startIdx; i < toShow.Count; i++)
                     {
                         var m = toShow[i];
                         string pk = GetPeerKey(m.Peer);
-                        if (ShowBackgroundToast(m, pk, users, chats, selfId, showPreview, soundsEnabled, soundFile, langOverride))
+                        bool msgLoud = soundsEnabled && !m.flags.HasFlag(Message.Flags.silent);
+                        if (ShowBackgroundToast(m, pk, users, chats, selfId, showPreview, msgLoud, soundFile, langOverride))
                         {
                             anyShown = true;
+                            if (!m.flags.HasFlag(Message.Flags.silent)) anyLoud = true;
                             if (!lastNotifiedMap.TryGetValue(pk, out int cur) || m.id > cur)
                                 lastNotifiedMap[pk] = m.id;
                         }
                     }
 
-                    if (anyShown && vibrateEnabled)
+                    if (anyShown && anyLoud && vibrateEnabled)
                         TryVibrate(280);
 
                     // Only advance backlog beyond the 5-toast cap if notifications succeeded
@@ -585,10 +621,7 @@ namespace Telegram.Background.UWP
                         SaveLastNotifiedMap(settings, lastNotifiedMap);
                     }
 
-                    if (GetBool(settings, "LiveTileEnabled", true))
-                    {
-                        UpdateBadgeAndTile(md, users, chats, selfId, langOverride);
-                    }
+                    UpdateBadgeAndTile(md, users, chats, selfId, langOverride, settings, mutedPeers, unmutedPeers);
                 }
             }
             finally
@@ -653,6 +686,52 @@ namespace Telegram.Background.UWP
                     }
                 }
             }
+        }
+
+        private static HashSet<string> LoadPeerSet(IDictionary<string, object> settings, string key)
+        {
+            var set = new HashSet<string>(StringComparer.Ordinal);
+            string raw = GetString(settings, key, string.Empty);
+            if (!string.IsNullOrEmpty(raw))
+            {
+                foreach (var item in raw.Split(','))
+                {
+                    if (!string.IsNullOrEmpty(item)) set.Add(item);
+                }
+            }
+            return set;
+        }
+
+        private static bool IsPeerMutedEffective(
+            Peer peer,
+            Dialog dlg,
+            Dictionary<long, ChatBase> chats,
+            HashSet<string> mutedSet,
+            HashSet<string> unmutedSet,
+            IDictionary<string, object> settings)
+        {
+            if (peer == null) return false;
+            if (dlg?.notify_settings != null)
+            {
+                bool hasExplicitMute = dlg.notify_settings.flags.HasFlag(PeerNotifySettings.Flags.has_mute_until)
+                    || dlg.notify_settings.flags.HasFlag(PeerNotifySettings.Flags.has_silent);
+                if (hasExplicitMute) return IsMutedDialog(dlg);
+            }
+            string pk = GetPeerKey(peer);
+            if (mutedSet != null && mutedSet.Contains(pk)) return true;
+            if (unmutedSet != null && unmutedSet.Contains(pk)) return false;
+
+            if (peer is PeerUser) return GetBool(settings, "NotifyUsersMuted", false);
+            if (peer is PeerChat) return GetBool(settings, "NotifyChatsMuted", false);
+            if (peer is PeerChannel pch)
+            {
+                bool chatsMuted = GetBool(settings, "NotifyChatsMuted", false);
+                bool bcastMuted = GetBool(settings, "NotifyBroadcastsMuted", false);
+                if (chats != null && chats.TryGetValue(pch.channel_id, out var chObj) && chObj is Channel ch)
+                    return ch.flags.HasFlag(Channel.Flags.megagroup) ? chatsMuted : bcastMuted;
+                return bcastMuted;
+            }
+            return false;
         }
 
         private static bool IsMutedDialog(Dialog d)
@@ -889,7 +968,10 @@ namespace Telegram.Background.UWP
             Dictionary<long, User> users,
             Dictionary<long, ChatBase> chats,
             long selfId,
-            string langOverride)
+            string langOverride,
+            IDictionary<string, object> settings,
+            HashSet<string> mutedPeers,
+            HashSet<string> unmutedPeers)
         {
             try
             {
@@ -906,11 +988,13 @@ namespace Telegram.Background.UWP
                 foreach (var d in md.dialogs.OfType<Dialog>())
                 {
                     if (d.peer == null || d.unread_count <= 0) continue;
-                    totalUnread += d.unread_count;
                     string pk = GetPeerKey(d.peer);
+                    bool muted = IsPeerMutedEffective(d.peer, d, chats, mutedPeers, unmutedPeers, settings);
+                    if (!muted)
+                        totalUnread += d.unread_count;
                     IPeerInfo with = GetPeerInfo(d.peer, users, chats);
                     msgMap.TryGetValue(pk + "#" + d.top_message.ToString(CultureInfo.InvariantCulture), out var topMsg);
-                    unread.Add((d, with, topMsg, IsMutedDialog(d), topMsg != null ? topMsg.Date : DateTime.MinValue));
+                    unread.Add((d, with, topMsg, muted, topMsg != null ? topMsg.Date : DateTime.MinValue));
                 }
 
                 var badgeUpdater = BadgeUpdateManager.CreateBadgeUpdaterForApplication();
@@ -1064,7 +1148,7 @@ namespace Telegram.Background.UWP
                 string full = string.Concat(user.first_name ?? string.Empty, " ", user.last_name ?? string.Empty).Trim();
                 if (!string.IsNullOrWhiteSpace(full)) return full;
                 if (!string.IsNullOrWhiteSpace(user.username)) return "@" + user.username;
-                return "User " + user.id.ToString(CultureInfo.InvariantCulture);
+                return GetLoc("DeletedOrHiddenUser", "Контакт", langOverride);
             }
             if (with is ChatBase chat && !string.IsNullOrWhiteSpace(chat.Title))
                 return chat.Title;

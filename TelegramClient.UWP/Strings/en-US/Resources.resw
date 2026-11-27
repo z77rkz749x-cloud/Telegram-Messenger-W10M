@@ -4259,7 +4259,7 @@ Creators of Original Telegram:
 • Pavel Durov and Nikolai Durov — founders and creators of Telegram, 2013.
 • Telegram Messenger LLP and Telegram FZ-LLC — original platform, design, and global cloud infrastructure.
 • Evgeny Nadymov — creator of the original Telegram app for Windows Phone.
-• Windows 10 Mobile Edition 3.9.3.0 — categorized settings, encrypted voice calls, passcode lock, cloud chat folders, storage management, notifications with sound and vibration, and classic Metro design.</value>
+• Windows 10 Mobile Edition 3.9.4.0 — animated stickers, inline translation, message effects, Saved Messages tags, cloud GIF search, instant notifications, and classic Metro animations.</value>
   </data>
   <data name="PrivacyPolicyLabel" xml:space="preserve">
     <value>Privacy Policy</value>
@@ -4913,7 +4913,7 @@ Creators of Original Telegram:
     <value>{0} created "{1}"</value>
   </data>
   <data name="ServiceContactSignUp" xml:space="preserve">
-    <value>{0} joined Telegram</value>
+    <value>{0} started using Telegram</value>
   </data>
   <data name="ServiceDeletePhoto" xml:space="preserve">
     <value>{0} removed chat photo</value>
@@ -5511,5 +5511,131 @@ Creators of Original Telegram:
   </data>
   <data name="Chats" xml:space="preserve">
     <value>Chats</value>
+  </data>
+  <data name="FeaturedStickersLabel" xml:space="preserve">
+    <value>Featured stickers</value>
+  </data>
+  <data name="AddStickerPackBtn" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="AddedLabel" xml:space="preserve">
+    <value>Added</value>
+  </data>
+  <data name="StickersCountUnit" xml:space="preserve">
+    <value>stickers</value>
+  </data>
+  <data name="DeletedOrHiddenUser" xml:space="preserve">
+    <value>Contact</value>
+  </data>
+  <data name="UnitBytes" xml:space="preserve">
+    <value>B</value>
+  </data>
+  <data name="UnitKB" xml:space="preserve">
+    <value>KB</value>
+  </data>
+  <data name="UnitMB" xml:space="preserve">
+    <value>MB</value>
+  </data>
+  <data name="UnitGB" xml:space="preserve">
+    <value>GB</value>
+  </data>
+  <data name="ProxyModeLabel" xml:space="preserve">
+    <value>Connection method</value>
+  </data>
+  <data name="ProxyModeDirect" xml:space="preserve">
+    <value>Direct connection</value>
+  </data>
+  <data name="ProxyModeMtProto" xml:space="preserve">
+    <value>Telegram Proxy</value>
+  </data>
+  <data name="ProxyModeSocks5" xml:space="preserve">
+    <value>SOCKS5 Proxy</value>
+  </data>
+  <data name="PasteProxyLinkBtn" xml:space="preserve">
+    <value>Paste link from clipboard</value>
+  </data>
+  <data name="UsernameOptionalLabel" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="PasswordOptionalLabel" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="CheckProxyLatencyBtn" xml:space="preserve">
+    <value>Check ping</value>
+  </data>
+  <data name="ProxyChecking" xml:space="preserve">
+    <value>Checking...</value>
+  </data>
+  <data name="ProxyInvalidLink" xml:space="preserve">
+    <value>Invalid proxy link</value>
+  </data>
+  <data name="ProxyInvalidHostPort" xml:space="preserve">
+    <value>Enter server and port</value>
+  </data>
+  <data name="ProxyLatencyOkFmt" xml:space="preserve">
+    <value>Ping: {0} ms</value>
+  </data>
+  <data name="ProxyLatencyFail" xml:space="preserve">
+    <value>Server did not respond</value>
+  </data>
+  <data name="ProxyLinkParsed" xml:space="preserve">
+    <value>Link details applied</value>
+  </data>
+  <data name="SaveBtnLabel" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="ShowTranslateOption" xml:space="preserve">
+    <value>Show message translate button</value>
+  </data>
+  <data name="HideTranslation" xml:space="preserve">
+    <value>Hide translation</value>
+  </data>
+  <data name="SendWithEffectMenu" xml:space="preserve">
+    <value>Send with effect</value>
+  </data>
+  <data name="GifsUpper" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="SearchGifsPlaceholder" xml:space="preserve">
+    <value>Search GIFs...</value>
+  </data>
+  <data name="SaveGifMenu" xml:space="preserve">
+    <value>Save to GIFs</value>
+  </data>
+  <data name="RenameTagTitle" xml:space="preserve">
+    <value>Tag name</value>
+  </data>
+  <data name="RenameTagPlaceholder" xml:space="preserve">
+    <value>Enter tag name</value>
+  </data>
+  <data name="ThisDeviceLabel" xml:space="preserve">
+    <value>This device</value>
+  </data>
+  <data name="DeviceFallbackLabel" xml:space="preserve">
+    <value>Telegram device</value>
+  </data>
+  <data name="RecentlyLabel" xml:space="preserve">
+    <value>recently</value>
+  </data>
+  <data name="JustNowLabel" xml:space="preserve">
+    <value>just now</value>
+  </data>
+  <data name="TodayAtFmt" xml:space="preserve">
+    <value>today at {0}</value>
+  </data>
+  <data name="YesterdayAtFmt" xml:space="preserve">
+    <value>yesterday at {0}</value>
+  </data>
+  <data name="MediaPhoto" xml:space="preserve">
+    <value>Photo</value>
+  </data>
+  <data name="MediaVideo" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="MediaAudio" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="MediaDocument" xml:space="preserve">
+    <value>Document</value>
   </data>
 </root>

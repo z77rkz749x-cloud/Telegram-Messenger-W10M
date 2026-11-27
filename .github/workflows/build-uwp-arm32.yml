@@ -34,7 +34,7 @@ jobs:
         run: |
           dotnet build MTProtoGenerator\MTProtoGenerator.csproj -c Release
 
-      - name: Run WebP & PNG Pure-C# Codec Self-Tests
+      - name: Run WebP, PNG, Opus & TGS Pure-C# Codec Self-Tests
         shell: powershell
         run: |
           dotnet run --project Tools\WebpSelfTest\WebpSelfTest.csproj -c Release
@@ -44,7 +44,7 @@ jobs:
         run: |
           msbuild TelegramW10M.sln /t:Restore /p:Configuration=Release /p:Platform=ARM /p:TargetPlatformVersion=$env:UWP_SDK_VER /verbosity:minimal
 
-      - name: Build Release ARM32 AppX
+      - name: Build Release ARM32 AppX (Telegram Messenger)
         shell: powershell
         run: |
           $outDir = Join-Path $env:GITHUB_WORKSPACE "out\"
@@ -60,44 +60,79 @@ jobs:
             /m `
             /verbosity:minimal
 
-      - name: Package and Inspect Unsigned ARM32 AppX
-        shell: powershell
-        run: |
           Add-Type -AssemblyName System.IO.Compression.FileSystem
-          $appx = Get-ChildItem -Path "$env:GITHUB_WORKSPACE" -Filter *.appx -Recurse |
-            Where-Object { $_.FullName -notmatch '\\obj\\' } |
+          $appx = Get-ChildItem -Path "$outDir" -Filter *.appx -Recurse |
             Sort-Object Length -Descending |
             Select-Object -First 1
-          if (-not $appx) {
-            Write-Error "No .appx package produced!"
-            exit 1
-          }
-          Write-Host "Found package: $($appx.FullName) ($($appx.Length) bytes)"
+          if (-not $appx) { throw "No Telegram Messenger .appx package produced!" }
           $artDir = Join-Path $env:GITHUB_WORKSPACE "artifact"
           New-Item -ItemType Directory -Force -Path $artDir | Out-Null
           $dest = Join-Path $artDir "TelegramW10M_ARM32_unsigned.appx"
           Copy-Item $appx.FullName $dest -Force
+          Write-Host "Main package ready: $dest ($((Get-Item $dest).Length) bytes)"
 
-          $zip = [System.IO.Compression.ZipFile]::OpenRead($dest)
-          try {
-            Write-Host "Total entries in appx: $($zip.Entries.Count)"
-            $xbfs = $zip.Entries | Where-Object { $_.FullName -like '*.xbf' }
-            Write-Host "Compiled XBF count: $($xbfs.Count)"
-            $xbfs | ForEach-Object { Write-Host "  XBF: $($_.FullName)" }
-            $manifestEntry = $zip.Entries | Where-Object { $_.FullName -eq 'AppxManifest.xml' } | Select-Object -First 1
-            if ($manifestEntry) {
-              $sr = New-Object System.IO.StreamReader($manifestEntry.Open())
-              Write-Host "=== AppxManifest.xml ==="
-              Write-Host $sr.ReadToEnd()
-              $sr.Dispose()
+      - name: Build Release ARM32 AppX (Telegram Beta Russian)
+        shell: powershell
+        run: |
+          # Clean bin/obj so TELEGRAM_BETA, manifest identity, and DefaultLanguage=ru-RU rebuild cleanly
+          Remove-Item -Recurse -Force -ErrorAction SilentlyContinue TelegramClient.UWP\bin, TelegramClient.UWP\obj, Telegram.Background.UWP\bin, Telegram.Background.UWP\obj
+          $manifestPath = Join-Path $env:GITHUB_WORKSPACE "TelegramClient.UWP\Package.appxmanifest"
+          $manifestText = Get-Content -Raw -Encoding UTF8 $manifestPath
+          $manifestText = $manifestText.Replace('Name="TelegramMetroW10M"', 'Name="TelegramBetaW10M"')
+          $manifestText = $manifestText.Replace('d8a7e5c2-4b61-4d9f-9a2e-7b5e9c1d4a01', 'e9b8f6d3-5c72-4e8a-8b3f-6c4d8e2f5b12')
+          $manifestText = $manifestText.Replace('<DisplayName>Telegram Messenger</DisplayName>', '<DisplayName>Telegram Beta</DisplayName>')
+          $manifestText = $manifestText.Replace('DisplayName="Telegram Messenger"', 'DisplayName="Telegram Beta"')
+          $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+          [System.IO.File]::WriteAllText($manifestPath, $manifestText, $utf8NoBom)
+
+          $betaOut = Join-Path $env:GITHUB_WORKSPACE "out_beta\"
+          New-Item -ItemType Directory -Force -Path $betaOut | Out-Null
+          msbuild TelegramClient.UWP\TelegramClient.UWP.csproj `
+            /p:Configuration=Release `
+            /p:Platform=ARM `
+            /p:TargetPlatformVersion=$env:UWP_SDK_VER `
+            /p:AppxBundle=Never `
+            /p:UapAppxPackageBuildMode=SideloadOnly `
+            /p:AppxPackageSigningEnabled=false `
+            /p:DefaultLanguage=ru-RU `
+            /p:ExtraConstants=TELEGRAM_BETA `
+            /p:AppxPackageDir="$betaOut" `
+            /m `
+            /verbosity:minimal
+
+          $betaAppx = Get-ChildItem -Path "$betaOut" -Filter *.appx -Recurse |
+            Sort-Object Length -Descending |
+            Select-Object -First 1
+          if (-not $betaAppx) { throw "No Telegram Beta .appx package produced!" }
+          $artDir = Join-Path $env:GITHUB_WORKSPACE "artifact"
+          $betaDest = Join-Path $artDir "TelegramBeta_ARM32_unsigned.appx"
+          Copy-Item $betaAppx.FullName $betaDest -Force
+          Write-Host "Beta package ready: $betaDest ($((Get-Item $betaDest).Length) bytes)"
+
+      - name: Inspect Both Unsigned ARM32 AppX Packages
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $artDir = Join-Path $env:GITHUB_WORKSPACE "artifact"
+          foreach ($name in @("TelegramW10M_ARM32_unsigned.appx", "TelegramBeta_ARM32_unsigned.appx")) {
+            $p = Join-Path $artDir $name
+            $zip = [System.IO.Compression.ZipFile]::OpenRead($p)
+            try {
+              Write-Host "=== $name ($((Get-Item $p).Length) bytes, entries=$($zip.Entries.Count)) ==="
+              $manifestEntry = $zip.Entries | Where-Object { $_.FullName -eq 'AppxManifest.xml' } | Select-Object -First 1
+              if ($manifestEntry) {
+                $sr = New-Object System.IO.StreamReader($manifestEntry.Open())
+                Write-Host $sr.ReadToEnd()
+                $sr.Dispose()
+              }
+            } finally {
+              $zip.Dispose()
             }
-          } finally {
-            $zip.Dispose()
           }
 
-      - name: Upload Unsigned ARM32 AppX Artifact
+      - name: Upload Both Unsigned ARM32 AppX Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: TelegramW10M-ARM32-Appx
-          path: artifact/TelegramW10M_ARM32_unsigned.appx
+          path: artifact/*.appx
           if-no-files-found: error

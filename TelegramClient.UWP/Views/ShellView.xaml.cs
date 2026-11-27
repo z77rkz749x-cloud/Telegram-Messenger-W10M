@@ -96,6 +96,7 @@ namespace TelegramClient.UWP.Views
         protected override void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
+            MetroAnimationHelper.PlayTurnstileEnter(this);
             App.ActivePageBackHandler = () =>
             {
                 if (FeedPhotoOverlay.Visibility == Visibility.Visible)
@@ -1712,7 +1713,15 @@ namespace TelegramClient.UWP.Views
             PrevFeedPhotoButton.Visibility = index > 0 ? Visibility.Visible : Visibility.Collapsed;
             NextFeedPhotoButton.Visibility = (index + 1) < _feedViewerPhotos.Count ? Visibility.Visible : Visibility.Collapsed;
 
-            if (entry.preview != null) FeedFullPhotoImage.Source = entry.preview;
+            if (entry.preview != null)
+            {
+                ApplyFeedPhotoBounds(FeedFullPhotoImage, entry.preview, entry.photo);
+                FeedFullPhotoImage.Source = entry.preview;
+            }
+            else
+            {
+                ApplyFeedPhotoBounds(FeedFullPhotoImage, null, entry.photo);
+            }
             FeedPhotoOverlay.Visibility = Visibility.Visible;
 
             var full = await TelegramAppService.Instance.LoadPhotoAsync(entry.photo, fullRes: true);
@@ -1720,8 +1729,35 @@ namespace TelegramClient.UWP.Views
             {
                 _feedViewerPhotos[index] = (entry.photo, full);
                 if (_feedViewerPhotoIndex == index)
+                {
+                    ApplyFeedPhotoBounds(FeedFullPhotoImage, full, entry.photo);
                     FeedFullPhotoImage.Source = full;
+                }
             }
+        }
+
+        private static void ApplyFeedPhotoBounds(Image img, ImageSource src, Photo photo)
+        {
+            if (img == null) return;
+            double maxW = double.PositiveInfinity, maxH = double.PositiveInfinity;
+            int pxW = 0, pxH = 0;
+            if (src is BitmapImage bmp && bmp.PixelWidth > 0 && bmp.PixelHeight > 0)
+            {
+                pxW = bmp.PixelWidth;
+                pxH = bmp.PixelHeight;
+            }
+            else if (PeerUiHelper.TryGetPhotoDimensions(photo, out int pw, out int ph))
+            {
+                pxW = pw;
+                pxH = ph;
+            }
+            if (pxW > 0 && pxW < 360 && pxH > 0 && pxH < 360)
+            {
+                maxW = Math.Max(48, pxW);
+                maxH = Math.Max(48, pxH);
+            }
+            img.MaxWidth = maxW;
+            img.MaxHeight = maxH;
         }
 
         private async void PrevFeedPhotoButton_Click(object sender, RoutedEventArgs e)
@@ -1803,7 +1839,7 @@ namespace TelegramClient.UWP.Views
             var dlg = new ContentDialog
             {
                 Title = AppResources.Get("AppName", "Telegram Messenger"),
-                Content = AppResources.Get("AboutDescriptionFull", "Telegram Messenger 3.9.3.0\n\nFast, synced, and secure cloud messaging service originally created by Pavel Durov and Nikolai Durov at Telegram FZ-LLC in 2013."),
+                Content = AppResources.Get("AboutDescriptionFull", "Telegram Messenger 3.9.4.0\n\nFast, synced, and secure cloud messaging service originally created by Pavel Durov and Nikolai Durov at Telegram FZ-LLC in 2013."),
                 PrimaryButtonText = AppResources.Get("Ok", "OK")
             };
             await UiDialogHelper.ShowSafeAsync(dlg);

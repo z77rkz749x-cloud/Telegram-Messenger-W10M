@@ -27,6 +27,7 @@ namespace TelegramClient.UWP.Views
         protected override async void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
+            MetroAnimationHelper.PlayTurnstileEnter(this);
             App.ActivePageBackHandler = null;
             App.UpdateBackButtonVisibility(Frame);
 
@@ -77,9 +78,9 @@ namespace TelegramClient.UWP.Views
             long totalBytes = photos.TotalBytes + videos.TotalBytes + voice.TotalBytes + docs.TotalBytes + avatars.TotalBytes;
             int totalFiles = photos.FileCount + videos.FileCount + voice.FileCount + docs.FileCount + avatars.FileCount;
 
-            TotalSizeText.Text = PeerUiHelper.FormatFileSize(totalBytes);
+            TotalSizeText.Text = PeerUiHelper.FormatFileSize(totalBytes, showZero: true);
             TotalFilesText.Text = totalFiles > 0
-                ? AppResources.Format("CachedFilesFmt", "{0} cached files · {1}", totalFiles, PeerUiHelper.FormatFileSize(totalBytes))
+                ? AppResources.Format("CachedFilesFmt", "{0} files · {1}", totalFiles, PeerUiHelper.FormatFileSize(totalBytes, showZero: true))
                 : AppResources.Get("StorageEmptyLabel", "Storage cache is empty");
 
             PhotosSubText.Text = FormatCategorySub(photos);
@@ -127,7 +128,7 @@ namespace TelegramClient.UWP.Views
         private static string FormatCategorySub(StorageCategoryStats s)
         {
             if (s.FileCount <= 0 && s.TotalBytes <= 0)
-                return "0 B";
+                return PeerUiHelper.FormatFileSize(0, showZero: true);
             return AppResources.Format("CachedFilesFmt", "{0} files · {1}", s.FileCount, PeerUiHelper.FormatFileSize(s.TotalBytes));
         }
 

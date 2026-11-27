@@ -70,12 +70,25 @@ namespace TelegramClient.UWP.Utils
 
         private static void Render(TextBlock tb, MessageItem item)
         {
-            tb.Inlines.Clear();
             var text = item?.Text;
-            if (string.IsNullOrEmpty(text)) return;
+            if (string.IsNullOrEmpty(text))
+            {
+                tb.Inlines.Clear();
+                tb.Text = string.Empty;
+                return;
+            }
 
             double baseFont = item.MessageFontSize > 0 ? item.MessageFontSize : 15.0;
             bool hasEntities = item.Entities != null && item.Entities.Length > 0;
+            if (!hasEntities && !EmojiHelper.ContainsPotentialEmoji(text))
+            {
+                tb.FontSize = baseFont;
+                tb.Text = text;
+                return;
+            }
+
+            tb.Text = string.Empty;
+            tb.Inlines.Clear();
             bool jumbo = !hasEntities && EmojiHelper.IsSingleJumboEmojiOnly(text);
             tb.FontSize = jumbo ? 30.0 : baseFont;
             double emojiSize = jumbo ? 34.0 : Math.Round(baseFont * 1.35);
@@ -89,6 +102,7 @@ namespace TelegramClient.UWP.Utils
             int len = text.Length;
             var cuts = new SortedSet<int> { 0, len };
             var valid = new List<(int start, int end, MessageEntity ent)>();
+            List<long> customEmojiIds = null;
 
             foreach (var ent in item.Entities)
             {
@@ -100,8 +114,15 @@ namespace TelegramClient.UWP.Utils
                     cuts.Add(s);
                     cuts.Add(e);
                     valid.Add((s, e, ent));
+                    if (ent is MessageEntityCustomEmoji ce && ce.document_id > 0)
+                    {
+                        if (customEmojiIds == null) customEmojiIds = new List<long>();
+                        customEmojiIds.Add(ce.document_id);
+                    }
                 }
             }
+            if (customEmojiIds != null && customEmojiIds.Count > 1)
+                _ = TelegramClient.UWP.Services.TelegramAppService.Instance.PrefetchCustomEmojiDocumentsAsync(customEmojiIds);
 
             if (valid.Count == 0)
             {
@@ -120,6 +141,7 @@ namespace TelegramClient.UWP.Utils
 
                 bool bold = false, italic = false, underline = false, code = false, quote = false, spoiler = false, accent = false;
                 string linkUrl = null;
+                long customEmojiDocId = 0;
 
                 foreach (var (s, e, ent) in valid)
                 {
@@ -145,6 +167,9 @@ namespace TelegramClient.UWP.Utils
                         case MessageEntitySpoiler _:
                             spoiler = true;
                             break;
+                        case MessageEntityCustomEmoji ce:
+                            customEmojiDocId = ce.document_id;
+                            break;
                         case MessageEntityTextUrl tu when !string.IsNullOrEmpty(tu.url):
                             linkUrl = tu.url;
                             accent = true;
@@ -167,6 +192,24 @@ namespace TelegramClient.UWP.Utils
                 if (spoiler && !item.SpoilersRevealed)
                 {
                     AddStyledRun(tb, MaskSpoiler(seg), bold, italic || quote, underline, code, SpoilerBrush);
+                    continue;
+                }
+
+                if (customEmojiDocId != 0)
+                {
+                    var img = new Image
+                    {
+                        Width = emojiSize,
+                        Height = emojiSize,
+                        Stretch = Stretch.Uniform,
+                        VerticalAlignment = VerticalAlignment.Center,
+                        Margin = new Thickness(1, 0, 1, -3)
+                    };
+                    var fallbackTokens = EmojiHelper.Tokenize(seg);
+                    if (fallbackTokens.Count > 0 && fallbackTokens[0].IsEmoji)
+                        img.Source = EmojiHelper.GetEmojiBitmap(fallbackTokens[0].Hex, jumbo);
+                    tb.Inlines.Add(new InlineUIContainer { Child = img });
+                    LoadCustomEmojiIntoImage(img, customEmojiDocId);
                     continue;
                 }
 
@@ -275,6 +318,16 @@ namespace TelegramClient.UWP.Utils
                     chars[i] = '\u2592';
             }
             return new string(chars);
+        }
+
+        private static async void LoadCustomEmojiIntoImage(Image img, long documentId)
+        {
+            try
+            {
+                var bmp = await TelegramClient.UWP.Services.TelegramAppService.Instance.LoadCustomEmojiBitmapAsync(documentId);
+                if (bmp != null) img.Source = bmp;
+            }
+            catch { }
         }
     }
 }

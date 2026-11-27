@@ -4257,7 +4257,7 @@ Criadores do Telegram original:
 • Pavel Durov e Nikolai Durov — fundadores e criadores do Telegram, 2013.
 • Telegram Messenger LLP e Telegram FZ-LLC — plataforma original, design e infraestrutura na nuvem.
 • Evgeny Nadymov — criador da aplicação original do Telegram para Windows Phone.
-• Edição Windows 10 Mobile 3.9.3.0 — definições por categorias, chamadas de voz encriptadas, código de bloqueio, pastas de conversas, gestão de armazenamento, notificações com som e vibração e design Metro clássico.</value>
+• Edição Windows 10 Mobile 3.9.4.0 — autocolantes animados, tradução na conversa, efeitos de mensagem, etiquetas em Mensagens guardadas, pesquisa de GIF na nuvem, notificações exatas e animações Metro clássicas.</value>
   </data>
   <data name="PrivacyPolicyLabel" xml:space="preserve">
     <value>Política de Privacidade</value>
@@ -4911,7 +4911,7 @@ Criadores do Telegram original:
     <value>{0} criou «{1}»</value>
   </data>
   <data name="ServiceContactSignUp" xml:space="preserve">
-    <value>{0} juntou-se ao Telegram</value>
+    <value>{0} começou a usar o Telegram</value>
   </data>
   <data name="ServiceDeletePhoto" xml:space="preserve">
     <value>{0} removeu a foto da conversa</value>
@@ -5509,5 +5509,131 @@ Criadores do Telegram original:
   </data>
   <data name="Chats" xml:space="preserve">
     <value>Conversas</value>
+  </data>
+  <data name="FeaturedStickersLabel" xml:space="preserve">
+    <value>Autocolantes em destaque</value>
+  </data>
+  <data name="AddStickerPackBtn" xml:space="preserve">
+    <value>Adicionar</value>
+  </data>
+  <data name="AddedLabel" xml:space="preserve">
+    <value>Adicionado</value>
+  </data>
+  <data name="StickersCountUnit" xml:space="preserve">
+    <value>autocolantes</value>
+  </data>
+  <data name="DeletedOrHiddenUser" xml:space="preserve">
+    <value>Contacto</value>
+  </data>
+  <data name="UnitBytes" xml:space="preserve">
+    <value>B</value>
+  </data>
+  <data name="UnitKB" xml:space="preserve">
+    <value>KB</value>
+  </data>
+  <data name="UnitMB" xml:space="preserve">
+    <value>MB</value>
+  </data>
+  <data name="UnitGB" xml:space="preserve">
+    <value>GB</value>
+  </data>
+  <data name="ProxyModeLabel" xml:space="preserve">
+    <value>Modo de ligação</value>
+  </data>
+  <data name="ProxyModeDirect" xml:space="preserve">
+    <value>Ligação direta</value>
+  </data>
+  <data name="ProxyModeMtProto" xml:space="preserve">
+    <value>Proxy do Telegram</value>
+  </data>
+  <data name="ProxyModeSocks5" xml:space="preserve">
+    <value>Proxy SOCKS5</value>
+  </data>
+  <data name="PasteProxyLinkBtn" xml:space="preserve">
+    <value>Colar ligação da área de transferência</value>
+  </data>
+  <data name="UsernameOptionalLabel" xml:space="preserve">
+    <value>Utilizador</value>
+  </data>
+  <data name="PasswordOptionalLabel" xml:space="preserve">
+    <value>Palavra-passe</value>
+  </data>
+  <data name="CheckProxyLatencyBtn" xml:space="preserve">
+    <value>Testar resposta</value>
+  </data>
+  <data name="ProxyChecking" xml:space="preserve">
+    <value>A verificar...</value>
+  </data>
+  <data name="ProxyInvalidLink" xml:space="preserve">
+    <value>Ligação de proxy inválida</value>
+  </data>
+  <data name="ProxyInvalidHostPort" xml:space="preserve">
+    <value>Introduza servidor e porta</value>
+  </data>
+  <data name="ProxyLatencyOkFmt" xml:space="preserve">
+    <value>Latência: {0} ms</value>
+  </data>
+  <data name="ProxyLatencyFail" xml:space="preserve">
+    <value>O servidor não responde</value>
+  </data>
+  <data name="ProxyLinkParsed" xml:space="preserve">
+    <value>Dados da ligação aplicados</value>
+  </data>
+  <data name="SaveBtnLabel" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="ShowTranslateOption" xml:space="preserve">
+    <value>Mostrar botão de tradução</value>
+  </data>
+  <data name="HideTranslation" xml:space="preserve">
+    <value>Ocultar tradução</value>
+  </data>
+  <data name="SendWithEffectMenu" xml:space="preserve">
+    <value>Enviar com efeito</value>
+  </data>
+  <data name="GifsUpper" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="SearchGifsPlaceholder" xml:space="preserve">
+    <value>Pesquisar GIF...</value>
+  </data>
+  <data name="SaveGifMenu" xml:space="preserve">
+    <value>Guardar nos GIF</value>
+  </data>
+  <data name="RenameTagTitle" xml:space="preserve">
+    <value>Nome da etiqueta</value>
+  </data>
+  <data name="RenameTagPlaceholder" xml:space="preserve">
+    <value>Introduza o nome</value>
+  </data>
+  <data name="ThisDeviceLabel" xml:space="preserve">
+    <value>Este dispositivo</value>
+  </data>
+  <data name="DeviceFallbackLabel" xml:space="preserve">
+    <value>Dispositivo Telegram</value>
+  </data>
+  <data name="RecentlyLabel" xml:space="preserve">
+    <value>recentemente</value>
+  </data>
+  <data name="JustNowLabel" xml:space="preserve">
+    <value>agora mesmo</value>
+  </data>
+  <data name="TodayAtFmt" xml:space="preserve">
+    <value>hoje às {0}</value>
+  </data>
+  <data name="YesterdayAtFmt" xml:space="preserve">
+    <value>ontem às {0}</value>
+  </data>
+  <data name="MediaPhoto" xml:space="preserve">
+    <value>Foto</value>
+  </data>
+  <data name="MediaVideo" xml:space="preserve">
+    <value>Vídeo</value>
+  </data>
+  <data name="MediaAudio" xml:space="preserve">
+    <value>Áudio</value>
+  </data>
+  <data name="MediaDocument" xml:space="preserve">
+    <value>Ficheiro</value>
   </data>
 </root>

@@ -385,7 +385,7 @@ namespace TelegramClient.UWP.Utils
             return new string(chars);
         }
 
-        private static bool ContainsPotentialEmoji(string text)
+        internal static bool ContainsPotentialEmoji(string text)
         {
             for (int i = 0; i < text.Length; i++)
             {

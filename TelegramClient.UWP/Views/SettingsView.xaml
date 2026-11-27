@@ -255,7 +255,7 @@
                             </Border>
                             <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                 <TextBlock Text="Telegram Messenger" res:Loc.Text="AppFullName" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" />
-                                <TextBlock x:Name="HubAboutSubText" Text="Version 3.9.3.0" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                                <TextBlock x:Name="HubAboutSubText" Text="Version 3.9.4.0" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" />
                             </StackPanel>
                             <TextBlock Grid.Column="3" Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{ThemeResource AppSubtleBrush}" VerticalAlignment="Center" />
                         </Grid>
@@ -351,9 +351,7 @@
                         <ComboBoxItem Tag="Sound6.wav" Content="Alert 6" />
                     </ComboBox>
 
-                    <ToggleSwitch x:Name="PreviewSwitch" Header="Show Message Preview" res:Loc.Header="ShowMessagePreview" Margin="0,0,0,8" Toggled="PreviewSwitch_Toggled" />
-                    <ToggleSwitch x:Name="LiveTileSwitch" Header="Live Tile &amp; Unread Badge" res:Loc.Header="LiveTileBadge" Margin="0,0,0,8" Toggled="LiveTileSwitch_Toggled" />
-                    <ToggleSwitch x:Name="ContactJoinedSwitch" Header="Contact joined Telegram" res:Loc.Header="ContactJoinedNotify" Margin="0,0,0,14" Toggled="ContactJoinedSwitch_Toggled" />
+                    <ToggleSwitch x:Name="PreviewSwitch" Header="Show Message Preview" res:Loc.Header="ShowMessagePreview" Margin="0,0,0,14" Toggled="PreviewSwitch_Toggled" />
 
                     <Button x:Name="TestNotificationButton" Content="Test notification" res:Loc.Content="TestNotificationBtn" HorizontalAlignment="Stretch" Style="{StaticResource TelegramMetroOutlineButtonStyle}" Margin="0,0,0,8" Click="TestNotificationButton_Click" />
                     <Button x:Name="ResetNotificationsButton" Content="Reset all notifications" res:Loc.Content="ResetAllNotifications" HorizontalAlignment="Stretch" Style="{StaticResource TelegramMetroOutlineButtonStyle}" Click="ResetNotificationsButton_Click" />
@@ -529,26 +527,7 @@
                     <TextBlock Text="PROXY AND CONNECTION" res:Loc.UpperText="ProxyConnectionUpper" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,6" />
                     <TextBlock x:Name="TransportStatusText" Text="" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" TextWrapping="Wrap" Margin="0,0,0,8" />
                     <Button x:Name="ReconnectNowButton" Content="Reconnect now" res:Loc.Content="ReconnectNow" Style="{StaticResource TelegramMetroOutlineButtonStyle}" HorizontalAlignment="Stretch" Margin="0,0,0,12" Click="ReconnectNowButton_Click" />
-                    <TextBox x:Name="MtProxyBox" Header="MTProxy link" res:Loc.Header="MtProxyLinkLabel" PlaceholderText="tg://proxy?server=...&amp;port=...&amp;secret=..." Margin="0,0,0,10" />
-                    <ToggleSwitch x:Name="Socks5Switch" Header="Enable SOCKS5 Proxy" res:Loc.Header="EnableSocks5Proxy" Margin="0,0,0,8" />
-                    <Grid Margin="0,0,0,8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="2*" />
-                            <ColumnDefinition Width="8" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <TextBox x:Name="ProxyHostBox" Grid.Column="0" Header="Host" res:Loc.Header="ProxyHost" PlaceholderText="127.0.0.1" />
-                        <TextBox x:Name="ProxyPortBox" Grid.Column="2" Header="Port" res:Loc.Header="ProxyPort" PlaceholderText="1080" InputScope="Number" />
-                    </Grid>
-                    <Grid Margin="0,0,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="8" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <TextBox x:Name="ProxyUserBox" Grid.Column="0" Header="Username" res:Loc.Header="Username" />
-                        <PasswordBox x:Name="ProxyPassBox" Grid.Column="2" Header="Password" res:Loc.Header="Password" />
-                    </Grid>
+                    <ContentControl x:Name="ProxyEditorHost" HorizontalContentAlignment="Stretch" Margin="0,0,0,10" />
                     <Button x:Name="ApplyProxyButton" Content="Apply proxy settings" res:Loc.Content="ApplyProxySettings" Style="{StaticResource TelegramMetroOutlineButtonStyle}" HorizontalAlignment="Stretch" Click="ApplyProxyButton_Click" />
                 </StackPanel>
 
@@ -605,12 +584,17 @@
                         <ComboBoxItem Content="Nederlands" Tag="nl-NL" />
                         <ComboBoxItem Content="Português" Tag="pt-PT" />
                     </ComboBox>
+                    <ToggleSwitch x:Name="ShowTranslateOptionSwitch"
+                                  Header="Показать кнопку перевода сообщений"
+                                  res:Loc.Header="ShowTranslateOption"
+                                  Margin="0,0,0,8"
+                                  Toggled="ShowTranslateOptionSwitch_Toggled" />
                 </StackPanel>
 
                 <!-- SECTION 8: ABOUT -->
                 <StackPanel x:Name="SectionAbout" Visibility="Collapsed" Padding="16,20,16,24">
                     <TextBlock Text="Telegram Messenger" FontSize="22" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" Margin="0,0,0,4" />
-                    <TextBlock x:Name="AboutVersionText" Text="Version 3.9.3.0" FontSize="15" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,12" />
+                    <TextBlock x:Name="AboutVersionText" Text="Version 3.9.4.0" FontSize="15" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,12" />
                     <TextBlock x:Name="AboutDescriptionText"
                                res:Loc.Text="AboutDescriptionFull"
                                Text="Telegram Messenger is a fast, synced, and secure cloud messaging service originally created by Pavel Durov and Nikolai Durov at Telegram FZ-LLC in 2013."

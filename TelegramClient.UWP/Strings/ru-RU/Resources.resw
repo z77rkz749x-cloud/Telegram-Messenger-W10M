@@ -4254,7 +4254,7 @@
 • Павел Дуров и Николай Дуров — основатели и создатели Telegram, 2013 год.
 • Telegram Messenger LLP и Telegram FZ-LLC — оригинальная платформа, дизайн и глобальная облачная инфраструктура.
 • Евгений Надымов — создатель оригинального клиента Telegram для Windows Phone.
-• Издание для Windows 10 Mobile, версия 3.9.3.0 — раздельные категории настроек, зашифрованные голосовые звонки, код-пароль, папки чатов, управление памятью, уведомления со звуком и вибрацией и классический интерфейс Metro.</value>
+• Издание для Windows 10 Mobile, версия 3.9.4.0 — анимированные стикеры, перевод прямо в чате, эффекты сообщений, теги в Избранном, облачный поиск GIF, точные уведомления и классическая анимация Metro.</value>
   </data>
   <data name="PrivacyPolicyLabel" xml:space="preserve">
     <value>Политика конфиденциальности</value>
@@ -4908,7 +4908,7 @@
     <value>{0} создаёт группу «{1}»</value>
   </data>
   <data name="ServiceContactSignUp" xml:space="preserve">
-    <value>{0} теперь в Telegram</value>
+    <value>Теперь в Telegram: {0}</value>
   </data>
   <data name="ServiceDeletePhoto" xml:space="preserve">
     <value>{0} удаляет фото чата</value>
@@ -5506,5 +5506,131 @@
   </data>
   <data name="Chats" xml:space="preserve">
     <value>Чаты</value>
+  </data>
+  <data name="FeaturedStickersLabel" xml:space="preserve">
+    <value>Популярные стикеры</value>
+  </data>
+  <data name="AddStickerPackBtn" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="AddedLabel" xml:space="preserve">
+    <value>Добавлено</value>
+  </data>
+  <data name="StickersCountUnit" xml:space="preserve">
+    <value>шт.</value>
+  </data>
+  <data name="DeletedOrHiddenUser" xml:space="preserve">
+    <value>Контакт</value>
+  </data>
+  <data name="UnitBytes" xml:space="preserve">
+    <value>Б</value>
+  </data>
+  <data name="UnitKB" xml:space="preserve">
+    <value>КБ</value>
+  </data>
+  <data name="UnitMB" xml:space="preserve">
+    <value>МБ</value>
+  </data>
+  <data name="UnitGB" xml:space="preserve">
+    <value>ГБ</value>
+  </data>
+  <data name="ProxyModeLabel" xml:space="preserve">
+    <value>Способ подключения</value>
+  </data>
+  <data name="ProxyModeDirect" xml:space="preserve">
+    <value>Прямое подключение</value>
+  </data>
+  <data name="ProxyModeMtProto" xml:space="preserve">
+    <value>Прокси Telegram</value>
+  </data>
+  <data name="ProxyModeSocks5" xml:space="preserve">
+    <value>Прокси SOCKS5</value>
+  </data>
+  <data name="PasteProxyLinkBtn" xml:space="preserve">
+    <value>Вставить ссылку из буфера</value>
+  </data>
+  <data name="UsernameOptionalLabel" xml:space="preserve">
+    <value>Логин</value>
+  </data>
+  <data name="PasswordOptionalLabel" xml:space="preserve">
+    <value>Пароль</value>
+  </data>
+  <data name="CheckProxyLatencyBtn" xml:space="preserve">
+    <value>Проверить отклик</value>
+  </data>
+  <data name="ProxyChecking" xml:space="preserve">
+    <value>Проверка...</value>
+  </data>
+  <data name="ProxyInvalidLink" xml:space="preserve">
+    <value>Неверная ссылка прокси</value>
+  </data>
+  <data name="ProxyInvalidHostPort" xml:space="preserve">
+    <value>Укажите сервер и порт</value>
+  </data>
+  <data name="ProxyLatencyOkFmt" xml:space="preserve">
+    <value>Отклик: {0} мс</value>
+  </data>
+  <data name="ProxyLatencyFail" xml:space="preserve">
+    <value>Сервер не отвечает</value>
+  </data>
+  <data name="ProxyLinkParsed" xml:space="preserve">
+    <value>Данные ссылки подставлены</value>
+  </data>
+  <data name="SaveBtnLabel" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="ShowTranslateOption" xml:space="preserve">
+    <value>Кнопка перевода сообщений</value>
+  </data>
+  <data name="HideTranslation" xml:space="preserve">
+    <value>Скрыть перевод</value>
+  </data>
+  <data name="SendWithEffectMenu" xml:space="preserve">
+    <value>Отправить с эффектом</value>
+  </data>
+  <data name="GifsUpper" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="SearchGifsPlaceholder" xml:space="preserve">
+    <value>Поиск GIF...</value>
+  </data>
+  <data name="SaveGifMenu" xml:space="preserve">
+    <value>Сохранить в GIF</value>
+  </data>
+  <data name="RenameTagTitle" xml:space="preserve">
+    <value>Название тега</value>
+  </data>
+  <data name="RenameTagPlaceholder" xml:space="preserve">
+    <value>Введите название</value>
+  </data>
+  <data name="ThisDeviceLabel" xml:space="preserve">
+    <value>Это устройство</value>
+  </data>
+  <data name="DeviceFallbackLabel" xml:space="preserve">
+    <value>Устройство Telegram</value>
+  </data>
+  <data name="RecentlyLabel" xml:space="preserve">
+    <value>недавно</value>
+  </data>
+  <data name="JustNowLabel" xml:space="preserve">
+    <value>только что</value>
+  </data>
+  <data name="TodayAtFmt" xml:space="preserve">
+    <value>сегодня в {0}</value>
+  </data>
+  <data name="YesterdayAtFmt" xml:space="preserve">
+    <value>вчера в {0}</value>
+  </data>
+  <data name="MediaPhoto" xml:space="preserve">
+    <value>Фото</value>
+  </data>
+  <data name="MediaVideo" xml:space="preserve">
+    <value>Видео</value>
+  </data>
+  <data name="MediaAudio" xml:space="preserve">
+    <value>Аудио</value>
+  </data>
+  <data name="MediaDocument" xml:space="preserve">
+    <value>Файл</value>
   </data>
 </root>
