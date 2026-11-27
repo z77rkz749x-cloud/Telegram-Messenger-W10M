@@ -177,18 +177,16 @@ jobs:
               & $signtool.FullName sign /fd sha256 /f "$pfxPath" /p "$($env:SIGNING_PFX_PASSWORD)" "$dst"
               if ($LASTEXITCODE -ne 0) { throw "signtool sign failed on $name (exit $LASTEXITCODE)" }
 
-              & $signtool.FullName verify /pa /v "$dst" | Out-Host
+              & $signtool.FullName verify /pa "$dst" | Out-Host
               $verifyExit = $LASTEXITCODE
               $sig = Get-AuthenticodeSignature "$dst"
               Write-Host "Verify /pa exit=$verifyExit ; Authenticode Status=$($sig.Status) Message=$($sig.StatusMessage) Thumb=$($sig.SignerCertificate.Thumbprint)"
-              if ($sig.Status -eq 'NotSigned' -or $sig.Status -eq 'HashMismatch') {
-                throw "Package signature integrity failed for $name : $($sig.Status) $($sig.StatusMessage)"
+              if ($verifyExit -ne 0) { throw "signtool verify /pa failed on $name (exit $verifyExit)" }
+              if ($sig.Status -ne 'Valid') {
+                throw "Authenticode signature invalid for $name : $($sig.Status) $($sig.StatusMessage)"
               }
               if ($sig.SignerCertificate.Thumbprint -ne $expectedThumb) {
                 throw "Signer thumbprint mismatch for $name : $($sig.SignerCertificate.Thumbprint) vs $expectedThumb"
-              }
-              if ($verifyExit -ne 0 -or $sig.Status -ne 'Valid') {
-                Write-Host "Note: verify /pa=$verifyExit status=$($sig.Status); self-signed dev cert verified by thumbprint $expectedThumb and AppxSignature.p7x."
               }
 
               $bytes = (Get-Item $dst).Length
@@ -228,26 +226,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $notesFile = Join-Path $env:RUNNER_TEMP "release_notes.md"
-          $noteLines = @(
-            "## Telegram Messenger 1.0.0.0 и Telegram Beta 1.0.0.0 для Windows 10 Mobile",
-            "",
-            "Первый полноценный выпуск лёгкого и быстрого клиента Telegram для смартфонов на базе Windows 10 Mobile.",
-            "",
-            "### Что нового в версии 1.0.0.0",
-            "- Классические плавные анимации Windows Phone 8.0 и 8.1 на всех экранах, включая Настройки и О приложении",
-            "- Полная внешняя идентичность Telegram Beta на русском языке и основного Telegram Messenger",
-            "- Стабильная лента сообщений без рывков прокрутки наверх и мгновенная загрузка миниатюр фотографий",
-            "- Карточки сообществ и каналов прямо в сервисных сообщениях",
-            "- Темы форумов внутри супергрупп, ответы с точной цитатой, ускорение голоса 1x, 1.5x и 2x, быстрый просмотр чата без отметки о прочтении, дни рождения и общие группы",
-            "- Полный перевод на 14 языков, включая русский, украинский, белорусский, казахский и европейские языки",
-            "- Облегчённый установочный пакет без лишних ресурсов",
-            "",
-            "### Установка на смартфон",
-            "- При включённом режиме разработчика, через Device Portal или WUT ставьте пакет .appx сразу без сертификата",
-            "- Если режим разработчика выключен, установите сначала TelegramMessenger.cer в доверенные корневые центры, а затем выберите нужный пакет и зависимости из Dependencies_ARM32.zip"
-          )
-          [System.IO.File]::WriteAllText($notesFile, ($noteLines -join "`n"), (New-Object System.Text.UTF8Encoding($false)))
+          $notesFile = Join-Path $env:GITHUB_WORKSPACE ".github\release_notes_v1.md"
+          if (-not (Test-Path $notesFile)) { throw "Missing .github\release_notes_v1.md" }
 
           $artDir = Join-Path $env:GITHUB_WORKSPACE "artifact"
           $files = @(
@@ -262,11 +242,11 @@ jobs:
           $exists = ($LASTEXITCODE -eq 0)
 
           if ($exists) {
-            gh release edit v1.0.0.0 --title "Telegram Messenger 1.0.0.0 — Windows 10 Mobile" --notes-file "$notesFile"
+            gh release edit v1.0.0.0 --title "Telegram Messenger 1.0.0.0 - Windows 10 Mobile" --notes-file "$notesFile"
             if ($LASTEXITCODE -ne 0) { throw "gh release edit failed" }
             gh release upload v1.0.0.0 $files --clobber
             if ($LASTEXITCODE -ne 0) { throw "gh release upload failed" }
           } else {
-            gh release create v1.0.0.0 $files --title "Telegram Messenger 1.0.0.0 — Windows 10 Mobile" --notes-file "$notesFile"
+            gh release create v1.0.0.0 $files --title "Telegram Messenger 1.0.0.0 - Windows 10 Mobile" --notes-file "$notesFile"
             if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
           }
