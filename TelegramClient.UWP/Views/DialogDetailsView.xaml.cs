@@ -4150,7 +4150,7 @@ namespace TelegramClient.UWP.Views
             if (chosen.HasValue)
             {
                 long? effId = chosen.Value.id > 0 ? (long?)chosen.Value.id : null;
-                SendCurrentText(silent: false, effectId: effId, effectEmoticon: chosen.Value.emoticon);
+                SendCurrentText(silent: false, effectId: effId, effectEmoticon: chosen.Value.emo);
             }
         }
 

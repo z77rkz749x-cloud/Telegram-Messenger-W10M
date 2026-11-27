@@ -3025,7 +3025,7 @@ namespace TelegramClient.UWP.Services
             var res = await _client.Messages_Search(
                 InputPeer.Self,
                 string.Empty,
-                new InputMessagesFilterEmpty(),
+                filter: null,
                 limit: limit,
                 saved_reaction: reaction != null ? new[] { reaction } : null).ConfigureAwait(false);
             if (res is Messages_Messages mm) CacheUsersAndChats(mm.users, mm.chats);
