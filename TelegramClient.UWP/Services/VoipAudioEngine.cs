@@ -24,6 +24,7 @@ using Windows.Networking;
 using Windows.Networking.Sockets;
 using Windows.Storage.Streams;
 using WTelegram;
+using Buffer = System.Buffer;
 
 namespace TelegramClient.UWP.Services
 {

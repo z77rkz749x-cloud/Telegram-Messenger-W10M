@@ -92,8 +92,6 @@ namespace TelegramClient.UWP.Services
             return new PhoneCallProtocol
             {
                 flags = PhoneCallProtocol.Flags.udp_p2p | PhoneCallProtocol.Flags.udp_reflector,
-                udp_p2p = true,
-                udp_reflector = true,
                 min_layer = 65,
                 max_layer = 92,
                 library_versions = new[] { "2.4.4" }
