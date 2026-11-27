@@ -3626,7 +3626,7 @@
     <value>Отключить все сайты</value>
   </data>
   <data name="LogOutAllApplicationsNote" xml:space="preserve">
-    <value></value>
+    <value />
   </data>
   <data name="LoggedInWithTelegram" xml:space="preserve">
     <value>Авторизованные сайты</value>
@@ -4248,13 +4248,13 @@
     <value>Версия {0}</value>
   </data>
   <data name="AboutDescriptionFull" xml:space="preserve">
-    <value>Telegram Messenger — быстрый, синхронизируемый и надёжный облачный мессенджер.
+    <value>Telegram Messenger — быстрый, синхронизированный и безопасный облачный мессенджер.
 
 Создатели оригинального Telegram:
 • Павел Дуров и Николай Дуров — основатели и создатели Telegram, 2013 год.
-• Telegram Messenger LLP и Telegram FZ-LLC — оригинальная платформа, дизайн и мировая облачная инфраструктура Telegram.
-• Евгений Надымов — автор оригинального клиента Telegram для Windows Phone.
-• Издание для Windows 10 Mobile, версия 3.9.2.1 — мгновенный обмен сообщениями, внешние уведомления со звуком и вибрацией, управление памятью, режим лёгкости, тихая отправка, таймер автоудаления и классический интерфейс Metro.</value>
+• Telegram Messenger LLP и Telegram FZ-LLC — оригинальная платформа, дизайн и глобальная облачная инфраструктура.
+• Евгений Надымов — создатель оригинального клиента Telegram для Windows Phone.
+• Издание для Windows 10 Mobile, версия 3.9.3.0 — раздельные категории настроек, зашифрованные голосовые звонки, код-пароль, папки чатов, управление памятью, уведомления со звуком и вибрацией и классический интерфейс Metro.</value>
   </data>
   <data name="PrivacyPolicyLabel" xml:space="preserve">
     <value>Политика конфиденциальности</value>
@@ -5177,21 +5177,6 @@
   <data name="AutoDeleteStatusFmt" xml:space="preserve">
     <value>Автоудаление · {0}</value>
   </data>
-  <data name="LiteModeLabel" xml:space="preserve">
-    <value>Режим максимальной лёгкости</value>
-  </data>
-  <data name="LiteModeDesc" xml:space="preserve">
-    <value>Отключает лишние анимации, облегчает загрузку фото и экономит память для максимальной плавности.</value>
-  </data>
-  <data name="MemoryUsageFmt" xml:space="preserve">
-    <value>Память приложения: {0} из {1}</value>
-  </data>
-  <data name="OptimizeNowBtn" xml:space="preserve">
-    <value>Ускорить и освободить память</value>
-  </data>
-  <data name="PerformanceUpper" xml:space="preserve">
-    <value>ОПТИМИЗАЦИЯ И ЛЁГКОСТЬ</value>
-  </data>
   <data name="SendSilentMenu" xml:space="preserve">
     <value>Отправить без звука</value>
   </data>
@@ -5209,5 +5194,320 @@
   </data>
   <data name="VibrationLabel" xml:space="preserve">
     <value>Вибрация</value>
+  </data>
+  <data name="EditAction" xml:space="preserve">
+    <value>Изменить</value>
+  </data>
+  <data name="MyProfileCategory" xml:space="preserve">
+    <value>Мой профиль</value>
+  </data>
+  <data name="MyProfileSub" xml:space="preserve">
+    <value>Имя, юзернейм, о себе, фото</value>
+  </data>
+  <data name="NotificationsSounds" xml:space="preserve">
+    <value>Уведомления и звуки</value>
+  </data>
+  <data name="NotificationsSub" xml:space="preserve">
+    <value>Звуки, вибрация, предпросмотр</value>
+  </data>
+  <data name="NotificationsMutedSub" xml:space="preserve">
+    <value>Отключены</value>
+  </data>
+  <data name="PrivacySecurityCategory" xml:space="preserve">
+    <value>Конфиденциальность</value>
+  </data>
+  <data name="PrivacySub" xml:space="preserve">
+    <value>Код-пароль, устройства, чёрный список</value>
+  </data>
+  <data name="PasscodeActiveSub" xml:space="preserve">
+    <value>Код-пароль включён</value>
+  </data>
+  <data name="ChatSettingsCategory" xml:space="preserve">
+    <value>Настройки чатов</value>
+  </data>
+  <data name="ChatSettingsSub" xml:space="preserve">
+    <value>Тема, размер текста, стикеры, контакты</value>
+  </data>
+  <data name="DataStorageCategory" xml:space="preserve">
+    <value>Данные и память</value>
+  </data>
+  <data name="DataStorageSub" xml:space="preserve">
+    <value>Использование памяти, автозагрузка, прокси</value>
+  </data>
+  <data name="ChatFoldersCategory" xml:space="preserve">
+    <value>Папки чатов</value>
+  </data>
+  <data name="ChatFoldersSub" xml:space="preserve">
+    <value>Создавайте папки для разных групп чатов и быстро переключайтесь между ними.</value>
+  </data>
+  <data name="FoldersCountFmt" xml:space="preserve">
+    <value>Папок: {0}</value>
+  </data>
+  <data name="PasscodeLockTitle" xml:space="preserve">
+    <value>Код-пароль</value>
+  </data>
+  <data name="PasscodeActiveStatus" xml:space="preserve">
+    <value>Код-пароль включён</value>
+  </data>
+  <data name="PasscodeOffStatus" xml:space="preserve">
+    <value>Код-пароль выключен</value>
+  </data>
+  <data name="PasscodeSetBtn" xml:space="preserve">
+    <value>Установить код-пароль</value>
+  </data>
+  <data name="PasscodeChangeBtn" xml:space="preserve">
+    <value>Сменить код-пароль</value>
+  </data>
+  <data name="PasscodeTurnOffBtn" xml:space="preserve">
+    <value>Выключить</value>
+  </data>
+  <data name="PasscodeAutoLockLabel" xml:space="preserve">
+    <value>Автоблокировка</value>
+  </data>
+  <data name="AutoLockDisabled" xml:space="preserve">
+    <value>Выключена</value>
+  </data>
+  <data name="AutoLock1Min" xml:space="preserve">
+    <value>Через 1 минуту</value>
+  </data>
+  <data name="AutoLock5Min" xml:space="preserve">
+    <value>Через 5 минут</value>
+  </data>
+  <data name="AutoLock1Hour" xml:space="preserve">
+    <value>Через 1 час</value>
+  </data>
+  <data name="PasscodeEnterPrompt" xml:space="preserve">
+    <value>Введите код-пароль</value>
+  </data>
+  <data name="PasscodeNewPrompt" xml:space="preserve">
+    <value>Введите новый 4-значный код</value>
+  </data>
+  <data name="PasscodeConfirmPrompt" xml:space="preserve">
+    <value>Повторите код-пароль</value>
+  </data>
+  <data name="PasscodeWrong" xml:space="preserve">
+    <value>Неверный код-пароль.</value>
+  </data>
+  <data name="PasscodeDigitsOnly" xml:space="preserve">
+    <value>Код-пароль должен состоять из 4 цифр.</value>
+  </data>
+  <data name="PasscodeMismatch" xml:space="preserve">
+    <value>Коды не совпадают.</value>
+  </data>
+  <data name="CreateFolderBtn" xml:space="preserve">
+    <value>Создать новую папку</value>
+  </data>
+  <data name="EditFolderTitle" xml:space="preserve">
+    <value>Изменить папку</value>
+  </data>
+  <data name="FolderNameLabel" xml:space="preserve">
+    <value>Название папки</value>
+  </data>
+  <data name="FolderNamePlaceholder" xml:space="preserve">
+    <value>Работа, Новости, Друзья...</value>
+  </data>
+  <data name="FolderIncludeContacts" xml:space="preserve">
+    <value>Контакты</value>
+  </data>
+  <data name="FolderIncludeNonContacts" xml:space="preserve">
+    <value>Не из контактов</value>
+  </data>
+  <data name="FolderIncludeGroups" xml:space="preserve">
+    <value>Группы</value>
+  </data>
+  <data name="FolderIncludeChannels" xml:space="preserve">
+    <value>Каналы</value>
+  </data>
+  <data name="FolderIncludeBots" xml:space="preserve">
+    <value>Боты</value>
+  </data>
+  <data name="FolderExcludeMuted" xml:space="preserve">
+    <value>Без уведомлений — скрыть</value>
+  </data>
+  <data name="FolderExcludeRead" xml:space="preserve">
+    <value>Прочитанные — скрыть</value>
+  </data>
+  <data name="FolderExcludeArchived" xml:space="preserve">
+    <value>Архив — скрыть</value>
+  </data>
+  <data name="FolderPresetUnread" xml:space="preserve">
+    <value>Новые</value>
+  </data>
+  <data name="FolderPresetPersonal" xml:space="preserve">
+    <value>Личные</value>
+  </data>
+  <data name="FolderEmptyRuleError" xml:space="preserve">
+    <value>Выберите хотя бы один тип чатов для этой папки.</value>
+  </data>
+  <data name="FolderChatsCountFmt" xml:space="preserve">
+    <value>Чатов: {0}</value>
+  </data>
+  <data name="NoFoldersHint" xml:space="preserve">
+    <value>Пользовательских папок пока нет.</value>
+  </data>
+  <data name="RecommendedFoldersUpper" xml:space="preserve">
+    <value>РЕКОМЕНДУЕМЫЕ</value>
+  </data>
+  <data name="TelegramCallTitle" xml:space="preserve">
+    <value>Звонок Telegram</value>
+  </data>
+  <data name="CallAction" xml:space="preserve">
+    <value>Позвонить</value>
+  </data>
+  <data name="AnswerCall" xml:space="preserve">
+    <value>Ответить</value>
+  </data>
+  <data name="CallCalling" xml:space="preserve">
+    <value>Вызов...</value>
+  </data>
+  <data name="CallRinging" xml:space="preserve">
+    <value>Идёт гудок...</value>
+  </data>
+  <data name="CallConnecting" xml:space="preserve">
+    <value>Соединение...</value>
+  </data>
+  <data name="CallExchangingKeys" xml:space="preserve">
+    <value>Обмен ключами шифрования...</value>
+  </data>
+  <data name="CallEnded" xml:space="preserve">
+    <value>Звонок завершён</value>
+  </data>
+  <data name="CallBusy" xml:space="preserve">
+    <value>Абонент занят</value>
+  </data>
+  <data name="CallDeclined" xml:space="preserve">
+    <value>Отклонённый звонок</value>
+  </data>
+  <data name="CallMissed" xml:space="preserve">
+    <value>Пропущенный звонок</value>
+  </data>
+  <data name="CallCancelled" xml:space="preserve">
+    <value>Отменённый звонок</value>
+  </data>
+  <data name="CallOutgoing" xml:space="preserve">
+    <value>Исходящий звонок</value>
+  </data>
+  <data name="CallIncoming" xml:space="preserve">
+    <value>Входящий звонок</value>
+  </data>
+  <data name="CallFailed" xml:space="preserve">
+    <value>Не удалось дозвониться</value>
+  </data>
+  <data name="CallPrivacyRestricted" xml:space="preserve">
+    <value>Пользователь ограничил приём звонков</value>
+  </data>
+  <data name="CallReturnBannerFmt" xml:space="preserve">
+    <value>Вернуться к звонку · {0} · {1}</value>
+  </data>
+  <data name="CallMute" xml:space="preserve">
+    <value>Микрофон</value>
+  </data>
+  <data name="CallSpeaker" xml:space="preserve">
+    <value>Динамик</value>
+  </data>
+  <data name="CallEncryptionHint" xml:space="preserve">
+    <value>Если эти четыре эмодзи совпадают на обоих устройствах, звонок надёжно защищён сквозным шифрованием.</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunityFmt" xml:space="preserve">
+    <value>Канал добавлен в сообщество «{0}»</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunity" xml:space="preserve">
+    <value>Канал добавлен в сообщество</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunityFmt" xml:space="preserve">
+    <value>Группа добавлена в сообщество «{0}»</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunity" xml:space="preserve">
+    <value>Группа добавлена в сообщество</value>
+  </data>
+  <data name="ServiceChannelRemovedFromCommunity" xml:space="preserve">
+    <value>Канал исключён из сообщества</value>
+  </data>
+  <data name="ServiceGroupRemovedFromCommunity" xml:space="preserve">
+    <value>Группа исключена из сообщества</value>
+  </data>
+  <data name="ServiceJoinedViaCommunityFmt" xml:space="preserve">
+    <value>{0} присоединился через сообщество «{1}»</value>
+  </data>
+  <data name="ServiceVoiceChatStarted" xml:space="preserve">
+    <value>Голосовой чат начался</value>
+  </data>
+  <data name="ServiceVoiceChatEndedFmt" xml:space="preserve">
+    <value>Голосовой чат завершён · {0}</value>
+  </data>
+  <data name="ServiceVoiceChatScheduled" xml:space="preserve">
+    <value>Запланирован голосовой чат</value>
+  </data>
+  <data name="ServiceInvitedToVoiceChatFmt" xml:space="preserve">
+    <value>{0} пригласил {1} в голосовой чат</value>
+  </data>
+  <data name="ServiceConferenceCall" xml:space="preserve">
+    <value>Групповой звонок</value>
+  </data>
+  <data name="ServiceGroupUpgraded" xml:space="preserve">
+    <value>Группа преобразована в супергруппу</value>
+  </data>
+  <data name="ServiceAutoDeleteSetFmt" xml:space="preserve">
+    <value>Включено автоудаление · {0}</value>
+  </data>
+  <data name="ServiceAutoDeleteOff" xml:space="preserve">
+    <value>Автоудаление отключено</value>
+  </data>
+  <data name="ServiceScreenshotFmt" xml:space="preserve">
+    <value>{0} сделал снимок экрана</value>
+  </data>
+  <data name="ServiceTopicCreatedFmt" xml:space="preserve">
+    <value>Создана тема «{0}»</value>
+  </data>
+  <data name="ServiceTopicEditedFmt" xml:space="preserve">
+    <value>Тема переименована в «{0}»</value>
+  </data>
+  <data name="ServiceTopicUpdated" xml:space="preserve">
+    <value>Тема обновлена</value>
+  </data>
+  <data name="ServiceBoostedFmt" xml:space="preserve">
+    <value>{0} поддержал канал голосом</value>
+  </data>
+  <data name="ServiceSentGiftFmt" xml:space="preserve">
+    <value>{0} отправил подарок</value>
+  </data>
+  <data name="ServiceGiveawayStarted" xml:space="preserve">
+    <value>Начался розыгрыш</value>
+  </data>
+  <data name="ServiceGiveawayResultsFmt" xml:space="preserve">
+    <value>Победители розыгрыша: {0}</value>
+  </data>
+  <data name="ServiceChecklistUpdatedFmt" xml:space="preserve">
+    <value>{0} обновил список задач</value>
+  </data>
+  <data name="ServiceChatAppearanceUpdated" xml:space="preserve">
+    <value>Оформление чата изменено</value>
+  </data>
+  <data name="ServiceSavingRestricted" xml:space="preserve">
+    <value>Сохранение материалов ограничено</value>
+  </data>
+  <data name="ServiceSavingAllowed" xml:space="preserve">
+    <value>Сохранение материалов разрешено</value>
+  </data>
+  <data name="ServiceAdminUpdated" xml:space="preserve">
+    <value>Права владельца обновлены</value>
+  </data>
+  <data name="ServiceGameScoreFmt" xml:space="preserve">
+    <value>{0} набрал {1}</value>
+  </data>
+  <data name="ServicePayment" xml:space="preserve">
+    <value>Платёжное уведомление</value>
+  </data>
+  <data name="ServiceBotConnected" xml:space="preserve">
+    <value>Бот подключён</value>
+  </data>
+  <data name="ServiceNotification" xml:space="preserve">
+    <value>Уведомление</value>
+  </data>
+  <data name="DaysCountFmt" xml:space="preserve">
+    <value>{0} дн.</value>
+  </data>
+  <data name="Chats" xml:space="preserve">
+    <value>Чаты</value>
   </data>
 </root>

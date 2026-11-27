@@ -163,7 +163,7 @@ namespace Telegram.Background.UWP
                         "session_pathname" => sessionPath,
                         "device_model" => "Lumia Windows 10 Mobile",
                         "system_version" => "Windows 10 Mobile",
-                        "app_version" => "3.9.2.1",
+                        "app_version" => "3.9.3.0",
                         "lang_code" => langCode,
                         "system_lang_code" => langCode,
                         "lang_pack" => string.Empty,
@@ -458,6 +458,19 @@ namespace Telegram.Background.UWP
                     else if ((pc is PhoneCallRequested || (pc is PhoneCallWaiting pw && pw.AdminId != selfId))
                         && (pc.Date == default(DateTime) || pc.Date.ToUniversalTime() >= DateTime.UtcNow.AddSeconds(-45)))
                     {
+                        if (pc is PhoneCallRequested pcr && pcr.g_a_hash != null && pcr.g_a_hash.Length == 32)
+                        {
+                            try
+                            {
+                                settings["PendingIncomingCall"] = string.Concat(
+                                    callId.ToString(CultureInfo.InvariantCulture), "|",
+                                    pc.AccessHash.ToString(CultureInfo.InvariantCulture), "|",
+                                    pc.AdminId.ToString(CultureInfo.InvariantCulture), "|",
+                                    Convert.ToBase64String(pcr.g_a_hash));
+                                try { await client.Phone_ReceivedCall(new InputPhoneCall { id = callId, access_hash = pc.AccessHash }).ConfigureAwait(false); } catch { }
+                            }
+                            catch { }
+                        }
                         if (ShowIncomingCallToast(callId, pc.AccessHash, pc.AdminId, users, selfId, soundsEnabled, langOverride) && vibrateEnabled)
                             TryVibrate(420);
                     }
@@ -717,8 +730,8 @@ namespace Telegram.Background.UWP
                 string imgXml = !string.IsNullOrEmpty(avatarUri)
                     ? "<image placement='appLogoOverride' hint-crop='circle' src='" + EscapeXml(avatarUri) + "'/>"
                     : string.Empty;
+                string answerText = GetLoc("AnswerCall", "Answer", langOverride);
                 string declineText = GetLoc("DeclineCall", "Decline", langOverride);
-                string openText = GetLoc("OpenChat", "Open chat", langOverride);
                 bool supportsCustomAudio = true;
                 try { supportsCustomAudio = ApiInformation.IsApiContractPresent("Windows.Foundation.UniversalApiContract", 2); } catch { supportsCustomAudio = false; }
                 string audioXml = !soundsEnabled
@@ -727,8 +740,9 @@ namespace Telegram.Background.UWP
                         ? "<audio src='ms-appx:///Assets/Sounds/voip_call.mp3' loop='true'/>"
                         : "<audio src='ms-winsoundevent:Notification.Looping.Call' loop='true'/>");
 
+                string callArgs = "callId=" + callId.ToString(CultureInfo.InvariantCulture) + "&amp;accessHash=" + accessHash.ToString(CultureInfo.InvariantCulture) + "&amp;peer=" + EscapeXml(peerKey);
                 string xml =
-                    "<toast scenario='incomingCall' duration='long' launch='action=open&amp;peer=" + EscapeXml(peerKey) + "'>" +
+                    "<toast scenario='incomingCall' duration='long' launch='action=call_open&amp;" + callArgs + "'>" +
                     "<visual><binding template='ToastGeneric'>" +
                     imgXml +
                     "<text>" + EscapeXml(title) + "</text>" +
@@ -736,8 +750,8 @@ namespace Telegram.Background.UWP
                     "</binding></visual>" +
                     audioXml +
                     "<actions>" +
-                    "<action content='" + EscapeXml(declineText) + "' arguments='action=call_decline&amp;callId=" + callId.ToString(CultureInfo.InvariantCulture) + "&amp;accessHash=" + accessHash.ToString(CultureInfo.InvariantCulture) + "&amp;peer=" + EscapeXml(peerKey) + "' activationType='background'/>" +
-                    "<action content='" + EscapeXml(openText) + "' arguments='action=open&amp;peer=" + EscapeXml(peerKey) + "' activationType='foreground'/>" +
+                    "<action content='" + EscapeXml(answerText) + "' arguments='action=call_answer&amp;" + callArgs + "' activationType='foreground'/>" +
+                    "<action content='" + EscapeXml(declineText) + "' arguments='action=call_decline&amp;" + callArgs + "' activationType='background'/>" +
                     "</actions>" +
                     "</toast>";
 
@@ -774,7 +788,7 @@ namespace Telegram.Background.UWP
             {
                 IPeerInfo chatObj = GetPeerInfo(msg.Peer, users, chats);
                 title = GetPeerTitle(chatObj, selfId, langOverride);
-                body = showPreview ? FormatMessagePreview(msg, langOverride) : GetLoc("NewMessage", "New message", langOverride);
+                body = showPreview ? FormatMessagePreview(msg, langOverride, users, chats, selfId) : GetLoc("NewMessage", "New message", langOverride);
                 if (string.IsNullOrWhiteSpace(body)) body = GetLoc("NewMessage", "New message", langOverride);
 
                 if (showPreview && IsGroup(chatObj) && msg.from_id != null)
@@ -935,7 +949,7 @@ namespace Telegram.Background.UWP
                 {
                     var it = ordered[r];
                     string rTitle = GetPeerTitle(it.with, selfId, langOverride);
-                    string rPrev = FormatMessagePreview(it.topMsg, langOverride);
+                    string rPrev = FormatMessagePreview(it.topMsg, langOverride, users, chats, selfId);
                     if (string.IsNullOrWhiteSpace(rPrev)) rPrev = GetLoc("NewMessage", "New message", langOverride);
                     string rAv = GetCachedAvatarUri(it.with);
                     largeSb.Append("<group>");
@@ -953,7 +967,7 @@ namespace Telegram.Background.UWP
                 {
                     var entry = ordered[i];
                     string title = GetPeerTitle(entry.with, selfId, langOverride);
-                    string preview = FormatMessagePreview(entry.topMsg, langOverride);
+                    string preview = FormatMessagePreview(entry.topMsg, langOverride, users, chats, selfId);
                     if (string.IsNullOrWhiteSpace(preview)) preview = GetLoc("NewMessage", "New message", langOverride);
                     string timeStr = entry.dt != DateTime.MinValue ? entry.dt.ToLocalTime().ToString("HH:mm", CultureInfo.CurrentCulture) : string.Empty;
                     string unreadLabel = string.Format(CultureInfo.CurrentCulture, GetLoc("TileUnreadFmt", "{0} unread", langOverride), entry.dlg.unread_count);
@@ -1076,8 +1090,15 @@ namespace Telegram.Background.UWP
             return true;
         }
 
-        private static string FormatMessagePreview(MessageBase msgBase, string langOverride)
+        private static string FormatMessagePreview(
+            MessageBase msgBase,
+            string langOverride,
+            Dictionary<long, User> users = null,
+            Dictionary<long, ChatBase> chats = null,
+            long selfId = 0)
         {
+            if (msgBase is MessageService srv)
+                return FormatServiceActionBg(srv, langOverride, users, chats, selfId);
             if (msgBase is not Message m) return string.Empty;
             string text = m.message ?? string.Empty;
             if (m.media == null) return text.Replace("\r\n", " ").Replace("\n", " ");
@@ -1093,6 +1114,68 @@ namespace Telegram.Background.UWP
             };
             if (string.IsNullOrWhiteSpace(text)) return tag;
             return string.IsNullOrEmpty(tag) ? text : (tag + " · " + text.Replace("\r\n", " ").Replace("\n", " "));
+        }
+
+        private static string FormatServiceActionBg(
+            MessageService srv,
+            string langOverride,
+            Dictionary<long, User> users,
+            Dictionary<long, ChatBase> chats,
+            long selfId)
+        {
+            var action = srv?.action;
+            bool isChannel = srv?.Peer is PeerChannel;
+            bool isOut = srv != null && srv.flags.HasFlag(MessageService.Flags.out_);
+            string actor = GetLoc("UserDefault", "User", langOverride);
+            if (srv?.From is PeerUser pu && users != null && users.TryGetValue(pu.user_id, out var u))
+                actor = GetPeerTitle(u, selfId, langOverride);
+            else if (srv?.From is PeerChannel pch && chats != null && chats.TryGetValue(pch.channel_id, out var ch))
+                actor = ch.Title ?? actor;
+
+            if (action is MessageActionChangeCommunity chgComm)
+            {
+                if (chgComm.flags.HasFlag(MessageActionChangeCommunity.Flags.has_community_id) && chgComm.community_id != 0)
+                {
+                    string commTitle = chats != null && chats.TryGetValue(chgComm.community_id, out var cc) ? cc.Title : null;
+                    if (!string.IsNullOrWhiteSpace(commTitle))
+                    {
+                        return string.Format(CultureInfo.CurrentCulture,
+                            isChannel
+                                ? GetLoc("ServiceChannelAddedToCommunityFmt", "Channel added to community «{0}»", langOverride)
+                                : GetLoc("ServiceGroupAddedToCommunityFmt", "Group added to community «{0}»", langOverride),
+                            commTitle);
+                    }
+                    return isChannel
+                        ? GetLoc("ServiceChannelAddedToCommunity", "Channel added to community", langOverride)
+                        : GetLoc("ServiceGroupAddedToCommunity", "Group added to community", langOverride);
+                }
+                return isChannel
+                    ? GetLoc("ServiceChannelRemovedFromCommunity", "Channel removed from community", langOverride)
+                    : GetLoc("ServiceGroupRemovedFromCommunity", "Group removed from community", langOverride);
+            }
+            if (action is MessageActionChatJoinedViaCommunity jvc)
+            {
+                string commTitle = chats != null && chats.TryGetValue(jvc.community_id, out var cc) ? cc.Title : null;
+                if (!string.IsNullOrWhiteSpace(commTitle))
+                    return string.Format(CultureInfo.CurrentCulture, GetLoc("ServiceJoinedViaCommunityFmt", "{0} joined via community «{1}»", langOverride), actor, commTitle);
+                return GetLoc("ServiceUserJoined", "User joined", langOverride);
+            }
+            if (action is MessageActionPhoneCall pc)
+            {
+                if (pc.reason is PhoneCallDiscardReasonMissed)
+                    return isOut ? GetLoc("CallCancelled", "Cancelled call", langOverride) : GetLoc("CallMissed", "Missed call", langOverride);
+                if (pc.reason is PhoneCallDiscardReasonBusy)
+                    return isOut ? GetLoc("CallBusy", "Line busy", langOverride) : GetLoc("CallDeclined", "Declined call", langOverride);
+                return isOut ? GetLoc("CallOutgoing", "Outgoing call", langOverride) : GetLoc("CallIncoming", "Incoming call", langOverride);
+            }
+            if (action is MessageActionGroupCall) return GetLoc("ServiceGroupCall", "Group call", langOverride);
+            if (action is MessageActionPinMessage) return GetLoc("ServicePinned", "Pinned message", langOverride);
+            if (action is MessageActionCustomAction ca && !string.IsNullOrWhiteSpace(ca.message)) return ca.message;
+            if (action is MessageActionContactSignUp) return string.Format(CultureInfo.CurrentCulture, GetLoc("ServiceContactSignUp", "{0} joined Telegram", langOverride), actor);
+            if (action is MessageActionScreenshotTaken) return string.Format(CultureInfo.CurrentCulture, GetLoc("ServiceScreenshotFmt", "{0} took a screenshot", langOverride), actor);
+            if (action is MessageActionGiftPremium || action is MessageActionGiftStars || action is MessageActionStarGift || action is MessageActionStarGiftUnique)
+                return string.Format(CultureInfo.CurrentCulture, GetLoc("ServiceSentGiftFmt", "{0} sent a gift", langOverride), actor);
+            return GetLoc("ServiceNotification", "Notification", langOverride);
         }
 
         private static string GetPeerKey(Peer peer)

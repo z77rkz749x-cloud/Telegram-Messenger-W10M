@@ -110,10 +110,6 @@ namespace TelegramClient.UWP.Views
             MessageBoxInput.PlaceholderText = AppResources.Get("YourMessage", "message...");
 
             var svc = TelegramAppService.Instance;
-            if (svc.LiteModeEnabled)
-            {
-                try { MessagesListView.ItemContainerTransitions?.Clear(); } catch { }
-            }
             _peer = svc.SelectedPeer;
             _with = svc.SelectedWith ?? svc.GetPeerObject(_peer);
             svc.CachePeerObject(_with);
@@ -325,6 +321,8 @@ namespace TelegramClient.UWP.Views
             PeerSavedIcon.Visibility = isSaved ? Visibility.Visible : Visibility.Collapsed;
             PeerAvatarEllipse.Fill = PeerUiHelper.GetAvatarBrush(_peer != null ? _peer.ID : 0, isSaved);
             HeaderVerifiedIcon.Visibility = PeerUiHelper.IsVerified(_with) ? Visibility.Visible : Visibility.Collapsed;
+            bool canVoiceCall = _peer is PeerUser cpu && cpu.user_id != selfId && _with is User cu && !cu.IsBot && !cu.flags.HasFlag(User.Flags.deleted);
+            CallPeerButton.Visibility = canVoiceCall ? Visibility.Visible : Visibility.Collapsed;
 
             if (isSaved)
             {
@@ -474,7 +472,7 @@ namespace TelegramClient.UWP.Views
                     if (pinned != null)
                     {
                         _pinnedMsgId = pinId;
-                        PinnedMessageRun.Text = PeerUiHelper.FormatMessagePreview(pinned);
+                        PinnedMessageRun.Text = TelegramAppService.Instance.FormatMessagePreviewResolved(pinned);
                         PinnedMessageBanner.Visibility = Visibility.Visible;
                     }
                 }
@@ -1000,11 +998,13 @@ namespace TelegramClient.UWP.Views
                     MessageId = srv.ID,
                     IsService = true,
                     IsOut = false,
-                    Text = PeerUiHelper.FormatServiceAction(srv.action, uid =>
-                    {
-                        var u = svc.GetUser(uid);
-                        return u != null ? PeerUiHelper.GetTitle(u, selfId) : ("User " + uid);
-                    }, actorName)
+                    Text = PeerUiHelper.FormatServiceAction(
+                        srv.action,
+                        uid => svc.ResolveUserTitle(uid) ?? ("User " + uid),
+                        actorName,
+                        cid => svc.ResolveChatOrChannelTitle(cid),
+                        srv.flags.HasFlag(MessageService.Flags.out_),
+                        _isChannel || PeerUiHelper.IsBroadcastChannel(_with))
                 };
             }
 
@@ -1063,7 +1063,7 @@ namespace TelegramClient.UWP.Views
                 {
                     var rFrom = replied.From != null ? svc.GetPeerObject(replied.From) : null;
                     replySender = rFrom != null ? PeerUiHelper.GetTitle(rFrom, selfId) : PeerUiHelper.GetTitle(_with, selfId);
-                    replyText = PeerUiHelper.FormatMessagePreview(replied);
+                    replyText = svc.FormatMessagePreviewResolved(replied);
                 }
                 else
                 {
@@ -1420,7 +1420,7 @@ namespace TelegramClient.UWP.Views
                 {
                     var th = await svc.LoadDocumentThumbAsync(item.DocumentMedia);
                     if (th != null) item.MediaImage = th;
-                    if (item.MediaKind == MessageMediaKind.Gif && svc.AutoPlayGifs && !svc.LiteModeEnabled && item.InlineVideoUri == null)
+                    if (item.MediaKind == MessageMediaKind.Gif && svc.AutoPlayGifs && item.InlineVideoUri == null)
                     {
                         var uri = await svc.GetGifPlaybackUriAsync(item.DocumentMedia);
                         if (uri != null) item.InlineVideoUri = uri;
@@ -1928,7 +1928,7 @@ namespace TelegramClient.UWP.Views
                 int msgId = sm.ID;
                 var targetPeer = _peer;
 
-                var preview = PeerUiHelper.FormatMessagePreview(sm);
+                var preview = TelegramAppService.Instance.FormatMessagePreviewResolved(sm);
                 if (string.IsNullOrWhiteSpace(preview)) preview = AppResources.Get("ScheduleMessageMenu", "Scheduled message");
 
                 var localDt = sm.Date.Kind == DateTimeKind.Utc ? sm.Date.ToLocalTime() : sm.Date;
@@ -3949,6 +3949,12 @@ namespace TelegramClient.UWP.Views
         private void HeaderPeer_Tapped(object sender, TappedRoutedEventArgs e)
         {
             Frame.Navigate(typeof(PeerDetailsView));
+        }
+
+        private async void CallPeerButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_with is User u && _peer is PeerUser pu && pu.user_id != TelegramAppService.Instance.CurrentUserId)
+                await VoipCallService.Instance.StartOutgoingCallAsync(u);
         }
 
         private void BackButton_Click(object sender, RoutedEventArgs e)

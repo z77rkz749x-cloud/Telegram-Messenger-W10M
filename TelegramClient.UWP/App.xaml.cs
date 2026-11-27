@@ -20,9 +20,11 @@ using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Media;
 using Windows.UI.Xaml.Navigation;
+using TelegramClient.UWP.Controls;
 using TelegramClient.UWP.Services;
 using TelegramClient.UWP.Utils;
 using TelegramClient.UWP.Views;
+using TL;
 
 namespace TelegramClient.UWP
 {
@@ -35,11 +37,17 @@ namespace TelegramClient.UWP
         private bool _memoryWatcherHooked;
         private bool _bgRequested;
         private bool _soundHooked;
+        private bool _toneHooked;
         private bool _visibilityHooked;
         private Grid _rootHost;
         private Frame _rootFrame;
         private MediaElement _soundPlayer;
         private IRandomAccessStream _activeSoundStream;
+        private MediaElement _tonePlayer;
+        private IRandomAccessStream _activeToneStream;
+        private PasscodeOverlayControl _passcodeOverlay;
+        private CallOverlayControl _callOverlay;
+        private DateTime _lastHiddenUtc;
 
         public App()
         {
@@ -86,6 +94,11 @@ namespace TelegramClient.UWP
                 _soundHooked = true;
                 TelegramAppService.Instance.PlaySoundRequested += OnPlaySoundRequested;
             }
+            if (!_toneHooked)
+            {
+                _toneHooked = true;
+                VoipCallService.Instance.ToneRequested += OnVoipToneRequested;
+            }
             if (!_memoryWatcherHooked)
             {
                 _memoryWatcherHooked = true;
@@ -104,7 +117,14 @@ namespace TelegramClient.UWP
                 {
                     Execute.IsForegroundApp = ev.Visible;
                     if (ev.Visible)
+                    {
                         Execute.UIDispatcher = Window.Current.Dispatcher;
+                        CheckPasscodeAutoLock();
+                    }
+                    else
+                    {
+                        _lastHiddenUtc = DateTime.UtcNow;
+                    }
                     TelegramAppService.Instance.OnWindowVisibilityChanged(ev.Visible);
                 };
             }
@@ -112,6 +132,10 @@ namespace TelegramClient.UWP
             _rootHost = Window.Current.Content as Grid;
             if (_rootHost == null)
             {
+                var svc = TelegramAppService.Instance;
+                if (svc.IsAuthorized && svc.HasPasscode)
+                    svc.IsAppLocked = true;
+
                 _rootFrame = Window.Current.Content as Frame ?? new Frame();
                 if (useSplashBridgeBackground)
                 {
@@ -136,9 +160,25 @@ namespace TelegramClient.UWP
                 };
                 try { _soundPlayer.AudioCategory = AudioCategory.Alerts; } catch { }
 
+                _tonePlayer = new MediaElement
+                {
+                    AutoPlay = true,
+                    Width = 0,
+                    Height = 0,
+                    Opacity = 0,
+                    IsHitTestVisible = false
+                };
+                try { _tonePlayer.AudioCategory = AudioCategory.Alerts; } catch { }
+
+                _passcodeOverlay = new PasscodeOverlayControl();
+                _callOverlay = new CallOverlayControl();
+
                 _rootHost = new Grid();
                 _rootHost.Children.Add(_rootFrame);
                 _rootHost.Children.Add(_soundPlayer);
+                _rootHost.Children.Add(_tonePlayer);
+                _rootHost.Children.Add(_passcodeOverlay);
+                _rootHost.Children.Add(_callOverlay);
                 Window.Current.Content = _rootHost;
             }
             else if (_rootFrame == null)
@@ -201,6 +241,24 @@ namespace TelegramClient.UWP
                         long.TryParse(callIdStr, NumberStyles.Integer, CultureInfo.InvariantCulture, out long callId);
                         long.TryParse(accessHashStr, NumberStyles.Integer, CultureInfo.InvariantCulture, out long accessHash);
                         await svc.DeclineCallAsync(callId, accessHash);
+                        return;
+                    }
+
+                    if (string.Equals(action, "call_answer", StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(action, "call_open", StringComparison.OrdinalIgnoreCase))
+                    {
+                        query.TryGetValue("callId", out var callIdStr);
+                        query.TryGetValue("accessHash", out var accessHashStr);
+                        long.TryParse(callIdStr, NumberStyles.Integer, CultureInfo.InvariantCulture, out long callId);
+                        long.TryParse(accessHashStr, NumberStyles.Integer, CultureInfo.InvariantCulture, out long accessHash);
+                        var callPeer = svc.ParsePeerKey(peerKey);
+                        long callerId = callPeer is PeerUser puCall ? puCall.user_id : 0;
+                        await VoipCallService.Instance.ActivateFromToastAsync(
+                            callId,
+                            accessHash,
+                            callerId,
+                            autoAnswer: string.Equals(action, "call_answer", StringComparison.OrdinalIgnoreCase));
+                        _callOverlay?.ExpandCall();
                         return;
                     }
 
@@ -271,7 +329,7 @@ namespace TelegramClient.UWP
         public static async Task RegisterBackgroundTasksAsync(bool forceReregister = false)
         {
             const string entryPoint = "Telegram.Background.UWP.TelegramPushTask";
-            const string taskVer = "3.9.2.1";
+            const string taskVer = "3.9.3.0";
             bool needsReset = forceReregister || !string.Equals(SettingsHelper.GetValue<string>("RegisteredBgTasksVer"), taskVer, StringComparison.Ordinal);
             if (needsReset)
             {
@@ -529,6 +587,18 @@ namespace TelegramClient.UWP
 
         private void OnBackRequested(object sender, BackRequestedEventArgs e)
         {
+            if (_callOverlay != null && _callOverlay.HandleBackPressed())
+            {
+                e.Handled = true;
+                return;
+            }
+
+            if (_passcodeOverlay != null && _passcodeOverlay.Visibility == Visibility.Visible)
+            {
+                e.Handled = true;
+                return;
+            }
+
             var custom = ActivePageBackHandler;
             if (custom != null && custom())
             {
@@ -566,6 +636,7 @@ namespace TelegramClient.UWP
             try
             {
                 Execute.IsForegroundApp = false;
+                _lastHiddenUtc = DateTime.UtcNow;
                 TelegramAppService.Instance.UpdateTileAndBadge();
 
                 DisposeExtendedSession();
@@ -618,7 +689,48 @@ namespace TelegramClient.UWP
             DisposeExtendedSession();
             Execute.IsForegroundApp = true;
             Execute.UIDispatcher = Window.Current.Dispatcher;
+            CheckPasscodeAutoLock();
             TelegramAppService.Instance.OnResuming();
+        }
+
+        private void CheckPasscodeAutoLock()
+        {
+            var svc = TelegramAppService.Instance;
+            if (!svc.IsAuthorized || !svc.HasPasscode || svc.IsAppLocked) return;
+            int mins = svc.PasscodeAutoLockMinutes;
+            if (mins > 0 && _lastHiddenUtc != default(DateTime) && (DateTime.UtcNow - _lastHiddenUtc).TotalMinutes >= mins)
+            {
+                svc.IsAppLocked = true;
+            }
+        }
+
+        private void OnVoipToneRequested(object sender, (string soundFile, bool loop) args)
+        {
+            Execute.BeginOnUIThread(async () =>
+            {
+                try
+                {
+                    if (_tonePlayer == null) return;
+                    _tonePlayer.Stop();
+                    if (_activeToneStream != null)
+                    {
+                        try { _activeToneStream.Dispose(); } catch { }
+                        _activeToneStream = null;
+                    }
+                    if (string.IsNullOrEmpty(args.soundFile)) return;
+                    if (!TelegramAppService.Instance.SoundsEnabled) return;
+
+                    var sf = await StorageFile.GetFileFromApplicationUriAsync(
+                        new Uri("ms-appx:///Assets/Sounds/" + args.soundFile)).AsTask();
+                    if (sf == null) return;
+                    var stream = await sf.OpenReadAsync().AsTask();
+                    _activeToneStream = stream;
+                    _tonePlayer.IsLooping = args.loop;
+                    _tonePlayer.SetSource(stream, sf.ContentType);
+                    _tonePlayer.Play();
+                }
+                catch { }
+            });
         }
 
         private void OnPlaySoundRequested(object sender, string soundFile)

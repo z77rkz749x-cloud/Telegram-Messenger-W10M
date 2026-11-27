@@ -201,6 +201,16 @@
                                     Style="{StaticResource TelegramPrimaryButtonStyle}"
                                     Margin="0,0,8,0"
                                     Click="OpenChatButton_Click" />
+                            <Button x:Name="CallUserButton"
+                                    Content="Call"
+                                    res:Loc.Content="CallAction"
+                                    Background="{ThemeResource AppChromeBrush}"
+                                    Foreground="{ThemeResource AppForegroundBrush}"
+                                    BorderThickness="0"
+                                    Padding="12,10"
+                                    Margin="0,0,8,0"
+                                    Visibility="Collapsed"
+                                    Click="CallUserButton_Click" />
                             <Button x:Name="AddEditContactButton"
                                     Content="Add Contact"
                                     Background="{ThemeResource AppChromeBrush}"

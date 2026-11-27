@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using TL;
 using Page = Windows.UI.Xaml.Controls.Page;
 using TelegramClient.UWP.Models;
@@ -12,6 +13,7 @@ using TelegramClient.UWP.Utils;
 using Windows.Globalization;
 using Windows.Storage.Pickers;
 using Windows.UI;
+using Windows.UI.Text;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Input;
@@ -25,23 +27,23 @@ namespace TelegramClient.UWP.Views
     {
         private bool _initializing;
         private bool _privacyLoading;
+        private string _activeCategory;
+        private static string _pendingReturnCategory;
 
         public SettingsView()
         {
+            _initializing = true;
             InitializeComponent();
         }
 
         protected override async void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
-            App.ActivePageBackHandler = null;
-            App.UpdateBackButtonVisibility(Frame);
-
             _initializing = true;
-            var svc = TelegramAppService.Instance;
 
+            var svc = TelegramAppService.Instance;
             Loc.RefreshTree(this);
-            AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.2.1");
+            AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.3.0");
             RefreshProfileHeaderUi(svc);
 
             SelectComboByTag(ThemeComboBox, svc.AppThemePreference ?? "System");
@@ -50,8 +52,6 @@ namespace TelegramClient.UWP.Views
             SoundsSwitch.IsOn = svc.SoundsEnabled;
             InAppSoundsSwitch.IsOn = svc.InAppSoundsEnabled;
             VibrationSwitch.IsOn = svc.VibrationEnabled;
-            LiteModeSwitch.IsOn = svc.LiteModeEnabled;
-            UpdateMemoryUsageText();
             RefreshSoundOptionLabels();
             SelectComboByTag(NotificationSoundComboBox, svc.NotificationSoundFile ?? "Default.wav");
             if (NotificationSoundComboBox.SelectedIndex < 0) NotificationSoundComboBox.SelectedIndex = 1;
@@ -79,10 +79,26 @@ namespace TelegramClient.UWP.Views
             ProxyUserBox.Text = s5.username ?? string.Empty;
             ProxyPassBox.Password = s5.password ?? string.Empty;
 
+            RefreshPasscodeUi(svc);
+            RefreshHubSummaries(svc);
+
             _initializing = false;
+
+            if (e.NavigationMode == NavigationMode.Back && !string.IsNullOrEmpty(_pendingReturnCategory))
+            {
+                var restoreCat = _pendingReturnCategory;
+                _pendingReturnCategory = null;
+                ShowCategory(restoreCat);
+            }
+            else
+            {
+                _pendingReturnCategory = null;
+                ShowHub();
+            }
 
             RefreshCacheStatsAsync();
             RefreshDevicesSummaryAsync();
+            RefreshFoldersListUi();
             LoadPrivacyAndNotificationSettingsAsync();
 
             var me = svc.CurrentUser;
@@ -99,7 +115,127 @@ namespace TelegramClient.UWP.Views
             }
         }
 
-        private async System.Threading.Tasks.Task RefreshMyAvatarImageAsync(User me)
+        protected override void OnNavigatingFrom(NavigatingCancelEventArgs e)
+        {
+            base.OnNavigatingFrom(e);
+            App.ActivePageBackHandler = null;
+            if (e.NavigationMode == NavigationMode.New)
+                _pendingReturnCategory = _activeCategory;
+            else
+                _pendingReturnCategory = null;
+        }
+
+        private void ShowHub()
+        {
+            _activeCategory = null;
+            SettingsHubPanel.Visibility = Visibility.Visible;
+            SectionProfile.Visibility = Visibility.Collapsed;
+            SectionNotifications.Visibility = Visibility.Collapsed;
+            SectionPrivacy.Visibility = Visibility.Collapsed;
+            SectionChats.Visibility = Visibility.Collapsed;
+            SectionData.Visibility = Visibility.Collapsed;
+            SectionFolders.Visibility = Visibility.Collapsed;
+            SectionLanguage.Visibility = Visibility.Collapsed;
+            SectionAbout.Visibility = Visibility.Collapsed;
+
+            HeaderTitle.Text = AppResources.Get("Settings", "Settings").ToUpper();
+            App.ActivePageBackHandler = null;
+            App.UpdateBackButtonVisibility(Frame);
+            try { SettingsScrollViewer.ChangeView(null, 0, null, true); } catch { }
+            RefreshHubSummaries(TelegramAppService.Instance);
+        }
+
+        private void ShowCategory(string category)
+        {
+            if (string.IsNullOrEmpty(category))
+            {
+                ShowHub();
+                return;
+            }
+
+            _activeCategory = category;
+            SettingsHubPanel.Visibility = Visibility.Collapsed;
+            SectionProfile.Visibility = category == "profile" ? Visibility.Visible : Visibility.Collapsed;
+            SectionNotifications.Visibility = category == "notifications" ? Visibility.Visible : Visibility.Collapsed;
+            SectionPrivacy.Visibility = category == "privacy" ? Visibility.Visible : Visibility.Collapsed;
+            SectionChats.Visibility = category == "chats" ? Visibility.Visible : Visibility.Collapsed;
+            SectionData.Visibility = category == "data" ? Visibility.Visible : Visibility.Collapsed;
+            SectionFolders.Visibility = category == "folders" ? Visibility.Visible : Visibility.Collapsed;
+            SectionLanguage.Visibility = category == "language" ? Visibility.Visible : Visibility.Collapsed;
+            SectionAbout.Visibility = category == "about" ? Visibility.Visible : Visibility.Collapsed;
+
+            HeaderTitle.Text = GetCategoryHeaderTitle(category).ToUpper();
+            App.ActivePageBackHandler = HandleHardwareBack;
+            App.UpdateBackButtonVisibility(Frame);
+            try { SettingsScrollViewer.ChangeView(null, 0, null, true); } catch { }
+
+            if (category == "folders")
+                _ = RefreshFoldersAsync();
+            else if (category == "data")
+                TransportStatusText.Text = TelegramAppService.Instance.GetTransportInfo();
+        }
+
+        private bool HandleHardwareBack()
+        {
+            if (!string.IsNullOrEmpty(_activeCategory))
+            {
+                ShowHub();
+                return true;
+            }
+            return false;
+        }
+
+        private static string GetCategoryHeaderTitle(string category)
+        {
+            switch (category)
+            {
+                case "profile": return AppResources.Get("MyProfileCategory", "My Profile");
+                case "notifications": return AppResources.Get("NotificationsSounds", "Notifications and Sounds");
+                case "privacy": return AppResources.Get("PrivacySecurityCategory", "Privacy and Security");
+                case "chats": return AppResources.Get("ChatSettingsCategory", "Chat Settings");
+                case "data": return AppResources.Get("DataStorageCategory", "Data and Storage");
+                case "folders": return AppResources.Get("ChatFoldersCategory", "Chat Folders");
+                case "language": return AppResources.Get("LanguageLabel", "Language");
+                case "about": return "Telegram Messenger";
+                default: return AppResources.Get("Settings", "Settings");
+            }
+        }
+
+        private void CategoryRow_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is FrameworkElement fe && fe.Tag is string tag && !string.IsNullOrEmpty(tag))
+                ShowCategory(tag);
+        }
+
+        private void HubProfile_Tapped(object sender, TappedRoutedEventArgs e)
+        {
+            ShowCategory("profile");
+        }
+
+        private void RefreshHubSummaries(TelegramAppService svc)
+        {
+            if (svc == null) return;
+
+            HubNotificationsSubText.Text = svc.NotificationsEnabled
+                ? AppResources.Get("NotificationsSub", "Sounds, vibration, preview")
+                : AppResources.Get("NotificationsMutedSub", "Disabled");
+
+            HubLanguageSubText.Text = (LanguageComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString()
+                ?? AppResources.Get("SystemDefaultLang", "System Default");
+
+            HubAboutSubText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.3.0");
+
+            var filtersCount = svc.GetCachedDialogFilters().Count;
+            HubFoldersSubText.Text = filtersCount > 0
+                ? AppResources.Format("FoldersCountFmt", "{0} folders", filtersCount)
+                : AppResources.Get("ChatFoldersSub", "Organize chats into folders");
+
+            HubPrivacySubText.Text = svc.HasPasscode
+                ? AppResources.Get("PasscodeActiveSub", "Passcode lock on")
+                : AppResources.Get("PrivacySub", "Passcode lock, devices, blocked users");
+        }
+
+        private async Task RefreshMyAvatarImageAsync(User me)
         {
             if (me == null) return;
             var photoId = PeerUiHelper.GetPhotoId(me);
@@ -110,40 +246,54 @@ namespace TelegramClient.UWP.Views
                 {
                     ProfileAvatarBrush.ImageSource = bmp;
                     ProfileInitials.Visibility = Visibility.Collapsed;
+                    ProfileSectionAvatarBrush.ImageSource = bmp;
+                    ProfileSectionInitials.Visibility = Visibility.Collapsed;
                     return;
                 }
             }
             ProfileAvatarBrush.ImageSource = null;
             ProfileInitials.Visibility = Visibility.Visible;
+            ProfileSectionAvatarBrush.ImageSource = null;
+            ProfileSectionInitials.Visibility = Visibility.Visible;
         }
 
         private void RefreshProfileHeaderUi(TelegramAppService svc)
         {
             ProfileAvatarBrush.ImageSource = null;
             ProfileInitials.Visibility = Visibility.Visible;
+            ProfileSectionAvatarBrush.ImageSource = null;
+            ProfileSectionInitials.Visibility = Visibility.Visible;
 
             var me = svc.CurrentUser;
             if (me != null)
             {
                 var displayName = PeerUiHelper.GetTitle(me, -1);
+                var initials = PeerUiHelper.GetInitials(displayName);
                 ProfileNameText.Text = displayName;
-                ProfileInitials.Text = PeerUiHelper.GetInitials(displayName);
+                ProfileInitials.Text = initials;
+                ProfileSectionNameText.Text = displayName;
+                ProfileSectionInitials.Text = initials;
+
                 var sub = !string.IsNullOrEmpty(me.phone) ? ("+" + me.phone) : string.Empty;
                 var uname = me.MainUsername;
                 if (!string.IsNullOrEmpty(uname))
                     sub = string.IsNullOrEmpty(sub) ? ("@" + uname) : (sub + " • @" + uname);
                 ProfileSubText.Text = sub;
+                ProfileSectionSubText.Text = sub;
             }
             else
             {
-                ProfileNameText.Text = AppResources.Get("AccountDefault", "Account");
+                var fallback = AppResources.Get("AccountDefault", "Account");
+                ProfileNameText.Text = fallback;
                 ProfileInitials.Text = "T";
+                ProfileSectionNameText.Text = fallback;
+                ProfileSectionInitials.Text = "T";
             }
 
             bool isPrem = svc.IsCurrentUserPremium;
             PremiumStarBadge.Visibility = isPrem ? Visibility.Visible : Visibility.Collapsed;
-            PremiumSectionPanel.Visibility = isPrem ? Visibility.Visible : Visibility.Collapsed;
-            PremiumDivider.Visibility = isPrem ? Visibility.Visible : Visibility.Collapsed;
+            PremiumProfilePanel.Visibility = isPrem ? Visibility.Visible : Visibility.Collapsed;
+            PremiumPrivacyPanel.Visibility = isPrem ? Visibility.Visible : Visibility.Collapsed;
             if (isPrem)
                 UpdateEmojiStatusSummary(svc);
         }
@@ -162,13 +312,9 @@ namespace TelegramClient.UWP.Views
             {
                 var tag = item.Tag as string ?? string.Empty;
                 if (string.Equals(tag, "System", StringComparison.OrdinalIgnoreCase))
-                {
                     item.Content = AppResources.Get("SoundSystemDefault", "System default");
-                }
                 else if (string.Equals(tag, "Default.wav", StringComparison.OrdinalIgnoreCase))
-                {
                     item.Content = AppResources.Get("SoundDefault", "Default · Telegram");
-                }
                 else if (tag.StartsWith("Sound", StringComparison.OrdinalIgnoreCase) && tag.EndsWith(".wav", StringComparison.OrdinalIgnoreCase))
                 {
                     var numStr = tag.Substring(5, tag.Length - 9);
@@ -178,21 +324,440 @@ namespace TelegramClient.UWP.Views
             }
         }
 
-        private void UpdateMemoryUsageText()
+        private void RefreshPasscodeUi(TelegramAppService svc)
+        {
+            bool has = svc.HasPasscode;
+            PasscodeStatusText.Text = has
+                ? AppResources.Get("PasscodeActiveStatus", "Passcode lock is enabled")
+                : AppResources.Get("PasscodeOffStatus", "Passcode lock is off");
+            PasscodeSetChangeButton.Content = has
+                ? AppResources.Get("PasscodeChangeBtn", "Change Passcode")
+                : AppResources.Get("PasscodeSetBtn", "Set Passcode");
+            PasscodeTurnOffButton.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
+            PasscodeAutoLockPanel.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
+            if (has)
+            {
+                SelectComboByTag(PasscodeAutoLockComboBox, svc.PasscodeAutoLockMinutes.ToString(CultureInfo.InvariantCulture));
+                if (PasscodeAutoLockComboBox.SelectedIndex < 0) PasscodeAutoLockComboBox.SelectedIndex = 2;
+            }
+        }
+
+        private async void PasscodeSetChangeButton_Click(object sender, RoutedEventArgs e)
+        {
+            var svc = TelegramAppService.Instance;
+            if (svc.HasPasscode)
+            {
+                var curBox = new PasswordBox
+                {
+                    Header = AppResources.Get("PasscodeEnterPrompt", "Enter current passcode"),
+                    MaxLength = 8,
+                    InputScope = new InputScope { Names = { new InputScopeName(InputScopeNameValue.NumericPin) } }
+                };
+                var curDlg = new ContentDialog
+                {
+                    Title = AppResources.Get("PasscodeLockTitle", "Passcode Lock"),
+                    Content = curBox,
+                    PrimaryButtonText = AppResources.Get("Ok", "OK"),
+                    SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+                };
+                if (await UiDialogHelper.ShowSafeAsync(curDlg) != ContentDialogResult.Primary) return;
+                if (!svc.VerifyPasscode(curBox.Password))
+                {
+                    await UiDialogHelper.ShowSafeAsync(new ContentDialog
+                    {
+                        Title = AppResources.Get("PasscodeLockTitle", "Passcode Lock"),
+                        Content = AppResources.Get("PasscodeWrong", "Incorrect passcode."),
+                        PrimaryButtonText = AppResources.Get("Ok", "OK")
+                    });
+                    return;
+                }
+            }
+
+            var pin1 = new PasswordBox
+            {
+                Header = AppResources.Get("PasscodeNewPrompt", "Enter new 4-digit passcode"),
+                MaxLength = 4,
+                InputScope = new InputScope { Names = { new InputScopeName(InputScopeNameValue.NumericPin) } },
+                Margin = new Thickness(0, 0, 0, 10)
+            };
+            var pin2 = new PasswordBox
+            {
+                Header = AppResources.Get("PasscodeConfirmPrompt", "Re-enter passcode"),
+                MaxLength = 4,
+                InputScope = new InputScope { Names = { new InputScopeName(InputScopeNameValue.NumericPin) } }
+            };
+            var stack = new StackPanel();
+            stack.Children.Add(pin1);
+            stack.Children.Add(pin2);
+
+            var dlg = new ContentDialog
+            {
+                Title = AppResources.Get("PasscodeLockTitle", "Passcode Lock"),
+                Content = stack,
+                PrimaryButtonText = AppResources.Get("Save", "Save"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+            if (await UiDialogHelper.ShowSafeAsync(dlg) != ContentDialogResult.Primary) return;
+
+            var p1 = (pin1.Password ?? string.Empty).Trim();
+            var p2 = (pin2.Password ?? string.Empty).Trim();
+            if (p1.Length != 4 || !p1.All(char.IsDigit))
+            {
+                await UiDialogHelper.ShowSafeAsync(new ContentDialog
+                {
+                    Title = AppResources.Get("PasscodeLockTitle", "Passcode Lock"),
+                    Content = AppResources.Get("PasscodeDigitsOnly", "Passcode must be 4 digits."),
+                    PrimaryButtonText = AppResources.Get("Ok", "OK")
+                });
+                return;
+            }
+            if (!string.Equals(p1, p2, StringComparison.Ordinal))
+            {
+                await UiDialogHelper.ShowSafeAsync(new ContentDialog
+                {
+                    Title = AppResources.Get("PasscodeLockTitle", "Passcode Lock"),
+                    Content = AppResources.Get("PasscodeMismatch", "Passcodes do not match."),
+                    PrimaryButtonText = AppResources.Get("Ok", "OK")
+                });
+                return;
+            }
+
+            svc.SetPasscode(p1);
+            _initializing = true;
+            RefreshPasscodeUi(svc);
+            RefreshHubSummaries(svc);
+            _initializing = false;
+        }
+
+        private async void PasscodeTurnOffButton_Click(object sender, RoutedEventArgs e)
+        {
+            var svc = TelegramAppService.Instance;
+            if (!svc.HasPasscode) return;
+
+            var curBox = new PasswordBox
+            {
+                Header = AppResources.Get("PasscodeEnterPrompt", "Enter current passcode"),
+                MaxLength = 4,
+                InputScope = new InputScope { Names = { new InputScopeName(InputScopeNameValue.NumericPin) } }
+            };
+            var dlg = new ContentDialog
+            {
+                Title = AppResources.Get("PasscodeTurnOffBtn", "Turn Off Passcode"),
+                Content = curBox,
+                PrimaryButtonText = AppResources.Get("Ok", "OK"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+            if (await UiDialogHelper.ShowSafeAsync(dlg) != ContentDialogResult.Primary) return;
+            if (!svc.VerifyPasscode(curBox.Password))
+            {
+                await UiDialogHelper.ShowSafeAsync(new ContentDialog
+                {
+                    Title = AppResources.Get("PasscodeLockTitle", "Passcode Lock"),
+                    Content = AppResources.Get("PasscodeWrong", "Incorrect passcode."),
+                    PrimaryButtonText = AppResources.Get("Ok", "OK")
+                });
+                return;
+            }
+
+            svc.ClearPasscode();
+            _initializing = true;
+            RefreshPasscodeUi(svc);
+            RefreshHubSummaries(svc);
+            _initializing = false;
+        }
+
+        private void PasscodeAutoLockComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_initializing) return;
+            var tag = (PasscodeAutoLockComboBox.SelectedItem as ComboBoxItem)?.Tag as string;
+            if (int.TryParse(tag, NumberStyles.Integer, CultureInfo.InvariantCulture, out int mins))
+                TelegramAppService.Instance.PasscodeAutoLockMinutes = mins;
+        }
+
+        // --- Cloud Chat Folders Manager ---
+
+        private async Task RefreshFoldersAsync()
         {
             try
             {
-                var used = Windows.System.MemoryManager.AppMemoryUsage;
-                var limit = Windows.System.MemoryManager.AppMemoryUsageLimit;
-                MemoryUsageText.Text = AppResources.Format(
-                    "MemoryUsageFmt",
-                    "Memory usage: {0} / {1}",
-                    PeerUiHelper.FormatFileSize((long)used),
-                    PeerUiHelper.FormatFileSize((long)limit));
+                await TelegramAppService.Instance.RefreshDialogFiltersAsync();
             }
-            catch
+            catch { }
+            RefreshFoldersListUi();
+        }
+
+        private void RefreshFoldersListUi()
+        {
+            if (FoldersListPanel == null) return;
+            FoldersListPanel.Children.Clear();
+
+            var svc = TelegramAppService.Instance;
+            var filters = svc.GetCachedDialogFilters();
+            FoldersEmptyText.Visibility = filters.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+            bool hasUnreadPreset = filters.OfType<DialogFilter>().Any(f => f.flags.HasFlag(DialogFilter.Flags.exclude_read));
+            bool hasPersonalPreset = filters.OfType<DialogFilter>().Any(f => f.flags.HasFlag(DialogFilter.Flags.contacts) && !f.flags.HasFlag(DialogFilter.Flags.groups));
+            PresetUnreadButton.IsEnabled = !hasUnreadPreset;
+            PresetPersonalButton.IsEnabled = !hasPersonalPreset;
+
+            var surfaceBrush = PeerUiHelper.GetThemeBrush("AppSurfaceBrush", Color.FromArgb(255, 245, 245, 245));
+            var dividerBrush = PeerUiHelper.GetThemeBrush("AppDividerBrush", Color.FromArgb(40, 128, 128, 128));
+            var fgBrush = PeerUiHelper.GetThemeBrush("AppForegroundBrush", Colors.Black);
+            var subtleBrush = PeerUiHelper.GetThemeBrush("AppSubtleBrush", Color.FromArgb(255, 130, 130, 130));
+            var accentBrush = PeerUiHelper.GetThemeBrush("TelegramBlueBrush", Color.FromArgb(255, 44, 165, 224));
+
+            foreach (var fb in filters)
             {
-                MemoryUsageText.Text = string.Empty;
+                if (fb == null) continue;
+                var title = fb.Title?.text ?? "Folder";
+                int id = fb.ID;
+                var summary = BuildFolderSummary(fb);
+
+                var card = new Border
+                {
+                    Background = surfaceBrush,
+                    BorderBrush = dividerBrush,
+                    BorderThickness = new Thickness(1),
+                    Padding = new Thickness(12, 10, 12, 10),
+                    Margin = new Thickness(0, 0, 0, 8)
+                };
+
+                var grid = new Grid();
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                var textStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
+                textStack.Children.Add(new TextBlock
+                {
+                    Text = title,
+                    FontSize = 16,
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = fgBrush,
+                    TextTrimming = TextTrimming.CharacterEllipsis
+                });
+                if (!string.IsNullOrEmpty(summary))
+                {
+                    textStack.Children.Add(new TextBlock
+                    {
+                        Text = summary,
+                        FontSize = 12,
+                        Foreground = subtleBrush,
+                        TextWrapping = TextWrapping.Wrap,
+                        Margin = new Thickness(0, 2, 0, 0)
+                    });
+                }
+                Grid.SetColumn(textStack, 0);
+
+                var btnRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+                if (fb is DialogFilter df)
+                {
+                    var editBtn = new Button
+                    {
+                        Content = AppResources.Get("EditAction", "Edit"),
+                        Background = new SolidColorBrush(Colors.Transparent),
+                        BorderThickness = new Thickness(0),
+                        Foreground = accentBrush,
+                        FontWeight = FontWeights.SemiBold,
+                        Padding = new Thickness(8, 6, 8, 6)
+                    };
+                    var capturedFilter = df;
+                    editBtn.Click += async (s, a) => await ShowFolderEditorDialogAsync(capturedFilter);
+                    btnRow.Children.Add(editBtn);
+                }
+
+                var delBtn = new Button
+                {
+                    Content = AppResources.Get("Delete", "Delete"),
+                    Background = new SolidColorBrush(Colors.Transparent),
+                    BorderThickness = new Thickness(0),
+                    Foreground = PeerUiHelper.ErrorRedBrush,
+                    Padding = new Thickness(8, 6, 4, 6)
+                };
+                delBtn.Click += async (s, a) =>
+                {
+                    delBtn.IsEnabled = false;
+                    try
+                    {
+                        await svc.DeleteDialogFilterAsync(id);
+                        RefreshFoldersListUi();
+                        RefreshHubSummaries(svc);
+                    }
+                    catch (Exception ex)
+                    {
+                        delBtn.IsEnabled = true;
+                        await UiDialogHelper.ShowSafeAsync(new ContentDialog
+                        {
+                            Title = AppResources.Get("ChatFoldersCategory", "Chat Folders"),
+                            Content = ex.Message,
+                            PrimaryButtonText = AppResources.Get("Ok", "OK")
+                        });
+                    }
+                };
+                btnRow.Children.Add(delBtn);
+                Grid.SetColumn(btnRow, 1);
+
+                grid.Children.Add(textStack);
+                grid.Children.Add(btnRow);
+                card.Child = grid;
+                FoldersListPanel.Children.Add(card);
+            }
+
+            RefreshHubSummaries(svc);
+        }
+
+        private static string BuildFolderSummary(DialogFilterBase fb)
+        {
+            if (fb is DialogFilterChatlist cl)
+            {
+                int count = (cl.pinned_peers?.Length ?? 0) + (cl.include_peers?.Length ?? 0);
+                return AppResources.Format("FolderChatsCountFmt", "{0} chats", count);
+            }
+            if (!(fb is DialogFilter f)) return string.Empty;
+
+            var parts = new List<string>();
+            if (f.flags.HasFlag(DialogFilter.Flags.contacts)) parts.Add(AppResources.Get("FolderIncludeContacts", "Contacts"));
+            if (f.flags.HasFlag(DialogFilter.Flags.non_contacts)) parts.Add(AppResources.Get("FolderIncludeNonContacts", "Non-contacts"));
+            if (f.flags.HasFlag(DialogFilter.Flags.groups)) parts.Add(AppResources.Get("FolderIncludeGroups", "Groups"));
+            if (f.flags.HasFlag(DialogFilter.Flags.broadcasts)) parts.Add(AppResources.Get("FolderIncludeChannels", "Channels"));
+            if (f.flags.HasFlag(DialogFilter.Flags.bots)) parts.Add(AppResources.Get("FolderIncludeBots", "Bots"));
+            if (f.flags.HasFlag(DialogFilter.Flags.exclude_read)) parts.Add(AppResources.Get("FolderPresetUnread", "Unread"));
+            int peerCount = (f.pinned_peers?.Length ?? 0) + (f.include_peers?.Length ?? 0);
+            if (peerCount > 0) parts.Add(AppResources.Format("FolderChatsCountFmt", "{0} chats", peerCount));
+            return string.Join(" · ", parts);
+        }
+
+        private async void CreateFolderButton_Click(object sender, RoutedEventArgs e)
+        {
+            await ShowFolderEditorDialogAsync(null);
+        }
+
+        private async Task ShowFolderEditorDialogAsync(DialogFilter existing)
+        {
+            var svc = TelegramAppService.Instance;
+            var nameBox = new TextBox
+            {
+                Header = AppResources.Get("FolderNameLabel", "Folder name"),
+                PlaceholderText = AppResources.Get("FolderNamePlaceholder", "Work, News, Friends..."),
+                MaxLength = 12,
+                Text = existing?.title?.text ?? string.Empty,
+                Margin = new Thickness(0, 0, 0, 10)
+            };
+
+            var cbContacts = new CheckBox { Content = AppResources.Get("FolderIncludeContacts", "Contacts"), IsChecked = existing?.flags.HasFlag(DialogFilter.Flags.contacts) ?? false };
+            var cbNonContacts = new CheckBox { Content = AppResources.Get("FolderIncludeNonContacts", "Non-contacts"), IsChecked = existing?.flags.HasFlag(DialogFilter.Flags.non_contacts) ?? false };
+            var cbGroups = new CheckBox { Content = AppResources.Get("FolderIncludeGroups", "Groups"), IsChecked = existing?.flags.HasFlag(DialogFilter.Flags.groups) ?? false };
+            var cbChannels = new CheckBox { Content = AppResources.Get("FolderIncludeChannels", "Channels"), IsChecked = existing?.flags.HasFlag(DialogFilter.Flags.broadcasts) ?? false };
+            var cbBots = new CheckBox { Content = AppResources.Get("FolderIncludeBots", "Bots"), IsChecked = existing?.flags.HasFlag(DialogFilter.Flags.bots) ?? false };
+            var cbExMuted = new CheckBox { Content = AppResources.Get("FolderExcludeMuted", "Exclude muted"), IsChecked = existing?.flags.HasFlag(DialogFilter.Flags.exclude_muted) ?? false };
+            var cbExRead = new CheckBox { Content = AppResources.Get("FolderExcludeRead", "Exclude read"), IsChecked = existing?.flags.HasFlag(DialogFilter.Flags.exclude_read) ?? false };
+            var cbExArchived = new CheckBox { Content = AppResources.Get("FolderExcludeArchived", "Exclude archived"), IsChecked = existing?.flags.HasFlag(DialogFilter.Flags.exclude_archived) ?? true };
+
+            var panel = new StackPanel();
+            panel.Children.Add(nameBox);
+            panel.Children.Add(cbContacts);
+            panel.Children.Add(cbNonContacts);
+            panel.Children.Add(cbGroups);
+            panel.Children.Add(cbChannels);
+            panel.Children.Add(cbBots);
+            panel.Children.Add(new Border { Height = 1, Background = PeerUiHelper.GetThemeBrush("AppDividerBrush", Color.FromArgb(40, 128, 128, 128)), Margin = new Thickness(0, 6, 0, 6) });
+            panel.Children.Add(cbExMuted);
+            panel.Children.Add(cbExRead);
+            panel.Children.Add(cbExArchived);
+
+            var dlg = new ContentDialog
+            {
+                Title = existing == null
+                    ? AppResources.Get("CreateFolderBtn", "Create new folder")
+                    : AppResources.Get("EditFolderTitle", "Edit folder"),
+                Content = new ScrollViewer { Content = panel, MaxHeight = 360 },
+                PrimaryButtonText = AppResources.Get("Save", "Save"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+
+            if (await UiDialogHelper.ShowSafeAsync(dlg) != ContentDialogResult.Primary) return;
+
+            var name = (nameBox.Text ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(name)) return;
+
+            DialogFilter.Flags flags = 0;
+            if (cbContacts.IsChecked == true) flags |= DialogFilter.Flags.contacts;
+            if (cbNonContacts.IsChecked == true) flags |= DialogFilter.Flags.non_contacts;
+            if (cbGroups.IsChecked == true) flags |= DialogFilter.Flags.groups;
+            if (cbChannels.IsChecked == true) flags |= DialogFilter.Flags.broadcasts;
+            if (cbBots.IsChecked == true) flags |= DialogFilter.Flags.bots;
+            if (cbExMuted.IsChecked == true) flags |= DialogFilter.Flags.exclude_muted;
+            if (cbExRead.IsChecked == true) flags |= DialogFilter.Flags.exclude_read;
+            if (cbExArchived.IsChecked == true) flags |= DialogFilter.Flags.exclude_archived;
+
+            bool hasAnyIncludeFlag = (flags & (DialogFilter.Flags.contacts | DialogFilter.Flags.non_contacts | DialogFilter.Flags.groups | DialogFilter.Flags.broadcasts | DialogFilter.Flags.bots)) != 0;
+            bool hasExistingPeers = (existing?.include_peers?.Length ?? 0) > 0 || (existing?.pinned_peers?.Length ?? 0) > 0;
+            if (!hasAnyIncludeFlag && !hasExistingPeers)
+            {
+                await UiDialogHelper.ShowSafeAsync(new ContentDialog
+                {
+                    Title = AppResources.Get("ChatFoldersCategory", "Chat Folders"),
+                    Content = AppResources.Get("FolderEmptyRuleError", "Select at least one chat type for this folder."),
+                    PrimaryButtonText = AppResources.Get("Ok", "OK")
+                });
+                return;
+            }
+
+            try
+            {
+                await svc.CreateOrUpdateDialogFilterAsync(existing?.id ?? 0, name, flags);
+                RefreshFoldersListUi();
+                RefreshHubSummaries(svc);
+            }
+            catch (Exception ex)
+            {
+                await UiDialogHelper.ShowSafeAsync(new ContentDialog
+                {
+                    Title = AppResources.Get("ErrorTitle", "Error"),
+                    Content = ex.Message,
+                    PrimaryButtonText = AppResources.Get("Ok", "OK")
+                });
+            }
+        }
+
+        private async void PresetUnreadButton_Click(object sender, RoutedEventArgs e)
+        {
+            PresetUnreadButton.IsEnabled = false;
+            try
+            {
+                var svc = TelegramAppService.Instance;
+                var name = AppResources.Get("FolderPresetUnread", "Unread");
+                var flags = DialogFilter.Flags.contacts | DialogFilter.Flags.non_contacts | DialogFilter.Flags.groups | DialogFilter.Flags.broadcasts | DialogFilter.Flags.bots | DialogFilter.Flags.exclude_read | DialogFilter.Flags.exclude_archived;
+                await svc.CreateOrUpdateDialogFilterAsync(0, name, flags);
+                RefreshFoldersListUi();
+            }
+            catch (Exception ex)
+            {
+                await UiDialogHelper.ShowSafeAsync(new ContentDialog { Title = AppResources.Get("ErrorTitle", "Error"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") });
+            }
+            finally
+            {
+                RefreshFoldersListUi();
+            }
+        }
+
+        private async void PresetPersonalButton_Click(object sender, RoutedEventArgs e)
+        {
+            PresetPersonalButton.IsEnabled = false;
+            try
+            {
+                var svc = TelegramAppService.Instance;
+                var name = AppResources.Get("FolderPresetPersonal", "Personal");
+                var flags = DialogFilter.Flags.contacts | DialogFilter.Flags.non_contacts | DialogFilter.Flags.exclude_archived;
+                await svc.CreateOrUpdateDialogFilterAsync(0, name, flags);
+                RefreshFoldersListUi();
+            }
+            catch (Exception ex)
+            {
+                await UiDialogHelper.ShowSafeAsync(new ContentDialog { Title = AppResources.Get("ErrorTitle", "Error"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") });
+            }
+            finally
+            {
+                RefreshFoldersListUi();
             }
         }
 
@@ -277,7 +842,7 @@ namespace TelegramClient.UWP.Views
 
                 svc.IsPickerOpen = true;
                 var file = await picker.PickSingleFileAsync();
-                await System.Threading.Tasks.Task.Delay(80);
+                await Task.Delay(80);
                 if (file == null) return;
 
                 ChangeAvatarButton.IsEnabled = false;
@@ -290,8 +855,7 @@ namespace TelegramClient.UWP.Views
             }
             catch (Exception ex)
             {
-                var err = new ContentDialog { Title = AppResources.Get("ErrorTitle", "Error"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") };
-                await UiDialogHelper.ShowSafeAsync(err);
+                await UiDialogHelper.ShowSafeAsync(new ContentDialog { Title = AppResources.Get("ErrorTitle", "Error"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") });
             }
             finally
             {
@@ -328,8 +892,7 @@ namespace TelegramClient.UWP.Views
             }
             catch (Exception ex)
             {
-                var err = new ContentDialog { Title = AppResources.Get("ErrorTitle", "Error"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") };
-                await UiDialogHelper.ShowSafeAsync(err);
+                await UiDialogHelper.ShowSafeAsync(new ContentDialog { Title = AppResources.Get("ErrorTitle", "Error"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") });
             }
         }
 
@@ -360,17 +923,18 @@ namespace TelegramClient.UWP.Views
             }
             catch (Exception ex)
             {
-                var err = new ContentDialog { Title = AppResources.Get("Username", "Username"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") };
-                await UiDialogHelper.ShowSafeAsync(err);
+                await UiDialogHelper.ShowSafeAsync(new ContentDialog { Title = AppResources.Get("Username", "Username"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") });
             }
         }
 
         private async void RefreshCacheStatsAsync()
         {
             var (count, bytes) = await TelegramAppService.Instance.GetMediaCacheStatsAsync();
-            CacheStatsText.Text = count > 0
+            var label = count > 0
                 ? AppResources.Format("CachedFilesFmt", "{0} cached files · {1}", count, PeerUiHelper.FormatFileSize(bytes))
                 : AppResources.Get("MediaCacheEmpty", "Media cache is empty");
+            CacheStatsText.Text = label;
+            HubDataSubText.Text = label;
         }
 
         private async void SaveBioButton_Click(object sender, RoutedEventArgs e)
@@ -379,13 +943,11 @@ namespace TelegramClient.UWP.Views
             try
             {
                 await TelegramAppService.Instance.UpdateBioAsync(BioTextBox.Text);
-                var dlg = new ContentDialog { Title = AppResources.Get("Bio", "Bio"), Content = AppResources.Get("BioUpdated", "Bio updated."), PrimaryButtonText = AppResources.Get("Ok", "OK") };
-                await UiDialogHelper.ShowSafeAsync(dlg);
+                await UiDialogHelper.ShowSafeAsync(new ContentDialog { Title = AppResources.Get("Bio", "Bio"), Content = AppResources.Get("BioUpdated", "Bio updated."), PrimaryButtonText = AppResources.Get("Ok", "OK") });
             }
             catch (Exception ex)
             {
-                var dlg = new ContentDialog { Title = AppResources.Get("ErrorTitle", "Error"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") };
-                await UiDialogHelper.ShowSafeAsync(dlg);
+                await UiDialogHelper.ShowSafeAsync(new ContentDialog { Title = AppResources.Get("ErrorTitle", "Error"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") });
             }
             finally
             {
@@ -445,8 +1007,7 @@ namespace TelegramClient.UWP.Views
             }
             catch (Exception ex)
             {
-                var dlg = new ContentDialog { Title = AppResources.Get("PrivacyTitle", "Privacy"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") };
-                await UiDialogHelper.ShowSafeAsync(dlg);
+                await UiDialogHelper.ShowSafeAsync(new ContentDialog { Title = AppResources.Get("PrivacyTitle", "Privacy"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") });
             }
         }
 
@@ -606,8 +1167,7 @@ namespace TelegramClient.UWP.Views
                 var blocked = await svc.GetBlockedPeersAsync();
                 if (blocked == null || blocked.Count == 0)
                 {
-                    var emptyDlg = new ContentDialog { Title = AppResources.Get("BlockedUsers", "Blocked users"), Content = AppResources.Get("NoBlockedUsers", "No blocked users."), PrimaryButtonText = AppResources.Get("Ok", "OK") };
-                    await UiDialogHelper.ShowSafeAsync(emptyDlg);
+                    await UiDialogHelper.ShowSafeAsync(new ContentDialog { Title = AppResources.Get("BlockedUsers", "Blocked users"), Content = AppResources.Get("NoBlockedUsers", "No blocked users."), PrimaryButtonText = AppResources.Get("Ok", "OK") });
                     return;
                 }
 
@@ -764,33 +1324,6 @@ namespace TelegramClient.UWP.Views
         private void TestNotificationButton_Click(object sender, RoutedEventArgs e)
         {
             TelegramAppService.Instance.SendTestNotification();
-        }
-
-        private void LiteModeSwitch_Toggled(object sender, RoutedEventArgs e)
-        {
-            if (_initializing) return;
-            TelegramAppService.Instance.LiteModeEnabled = LiteModeSwitch.IsOn;
-            UpdateMemoryUsageText();
-        }
-
-        private async void OptimizeNowButton_Click(object sender, RoutedEventArgs e)
-        {
-            OptimizeNowButton.IsEnabled = false;
-            try
-            {
-                var (used, limit) = await TelegramAppService.Instance.OptimizePerformanceNowAsync();
-                MemoryUsageText.Text = AppResources.Format(
-                    "MemoryUsageFmt",
-                    "Memory usage: {0} / {1}",
-                    PeerUiHelper.FormatFileSize((long)used),
-                    PeerUiHelper.FormatFileSize((long)limit));
-                RefreshCacheStatsAsync();
-            }
-            catch { }
-            finally
-            {
-                OptimizeNowButton.IsEnabled = true;
-            }
         }
 
         private void NotificationSoundComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -996,12 +1529,17 @@ namespace TelegramClient.UWP.Views
                 Loc.RefreshTree(this);
                 _initializing = true;
                 RefreshSoundOptionLabels();
+                RefreshPasscodeUi(TelegramAppService.Instance);
                 _initializing = false;
-                AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.2.1");
+                AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "3.9.3.0");
+                if (!string.IsNullOrEmpty(_activeCategory))
+                    HeaderTitle.Text = GetCategoryHeaderTitle(_activeCategory).ToUpper();
+                else
+                    HeaderTitle.Text = AppResources.Get("Settings", "Settings").ToUpper();
                 RefreshProfileHeaderUi(TelegramAppService.Instance);
-                UpdateMemoryUsageText();
                 RefreshCacheStatsAsync();
                 RefreshDevicesSummaryAsync();
+                RefreshFoldersListUi();
                 TransportStatusText.Text = TelegramAppService.Instance.GetTransportInfo();
             }
             catch { }
@@ -1033,6 +1571,11 @@ namespace TelegramClient.UWP.Views
 
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {
+            if (!string.IsNullOrEmpty(_activeCategory))
+            {
+                ShowHub();
+                return;
+            }
             if (Frame.CanGoBack) Frame.GoBack();
         }
     }

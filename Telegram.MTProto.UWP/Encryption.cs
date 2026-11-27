@@ -175,7 +175,7 @@ namespace WTelegram
 			return (tmp_aes_key, tmp_aes_iv);
 		}
 
-		internal static void CheckGoodPrime(BigInteger p, int g)
+		public static void CheckGoodPrime(BigInteger p, int g)
 		{
 			Helpers.Log(2, "Verifying encryption key safety... (this should happen only once per DC)");
 			if (p.GetBitLength() != 2048) throw new WTException("p is not 2048-bit number");

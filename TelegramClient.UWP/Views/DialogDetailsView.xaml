@@ -34,6 +34,7 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
                 <Button Grid.Column="0"
@@ -97,8 +98,17 @@
                     </StackPanel>
                 </Grid>
 
-                <Button x:Name="MoreMenuButton"
+                <Button x:Name="CallPeerButton"
                         Grid.Column="2"
+                        Style="{StaticResource TelegramHeaderButtonStyle}"
+                        Width="42" Height="44"
+                        Visibility="Collapsed"
+                        Click="CallPeerButton_Click">
+                    <TextBlock Text="&#xE717;" FontFamily="Segoe MDL2 Assets" FontSize="17" />
+                </Button>
+
+                <Button x:Name="MoreMenuButton"
+                        Grid.Column="3"
                         Style="{StaticResource TelegramHeaderButtonStyle}"
                         Width="44" Height="44">
                     <TextBlock Text="&#xE712;" FontFamily="Segoe MDL2 Assets" FontSize="18" />
@@ -187,6 +197,7 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0"

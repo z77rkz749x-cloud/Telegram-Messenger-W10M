@@ -3629,7 +3629,7 @@ We vragen hierom als je inlogt.</value>
     <value>Verbinding met alle websites verbreken</value>
   </data>
   <data name="LogOutAllApplicationsNote" xml:space="preserve">
-    <value></value>
+    <value />
   </data>
   <data name="LoggedInWithTelegram" xml:space="preserve">
     <value>Ingelogd met Telegram</value>
@@ -4254,13 +4254,13 @@ Je kunt je Telegram Passport resetten.</value>
     <value>Versie {0}</value>
   </data>
   <data name="AboutDescriptionFull" xml:space="preserve">
-    <value>Telegram Messenger is een snelle, gesynchroniseerde en veilige cloud-berichtenservice.
+    <value>Telegram Messenger is een snelle, gesynchroniseerde en veilige clouddienst voor berichten.
 
-Oorspronkelijke makers van Telegram:
-• Pavel Doerov en Nikolaj Doerov — oprichters en makers van Telegram, 2013.
+Makers van het originele Telegram:
+• Pavel Durov en Nikolai Durov — oprichters en makers van Telegram, 2013.
 • Telegram Messenger LLP en Telegram FZ-LLC — oorspronkelijk platform, ontwerp en wereldwijde cloudinfrastructuur.
 • Evgeny Nadymov — maker van de oorspronkelijke Telegram-app voor Windows Phone.
-• Windows 10 Mobile-editie 3.9.2.1 — snelle berichten, meldingen met geluid en trillen, opslagbeheer, lichte modus, stil verzenden, timer voor automatisch verwijderen en klassiek Metro-ontwerp.</value>
+• Windows 10 Mobile-editie 3.9.3.0 — instellingen per categorie, versleutelde spraakoproepen, toegangscode, chatmappen, opslagbeheer, meldingen met geluid en trillen en klassiek Metro-ontwerp.</value>
   </data>
   <data name="PrivacyPolicyLabel" xml:space="preserve">
     <value>Privacybeleid</value>
@@ -5183,21 +5183,6 @@ Oorspronkelijke makers van Telegram:
   <data name="AutoDeleteStatusFmt" xml:space="preserve">
     <value>Auto-verwijderen · {0}</value>
   </data>
-  <data name="LiteModeLabel" xml:space="preserve">
-    <value>Lichte modus</value>
-  </data>
-  <data name="LiteModeDesc" xml:space="preserve">
-    <value>Vermindert animaties, afbeeldingsgrootte en geheugengebruik voor maximale snelheid.</value>
-  </data>
-  <data name="MemoryUsageFmt" xml:space="preserve">
-    <value>Geheugengebruik: {0} van {1}</value>
-  </data>
-  <data name="OptimizeNowBtn" xml:space="preserve">
-    <value>Nu optimaliseren &amp; geheugen vrijmaken</value>
-  </data>
-  <data name="PerformanceUpper" xml:space="preserve">
-    <value>PRESTATIES &amp; OPTIMALISATIE</value>
-  </data>
   <data name="SendSilentMenu" xml:space="preserve">
     <value>Zonder geluid verzenden</value>
   </data>
@@ -5215,5 +5200,320 @@ Oorspronkelijke makers van Telegram:
   </data>
   <data name="VibrationLabel" xml:space="preserve">
     <value>Trillen</value>
+  </data>
+  <data name="EditAction" xml:space="preserve">
+    <value>Bewerken</value>
+  </data>
+  <data name="MyProfileCategory" xml:space="preserve">
+    <value>Mijn profiel</value>
+  </data>
+  <data name="MyProfileSub" xml:space="preserve">
+    <value>Naam, gebruikersnaam, bio, foto</value>
+  </data>
+  <data name="NotificationsSounds" xml:space="preserve">
+    <value>Meldingen en geluiden</value>
+  </data>
+  <data name="NotificationsSub" xml:space="preserve">
+    <value>Geluiden, trillen, voorvertoning</value>
+  </data>
+  <data name="NotificationsMutedSub" xml:space="preserve">
+    <value>Uitgeschakeld</value>
+  </data>
+  <data name="PrivacySecurityCategory" xml:space="preserve">
+    <value>Privacy en beveiliging</value>
+  </data>
+  <data name="PrivacySub" xml:space="preserve">
+    <value>Toegangscode, apparaten, geblokkeerd</value>
+  </data>
+  <data name="PasscodeActiveSub" xml:space="preserve">
+    <value>Toegangscode aan</value>
+  </data>
+  <data name="ChatSettingsCategory" xml:space="preserve">
+    <value>Chatinstellingen</value>
+  </data>
+  <data name="ChatSettingsSub" xml:space="preserve">
+    <value>Thema, tekstgrootte, stickers, contacten</value>
+  </data>
+  <data name="DataStorageCategory" xml:space="preserve">
+    <value>Data en opslag</value>
+  </data>
+  <data name="DataStorageSub" xml:space="preserve">
+    <value>Opslaggebruik, automatisch downloaden, proxy</value>
+  </data>
+  <data name="ChatFoldersCategory" xml:space="preserve">
+    <value>Chatmappen</value>
+  </data>
+  <data name="ChatFoldersSub" xml:space="preserve">
+    <value>Maak mappen voor verschillende chats en schakel er snel tussen.</value>
+  </data>
+  <data name="FoldersCountFmt" xml:space="preserve">
+    <value>{0} mappen</value>
+  </data>
+  <data name="PasscodeLockTitle" xml:space="preserve">
+    <value>Toegangscode</value>
+  </data>
+  <data name="PasscodeActiveStatus" xml:space="preserve">
+    <value>Toegangscode is ingeschakeld</value>
+  </data>
+  <data name="PasscodeOffStatus" xml:space="preserve">
+    <value>Toegangscode is uitgeschakeld</value>
+  </data>
+  <data name="PasscodeSetBtn" xml:space="preserve">
+    <value>Toegangscode instellen</value>
+  </data>
+  <data name="PasscodeChangeBtn" xml:space="preserve">
+    <value>Toegangscode wijzigen</value>
+  </data>
+  <data name="PasscodeTurnOffBtn" xml:space="preserve">
+    <value>Uitschakelen</value>
+  </data>
+  <data name="PasscodeAutoLockLabel" xml:space="preserve">
+    <value>Automatisch vergrendelen</value>
+  </data>
+  <data name="AutoLockDisabled" xml:space="preserve">
+    <value>Uitgeschakeld</value>
+  </data>
+  <data name="AutoLock1Min" xml:space="preserve">
+    <value>Na 1 minuut</value>
+  </data>
+  <data name="AutoLock5Min" xml:space="preserve">
+    <value>Na 5 minuten</value>
+  </data>
+  <data name="AutoLock1Hour" xml:space="preserve">
+    <value>Na 1 uur</value>
+  </data>
+  <data name="PasscodeEnterPrompt" xml:space="preserve">
+    <value>Voer je toegangscode in</value>
+  </data>
+  <data name="PasscodeNewPrompt" xml:space="preserve">
+    <value>Voer nieuwe 4-cijferige code in</value>
+  </data>
+  <data name="PasscodeConfirmPrompt" xml:space="preserve">
+    <value>Herhaal de toegangscode</value>
+  </data>
+  <data name="PasscodeWrong" xml:space="preserve">
+    <value>Onjuiste toegangscode.</value>
+  </data>
+  <data name="PasscodeDigitsOnly" xml:space="preserve">
+    <value>Toegangscode moet uit 4 cijfers bestaan.</value>
+  </data>
+  <data name="PasscodeMismatch" xml:space="preserve">
+    <value>Toegangscodes komen niet overeen.</value>
+  </data>
+  <data name="CreateFolderBtn" xml:space="preserve">
+    <value>Nieuwe map maken</value>
+  </data>
+  <data name="EditFolderTitle" xml:space="preserve">
+    <value>Map bewerken</value>
+  </data>
+  <data name="FolderNameLabel" xml:space="preserve">
+    <value>Mapnaam</value>
+  </data>
+  <data name="FolderNamePlaceholder" xml:space="preserve">
+    <value>Werk, Nieuws, Vrienden...</value>
+  </data>
+  <data name="FolderIncludeContacts" xml:space="preserve">
+    <value>Contacten</value>
+  </data>
+  <data name="FolderIncludeNonContacts" xml:space="preserve">
+    <value>Geen contacten</value>
+  </data>
+  <data name="FolderIncludeGroups" xml:space="preserve">
+    <value>Groepen</value>
+  </data>
+  <data name="FolderIncludeChannels" xml:space="preserve">
+    <value>Kanalen</value>
+  </data>
+  <data name="FolderIncludeBots" xml:space="preserve">
+    <value>Bots</value>
+  </data>
+  <data name="FolderExcludeMuted" xml:space="preserve">
+    <value>Gedempte uitsluiten</value>
+  </data>
+  <data name="FolderExcludeRead" xml:space="preserve">
+    <value>Gelezen uitsluiten</value>
+  </data>
+  <data name="FolderExcludeArchived" xml:space="preserve">
+    <value>Gearchiveerde uitsluiten</value>
+  </data>
+  <data name="FolderPresetUnread" xml:space="preserve">
+    <value>Ongelezen</value>
+  </data>
+  <data name="FolderPresetPersonal" xml:space="preserve">
+    <value>Persoonlijk</value>
+  </data>
+  <data name="FolderEmptyRuleError" xml:space="preserve">
+    <value>Selecteer minstens één chattype voor deze map.</value>
+  </data>
+  <data name="FolderChatsCountFmt" xml:space="preserve">
+    <value>{0} chats</value>
+  </data>
+  <data name="NoFoldersHint" xml:space="preserve">
+    <value>Nog geen eigen chatmappen.</value>
+  </data>
+  <data name="RecommendedFoldersUpper" xml:space="preserve">
+    <value>AANBEVOLEN</value>
+  </data>
+  <data name="TelegramCallTitle" xml:space="preserve">
+    <value>Telegram-oproep</value>
+  </data>
+  <data name="CallAction" xml:space="preserve">
+    <value>Bellen</value>
+  </data>
+  <data name="AnswerCall" xml:space="preserve">
+    <value>Beantwoorden</value>
+  </data>
+  <data name="CallCalling" xml:space="preserve">
+    <value>Bellen...</value>
+  </data>
+  <data name="CallRinging" xml:space="preserve">
+    <value>Gaat over...</value>
+  </data>
+  <data name="CallConnecting" xml:space="preserve">
+    <value>Verbinden...</value>
+  </data>
+  <data name="CallExchangingKeys" xml:space="preserve">
+    <value>Sleutels uitwisselen...</value>
+  </data>
+  <data name="CallEnded" xml:space="preserve">
+    <value>Oproep beëindigd</value>
+  </data>
+  <data name="CallBusy" xml:space="preserve">
+    <value>In gesprek</value>
+  </data>
+  <data name="CallDeclined" xml:space="preserve">
+    <value>Geweigerde oproep</value>
+  </data>
+  <data name="CallMissed" xml:space="preserve">
+    <value>Gemiste oproep</value>
+  </data>
+  <data name="CallCancelled" xml:space="preserve">
+    <value>Geannuleerde oproep</value>
+  </data>
+  <data name="CallOutgoing" xml:space="preserve">
+    <value>Uitgaande oproep</value>
+  </data>
+  <data name="CallIncoming" xml:space="preserve">
+    <value>Inkomende oproep</value>
+  </data>
+  <data name="CallFailed" xml:space="preserve">
+    <value>Oproep mislukt</value>
+  </data>
+  <data name="CallPrivacyRestricted" xml:space="preserve">
+    <value>Deze gebruiker beperkt oproepen</value>
+  </data>
+  <data name="CallReturnBannerFmt" xml:space="preserve">
+    <value>Terug naar oproep · {0} · {1}</value>
+  </data>
+  <data name="CallMute" xml:space="preserve">
+    <value>Dempen</value>
+  </data>
+  <data name="CallSpeaker" xml:space="preserve">
+    <value>Luidspreker</value>
+  </data>
+  <data name="CallEncryptionHint" xml:space="preserve">
+    <value>Als deze vier emoji op beide apparaten gelijk zijn, is dit gesprek volledig end-to-end versleuteld.</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunityFmt" xml:space="preserve">
+    <value>Kanaal toegevoegd aan community «{0}»</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunity" xml:space="preserve">
+    <value>Kanaal toegevoegd aan community</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunityFmt" xml:space="preserve">
+    <value>Groep toegevoegd aan community «{0}»</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunity" xml:space="preserve">
+    <value>Groep toegevoegd aan community</value>
+  </data>
+  <data name="ServiceChannelRemovedFromCommunity" xml:space="preserve">
+    <value>Kanaal verwijderd uit community</value>
+  </data>
+  <data name="ServiceGroupRemovedFromCommunity" xml:space="preserve">
+    <value>Groep verwijderd uit community</value>
+  </data>
+  <data name="ServiceJoinedViaCommunityFmt" xml:space="preserve">
+    <value>{0} is lid geworden via community «{1}»</value>
+  </data>
+  <data name="ServiceVoiceChatStarted" xml:space="preserve">
+    <value>Spraakchat gestart</value>
+  </data>
+  <data name="ServiceVoiceChatEndedFmt" xml:space="preserve">
+    <value>Spraakchat beëindigd · {0}</value>
+  </data>
+  <data name="ServiceVoiceChatScheduled" xml:space="preserve">
+    <value>Spraakchat gepland</value>
+  </data>
+  <data name="ServiceInvitedToVoiceChatFmt" xml:space="preserve">
+    <value>{0} heeft {1} uitgenodigd voor spraakchat</value>
+  </data>
+  <data name="ServiceConferenceCall" xml:space="preserve">
+    <value>Groepsgesprek</value>
+  </data>
+  <data name="ServiceGroupUpgraded" xml:space="preserve">
+    <value>Groep omgezet naar supergroep</value>
+  </data>
+  <data name="ServiceAutoDeleteSetFmt" xml:space="preserve">
+    <value>Automatisch verwijderen · {0}</value>
+  </data>
+  <data name="ServiceAutoDeleteOff" xml:space="preserve">
+    <value>Automatisch verwijderen uitgeschakeld</value>
+  </data>
+  <data name="ServiceScreenshotFmt" xml:space="preserve">
+    <value>{0} heeft een schermafdruk gemaakt</value>
+  </data>
+  <data name="ServiceTopicCreatedFmt" xml:space="preserve">
+    <value>Onderwerp «{0}» aangemaakt</value>
+  </data>
+  <data name="ServiceTopicEditedFmt" xml:space="preserve">
+    <value>Onderwerp hernoemd naar «{0}»</value>
+  </data>
+  <data name="ServiceTopicUpdated" xml:space="preserve">
+    <value>Onderwerp bijgewerkt</value>
+  </data>
+  <data name="ServiceBoostedFmt" xml:space="preserve">
+    <value>{0} heeft de chat geboost</value>
+  </data>
+  <data name="ServiceSentGiftFmt" xml:space="preserve">
+    <value>{0} heeft een cadeau gestuurd</value>
+  </data>
+  <data name="ServiceGiveawayStarted" xml:space="preserve">
+    <value>Weggeefactie gestart</value>
+  </data>
+  <data name="ServiceGiveawayResultsFmt" xml:space="preserve">
+    <value>Winnaars gekozen: {0}</value>
+  </data>
+  <data name="ServiceChecklistUpdatedFmt" xml:space="preserve">
+    <value>{0} heeft de lijst bijgewerkt</value>
+  </data>
+  <data name="ServiceChatAppearanceUpdated" xml:space="preserve">
+    <value>Chatweergave aangepast</value>
+  </data>
+  <data name="ServiceSavingRestricted" xml:space="preserve">
+    <value>Opslaan van inhoud beperkt</value>
+  </data>
+  <data name="ServiceSavingAllowed" xml:space="preserve">
+    <value>Opslaan van inhoud toegestaan</value>
+  </data>
+  <data name="ServiceAdminUpdated" xml:space="preserve">
+    <value>Eigendom bijgewerkt</value>
+  </data>
+  <data name="ServiceGameScoreFmt" xml:space="preserve">
+    <value>{0} behaalde {1}</value>
+  </data>
+  <data name="ServicePayment" xml:space="preserve">
+    <value>Betalingsupdate</value>
+  </data>
+  <data name="ServiceBotConnected" xml:space="preserve">
+    <value>Bot verbonden</value>
+  </data>
+  <data name="ServiceNotification" xml:space="preserve">
+    <value>Melding</value>
+  </data>
+  <data name="DaysCountFmt" xml:space="preserve">
+    <value>{0} dagen</value>
+  </data>
+  <data name="Chats" xml:space="preserve">
+    <value>Chats</value>
   </data>
 </root>

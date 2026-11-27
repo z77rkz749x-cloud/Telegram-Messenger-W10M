@@ -107,7 +107,7 @@ namespace TelegramClient.UWP.Views
                             Peer = d.peer,
                             With = with,
                             FullName = title,
-                            StatusText = PeerUiHelper.FormatMessagePreview(topMsg),
+                            StatusText = svc.FormatMessagePreviewResolved(topMsg),
                             Initials = PeerUiHelper.GetInitials(title, d.peer is PeerUser pu && pu.user_id == selfId),
                             AvatarBrush = PeerUiHelper.GetAvatarBrush(d.peer.ID, d.peer is PeerUser pu2 && pu2.user_id == selfId),
                             PhotoId = PeerUiHelper.GetPhotoId(with),

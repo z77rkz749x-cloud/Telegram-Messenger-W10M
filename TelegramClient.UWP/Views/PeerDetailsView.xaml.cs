@@ -88,6 +88,7 @@ namespace TelegramClient.UWP.Views
             OnlineDot.Visibility = !isSaved && PeerUiHelper.IsOnline(_with) ? Visibility.Visible : Visibility.Collapsed;
 
             NoteCard.Visibility = Visibility.Collapsed;
+            CallUserButton.Visibility = Visibility.Collapsed;
             AddEditContactButton.Visibility = Visibility.Collapsed;
             DeleteContactButton.Visibility = Visibility.Collapsed;
             AutoDeleteButton.Visibility = (_peer != null && PeerUiHelper.CanSendMessages(_with, _peer))
@@ -122,6 +123,8 @@ namespace TelegramClient.UWP.Views
                 {
                     NoteCard.Visibility = Visibility.Visible;
                     RefreshNoteDisplay();
+                    if (!u.flags.HasFlag(User.Flags.deleted))
+                        CallUserButton.Visibility = Visibility.Visible;
                 }
                 RefreshContactButtons(u);
                 BlockButton.Visibility = Visibility.Visible;
@@ -978,6 +981,12 @@ namespace TelegramClient.UWP.Views
                     }
                 }
             }
+        }
+
+        private async void CallUserButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_with is User u && !u.IsBot && u.id != TelegramAppService.Instance.CurrentUserId)
+                await VoipCallService.Instance.StartOutgoingCallAsync(u);
         }
 
         private void OpenChatButton_Click(object sender, RoutedEventArgs e)

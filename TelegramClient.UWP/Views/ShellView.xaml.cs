@@ -120,12 +120,6 @@ namespace TelegramClient.UWP.Views
             LoadLocalizedLabels();
 
             var svc = TelegramAppService.Instance;
-            if (svc.LiteModeEnabled)
-            {
-                try { DialogsListView.ItemContainerTransitions?.Clear(); } catch { }
-                try { NewsFeedListView.ItemContainerTransitions?.Clear(); } catch { }
-                try { ContactsListView.ItemContainerTransitions?.Clear(); } catch { }
-            }
             if (svc.IsAuthorized)
                 _ = App.RegisterBackgroundTasksAsync();
             svc.ConnectionStateChanged += OnConnectionStateChanged;
@@ -135,7 +129,9 @@ namespace TelegramClient.UWP.Views
             svc.DialogFiltersUpdated += OnDialogFiltersUpdated;
             svc.TypingStatusChanged += OnTypingStatusChanged;
             svc.NewsFeedUpdated += OnNewsFeedUpdated;
+            svc.PasscodeStateChanged += OnPasscodeStateChanged;
 
+            LockAppButton.Visibility = svc.HasPasscode ? Visibility.Visible : Visibility.Collapsed;
             ConnectionBannerText.Text = svc.ConnectionStateText ?? string.Empty;
 
             RebuildFolderTabs();
@@ -168,6 +164,7 @@ namespace TelegramClient.UWP.Views
             svc.DialogFiltersUpdated -= OnDialogFiltersUpdated;
             svc.TypingStatusChanged -= OnTypingStatusChanged;
             svc.NewsFeedUpdated -= OnNewsFeedUpdated;
+            svc.PasscodeStateChanged -= OnPasscodeStateChanged;
             FeedPhotoOverlay.Visibility = Visibility.Collapsed;
             _dialogsDebounceTimer?.Stop();
         }
@@ -905,21 +902,7 @@ namespace TelegramClient.UWP.Views
                     isMuted = true;
             }
 
-            string preview;
-            if (msg is MessageService srv && srv.From is PeerUser pSrv)
-            {
-                var actor = svc.GetUser(pSrv.user_id);
-                var actorName = actor != null ? PeerUiHelper.GetTitle(actor, selfId) : null;
-                preview = PeerUiHelper.FormatServiceAction(srv.action, uid =>
-                {
-                    var mu = svc.GetUser(uid);
-                    return mu != null ? PeerUiHelper.GetTitle(mu, selfId) : ("User " + uid);
-                }, actorName);
-            }
-            else
-            {
-                preview = PeerUiHelper.FormatMessagePreview(msg);
-            }
+            string preview = svc.FormatMessagePreviewResolved(msg);
 
             var timeText = msg != null ? PeerUiHelper.FormatShortTime(msg.Date) : string.Empty;
             long newPhotoId = PeerUiHelper.GetPhotoId(with);
@@ -1805,12 +1788,22 @@ namespace TelegramClient.UWP.Views
             Frame.Navigate(typeof(DialogDetailsView));
         }
 
+        private void OnPasscodeStateChanged(object sender, EventArgs e)
+        {
+            LockAppButton.Visibility = TelegramAppService.Instance.HasPasscode ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void LockAppButton_Click(object sender, RoutedEventArgs e)
+        {
+            TelegramAppService.Instance.LockAppNow();
+        }
+
         private async void AboutMenuButton_Click(object sender, RoutedEventArgs e)
         {
             var dlg = new ContentDialog
             {
                 Title = AppResources.Get("AppName", "Telegram Messenger"),
-                Content = AppResources.Get("AboutDescriptionFull", "Telegram Messenger 3.9.2.1\n\nFast, synced, and secure cloud messaging service originally created by Pavel Durov and Nikolai Durov at Telegram FZ-LLC in 2013."),
+                Content = AppResources.Get("AboutDescriptionFull", "Telegram Messenger 3.9.3.0\n\nFast, synced, and secure cloud messaging service originally created by Pavel Durov and Nikolai Durov at Telegram FZ-LLC in 2013."),
                 PrimaryButtonText = AppResources.Get("Ok", "OK")
             };
             await UiDialogHelper.ShowSafeAsync(dlg);

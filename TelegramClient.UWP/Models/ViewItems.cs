@@ -219,12 +219,28 @@ namespace TelegramClient.UWP.Models
             return true;
         }
 
-        public static string FormatMessagePreview(MessageBase msgBase)
+        public static string FormatMessagePreview(
+            MessageBase msgBase,
+            Func<long, string> resolveUser = null,
+            Func<long, string> resolveChat = null,
+            long selfId = 0)
         {
             if (msgBase == null) return string.Empty;
 
             if (msgBase is MessageService service)
-                return FormatServiceAction(service.action);
+            {
+                string actorName = null;
+                if (service.From is PeerUser pu && resolveUser != null)
+                    actorName = resolveUser(pu.user_id);
+                else if (service.From is PeerChannel pch && resolveChat != null)
+                    actorName = resolveChat(pch.channel_id);
+                else if (service.From is PeerChat pc && resolveChat != null)
+                    actorName = resolveChat(pc.chat_id);
+
+                bool isOut = service.flags.HasFlag(MessageService.Flags.out_);
+                bool isChannel = service.Peer is PeerChannel;
+                return FormatServiceAction(service.action, resolveUser, actorName, resolveChat, isOut, isChannel);
+            }
 
             if (!(msgBase is Message msg)) return string.Empty;
 
@@ -319,7 +335,13 @@ namespace TelegramClient.UWP.Models
             return bars;
         }
 
-        public static string FormatServiceAction(MessageAction action, Func<long, string> resolveUser = null, string actorName = null)
+        public static string FormatServiceAction(
+            MessageAction action,
+            Func<long, string> resolveUser = null,
+            string actorName = null,
+            Func<long, string> resolveChat = null,
+            bool isOut = false,
+            bool isChannel = false)
         {
             string who = string.IsNullOrWhiteSpace(actorName) ? AppResources.Get("UserDefault", "User") : actorName;
             if (action is MessageActionChatCreate cc) return AppResources.Format("ServiceChatCreate", "{0} created \"{1}\"", who, cc.title ?? AppResources.Get("GroupDefault", "group"));
@@ -330,7 +352,7 @@ namespace TelegramClient.UWP.Models
             {
                 if (au.users != null && au.users.Length > 0 && resolveUser != null)
                 {
-                    var names = string.Join(", ", au.users.Select(id => resolveUser(id)));
+                    var names = string.Join(", ", au.users.Select(id => resolveUser(id) ?? ("User " + id)));
                     return string.IsNullOrEmpty(actorName)
                         ? AppResources.Format("ServiceJoinedFmt", "{0} joined", names)
                         : AppResources.Format("ServiceAddedFmt", "{0} added {1}", who, names);
@@ -339,23 +361,143 @@ namespace TelegramClient.UWP.Models
             }
             if (action is MessageActionChatDeleteUser du)
             {
-                var leftName = resolveUser != null ? resolveUser(du.user_id) : AppResources.Get("UserDefault", "User");
+                var leftName = (resolveUser != null ? resolveUser(du.user_id) : null) ?? AppResources.Get("UserDefault", "User");
                 return AppResources.Format("ServiceLeftFmt", "{0} left the group", leftName);
             }
             if (action is MessageActionChatJoinedByLink || action is MessageActionChatJoinedByRequest)
                 return string.IsNullOrEmpty(actorName)
                     ? AppResources.Get("ServiceJoinedLink", "Joined via invite link")
                     : AppResources.Format("ServiceUserJoinedLinkFmt", "{0} joined via invite link", who);
+            if (action is MessageActionChangeCommunity chgComm)
+            {
+                if (chgComm.flags.HasFlag(MessageActionChangeCommunity.Flags.has_community_id) && chgComm.community_id != 0)
+                {
+                    var commTitle = resolveChat?.Invoke(chgComm.community_id);
+                    if (!string.IsNullOrWhiteSpace(commTitle))
+                    {
+                        return isChannel
+                            ? AppResources.Format("ServiceChannelAddedToCommunityFmt", "Channel added to community «{0}»", commTitle)
+                            : AppResources.Format("ServiceGroupAddedToCommunityFmt", "Group added to community «{0}»", commTitle);
+                    }
+                    return isChannel
+                        ? AppResources.Get("ServiceChannelAddedToCommunity", "Channel added to community")
+                        : AppResources.Get("ServiceGroupAddedToCommunity", "Group added to community");
+                }
+                return isChannel
+                    ? AppResources.Get("ServiceChannelRemovedFromCommunity", "Channel removed from community")
+                    : AppResources.Get("ServiceGroupRemovedFromCommunity", "Group removed from community");
+            }
+            if (action is MessageActionChatJoinedViaCommunity jvc)
+            {
+                var commTitle = resolveChat?.Invoke(jvc.community_id);
+                return !string.IsNullOrWhiteSpace(commTitle)
+                    ? AppResources.Format("ServiceJoinedViaCommunityFmt", "{0} joined via community «{1}»", who, commTitle)
+                    : AppResources.Format("ServiceJoinedFmt", "{0} joined", who);
+            }
             if (action is MessageActionChannelCreate chc) return AppResources.Format("ServiceChannelCreate", "Channel \"{0}\" created", chc.title ?? "");
+            if (action is MessageActionChatMigrateTo || action is MessageActionChannelMigrateFrom)
+                return AppResources.Get("ServiceGroupUpgraded", "Group upgraded to supergroup");
             if (action is MessageActionPinMessage)
                 return string.IsNullOrEmpty(actorName)
                     ? AppResources.Get("ServicePinned", "Pinned message")
                     : AppResources.Format("ServiceUserPinnedFmt", "{0} pinned a message", who);
-            if (action is MessageActionPhoneCall) return AppResources.Get("ServiceCall", "Call");
-            if (action is MessageActionGroupCall) return AppResources.Get("ServiceGroupCall", "Group call");
+            if (action is MessageActionPhoneCall pc)
+            {
+                string label;
+                if (pc.reason is PhoneCallDiscardReasonMissed)
+                    label = isOut ? AppResources.Get("CallCancelled", "Cancelled call") : AppResources.Get("CallMissed", "Missed call");
+                else if (pc.reason is PhoneCallDiscardReasonBusy)
+                    label = isOut ? AppResources.Get("CallBusy", "Line busy") : AppResources.Get("CallDeclined", "Declined call");
+                else
+                    label = isOut ? AppResources.Get("CallOutgoing", "Outgoing call") : AppResources.Get("CallIncoming", "Incoming call");
+
+                if (pc.flags.HasFlag(MessageActionPhoneCall.Flags.has_duration) && pc.duration > 0)
+                    return label + " · " + FormatDuration(pc.duration);
+                return label;
+            }
+            if (action is MessageActionGroupCall gc)
+            {
+                return gc.flags.HasFlag(MessageActionGroupCall.Flags.has_duration) && gc.duration > 0
+                    ? AppResources.Format("ServiceVoiceChatEndedFmt", "Voice chat ended · {0}", FormatDuration(gc.duration))
+                    : AppResources.Get("ServiceVoiceChatStarted", "Voice chat started");
+            }
+            if (action is MessageActionGroupCallScheduled)
+                return AppResources.Get("ServiceVoiceChatScheduled", "Voice chat scheduled");
+            if (action is MessageActionInviteToGroupCall igc)
+            {
+                if (igc.users != null && igc.users.Length > 0 && resolveUser != null)
+                {
+                    var names = string.Join(", ", igc.users.Select(id => resolveUser(id) ?? ("User " + id)));
+                    return AppResources.Format("ServiceInvitedToVoiceChatFmt", "{0} invited {1} to voice chat", who, names);
+                }
+                return AppResources.Get("ServiceGroupCall", "Group call");
+            }
+            if (action is MessageActionConferenceCall ccCall)
+            {
+                return ccCall.flags.HasFlag(MessageActionConferenceCall.Flags.has_duration) && ccCall.duration > 0
+                    ? AppResources.Get("ServiceConferenceCall", "Conference call") + " · " + FormatDuration(ccCall.duration)
+                    : AppResources.Get("ServiceConferenceCall", "Conference call");
+            }
+            if (action is MessageActionSetMessagesTTL ttl)
+            {
+                return ttl.period > 0
+                    ? AppResources.Format("ServiceAutoDeleteSetFmt", "Auto-delete timer set to {0}", FormatTtlPeriodLabel(ttl.period))
+                    : AppResources.Get("ServiceAutoDeleteOff", "Auto-delete timer disabled");
+            }
+            if (action is MessageActionScreenshotTaken)
+                return AppResources.Format("ServiceScreenshotFmt", "{0} took a screenshot", who);
+            if (action is MessageActionCustomAction ca && !string.IsNullOrWhiteSpace(ca.message))
+                return ca.message;
+            if (action is MessageActionCustomAction)
+                return AppResources.Get("ServiceNotification", "Notification");
+            if (action is MessageActionTopicCreate tc)
+                return AppResources.Format("ServiceTopicCreatedFmt", "Topic «{0}» created", tc.title ?? "");
+            if (action is MessageActionTopicEdit te)
+            {
+                return !string.IsNullOrEmpty(te.title)
+                    ? AppResources.Format("ServiceTopicEditedFmt", "Topic renamed to «{0}»", te.title)
+                    : AppResources.Get("ServiceTopicUpdated", "Topic updated");
+            }
+            if (action is MessageActionBoostApply)
+                return AppResources.Format("ServiceBoostedFmt", "{0} boosted the chat", who);
+            if (action is MessageActionGiftPremium || action is MessageActionGiftStars || action is MessageActionStarGift
+                || action is MessageActionStarGiftUnique || action is MessageActionGiftCode || action is MessageActionPrizeStars || action is MessageActionGiftTon)
+                return AppResources.Format("ServiceSentGiftFmt", "{0} sent a gift", who);
+            if (action is MessageActionGiveawayLaunch)
+                return AppResources.Get("ServiceGiveawayStarted", "Giveaway started");
+            if (action is MessageActionGiveawayResults gr)
+                return AppResources.Format("ServiceGiveawayResultsFmt", "Giveaway winners selected: {0}", gr.winners_count);
+            if (action is MessageActionTodoCompletions || action is MessageActionTodoAppendTasks)
+                return AppResources.Format("ServiceChecklistUpdatedFmt", "{0} updated checklist", who);
+            if (action is MessageActionPollAppendAnswer || action is MessageActionPollDeleteAnswer)
+                return AppResources.Get("Poll", "Poll");
+            if (action is MessageActionSetChatTheme || action is MessageActionSetChatWallPaper)
+                return AppResources.Get("ServiceChatAppearanceUpdated", "Chat appearance updated");
+            if (action is MessageActionNoForwardsToggle nft)
+                return nft.new_value ? AppResources.Get("ServiceSavingRestricted", "Saving content restricted") : AppResources.Get("ServiceSavingAllowed", "Saving content enabled");
+            if (action is MessageActionNoForwardsRequest)
+                return AppResources.Get("ServiceSavingRestricted", "Saving content updated");
+            if (action is MessageActionNewCreatorPending || action is MessageActionChangeCreator)
+                return AppResources.Get("ServiceAdminUpdated", "Ownership updated");
+            if (action is MessageActionGameScore gs)
+                return AppResources.Format("ServiceGameScoreFmt", "{0} scored {1}", who, gs.score);
+            if (action is MessageActionPaymentSent || action is MessageActionPaymentSentMe || action is MessageActionPaymentRefunded
+                || action is MessageActionPaidMessagesRefunded || action is MessageActionPaidMessagesPrice)
+                return AppResources.Get("ServicePayment", "Payment update");
+            if (action is MessageActionBotAllowed || action is MessageActionWebViewDataSent || action is MessageActionWebViewDataSentMe
+                || action is MessageActionManagedBotCreated)
+                return AppResources.Get("ServiceBotConnected", "Bot updated");
             if (action is MessageActionHistoryClear) return AppResources.Get("ServiceHistoryCleared", "History cleared");
             if (action is MessageActionContactSignUp) return AppResources.Format("ServiceContactSignUp", "{0} joined Telegram", who);
-            return AppResources.Get("ServiceMessage", "Service message");
+            return AppResources.Get("ServiceNotification", "Notification");
+        }
+
+        private static string FormatTtlPeriodLabel(int periodSeconds)
+        {
+            if (periodSeconds <= 0) return string.Empty;
+            if (periodSeconds < 3600) return Math.Max(1, periodSeconds / 60).ToString(CultureInfo.InvariantCulture) + "m";
+            if (periodSeconds < 86400) return Math.Max(1, periodSeconds / 3600).ToString(CultureInfo.InvariantCulture) + "h";
+            return AppResources.Format("DaysCountFmt", "{0} days", Math.Max(1, periodSeconds / 86400));
         }
 
         public static string FormatFileSize(long bytes)

@@ -20,6 +20,7 @@ namespace TelegramClient.UWP.Views
 
         public StorageView()
         {
+            _initializing = true;
             InitializeComponent();
         }
 
@@ -45,6 +46,7 @@ namespace TelegramClient.UWP.Views
                 KeepMediaComboBox.SelectedIndex = 2;
 
             _initializing = false;
+            UpdateClearButtonState();
             await ReloadStatsAsync();
         }
 
@@ -131,6 +133,7 @@ namespace TelegramClient.UWP.Views
 
         private void UpdateClearButtonState()
         {
+            if (ClearSelectedButton == null) return;
             var selected = GetSelectedCategories();
             long selectedBytes = 0;
             if (_latestStats != null)
@@ -152,11 +155,11 @@ namespace TelegramClient.UWP.Views
         private HashSet<StorageCategory> GetSelectedCategories()
         {
             var set = new HashSet<StorageCategory>();
-            if (PhotosSwitch.IsOn) set.Add(StorageCategory.Photos);
-            if (VideosSwitch.IsOn) set.Add(StorageCategory.VideosAndGifs);
-            if (VoiceSwitch.IsOn) set.Add(StorageCategory.VoiceAndAudio);
-            if (DocsSwitch.IsOn) set.Add(StorageCategory.Documents);
-            if (AvatarsSwitch.IsOn) set.Add(StorageCategory.AvatarsAndStickers);
+            if (PhotosSwitch != null && PhotosSwitch.IsOn) set.Add(StorageCategory.Photos);
+            if (VideosSwitch != null && VideosSwitch.IsOn) set.Add(StorageCategory.VideosAndGifs);
+            if (VoiceSwitch != null && VoiceSwitch.IsOn) set.Add(StorageCategory.VoiceAndAudio);
+            if (DocsSwitch != null && DocsSwitch.IsOn) set.Add(StorageCategory.Documents);
+            if (AvatarsSwitch != null && AvatarsSwitch.IsOn) set.Add(StorageCategory.AvatarsAndStickers);
             return set;
         }
 

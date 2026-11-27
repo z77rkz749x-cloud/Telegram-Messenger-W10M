@@ -3629,7 +3629,7 @@ Du brauchst dieses bei der Anmeldung.</value>
     <value>Alle Webseiten trennen</value>
   </data>
   <data name="LogOutAllApplicationsNote" xml:space="preserve">
-    <value></value>
+    <value />
   </data>
   <data name="LoggedInWithTelegram" xml:space="preserve">
     <value>Mit Telegram angemeldet</value>
@@ -4253,13 +4253,13 @@ Du kannst dein Telegram Passport zurücksetzen.</value>
     <value>Version {0}</value>
   </data>
   <data name="AboutDescriptionFull" xml:space="preserve">
-    <value>Telegram Messenger ist ein schneller, synchronisierter und sicherer Cloud-Messenger.
+    <value>Telegram Messenger ist ein schneller, synchronisierter und sicherer Cloud-Nachrichtendienst.
 
-Urheber und Entwickler des originalen Telegram:
-• Pawel Durow und Nikolai Durow — Gründer und Entwickler von Telegram, 2013.
-• Telegram Messenger LLP und Telegram FZ-LLC — Originalplattform, Design und globale Cloud-Infrastruktur.
-• Jewgeni Nadymow — ursprünglicher Entwickler der Telegram-App für Windows Phone.
-• Windows 10 Mobile Edition 3.9.2.1 — schnelle Nachrichten, Push-Benachrichtigungen mit Ton und Vibration, Speicherverwaltung, Leicht-Modus, lautloses Senden, Timer zum automatischen Löschen und klassisches Metro-Design.</value>
+Entwickler des originalen Telegram:
+• Pavel Durov und Nikolai Durov — Gründer und Entwickler von Telegram, 2013.
+• Telegram Messenger LLP und Telegram FZ-LLC — ursprüngliche Plattform, Design und globale Cloud-Infrastruktur.
+• Evgeny Nadymov — Entwickler der ursprünglichen Telegram-App für Windows Phone.
+• Windows 10 Mobile Edition 3.9.3.0 — geordnete Einstellungs-Kategorien, verschlüsselte Sprachanrufe, Sperrcode, Cloud-Ordner, Speicherverwaltung, Benachrichtigungen mit Ton und Vibration sowie klassisches Metro-Design.</value>
   </data>
   <data name="PrivacyPolicyLabel" xml:space="preserve">
     <value>Datenschutzerklärung</value>
@@ -5182,21 +5182,6 @@ Urheber und Entwickler des originalen Telegram:
   <data name="AutoDeleteStatusFmt" xml:space="preserve">
     <value>Auto-Löschung · {0}</value>
   </data>
-  <data name="LiteModeLabel" xml:space="preserve">
-    <value>Leicht-Modus</value>
-  </data>
-  <data name="LiteModeDesc" xml:space="preserve">
-    <value>Reduziert Animationen, Bildgröße und Speicherverbrauch für maximale Geschwindigkeit.</value>
-  </data>
-  <data name="MemoryUsageFmt" xml:space="preserve">
-    <value>Speichernutzung: {0} / {1}</value>
-  </data>
-  <data name="OptimizeNowBtn" xml:space="preserve">
-    <value>Jetzt optimieren &amp; Speicher leeren</value>
-  </data>
-  <data name="PerformanceUpper" xml:space="preserve">
-    <value>LEISTUNG &amp; OPTIMIERUNG</value>
-  </data>
   <data name="SendSilentMenu" xml:space="preserve">
     <value>Lautlos senden</value>
   </data>
@@ -5214,5 +5199,320 @@ Urheber und Entwickler des originalen Telegram:
   </data>
   <data name="VibrationLabel" xml:space="preserve">
     <value>Vibration</value>
+  </data>
+  <data name="EditAction" xml:space="preserve">
+    <value>Bearbeiten</value>
+  </data>
+  <data name="MyProfileCategory" xml:space="preserve">
+    <value>Mein Profil</value>
+  </data>
+  <data name="MyProfileSub" xml:space="preserve">
+    <value>Name, Benutzername, Info, Foto</value>
+  </data>
+  <data name="NotificationsSounds" xml:space="preserve">
+    <value>Benachrichtigungen und Töne</value>
+  </data>
+  <data name="NotificationsSub" xml:space="preserve">
+    <value>Töne, Vibration, Vorschau</value>
+  </data>
+  <data name="NotificationsMutedSub" xml:space="preserve">
+    <value>Deaktiviert</value>
+  </data>
+  <data name="PrivacySecurityCategory" xml:space="preserve">
+    <value>Datenschutz und Sicherheit</value>
+  </data>
+  <data name="PrivacySub" xml:space="preserve">
+    <value>Sperrcode, Geräte, blockierte Nutzer</value>
+  </data>
+  <data name="PasscodeActiveSub" xml:space="preserve">
+    <value>Sperrcode aktiv</value>
+  </data>
+  <data name="ChatSettingsCategory" xml:space="preserve">
+    <value>Chat-Einstellungen</value>
+  </data>
+  <data name="ChatSettingsSub" xml:space="preserve">
+    <value>Design, Textgröße, Sticker, Kontakte</value>
+  </data>
+  <data name="DataStorageCategory" xml:space="preserve">
+    <value>Daten und Speicher</value>
+  </data>
+  <data name="DataStorageSub" xml:space="preserve">
+    <value>Speichernutzung, Auto-Download, Proxy</value>
+  </data>
+  <data name="ChatFoldersCategory" xml:space="preserve">
+    <value>Chat-Ordner</value>
+  </data>
+  <data name="ChatFoldersSub" xml:space="preserve">
+    <value>Erstelle Ordner für verschiedene Chat-Gruppen und wechsle schnell zwischen ihnen.</value>
+  </data>
+  <data name="FoldersCountFmt" xml:space="preserve">
+    <value>{0} Ordner</value>
+  </data>
+  <data name="PasscodeLockTitle" xml:space="preserve">
+    <value>Sperrcode</value>
+  </data>
+  <data name="PasscodeActiveStatus" xml:space="preserve">
+    <value>Sperrcode ist aktiviert</value>
+  </data>
+  <data name="PasscodeOffStatus" xml:space="preserve">
+    <value>Sperrcode ist deaktiviert</value>
+  </data>
+  <data name="PasscodeSetBtn" xml:space="preserve">
+    <value>Sperrcode festlegen</value>
+  </data>
+  <data name="PasscodeChangeBtn" xml:space="preserve">
+    <value>Sperrcode ändern</value>
+  </data>
+  <data name="PasscodeTurnOffBtn" xml:space="preserve">
+    <value>Deaktivieren</value>
+  </data>
+  <data name="PasscodeAutoLockLabel" xml:space="preserve">
+    <value>Automatische Sperre</value>
+  </data>
+  <data name="AutoLockDisabled" xml:space="preserve">
+    <value>Deaktiviert</value>
+  </data>
+  <data name="AutoLock1Min" xml:space="preserve">
+    <value>Nach 1 Minute</value>
+  </data>
+  <data name="AutoLock5Min" xml:space="preserve">
+    <value>Nach 5 Minuten</value>
+  </data>
+  <data name="AutoLock1Hour" xml:space="preserve">
+    <value>Nach 1 Stunde</value>
+  </data>
+  <data name="PasscodeEnterPrompt" xml:space="preserve">
+    <value>Sperrcode eingeben</value>
+  </data>
+  <data name="PasscodeNewPrompt" xml:space="preserve">
+    <value>Neuen 4-stelligen Code eingeben</value>
+  </data>
+  <data name="PasscodeConfirmPrompt" xml:space="preserve">
+    <value>Sperrcode wiederholen</value>
+  </data>
+  <data name="PasscodeWrong" xml:space="preserve">
+    <value>Falscher Sperrcode.</value>
+  </data>
+  <data name="PasscodeDigitsOnly" xml:space="preserve">
+    <value>Der Sperrcode muss aus 4 Ziffern bestehen.</value>
+  </data>
+  <data name="PasscodeMismatch" xml:space="preserve">
+    <value>Die Sperrcodes stimmen nicht überein.</value>
+  </data>
+  <data name="CreateFolderBtn" xml:space="preserve">
+    <value>Neuen Ordner erstellen</value>
+  </data>
+  <data name="EditFolderTitle" xml:space="preserve">
+    <value>Ordner bearbeiten</value>
+  </data>
+  <data name="FolderNameLabel" xml:space="preserve">
+    <value>Ordnername</value>
+  </data>
+  <data name="FolderNamePlaceholder" xml:space="preserve">
+    <value>Arbeit, News, Freunde...</value>
+  </data>
+  <data name="FolderIncludeContacts" xml:space="preserve">
+    <value>Kontakte</value>
+  </data>
+  <data name="FolderIncludeNonContacts" xml:space="preserve">
+    <value>Keine Kontakte</value>
+  </data>
+  <data name="FolderIncludeGroups" xml:space="preserve">
+    <value>Gruppen</value>
+  </data>
+  <data name="FolderIncludeChannels" xml:space="preserve">
+    <value>Kanäle</value>
+  </data>
+  <data name="FolderIncludeBots" xml:space="preserve">
+    <value>Bots</value>
+  </data>
+  <data name="FolderExcludeMuted" xml:space="preserve">
+    <value>Stumme ausschließen</value>
+  </data>
+  <data name="FolderExcludeRead" xml:space="preserve">
+    <value>Gelesene ausschließen</value>
+  </data>
+  <data name="FolderExcludeArchived" xml:space="preserve">
+    <value>Archivierte ausschließen</value>
+  </data>
+  <data name="FolderPresetUnread" xml:space="preserve">
+    <value>Ungelesen</value>
+  </data>
+  <data name="FolderPresetPersonal" xml:space="preserve">
+    <value>Persönlich</value>
+  </data>
+  <data name="FolderEmptyRuleError" xml:space="preserve">
+    <value>Wähle mindestens einen Chat-Typ für diesen Ordner aus.</value>
+  </data>
+  <data name="FolderChatsCountFmt" xml:space="preserve">
+    <value>{0} Chats</value>
+  </data>
+  <data name="NoFoldersHint" xml:space="preserve">
+    <value>Noch keine eigenen Chat-Ordner.</value>
+  </data>
+  <data name="RecommendedFoldersUpper" xml:space="preserve">
+    <value>EMPFOHLEN</value>
+  </data>
+  <data name="TelegramCallTitle" xml:space="preserve">
+    <value>Telegram-Anruf</value>
+  </data>
+  <data name="CallAction" xml:space="preserve">
+    <value>Anrufen</value>
+  </data>
+  <data name="AnswerCall" xml:space="preserve">
+    <value>Annehmen</value>
+  </data>
+  <data name="CallCalling" xml:space="preserve">
+    <value>Wird angerufen...</value>
+  </data>
+  <data name="CallRinging" xml:space="preserve">
+    <value>Klingelt...</value>
+  </data>
+  <data name="CallConnecting" xml:space="preserve">
+    <value>Verbindung wird hergestellt...</value>
+  </data>
+  <data name="CallExchangingKeys" xml:space="preserve">
+    <value>Schlüsselaustausch...</value>
+  </data>
+  <data name="CallEnded" xml:space="preserve">
+    <value>Anruf beendet</value>
+  </data>
+  <data name="CallBusy" xml:space="preserve">
+    <value>Besetzt</value>
+  </data>
+  <data name="CallDeclined" xml:space="preserve">
+    <value>Abgelehnter Anruf</value>
+  </data>
+  <data name="CallMissed" xml:space="preserve">
+    <value>Verpasster Anruf</value>
+  </data>
+  <data name="CallCancelled" xml:space="preserve">
+    <value>Abgebrochener Anruf</value>
+  </data>
+  <data name="CallOutgoing" xml:space="preserve">
+    <value>Ausgehender Anruf</value>
+  </data>
+  <data name="CallIncoming" xml:space="preserve">
+    <value>Eingehender Anruf</value>
+  </data>
+  <data name="CallFailed" xml:space="preserve">
+    <value>Anruf fehlgeschlagen</value>
+  </data>
+  <data name="CallPrivacyRestricted" xml:space="preserve">
+    <value>Dieser Nutzer schränkt Anrufe ein</value>
+  </data>
+  <data name="CallReturnBannerFmt" xml:space="preserve">
+    <value>Zurück zum Anruf · {0} · {1}</value>
+  </data>
+  <data name="CallMute" xml:space="preserve">
+    <value>Stumm</value>
+  </data>
+  <data name="CallSpeaker" xml:space="preserve">
+    <value>Lautsprecher</value>
+  </data>
+  <data name="CallEncryptionHint" xml:space="preserve">
+    <value>Wenn diese vier Emojis auf beiden Geräten übereinstimmen, ist dieser Anruf vollständig Ende-zu-Ende-verschlüsselt.</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunityFmt" xml:space="preserve">
+    <value>Kanal zur Community «{0}» hinzugefügt</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunity" xml:space="preserve">
+    <value>Kanal zur Community hinzugefügt</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunityFmt" xml:space="preserve">
+    <value>Gruppe zur Community «{0}» hinzugefügt</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunity" xml:space="preserve">
+    <value>Gruppe zur Community hinzugefügt</value>
+  </data>
+  <data name="ServiceChannelRemovedFromCommunity" xml:space="preserve">
+    <value>Kanal aus Community entfernt</value>
+  </data>
+  <data name="ServiceGroupRemovedFromCommunity" xml:space="preserve">
+    <value>Gruppe aus Community entfernt</value>
+  </data>
+  <data name="ServiceJoinedViaCommunityFmt" xml:space="preserve">
+    <value>{0} trat über Community «{1}» bei</value>
+  </data>
+  <data name="ServiceVoiceChatStarted" xml:space="preserve">
+    <value>Sprachchat gestartet</value>
+  </data>
+  <data name="ServiceVoiceChatEndedFmt" xml:space="preserve">
+    <value>Sprachchat beendet · {0}</value>
+  </data>
+  <data name="ServiceVoiceChatScheduled" xml:space="preserve">
+    <value>Sprachchat geplant</value>
+  </data>
+  <data name="ServiceInvitedToVoiceChatFmt" xml:space="preserve">
+    <value>{0} hat {1} zum Sprachchat eingeladen</value>
+  </data>
+  <data name="ServiceConferenceCall" xml:space="preserve">
+    <value>Konferenzanruf</value>
+  </data>
+  <data name="ServiceGroupUpgraded" xml:space="preserve">
+    <value>Gruppe zur Supergruppe hochgestuft</value>
+  </data>
+  <data name="ServiceAutoDeleteSetFmt" xml:space="preserve">
+    <value>Selbstlöschung aktiviert · {0}</value>
+  </data>
+  <data name="ServiceAutoDeleteOff" xml:space="preserve">
+    <value>Selbstlöschung deaktiviert</value>
+  </data>
+  <data name="ServiceScreenshotFmt" xml:space="preserve">
+    <value>{0} hat einen Screenshot erstellt</value>
+  </data>
+  <data name="ServiceTopicCreatedFmt" xml:space="preserve">
+    <value>Thema «{0}» erstellt</value>
+  </data>
+  <data name="ServiceTopicEditedFmt" xml:space="preserve">
+    <value>Thema umbenannt in «{0}»</value>
+  </data>
+  <data name="ServiceTopicUpdated" xml:space="preserve">
+    <value>Thema aktualisiert</value>
+  </data>
+  <data name="ServiceBoostedFmt" xml:space="preserve">
+    <value>{0} hat den Chat geboostet</value>
+  </data>
+  <data name="ServiceSentGiftFmt" xml:space="preserve">
+    <value>{0} hat ein Geschenk gesendet</value>
+  </data>
+  <data name="ServiceGiveawayStarted" xml:space="preserve">
+    <value>Verlosung gestartet</value>
+  </data>
+  <data name="ServiceGiveawayResultsFmt" xml:space="preserve">
+    <value>Gewinner der Verlosung: {0}</value>
+  </data>
+  <data name="ServiceChecklistUpdatedFmt" xml:space="preserve">
+    <value>{0} hat die Checkliste aktualisiert</value>
+  </data>
+  <data name="ServiceChatAppearanceUpdated" xml:space="preserve">
+    <value>Chat-Design geändert</value>
+  </data>
+  <data name="ServiceSavingRestricted" xml:space="preserve">
+    <value>Speichern von Inhalten eingeschränkt</value>
+  </data>
+  <data name="ServiceSavingAllowed" xml:space="preserve">
+    <value>Speichern von Inhalten erlaubt</value>
+  </data>
+  <data name="ServiceAdminUpdated" xml:space="preserve">
+    <value>Eigentümerschaft aktualisiert</value>
+  </data>
+  <data name="ServiceGameScoreFmt" xml:space="preserve">
+    <value>{0} erzielte {1}</value>
+  </data>
+  <data name="ServicePayment" xml:space="preserve">
+    <value>Zahlungsmitteilung</value>
+  </data>
+  <data name="ServiceBotConnected" xml:space="preserve">
+    <value>Bot verbunden</value>
+  </data>
+  <data name="ServiceNotification" xml:space="preserve">
+    <value>Hinweis</value>
+  </data>
+  <data name="DaysCountFmt" xml:space="preserve">
+    <value>{0} Tage</value>
+  </data>
+  <data name="Chats" xml:space="preserve">
+    <value>Chats</value>
   </data>
 </root>
