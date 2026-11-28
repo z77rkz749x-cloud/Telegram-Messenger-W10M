@@ -283,9 +283,9 @@ jobs:
             $mainBundleDst  = Join-Path $artDir "TelegramMessenger_1.0.1.0.appxbundle"
             $betaBundleDst  = Join-Path $artDir "TelegramBeta_1.0.1.0.appxbundle"
 
-            & $makeappx.FullName bundle /d "$bundleMainIn" /p "$mainNeutralDst" /bv 1.0.1.0 /o
+            & $makeappx.FullName bundle /nv /d "$bundleMainIn" /p "$mainNeutralDst" /bv 1.0.1.0 /o
             if ($LASTEXITCODE -ne 0) { throw "makeappx bundle failed on main (exit $LASTEXITCODE)" }
-            & $makeappx.FullName bundle /d "$bundleBetaIn" /p "$betaNeutralDst" /bv 1.0.1.0 /o
+            & $makeappx.FullName bundle /nv /d "$bundleBetaIn" /p "$betaNeutralDst" /bv 1.0.1.0 /o
             if ($LASTEXITCODE -ne 0) { throw "makeappx bundle failed on beta (exit $LASTEXITCODE)" }
 
             $pkgsToSign = @(
