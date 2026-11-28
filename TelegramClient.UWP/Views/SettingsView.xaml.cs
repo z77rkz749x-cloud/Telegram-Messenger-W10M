@@ -82,6 +82,9 @@ namespace TelegramClient.UWP.Views
             RefreshHubSummaries(svc);
 
             string directSection = e.Parameter as string;
+            string savedCategory = svc.ResumeWhereLeftOff
+                ? (SettingsHelper.GetValue<string>("SettingsLastCategory", string.Empty) ?? string.Empty)
+                : string.Empty;
             if (!string.IsNullOrEmpty(directSection))
             {
                 _pendingReturnCategory = null;
@@ -95,6 +98,12 @@ namespace TelegramClient.UWP.Views
                 _pendingReturnCategory = null;
                 EnsureSettingsControlsSynced(svc);
                 ShowCategory(restoreCat, animate: false);
+            }
+            else if (e.NavigationMode == NavigationMode.New && !string.IsNullOrEmpty(savedCategory))
+            {
+                _pendingReturnCategory = null;
+                EnsureSettingsControlsSynced(svc);
+                ShowCategory(savedCategory, animate: false);
             }
             else
             {
@@ -122,12 +131,22 @@ namespace TelegramClient.UWP.Views
                 SelectComboByTag(NotificationSoundComboBox, svc.NotificationSoundFile ?? "Default.wav");
                 if (NotificationSoundComboBox.SelectedIndex < 0) NotificationSoundComboBox.SelectedIndex = 1;
                 PreviewSwitch.IsOn = svc.ShowNotificationPreview;
+                WakeScreenOnPushSwitch.IsOn = svc.WakeScreenOnPush;
+                KeepAliveBgSwitch.IsOn = svc.KeepAliveExtendedSession;
                 SendByEnterSwitch.IsOn = svc.SendByEnter;
+                AutoPlayGifsSwitch.IsOn = svc.AutoPlayGifs;
+                PowerSavingAnimationsSwitch.IsOn = svc.PowerSavingAnimations;
+                ResumeWhereLeftOffSwitch.IsOn = svc.ResumeWhereLeftOff;
+                ConfirmStickersSwitch.IsOn = svc.ConfirmStickerSend;
+                SmartRepliesSwitch.IsOn = svc.SmartRepliesEnabled;
+                SelectComboByTag(DoubleTapReactionComboBox, svc.DoubleTapReactionEmoji ?? "❤️");
+                if (DoubleTapReactionComboBox.SelectedIndex < 0) DoubleTapReactionComboBox.SelectedIndex = 0;
                 AutoDownloadPhotosSwitch.IsOn = svc.AutoDownloadPhotos;
                 AutoDownloadVoiceSwitch.IsOn = svc.AutoDownloadVoice;
                 SaveToGallerySwitch.IsOn = svc.SavePhotosToGallery;
-                AutoPlayGifsSwitch.IsOn = svc.AutoPlayGifs;
-                SmartRepliesSwitch.IsOn = svc.SmartRepliesEnabled;
+                WarnWeakNetworkSwitch.IsOn = svc.WarnWeakNetworkEnabled;
+                VoiceWarnWeakNetworkSwitch.IsOn = svc.VoiceWarnWeakNetworkEnabled;
+                AutoDataSaverCellularSwitch.IsOn = svc.AutoDataSaverCellular;
                 SelectComboByTag(ContactSortComboBox, svc.ContactSortByOnline ? "Online" : "Name");
                 TransportStatusText.Text = svc.GetTransportInfo();
 
@@ -218,6 +237,8 @@ namespace TelegramClient.UWP.Views
         {
             bool wasInCategory = !string.IsNullOrEmpty(_activeCategory);
             _activeCategory = null;
+            if (wasInCategory && !_openedDirectlyToSection)
+                SettingsHelper.SetValue("SettingsLastCategory", string.Empty);
             SettingsHubPanel.Visibility = Visibility.Visible;
             SectionProfile.Visibility = Visibility.Collapsed;
             SectionNotifications.Visibility = Visibility.Collapsed;
@@ -247,6 +268,8 @@ namespace TelegramClient.UWP.Views
 
             EnsureSettingsControlsSynced(TelegramAppService.Instance);
             _activeCategory = category;
+            if (!_openedDirectlyToSection)
+                SettingsHelper.SetValue("SettingsLastCategory", category);
             if (category == "data")
                 EnsureProxyEditorBuilt();
 
@@ -1920,6 +1943,98 @@ namespace TelegramClient.UWP.Views
         {
             if (_initializing) return;
             TelegramAppService.Instance.SmartRepliesEnabled = SmartRepliesSwitch.IsOn;
+        }
+
+        private void WakeScreenOnPushSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing) return;
+            TelegramAppService.Instance.WakeScreenOnPush = WakeScreenOnPushSwitch.IsOn;
+        }
+
+        private void KeepAliveBgSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing) return;
+            TelegramAppService.Instance.KeepAliveExtendedSession = KeepAliveBgSwitch.IsOn;
+        }
+
+        private void PowerSavingAnimationsSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing) return;
+            bool pause = PowerSavingAnimationsSwitch.IsOn;
+            TelegramAppService.Instance.PowerSavingAnimations = pause;
+            if (pause)
+                Controls.AnimatedStickerControl.PauseAll();
+            else
+                Controls.AnimatedStickerControl.ResumeAll();
+        }
+
+        private void ResumeWhereLeftOffSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing) return;
+            TelegramAppService.Instance.ResumeWhereLeftOff = ResumeWhereLeftOffSwitch.IsOn;
+        }
+
+        private void ConfirmStickersSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing) return;
+            TelegramAppService.Instance.ConfirmStickerSend = ConfirmStickersSwitch.IsOn;
+        }
+
+        private void DoubleTapReactionComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_initializing) return;
+            var tag = (DoubleTapReactionComboBox.SelectedItem as ComboBoxItem)?.Tag as string;
+            TelegramAppService.Instance.DoubleTapReactionEmoji = string.IsNullOrWhiteSpace(tag) ? "❤️" : tag.Trim();
+        }
+
+        private async void QuickRepliesManageButton_Click(object sender, RoutedEventArgs e)
+        {
+            var svc = TelegramAppService.Instance;
+            var box = new TextBox
+            {
+                AcceptsReturn = true,
+                TextWrapping = TextWrapping.Wrap,
+                MinHeight = 140,
+                MaxHeight = 260,
+                Text = string.Join("\n", svc.GetQuickReplyTemplates()),
+                PlaceholderText = AppResources.Get("QuickRepliesHint", "One quick reply phrase per line")
+            };
+            var dlg = new ContentDialog
+            {
+                Title = AppResources.Get("QuickRepliesMenu", "Quick reply templates"),
+                Content = box,
+                PrimaryButtonText = AppResources.Get("Save", "Save"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+            if (await UiDialogHelper.ShowSafeAsync(dlg) == ContentDialogResult.Primary)
+            {
+                var lines = (box.Text ?? string.Empty).Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                svc.SaveQuickReplyTemplates(lines);
+            }
+        }
+
+        private async void AiSettingsButton_Click(object sender, RoutedEventArgs e)
+        {
+            await AiAssistantHelper.ShowAiSettingsDialogAsync();
+        }
+
+        private void WarnWeakNetworkSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing) return;
+            TelegramAppService.Instance.WarnWeakNetworkEnabled = WarnWeakNetworkSwitch.IsOn;
+            NetworkQualityMonitor.Instance.RefreshNow();
+        }
+
+        private void VoiceWarnWeakNetworkSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing) return;
+            TelegramAppService.Instance.VoiceWarnWeakNetworkEnabled = VoiceWarnWeakNetworkSwitch.IsOn;
+        }
+
+        private void AutoDataSaverCellularSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing) return;
+            TelegramAppService.Instance.AutoDataSaverCellular = AutoDataSaverCellularSwitch.IsOn;
         }
 
         private void AutoDownloadPhotosSwitch_Toggled(object sender, RoutedEventArgs e)

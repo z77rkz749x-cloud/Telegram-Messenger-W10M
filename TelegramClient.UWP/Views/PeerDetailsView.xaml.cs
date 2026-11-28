@@ -201,6 +201,11 @@ namespace TelegramClient.UWP.Views
                 SlowModeButton.Visibility = canSlowMode ? Visibility.Visible : Visibility.Collapsed;
                 if (canSlowMode)
                     RefreshSlowModeButtonText(svc.GetCachedSlowModeSeconds(_peer));
+                bool canProtect = ch.flags.HasFlag(Channel.Flags.creator)
+                    || (ch.admin_rights != null && ch.admin_rights.flags.HasFlag(ChatAdminRights.Flags.change_info));
+                ToggleNoForwardsButton.Visibility = canProtect ? Visibility.Visible : Visibility.Collapsed;
+                if (canProtect)
+                    RefreshNoForwardsButtonText(ch.flags.HasFlag(Channel.Flags.noforwards));
                 ShowQrCodeButton.Visibility = !string.IsNullOrEmpty(_shareLink) || canInvite ? Visibility.Visible : Visibility.Collapsed;
             }
             else if (_with is Chat c)
@@ -213,12 +218,22 @@ namespace TelegramClient.UWP.Views
                     JoinLeaveButton.Visibility = Visibility.Visible;
                     JoinLeaveButton.Content = AppResources.Get("LeaveGroup", "Leave group");
                 }
+                bool canProtectChat = c.flags.HasFlag(Chat.Flags.creator)
+                    || (c.admin_rights != null && c.admin_rights.flags.HasFlag(ChatAdminRights.Flags.change_info));
+                ToggleNoForwardsButton.Visibility = canProtectChat ? Visibility.Visible : Visibility.Collapsed;
+                if (canProtectChat)
+                    RefreshNoForwardsButtonText(c.flags.HasFlag(Chat.Flags.noforwards));
                 if (canInvite)
                     ShowQrCodeButton.Visibility = Visibility.Visible;
             }
 
-            if (!isSecret && _with is User && !string.IsNullOrEmpty(_shareLink))
-                ShowQrCodeButton.Visibility = Visibility.Visible;
+            if (!isSecret && _with is User && _peer != null)
+            {
+                if (!string.IsNullOrEmpty(_shareLink))
+                    ShowQrCodeButton.Visibility = Visibility.Visible;
+                ToggleNoForwardsButton.Visibility = Visibility.Visible;
+                RefreshNoForwardsButtonText(svc.IsPeerNoForwards(_peer));
+            }
 
             if (_peer != null)
             {
@@ -361,8 +376,11 @@ namespace TelegramClient.UWP.Views
                             {
                                 var user = svc.GetUser(p.UserId);
                                 if (user == null) continue;
-                                string role = p is ChatParticipantCreator ? AppResources.Get("RoleOwner", "owner") : (p is ChatParticipantAdmin ? AppResources.Get("RoleAdmin", "admin") : PeerUiHelper.FormatUserStatus(user));
-                                AddMemberItem(user, role);
+                                string rawRank = p.Rank;
+                                string role = !string.IsNullOrWhiteSpace(rawRank)
+                                    ? rawRank
+                                    : (p is ChatParticipantCreator ? AppResources.Get("RoleOwner", "owner") : (p is ChatParticipantAdmin ? AppResources.Get("RoleAdmin", "admin") : PeerUiHelper.FormatUserStatus(user)));
+                                AddMemberItem(user, role, rawRank);
                             }
                             if (_members.Count > 0)
                                 MembersSection.Visibility = Visibility.Visible;
@@ -1046,15 +1064,18 @@ namespace TelegramClient.UWP.Views
                 {
                     long uid = 0;
                     string role = null;
-                    if (p is ChannelParticipant cp) uid = cp.user_id;
-                    else if (p is ChannelParticipantSelf cps) uid = cps.user_id;
-                    else if (p is ChannelParticipantCreator cpc) { uid = cpc.user_id; role = string.IsNullOrEmpty(cpc.rank) ? AppResources.Get("RoleOwner", "owner") : cpc.rank; }
-                    else if (p is ChannelParticipantAdmin cpa) { uid = cpa.user_id; role = string.IsNullOrEmpty(cpa.rank) ? AppResources.Get("RoleAdmin", "admin") : cpa.rank; }
+                    string rawRank = null;
+                    if (p is ChannelParticipant cp) { uid = cp.user_id; rawRank = cp.rank; }
+                    else if (p is ChannelParticipantSelf cps) { uid = cps.user_id; rawRank = cps.rank; }
+                    else if (p is ChannelParticipantCreator cpc) { uid = cpc.user_id; rawRank = cpc.rank; role = string.IsNullOrEmpty(cpc.rank) ? AppResources.Get("RoleOwner", "owner") : cpc.rank; }
+                    else if (p is ChannelParticipantAdmin cpa) { uid = cpa.user_id; rawRank = cpa.rank; role = string.IsNullOrEmpty(cpa.rank) ? AppResources.Get("RoleAdmin", "admin") : cpa.rank; }
+                    if (string.IsNullOrEmpty(role) && !string.IsNullOrWhiteSpace(rawRank))
+                        role = rawRank;
                     if (uid == 0) continue;
 
                     var u = TelegramAppService.Instance.GetUser(uid);
                     if (u != null)
-                        AddMemberItem(u, role ?? PeerUiHelper.FormatUserStatus(u));
+                        AddMemberItem(u, role ?? PeerUiHelper.FormatUserStatus(u), rawRank);
                 }
                 if (_members.Count > 0)
                     MembersSection.Visibility = Visibility.Visible;
@@ -1065,7 +1086,7 @@ namespace TelegramClient.UWP.Views
             }
         }
 
-        private void AddMemberItem(User u, string roleOrStatus)
+        private void AddMemberItem(User u, string roleOrStatus, string rawRank = null)
         {
             var title = PeerUiHelper.GetTitle(u, TelegramAppService.Instance.CurrentUserId);
             var m = new MemberItem
@@ -1074,6 +1095,7 @@ namespace TelegramClient.UWP.Views
                 UserId = u.id,
                 FullName = title,
                 RoleOrStatus = roleOrStatus,
+                RawRank = rawRank,
                 Initials = PeerUiHelper.GetInitials(title),
                 AvatarBrush = PeerUiHelper.GetAvatarBrush(u.id),
                 PhotoId = PeerUiHelper.GetPhotoId(u)
@@ -1101,6 +1123,60 @@ namespace TelegramClient.UWP.Views
             TelegramAppService.Instance.SelectedPeer = new PeerUser { user_id = m.User.ID };
             TelegramAppService.Instance.SelectedWith = m.User;
             Frame.Navigate(typeof(DialogDetailsView));
+        }
+
+        private async void MemberRow_RightTapped(object sender, RightTappedRoutedEventArgs e)
+        {
+            e.Handled = true;
+            await PromptEditMemberRankAsync((sender as FrameworkElement)?.DataContext as MemberItem);
+        }
+
+        private async void MemberRow_Holding(object sender, HoldingRoutedEventArgs e)
+        {
+            if (e.HoldingState != Windows.UI.Input.HoldingState.Started) return;
+            e.Handled = true;
+            await PromptEditMemberRankAsync((sender as FrameworkElement)?.DataContext as MemberItem);
+        }
+
+        private bool CanEditMemberRanks()
+        {
+            if (_with is Chat c)
+                return c.flags.HasFlag(Chat.Flags.creator) || c.admin_rights != null;
+            if (_with is Channel ch && ch.flags.HasFlag(Channel.Flags.megagroup))
+                return ch.flags.HasFlag(Channel.Flags.creator)
+                    || (ch.admin_rights != null && (ch.admin_rights.flags.HasFlag(ChatAdminRights.Flags.manage_ranks)
+                        || ch.admin_rights.flags.HasFlag(ChatAdminRights.Flags.add_admins)));
+            return false;
+        }
+
+        private async System.Threading.Tasks.Task PromptEditMemberRankAsync(MemberItem m)
+        {
+            if (m == null || !(m.User is User u) || _peer == null || !CanEditMemberRanks()) return;
+            var box = new TextBox
+            {
+                Text = m.RawRank ?? string.Empty,
+                MaxLength = 16,
+                PlaceholderText = AppResources.Get("MemberRankPlaceholder", "Custom tag up to 16 chars")
+            };
+            var dlg = new ContentDialog
+            {
+                Title = m.FullName ?? AppResources.Get("MemberRankTitle", "Member tag"),
+                Content = box,
+                PrimaryButtonText = AppResources.Get("Save", "Save"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+            if (await UiDialogHelper.ShowSafeAsync(dlg) != ContentDialogResult.Primary) return;
+            string newRank = (box.Text ?? string.Empty).Trim();
+            try
+            {
+                await TelegramAppService.Instance.EditMemberRankAsync(_peer, u, newRank);
+                m.RawRank = newRank;
+                m.RoleOrStatus = string.IsNullOrEmpty(newRank) ? PeerUiHelper.FormatUserStatus(u) : newRank;
+            }
+            catch (Exception ex)
+            {
+                await UiDialogHelper.ShowMessageAsync(AppResources.Get("Error", "Error"), ex.Message);
+            }
         }
 
         private void PhoneCard_Tapped(object sender, TappedRoutedEventArgs e)
@@ -1681,6 +1757,36 @@ namespace TelegramClient.UWP.Views
             finally
             {
                 SlowModeButton.IsEnabled = true;
+            }
+        }
+
+        private void RefreshNoForwardsButtonText(bool protectedOn)
+        {
+            if (ToggleNoForwardsButton == null) return;
+            string baseLabel = AppResources.Get("ContentProtectionBtn", "Content protection");
+            ToggleNoForwardsButton.Content = baseLabel + ": " + (protectedOn
+                ? AppResources.Get("OnLabel", "On")
+                : AppResources.Get("SlowModeOff", "Off"));
+        }
+
+        private async void ToggleNoForwardsButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_peer == null) return;
+            var svc = TelegramAppService.Instance;
+            bool nextState = !svc.IsPeerNoForwards(_peer);
+            ToggleNoForwardsButton.IsEnabled = false;
+            try
+            {
+                await svc.TogglePeerNoForwardsAsync(_peer, nextState);
+                RefreshNoForwardsButtonText(nextState);
+            }
+            catch (Exception ex)
+            {
+                await UiDialogHelper.ShowMessageAsync(AppResources.Get("Error", "Error"), ex.Message);
+            }
+            finally
+            {
+                ToggleNoForwardsButton.IsEnabled = true;
             }
         }
 

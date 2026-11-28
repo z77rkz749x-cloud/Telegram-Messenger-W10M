@@ -67,11 +67,11 @@
   <data name="AboutDescriptionFull" xml:space="preserve">
     <value>Telegram Messenger — жылдам, синхрондалған және қауіпсіз бұлтты мессенджер.
 
-Түпнұсқа Telegram авторлары:
+Түпнұсқа Telegram жасаушылары:
 • Павел Дуров және Николай Дуров — Telegram негізін қалаушылар, 2013 жыл.
-• Telegram Messenger LLP және Telegram FZ-LLC — түпнұсқа платформа, дизайн және жаһандық бұлтты инфрақұрылым.
-• Евгений Надымов — Windows Phone жүйесіне арналған түпнұсқа Telegram авторы.
-• Windows 10 Mobile басылымы, 1.0.1.0 нұсқасы — дөңгелек бейне мен таймері бар кіріктірілген камера, ұйқыдан оятатын лездік хабарламалар, жылдам мәзір, классикалық ауысулар, бот түймелері, бекіту, атап өту түймесі, бұлтты жобалар, ойындар, QR кіру және 14 тіл, авторсыз бағыттау, топтар мен арналар жасау, бірнеше хабарлама таңдау, күнге өту, тарихты тазалау, шақыру сілтемелері және бастау экранына бекіту, үш аккаунтқа дейін ауысу, кілт тексерулі құпия чаттар, Windows Hello кіруі, кіріктірілген фото редакторы, медианы ауыстыру, викторина түсіндірмесі, музыка ойнатқышы, арна статистикасы, баяу режим, іздеу сүзгілері, QR-карталар және Continuum режимі.</value>
+• Telegram Messenger LLP және Telegram FZ-LLC — түпнұсқа платформа және инфрақұрылым.
+• Евгений Надымов — Windows Phone жүйесіне арналған Telegram авторы.
+• Windows 10 Mobile 1.0.1.0 нұсқасы — анық HD фотосуреттер, ұйқы режимінен экранды оятатын хабарландырулар, ресми Telegram хабарламалары, дауыстық диктант, ЖИ-көмекші, 2G немесе 3G әлсіз желі ескертуі, адаптивті жалғастыру, арналар ұсынысы, чат бетбелгілері, контент қорғауы, қатысушы белгілері және 24 тіл.</value>
   </data>
   <data name="AccountDefault" xml:space="preserve">
     <value>Аккаунт</value>
@@ -115,6 +115,9 @@
   <data name="AddAccountBtn" xml:space="preserve">
     <value>Тіркелгі қосу</value>
   </data>
+  <data name="AddBookmarkAction" xml:space="preserve">
+    <value>Бетбелгіге қосу</value>
+  </data>
   <data name="AddContactAction" xml:space="preserve">
     <value>Контакт қосу</value>
   </data>
@@ -135,6 +138,45 @@
   </data>
   <data name="Admin" xml:space="preserve">
     <value>Әкімші</value>
+  </data>
+  <data name="AiApiKeyLabel" xml:space="preserve">
+    <value>Жеке кілт</value>
+  </data>
+  <data name="AiAskAction" xml:space="preserve">
+    <value>Сұрау</value>
+  </data>
+  <data name="AiAssistantTitle" xml:space="preserve">
+    <value>ЖИ-көмекші</value>
+  </data>
+  <data name="AiEmptyDraftHint" xml:space="preserve">
+    <value>Алдымен хабарлама мәтінін жазыңыз.</value>
+  </data>
+  <data name="AiImproveDraftAction" xml:space="preserve">
+    <value>Мәтінді жақсарту</value>
+  </data>
+  <data name="AiModeOffline" xml:space="preserve">
+    <value>Кіріктірілген көмекші</value>
+  </data>
+  <data name="AiOutputPlaceholder" xml:space="preserve">
+    <value>Төмендегі әрекетті таңдаңыз</value>
+  </data>
+  <data name="AiQuestionPlaceholder" xml:space="preserve">
+    <value>Чат туралы сұрақ қойыңыз...</value>
+  </data>
+  <data name="AiSettingsAction" xml:space="preserve">
+    <value>Көмекші баптаулары</value>
+  </data>
+  <data name="AiSettingsHint" xml:space="preserve">
+    <value>Баптаусыз жұмыс істейді. Қаласаңыз жеке кілтті енгізіңіз.</value>
+  </data>
+  <data name="AiSummarizeAction" xml:space="preserve">
+    <value>Чатты қысқаша мазмұндау</value>
+  </data>
+  <data name="AiTranslateDraftAction" xml:space="preserve">
+    <value>Жіберу алдында аудару</value>
+  </data>
+  <data name="AiUseTextAction" xml:space="preserve">
+    <value>Хабарламаға қою</value>
   </data>
   <data name="AllTopicsChip" xml:space="preserve">
     <value>Барлық тақырыптар</value>
@@ -183,6 +225,9 @@
   </data>
   <data name="Auto" xml:space="preserve">
     <value>Авто</value>
+  </data>
+  <data name="AutoDataSaverCellSetting" xml:space="preserve">
+    <value>Әлсіз желіде трафикті үнемдеу</value>
   </data>
   <data name="AutoDelete1Day" xml:space="preserve">
     <value>24 сағат</value>
@@ -418,6 +463,9 @@
   <data name="Chat" xml:space="preserve">
     <value>Чат</value>
   </data>
+  <data name="ChatBookmarksMenu" xml:space="preserve">
+    <value>Чат бетбелгілері</value>
+  </data>
   <data name="ChatFoldersCategory" xml:space="preserve">
     <value>Чат қалталары</value>
   </data>
@@ -503,6 +551,15 @@
   <data name="ConfirmMessage" xml:space="preserve">
     <value>Біз **{0}** нөміріне растау коды бар SMS жібердік</value>
   </data>
+  <data name="ConfirmStickerBody" xml:space="preserve">
+    <value>Осы стикерді чатқа жібересіз бе?</value>
+  </data>
+  <data name="ConfirmStickerSendSetting" xml:space="preserve">
+    <value>Стикер жіберуді растау</value>
+  </data>
+  <data name="ConfirmStickerTitle" xml:space="preserve">
+    <value>Стикер жіберу?</value>
+  </data>
   <data name="Connected" xml:space="preserve">
     <value>Қосылған</value>
   </data>
@@ -529,6 +586,9 @@
   </data>
   <data name="ContactsUpper" xml:space="preserve">
     <value>КОНТАКТІЛЕР</value>
+  </data>
+  <data name="ContentProtectionBtn" xml:space="preserve">
+    <value>Контентті қорғау</value>
   </data>
   <data name="Copied" xml:space="preserve">
     <value>Көшірілді</value>
@@ -623,6 +683,21 @@
   <data name="DiceGameRoll" xml:space="preserve">
     <value>🎲  Сүйек</value>
   </data>
+  <data name="DictationFailed" xml:space="preserve">
+    <value>Сөзді тану мүмкін болмады.</value>
+  </data>
+  <data name="DictationListening" xml:space="preserve">
+    <value>Тыңдап тұрмын... Анық сөйлеңіз</value>
+  </data>
+  <data name="DictationPrivacyPrompt" xml:space="preserve">
+    <value>Windows құпиялылық баптауынан дауысты тануды қосыңыз.</value>
+  </data>
+  <data name="DictationTitle" xml:space="preserve">
+    <value>Дауыспен жазу</value>
+  </data>
+  <data name="DictationUnavailable" xml:space="preserve">
+    <value>Бұл құрылғыда дауыспен жазу қолжетімсіз.</value>
+  </data>
   <data name="Disabled" xml:space="preserve">
     <value>Өшірулі</value>
   </data>
@@ -631,6 +706,12 @@
   </data>
   <data name="Documents" xml:space="preserve">
     <value>Құжаттар</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>Дайын</value>
+  </data>
+  <data name="DoubleTapReactionLabel" xml:space="preserve">
+    <value>Екі рет басу реакциясы</value>
   </data>
   <data name="DraftPrefix" xml:space="preserve">
     <value>Жоба:</value>
@@ -707,6 +788,12 @@
   </data>
   <data name="FeedEmpty" xml:space="preserve">
     <value>Арналарыңызда жаңа жазбалар әзірге жоқ.</value>
+  </data>
+  <data name="FeedRecommendedTab" xml:space="preserve">
+    <value>Ұсыныстар</value>
+  </data>
+  <data name="FeedSearchPlaceholder" xml:space="preserve">
+    <value>Арналардан іздеу...</value>
   </data>
   <data name="FeedUnmutedOnly" xml:space="preserve">
     <value>Дыбыспен</value>
@@ -906,6 +993,9 @@
   <data name="Keep3Days" xml:space="preserve">
     <value>3 күн</value>
   </data>
+  <data name="KeepAliveBgSetting" xml:space="preserve">
+    <value>Ұйқыда хабарландыруды ұстау</value>
+  </data>
   <data name="KeepForever" xml:space="preserve">
     <value>Әрқашан</value>
   </data>
@@ -914,6 +1004,9 @@
   </data>
   <data name="LanguageLabel" xml:space="preserve">
     <value>Тіл</value>
+  </data>
+  <data name="LastChatFallback" xml:space="preserve">
+    <value>Соңғы чат</value>
   </data>
   <data name="LastName" xml:space="preserve">
     <value>Тегі</value>
@@ -963,6 +1056,9 @@
   <data name="LinkDesktopBtn" xml:space="preserve">
     <value>Құрылғыны код арқылы қосу</value>
   </data>
+  <data name="LiveLocationLabel" xml:space="preserve">
+    <value>Тікелей орналасу</value>
+  </data>
   <data name="Location" xml:space="preserve">
     <value>Орналасқан жері</value>
   </data>
@@ -1007,6 +1103,9 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   <data name="MediaDocument" xml:space="preserve">
     <value>Файл</value>
   </data>
+  <data name="MediaItemLabel" xml:space="preserve">
+    <value>Медиа</value>
+  </data>
   <data name="MediaPhoto" xml:space="preserve">
     <value>Фото</value>
   </data>
@@ -1033,6 +1132,12 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   </data>
   <data name="MediaVideo" xml:space="preserve">
     <value>Бейне</value>
+  </data>
+  <data name="MemberRankPlaceholder" xml:space="preserve">
+    <value>16 таңбаға дейінгі белгі</value>
+  </data>
+  <data name="MemberRankTitle" xml:space="preserve">
+    <value>Қатысушы белгісі</value>
   </data>
   <data name="Members" xml:space="preserve">
     <value>Қатысушылар</value>
@@ -1160,6 +1265,9 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   <data name="NoBlockedUsers" xml:space="preserve">
     <value>Бұғатталған пайдаланушылар жоқ.</value>
   </data>
+  <data name="NoBookmarksHint" xml:space="preserve">
+    <value>Бұл чатта бетбелгілер жоқ.</value>
+  </data>
   <data name="NoCameraFoundMsg" xml:space="preserve">
     <value>Бұл құрылғыда камера қолжетімсіз.</value>
   </data>
@@ -1220,6 +1328,9 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   <data name="On" xml:space="preserve">
     <value>Қосулы</value>
   </data>
+  <data name="OnLabel" xml:space="preserve">
+    <value>Қосулы</value>
+  </data>
   <data name="Online" xml:space="preserve">
     <value>Желіде</value>
   </data>
@@ -1231,6 +1342,9 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   </data>
   <data name="OpenInChannel" xml:space="preserve">
     <value>Арнадан ашу</value>
+  </data>
+  <data name="PaidMediaLabel" xml:space="preserve">
+    <value>Ақылы медиа</value>
   </data>
   <data name="PasscodeActiveStatus" xml:space="preserve">
     <value>Құпия код қосулы</value>
@@ -1385,6 +1499,9 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   <data name="PollVotesFmt" xml:space="preserve">
     <value>{0} · дауыстар: {1}</value>
   </data>
+  <data name="PowerSavingAnimSetting" xml:space="preserve">
+    <value>Батарея үнемдеу үшін анимацияны тоқтату</value>
+  </data>
   <data name="Powerful" xml:space="preserve">
     <value>Қуатты</value>
   </data>
@@ -1530,6 +1647,24 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   <data name="QrSaveImageBtn" xml:space="preserve">
     <value>Суретті сақтау</value>
   </data>
+  <data name="QuickRepliesHint" xml:space="preserve">
+    <value>Әр жолға бір дайын жауап</value>
+  </data>
+  <data name="QuickRepliesMenu" xml:space="preserve">
+    <value>Жылдам жауап үлгілері</value>
+  </data>
+  <data name="QuickReply1" xml:space="preserve">
+    <value>Жақсы, түсіндім</value>
+  </data>
+  <data name="QuickReply2" xml:space="preserve">
+    <value>Жақында жауап беремін</value>
+  </data>
+  <data name="QuickReply3" xml:space="preserve">
+    <value>Жолдамын, кейін жазамын</value>
+  </data>
+  <data name="QuickReply4" xml:space="preserve">
+    <value>Рақмет</value>
+  </data>
   <data name="QuizLabel" xml:space="preserve">
     <value>Викторина</value>
   </data>
@@ -1541,6 +1676,9 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   </data>
   <data name="RecentlyLabel" xml:space="preserve">
     <value>жақында</value>
+  </data>
+  <data name="RecommendedChannelBadge" xml:space="preserve">
+    <value>Ұсынылған</value>
   </data>
   <data name="RecommendedFoldersUpper" xml:space="preserve">
     <value>ҰСЫНЫЛҒАНДАР</value>
@@ -1568,6 +1706,9 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   </data>
   <data name="Remove" xml:space="preserve">
     <value>Өшіру</value>
+  </data>
+  <data name="RemoveBookmarkAction" xml:space="preserve">
+    <value>Бетбелгіден алу</value>
   </data>
   <data name="RemovedLabel" xml:space="preserve">
     <value>Жойылды</value>
@@ -1601,6 +1742,12 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   </data>
   <data name="ResetNotificationsConfirm" xml:space="preserve">
     <value>Барлық хабарландыру баптаулары қалпына келтірілді</value>
+  </data>
+  <data name="ResumeChatFmt" xml:space="preserve">
+    <value>Жалғастыру: {0}</value>
+  </data>
+  <data name="ResumeLastChatSetting" xml:space="preserve">
+    <value>Тоқтаған орынды сақтау</value>
   </data>
   <data name="Retry" xml:space="preserve">
     <value>Қайталау</value>
@@ -2062,6 +2209,15 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   <data name="StorageUsageTitle" xml:space="preserve">
     <value>Жадты пайдалану</value>
   </data>
+  <data name="StoryLabel" xml:space="preserve">
+    <value>Оқиға</value>
+  </data>
+  <data name="StoryMediaCard" xml:space="preserve">
+    <value>Оқиға · көру үшін басыңыз</value>
+  </data>
+  <data name="StoryUnavailable" xml:space="preserve">
+    <value>Бұл оқиға енді қолжетімсіз</value>
+  </data>
   <data name="SubscribersCountFmt" xml:space="preserve">
     <value>Жазылушылар: {0}</value>
   </data>
@@ -2148,6 +2304,9 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   </data>
   <data name="TranslateUnavailable" xml:space="preserve">
     <value>Аударма қазір қолжетімсіз</value>
+  </data>
+  <data name="TranslationFailed" xml:space="preserve">
+    <value>Мәтінді аудару сәтсіз аяқталды.</value>
   </data>
   <data name="TtlOff" xml:space="preserve">
     <value>Өшірулі</value>
@@ -2248,8 +2407,29 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   <data name="VoiceTooShort" xml:space="preserve">
     <value>Дауыстық хабарлама тым қысқа.</value>
   </data>
+  <data name="VoiceWarnWeakNetSetting" xml:space="preserve">
+    <value>Әлсіз желі туралы дауысты ескерту</value>
+  </data>
   <data name="WaitingForNetwork" xml:space="preserve">
     <value>Желіні күту</value>
+  </data>
+  <data name="WakeScreenOnPushSetting" xml:space="preserve">
+    <value>Хабарлама келгенде экранды ояту</value>
+  </data>
+  <data name="WarnWeakNetworkSetting" xml:space="preserve">
+    <value>Әлсіз 2G немесе 3G туралы ескерту</value>
+  </data>
+  <data name="WeakNetBannerFmt" xml:space="preserve">
+    <value>Әлсіз мобильді желі {0}: баяу байланыс</value>
+  </data>
+  <data name="WeakNetLowSignal" xml:space="preserve">
+    <value>Әлсіз мобильді сигнал: байланыс баяу</value>
+  </data>
+  <data name="WeakNetVoiceFmt" xml:space="preserve">
+    <value>Назар аударыңыз. Мобильді байланыс әлсіз {0}.</value>
+  </data>
+  <data name="WeakNetVoiceLow" xml:space="preserve">
+    <value>Назар аударыңыз. Мобильді сигнал әлсіз.</value>
   </data>
   <data name="WindowsHelloPrompt" xml:space="preserve">
     <value>Telegram-ды Windows Hello арқылы ашу</value>

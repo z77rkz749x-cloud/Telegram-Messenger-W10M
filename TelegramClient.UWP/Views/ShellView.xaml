@@ -271,14 +271,55 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                <!-- Unconfirmed New Login Security Banner (1/N) -->
-                <Border x:Name="LoginAlertBanner"
-                        Grid.Row="0"
-                        Background="{ThemeResource AppSurfaceBrush}"
-                        BorderBrush="#FFE53935"
-                        BorderThickness="0,0,0,2"
-                        Padding="12,10"
-                        Visibility="Collapsed">
+                <StackPanel Grid.Row="0">
+                    <!-- Weak Mobile Network Warning Banner -->
+                    <Border x:Name="NetworkQualityBanner"
+                            Background="#FF8A5A00"
+                            BorderBrush="#FFFFB900"
+                            BorderThickness="0,0,0,1"
+                            Padding="10,6"
+                            Visibility="Collapsed">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="#FFFFB900" Padding="5,1" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <TextBlock x:Name="NetworkQualityBadgeText" Text="3G" FontSize="11" FontWeight="Bold" Foreground="Black" />
+                            </Border>
+                            <TextBlock x:Name="NetworkQualityMessageText" Grid.Column="1" FontSize="12" Foreground="White" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <Button x:Name="DismissNetworkWarningButton" Grid.Column="2" Content="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="White" Background="Transparent" BorderThickness="0" Padding="8,2" Click="DismissNetworkWarningButton_Click" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Adaptive Resume Last Chat Strip -->
+                    <Border x:Name="ResumeLastChatStrip"
+                            Background="{ThemeResource AppSurfaceBrush}"
+                            BorderBrush="{StaticResource TelegramBlueBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="12,8"
+                            Visibility="Collapsed"
+                            Tapped="ResumeLastChatStrip_Tapped">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource TelegramBlueBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock x:Name="ResumeLastChatText" Grid.Column="1" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center" />
+                            <Button Grid.Column="2" Content="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{ThemeResource AppSubtleBrush}" Background="Transparent" BorderThickness="0" Padding="8,2" Click="DismissResumeStripButton_Click" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Unconfirmed New Login Security Banner (1/N) -->
+                    <Border x:Name="LoginAlertBanner"
+                            Background="{ThemeResource AppSurfaceBrush}"
+                            BorderBrush="#FFE53935"
+                            BorderThickness="0,0,0,2"
+                            Padding="12,10"
+                            Visibility="Collapsed">
                     <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -381,6 +422,7 @@
                         </Grid>
                     </StackPanel>
                 </Border>
+                </StackPanel>
 
                     <!-- Archived Chats Toggle Strip -->
                     <Border x:Name="ArchivedStrip"
@@ -460,33 +502,52 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <Grid Grid.Row="0" Margin="12,8,12,4">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="8" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Button x:Name="FeedFilterAllButton"
-                                Grid.Column="0"
-                                Content="All channels"
-                                res:Loc.Content="FeedAllChannels"
-                                Background="{StaticResource TelegramBlueBrush}"
-                                Foreground="White"
-                                BorderThickness="0"
-                                HorizontalAlignment="Stretch"
-                                Padding="8,7"
-                                Click="FeedFilterAllButton_Click" />
-                        <Button x:Name="FeedFilterUnmutedButton"
-                                Grid.Column="2"
-                                Content="Unmuted"
-                                res:Loc.Content="FeedUnmutedOnly"
-                                Background="{ThemeResource AppChromeBrush}"
-                                Foreground="{ThemeResource AppForegroundBrush}"
-                                BorderThickness="0"
-                                HorizontalAlignment="Stretch"
-                                Padding="8,7"
-                                Click="FeedFilterUnmutedButton_Click" />
-                    </Grid>
+                    <StackPanel Grid.Row="0" Margin="12,8,12,4">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="FeedFilterAllButton"
+                                    Grid.Column="0"
+                                    Content="All"
+                                    res:Loc.Content="FeedAllChannels"
+                                    Background="{StaticResource TelegramBlueBrush}"
+                                    Foreground="White"
+                                    BorderThickness="0"
+                                    HorizontalAlignment="Stretch"
+                                    Padding="6,7"
+                                    Click="FeedFilterAllButton_Click" />
+                            <Button x:Name="FeedFilterUnmutedButton"
+                                    Grid.Column="2"
+                                    Content="Unmuted"
+                                    res:Loc.Content="FeedUnmutedOnly"
+                                    Background="{ThemeResource AppChromeBrush}"
+                                    Foreground="{ThemeResource AppForegroundBrush}"
+                                    BorderThickness="0"
+                                    HorizontalAlignment="Stretch"
+                                    Padding="6,7"
+                                    Click="FeedFilterUnmutedButton_Click" />
+                            <Button x:Name="FeedFilterRecommendedButton"
+                                    Grid.Column="4"
+                                    Content="Recommended"
+                                    res:Loc.Content="FeedRecommendedTab"
+                                    Background="{ThemeResource AppChromeBrush}"
+                                    Foreground="{ThemeResource AppForegroundBrush}"
+                                    BorderThickness="0"
+                                    HorizontalAlignment="Stretch"
+                                    Padding="6,7"
+                                    Click="FeedFilterRecommendedButton_Click" />
+                        </Grid>
+                        <TextBox x:Name="FeedSearchBox"
+                                 Margin="0,6,0,0"
+                                 PlaceholderText="Filter feed..."
+                                 res:Loc.Placeholder="FeedSearchPlaceholder"
+                                 TextChanged="FeedSearchBox_TextChanged" />
+                    </StackPanel>
 
                     <ProgressBar x:Name="FeedLoadingBar"
                                  Grid.Row="1"
@@ -846,7 +907,8 @@
                     <Image x:Name="FeedFullPhotoImage"
                            Stretch="Uniform"
                            HorizontalAlignment="Center"
-                           VerticalAlignment="Center" />
+                           VerticalAlignment="Center"
+                           DoubleTapped="FeedFullPhotoImage_DoubleTapped" />
                 </Grid>
             </ScrollViewer>
 

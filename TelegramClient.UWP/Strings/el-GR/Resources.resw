@@ -1,0 +1,2464 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="About" xml:space="preserve">
+    <value>Σχετικά</value>
+  </data>
+  <data name="AboutApp" xml:space="preserve">
+    <value>Σχετικά με την εφαρμογή</value>
+  </data>
+  <data name="AboutDescriptionFull" xml:space="preserve">
+    <value>Το Telegram Messenger είναι μια γρήγορη, συγχρονισμένη και ασφαλής υπηρεσία μηνυμάτων στο cloud.
+
+Δημιουργοί του αυθεντικού Telegram:
+• Pavel Durov και Nikolai Durov — ιδρυτές του Telegram, 2013.
+• Telegram Messenger LLP και Telegram FZ-LLC — αυθεντική πλατφόρμα και παγκόσμια υποδομή.
+• Evgeny Nadymov — δημιουργός της εφαρμογής Telegram για Windows Phone.
+• Έκδοση Windows 10 Mobile 1.0.1.0 — ευκρινείς φωτογραφίες υψηλής ανάλυσης, ειδοποιήσεις που ξυπνούν την οθόνη από αδράνεια, όλα τα επίσημα μηνύματα Telegram, φωνητική υπαγόρευση, έξυπνος βοηθός, ειδοποίηση αδύναμου δικτύου 2G ή 3G με ήχο και πλαίσιο, προσαρμοστική συνέχιση, προτεινόμενα κανάλια, σελιδοδείκτες συνομιλίας, προστασία περιεχομένου, ετικέτες μελών, πολλοί λογαριασμοί, μυστικές συνομιλίες, Windows Hello και 24 γλώσσες.</value>
+  </data>
+  <data name="AccountDefault" xml:space="preserve">
+    <value>Λογαριασμός</value>
+  </data>
+  <data name="AccountSlotFmt" xml:space="preserve">
+    <value>Λογαριασμός {0}</value>
+  </data>
+  <data name="AccountsHeader" xml:space="preserve">
+    <value>Λογαριασμοί</value>
+  </data>
+  <data name="ActionChoosingSticker" xml:space="preserve">
+    <value>επιλέγει αυτοκόλλητο...</value>
+  </data>
+  <data name="ActionGroupFmt" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="ActionRecordingVideo" xml:space="preserve">
+    <value>εγγράφει βίντεο...</value>
+  </data>
+  <data name="ActionRecordingVoice" xml:space="preserve">
+    <value>ηχογραφεί φωνητικό μήνυμα...</value>
+  </data>
+  <data name="ActionSendingAudio" xml:space="preserve">
+    <value>στέλνει ήχο...</value>
+  </data>
+  <data name="ActionSendingFile" xml:space="preserve">
+    <value>στέλνει αρχείο...</value>
+  </data>
+  <data name="ActionSendingPhoto" xml:space="preserve">
+    <value>στέλνει φωτογραφία...</value>
+  </data>
+  <data name="ActionSendingVideo" xml:space="preserve">
+    <value>στέλνει βίντεο...</value>
+  </data>
+  <data name="ActionTyping" xml:space="preserve">
+    <value>πληκτρολογεί...</value>
+  </data>
+  <data name="ActiveSessionsUpper" xml:space="preserve">
+    <value>ΕΝΕΡΓΕΣ ΣΥΝΕΔΡΙΕΣ</value>
+  </data>
+  <data name="AddAccountBtn" xml:space="preserve">
+    <value>Προσθήκη λογαριασμού</value>
+  </data>
+  <data name="AddBookmarkAction" xml:space="preserve">
+    <value>Προσθήκη σε σελιδοδείκτες</value>
+  </data>
+  <data name="AddContactAction" xml:space="preserve">
+    <value>Προσθήκη επαφής</value>
+  </data>
+  <data name="AddContactPlus" xml:space="preserve">
+    <value>+ Προσθήκη επαφής</value>
+  </data>
+  <data name="AddItemPlus" xml:space="preserve">
+    <value>+ Προσθήκη στοιχείου</value>
+  </data>
+  <data name="AddOptionPlus" xml:space="preserve">
+    <value>+ Προσθήκη επιλογής</value>
+  </data>
+  <data name="AddStickerPackBtn" xml:space="preserve">
+    <value>Προσθήκη</value>
+  </data>
+  <data name="AddedLabel" xml:space="preserve">
+    <value>Προστέθηκε</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>Διαχειριστής</value>
+  </data>
+  <data name="AiApiKeyLabel" xml:space="preserve">
+    <value>Προσωπικό κλειδί</value>
+  </data>
+  <data name="AiAskAction" xml:space="preserve">
+    <value>Ερώτηση</value>
+  </data>
+  <data name="AiAssistantTitle" xml:space="preserve">
+    <value>Έξυπνος βοηθός</value>
+  </data>
+  <data name="AiEmptyDraftHint" xml:space="preserve">
+    <value>Γράψτε πρώτα ένα μήνυμα για βελτίωση.</value>
+  </data>
+  <data name="AiImproveDraftAction" xml:space="preserve">
+    <value>Βελτίωση προχείρου</value>
+  </data>
+  <data name="AiModeOffline" xml:space="preserve">
+    <value>Ενσωματωμένος βοηθός</value>
+  </data>
+  <data name="AiOutputPlaceholder" xml:space="preserve">
+    <value>Επιλέξτε παρακάτω ενέργεια για σύνοψη ή βελτίωση</value>
+  </data>
+  <data name="AiQuestionPlaceholder" xml:space="preserve">
+    <value>Ρωτήστε για αυτή τη συνομιλία...</value>
+  </data>
+  <data name="AiSettingsAction" xml:space="preserve">
+    <value>Ρυθμίσεις βοηθού</value>
+  </data>
+  <data name="AiSettingsHint" xml:space="preserve">
+    <value>Λειτουργεί άμεσα χωρίς ρύθμιση. Προαιρετικά προσθέστε προσωπικό κλειδί.</value>
+  </data>
+  <data name="AiSummarizeAction" xml:space="preserve">
+    <value>Σύνοψη συνομιλίας</value>
+  </data>
+  <data name="AiTranslateDraftAction" xml:space="preserve">
+    <value>Μετάφραση πριν την αποστολή</value>
+  </data>
+  <data name="AiUseTextAction" xml:space="preserve">
+    <value>Εισαγωγή στο μήνυμα</value>
+  </data>
+  <data name="AllTopicsChip" xml:space="preserve">
+    <value>Όλα τα θέματα</value>
+  </data>
+  <data name="AllowOthersAppend" xml:space="preserve">
+    <value>Άλλοι μπορούν να προσθέτουν στοιχεία</value>
+  </data>
+  <data name="AllowOthersComplete" xml:space="preserve">
+    <value>Άλλοι μπορούν να ολοκληρώνουν στοιχεία</value>
+  </data>
+  <data name="AlsoDeleteForOther" xml:space="preserve">
+    <value>Διαγραφή και για τον συνομιλητή</value>
+  </data>
+  <data name="Answer" xml:space="preserve">
+    <value>Απάντηση</value>
+  </data>
+  <data name="AnswerCall" xml:space="preserve">
+    <value>Απάντηση</value>
+  </data>
+  <data name="AppFullName" xml:space="preserve">
+    <value>Telegram Messenger</value>
+  </data>
+  <data name="AppName" xml:space="preserve">
+    <value>Telegram</value>
+  </data>
+  <data name="ApplyProxySettings" xml:space="preserve">
+    <value>Εφαρμογή ρυθμίσεων proxy</value>
+  </data>
+  <data name="ArchiveChat" xml:space="preserve">
+    <value>Αρχειοθέτηση συνομιλίας</value>
+  </data>
+  <data name="ArchiveMuteUnknown" xml:space="preserve">
+    <value>Αρχειοθέτηση και σίγαση αγνώστων</value>
+  </data>
+  <data name="ArchivedChats" xml:space="preserve">
+    <value>Αρχειοθετημένες συνομιλίες</value>
+  </data>
+  <data name="AttachFailedFmt" xml:space="preserve">
+    <value>Αδυναμία επισύναψης πολυμέσων: {0}</value>
+  </data>
+  <data name="Audio" xml:space="preserve">
+    <value>Ήχος</value>
+  </data>
+  <data name="AudioFile" xml:space="preserve">
+    <value>Κομμάτι ήχου</value>
+  </data>
+  <data name="Auto" xml:space="preserve">
+    <value>Αυτόματο</value>
+  </data>
+  <data name="AutoDataSaverCellSetting" xml:space="preserve">
+    <value>Εξοικονόμηση δεδομένων σε αργό δίκτυο</value>
+  </data>
+  <data name="AutoDelete1Day" xml:space="preserve">
+    <value>24 ώρες</value>
+  </data>
+  <data name="AutoDelete1Month" xml:space="preserve">
+    <value>1 μήνας</value>
+  </data>
+  <data name="AutoDelete1Week" xml:space="preserve">
+    <value>7 ημέρες</value>
+  </data>
+  <data name="AutoDeleteMenu" xml:space="preserve">
+    <value>Αυτόματη διαγραφή μηνυμάτων</value>
+  </data>
+  <data name="AutoDeleteOff" xml:space="preserve">
+    <value>Ανενεργό</value>
+  </data>
+  <data name="AutoDeleteOffMsg" xml:space="preserve">
+    <value>Η αυτόματη διαγραφή απενεργοποιήθηκε</value>
+  </data>
+  <data name="AutoDeleteSetFmt" xml:space="preserve">
+    <value>Χρονόμετρο αυτόματης διαγραφής: {0}</value>
+  </data>
+  <data name="AutoDeleteStatusFmt" xml:space="preserve">
+    <value>Αυτόματη διαγραφή · {0}</value>
+  </data>
+  <data name="AutoDeleteTitle" xml:space="preserve">
+    <value>Αυτόματη διαγραφή μηνυμάτων</value>
+  </data>
+  <data name="AutoDownloadPhotos" xml:space="preserve">
+    <value>Αυτόματη λήψη φωτογραφιών</value>
+  </data>
+  <data name="AutoDownloadVoice" xml:space="preserve">
+    <value>Αυτόματη λήψη φωνητικών μηνυμάτων</value>
+  </data>
+  <data name="AutoLock1Hour" xml:space="preserve">
+    <value>Σε 1 ώρα</value>
+  </data>
+  <data name="AutoLock1Min" xml:space="preserve">
+    <value>Σε 1 λεπτό</value>
+  </data>
+  <data name="AutoLock5Min" xml:space="preserve">
+    <value>Σε 5 λεπτά</value>
+  </data>
+  <data name="AutoPlayGifsLabel" xml:space="preserve">
+    <value>Αυτόματη αναπαραγωγή GIF</value>
+  </data>
+  <data name="AutolockDisabled" xml:space="preserve">
+    <value>Ανενεργό</value>
+  </data>
+  <data name="BackToAllChats" xml:space="preserve">
+    <value>Επιστροφή στις συνομιλίες</value>
+  </data>
+  <data name="Background" xml:space="preserve">
+    <value>Φόντο</value>
+  </data>
+  <data name="BasketballGameShot" xml:space="preserve">
+    <value>🏀  Μπάσκετ</value>
+  </data>
+  <data name="Bio" xml:space="preserve">
+    <value>Βιογραφικό</value>
+  </data>
+  <data name="BioUpdated" xml:space="preserve">
+    <value>Το βιογραφικό ενημερώθηκε.</value>
+  </data>
+  <data name="BirthdayDayLabel" xml:space="preserve">
+    <value>Ημέρα</value>
+  </data>
+  <data name="BirthdayLabel" xml:space="preserve">
+    <value>Γενέθλια</value>
+  </data>
+  <data name="BirthdayMonthLabel" xml:space="preserve">
+    <value>Μήνας</value>
+  </data>
+  <data name="BirthdayNotSet" xml:space="preserve">
+    <value>Δεν ορίστηκε</value>
+  </data>
+  <data name="BirthdayYearLabel" xml:space="preserve">
+    <value>Έτος</value>
+  </data>
+  <data name="BlockUserLabel" xml:space="preserve">
+    <value>Αποκλεισμός χρήστη</value>
+  </data>
+  <data name="BlockedUsers" xml:space="preserve">
+    <value>Λίστα αποκλεισμού</value>
+  </data>
+  <data name="Bot" xml:space="preserve">
+    <value>Bot</value>
+  </data>
+  <data name="Bots" xml:space="preserve">
+    <value>Bots</value>
+  </data>
+  <data name="BowlingGameRoll" xml:space="preserve">
+    <value>🎳  Μπόουλινγκ</value>
+  </data>
+  <data name="BroadcastChannelOption" xml:space="preserve">
+    <value>Κανάλι μετάδοσης</value>
+  </data>
+  <data name="CachedFilesFmt" xml:space="preserve">
+    <value>{0} αποθηκευμένα αρχεία · {1}</value>
+  </data>
+  <data name="CalculatingCacheSize" xml:space="preserve">
+    <value>Υπολογισμός προσωρινής μνήμης...</value>
+  </data>
+  <data name="Call" xml:space="preserve">
+    <value>Κλήση</value>
+  </data>
+  <data name="CallAction" xml:space="preserve">
+    <value>Κλήση</value>
+  </data>
+  <data name="CallBusy" xml:space="preserve">
+    <value>Γραμμή κατειλημμένη</value>
+  </data>
+  <data name="CallCalling" xml:space="preserve">
+    <value>Κλήση...</value>
+  </data>
+  <data name="CallCancelled" xml:space="preserve">
+    <value>Ακυρωμένη κλήση</value>
+  </data>
+  <data name="CallConnecting" xml:space="preserve">
+    <value>Σύνδεση...</value>
+  </data>
+  <data name="CallDeclined" xml:space="preserve">
+    <value>Η κλήση απορρίφθηκε</value>
+  </data>
+  <data name="CallEncryptionHint" xml:space="preserve">
+    <value>Αν τα τέσσερα emoji είναι ίδια και στα δύο τηλέφωνα, η κλήση είναι πλήρως κρυπτογραφημένη από άκρο σε άκρο.</value>
+  </data>
+  <data name="CallEnded" xml:space="preserve">
+    <value>Η κλήση έληξε</value>
+  </data>
+  <data name="CallExchangingKeys" xml:space="preserve">
+    <value>Ανταλλαγή κλειδιών κρυπτογράφησης...</value>
+  </data>
+  <data name="CallFailed" xml:space="preserve">
+    <value>Αποτυχία κλήσης</value>
+  </data>
+  <data name="CallIncoming" xml:space="preserve">
+    <value>Εισερχόμενη κλήση</value>
+  </data>
+  <data name="CallMissed" xml:space="preserve">
+    <value>Αναπάντητη κλήση</value>
+  </data>
+  <data name="CallMute" xml:space="preserve">
+    <value>Σίγαση</value>
+  </data>
+  <data name="CallOutgoing" xml:space="preserve">
+    <value>Εξερχόμενη κλήση</value>
+  </data>
+  <data name="CallPrivacyRestricted" xml:space="preserve">
+    <value>Αυτός ο χρήστης περιορίζει τις φωνητικές κλήσεις</value>
+  </data>
+  <data name="CallReturnBannerFmt" xml:space="preserve">
+    <value>Επιστροφή στην κλήση · {0} · {1}</value>
+  </data>
+  <data name="CallRinging" xml:space="preserve">
+    <value>Κουδουνίζει...</value>
+  </data>
+  <data name="CallSpeaker" xml:space="preserve">
+    <value>Ηχείο</value>
+  </data>
+  <data name="Calls" xml:space="preserve">
+    <value>Κλήσεις</value>
+  </data>
+  <data name="CameraCaptionPlaceholder" xml:space="preserve">
+    <value>Προσθήκη λεζάντας...</value>
+  </data>
+  <data name="CameraMenu" xml:space="preserve">
+    <value>Κάμερα</value>
+  </data>
+  <data name="CameraPhotoMode" xml:space="preserve">
+    <value>ΦΩΤΟ</value>
+  </data>
+  <data name="CameraRetakeBtn" xml:space="preserve">
+    <value>Επανάληψη</value>
+  </data>
+  <data name="CameraRoundMode" xml:space="preserve">
+    <value>ΒΙΝΤΕΟΜΗΝΥΜΑ</value>
+  </data>
+  <data name="CameraSendBtn" xml:space="preserve">
+    <value>Αποστολή</value>
+  </data>
+  <data name="CameraVideoMode" xml:space="preserve">
+    <value>ΒΙΝΤΕΟ</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Ακύρωση</value>
+  </data>
+  <data name="CannotSendMessages" xml:space="preserve">
+    <value>Δεν μπορείτε να στείλετε μηνύματα σε αυτή τη συνομιλία</value>
+  </data>
+  <data name="CaptionOptional" xml:space="preserve">
+    <value>Λεζάντα</value>
+  </data>
+  <data name="CatAvatarsStickers" xml:space="preserve">
+    <value>Άβαταρ &amp; Αυτοκόλλητα</value>
+  </data>
+  <data name="CatDocuments" xml:space="preserve">
+    <value>Έγγραφα</value>
+  </data>
+  <data name="CatPhotos" xml:space="preserve">
+    <value>Φωτογραφίες</value>
+  </data>
+  <data name="CatVideosGifs" xml:space="preserve">
+    <value>Βίντεο &amp; GIF</value>
+  </data>
+  <data name="CatVoiceAudio" xml:space="preserve">
+    <value>Φωνή &amp; Ήχος</value>
+  </data>
+  <data name="ChangeProfilePhoto" xml:space="preserve">
+    <value>Αλλαγή φωτογραφίας προφίλ</value>
+  </data>
+  <data name="ChangeProxy" xml:space="preserve">
+    <value>Ορισμός proxy</value>
+  </data>
+  <data name="Channel" xml:space="preserve">
+    <value>Κανάλι</value>
+  </data>
+  <data name="ChannelAboutPlaceholder" xml:space="preserve">
+    <value>Περιγραφή</value>
+  </data>
+  <data name="ChannelInfoUpper" xml:space="preserve">
+    <value>ΠΛΗΡΟΦΟΡΙΕΣ ΚΑΝΑΛΙΟΥ</value>
+  </data>
+  <data name="ChannelLower" xml:space="preserve">
+    <value>κανάλι</value>
+  </data>
+  <data name="ChannelStatsBtn" xml:space="preserve">
+    <value>Στατιστικά</value>
+  </data>
+  <data name="ChannelTitlePlaceholder" xml:space="preserve">
+    <value>Όνομα καναλιού</value>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>Συνομιλία</value>
+  </data>
+  <data name="ChatBookmarksMenu" xml:space="preserve">
+    <value>Σελιδοδείκτες συνομιλίας</value>
+  </data>
+  <data name="ChatFoldersCategory" xml:space="preserve">
+    <value>Φάκελοι συνομιλιών</value>
+  </data>
+  <data name="ChatFoldersSub" xml:space="preserve">
+    <value>Δημιουργήστε φακέλους για ομάδες συνομιλιών και εναλλάξτε γρήγορα μεταξύ τους.</value>
+  </data>
+  <data name="ChatSettingsCategory" xml:space="preserve">
+    <value>Ρυθμίσεις συνομιλιών</value>
+  </data>
+  <data name="ChatSettingsSub" xml:space="preserve">
+    <value>Θέμα, μέγεθος κειμένου, αυτοκόλλητα, επαφές</value>
+  </data>
+  <data name="ChatTitle" xml:space="preserve">
+    <value>Συνομιλία</value>
+  </data>
+  <data name="ChatUpper" xml:space="preserve">
+    <value>ΣΥΝΟΜΙΛΙΑ</value>
+  </data>
+  <data name="Chats" xml:space="preserve">
+    <value>Συνομιλίες</value>
+  </data>
+  <data name="ChatsAppearanceUpper" xml:space="preserve">
+    <value>ΣΥΝΟΜΙΛΙΕΣ &amp; ΕΜΦΑΝΙΣΗ</value>
+  </data>
+  <data name="CheckProxyLatencyBtn" xml:space="preserve">
+    <value>Έλεγχος ping</value>
+  </data>
+  <data name="ChecklistItemPlaceholder" xml:space="preserve">
+    <value>Στοιχείο εργασίας</value>
+  </data>
+  <data name="ChecklistMenu" xml:space="preserve">
+    <value>Λίστα ελέγχου</value>
+  </data>
+  <data name="ChecklistTitlePlaceholder" xml:space="preserve">
+    <value>Τίτλος λίστας</value>
+  </data>
+  <data name="ChooseYourCountry" xml:space="preserve">
+    <value>Επιλέξτε τη χώρα σας</value>
+  </data>
+  <data name="ClearBirthdayBtn" xml:space="preserve">
+    <value>Αφαίρεση γενεθλίων</value>
+  </data>
+  <data name="ClearEmojiStatus" xml:space="preserve">
+    <value>Εκκαθάριση κατάστασης</value>
+  </data>
+  <data name="ClearHistoryConfirm" xml:space="preserve">
+    <value>Διαγραφή όλων των μηνυμάτων σε αυτή τη συνομιλία;</value>
+  </data>
+  <data name="ClearHistoryMenu" xml:space="preserve">
+    <value>Εκκαθάριση ιστορικού</value>
+  </data>
+  <data name="ClearMediaCache" xml:space="preserve">
+    <value>Εκκαθάριση μνήμης πολυμέσων</value>
+  </data>
+  <data name="ClearSelectedCache" xml:space="preserve">
+    <value>Εκκαθάριση επιλεγμένων</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Κλείσιμο</value>
+  </data>
+  <data name="ClosedPoll" xml:space="preserve">
+    <value>Κλειστή ψηφοφορία</value>
+  </data>
+  <data name="CloudBased" xml:space="preserve">
+    <value>Με βάση το Cloud</value>
+  </data>
+  <data name="CloudBasedMessage" xml:space="preserve">
+    <value>Το **Telegram** σάς επιτρέπει να έχετε πρόσβαση
+στα μηνύματά σας από πολλές συσκευές.</value>
+  </data>
+  <data name="CloudStorageLabel" xml:space="preserve">
+    <value>Αποθήκευση Cloud</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Κωδικός</value>
+  </data>
+  <data name="CodeLabel" xml:space="preserve">
+    <value>Κωδικός</value>
+  </data>
+  <data name="ConfirmDeleteContactFmt" xml:space="preserve">
+    <value>Αφαίρεση του {0} από τις επαφές σας στο Telegram;</value>
+  </data>
+  <data name="ConfirmMessage" xml:space="preserve">
+    <value>Στείλαμε ένα SMS με τον κωδικό ενεργοποίησης στο τηλέφωνό σας **{0}**</value>
+  </data>
+  <data name="ConfirmStickerBody" xml:space="preserve">
+    <value>Αποστολή αυτού του αυτοκόλλητου στη συνομιλία;</value>
+  </data>
+  <data name="ConfirmStickerSendSetting" xml:space="preserve">
+    <value>Επιβεβαίωση πριν την αποστολή αυτοκόλλητου</value>
+  </data>
+  <data name="ConfirmStickerTitle" xml:space="preserve">
+    <value>Αποστολή αυτοκόλλητου;</value>
+  </data>
+  <data name="Connected" xml:space="preserve">
+    <value>Συνδεδεμένο</value>
+  </data>
+  <data name="ConnectedCleanStatus" xml:space="preserve">
+    <value>Συνδεδεμένο</value>
+  </data>
+  <data name="ConnectedDeviceOne" xml:space="preserve">
+    <value>1 συνδεδεμένη συσκευή</value>
+  </data>
+  <data name="ConnectedDevicesFmt" xml:space="preserve">
+    <value>{0} συνδεδεμένες συσκευές</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>Σύνδεση</value>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>Επαφή</value>
+  </data>
+  <data name="ContactNotRegistered" xml:space="preserve">
+    <value>Αυτός ο αριθμός δεν είναι εγγεγραμμένος στο Telegram</value>
+  </data>
+  <data name="Contacts" xml:space="preserve">
+    <value>Επαφές</value>
+  </data>
+  <data name="ContactsUpper" xml:space="preserve">
+    <value>ΕΠΑΦΕΣ</value>
+  </data>
+  <data name="ContentProtectionBtn" xml:space="preserve">
+    <value>Προστασία περιεχομένου</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Αντιγράφηκε</value>
+  </data>
+  <data name="CopiedLabel" xml:space="preserve">
+    <value>Αντιγράφηκε</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Αντιγραφή</value>
+  </data>
+  <data name="CopyInviteLinkBtn" xml:space="preserve">
+    <value>Σύνδεσμος πρόσκλησης</value>
+  </data>
+  <data name="CopyLink" xml:space="preserve">
+    <value>Αντιγραφή συνδέσμου</value>
+  </data>
+  <data name="CopyMessageLink" xml:space="preserve">
+    <value>Αντιγραφή συνδέσμου μηνύματος</value>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>Χώρα</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Δημιουργία</value>
+  </data>
+  <data name="CreateAction" xml:space="preserve">
+    <value>Δημιουργία</value>
+  </data>
+  <data name="CreateBtn" xml:space="preserve">
+    <value>Δημιουργία</value>
+  </data>
+  <data name="CreateChecklistTitle" xml:space="preserve">
+    <value>Νέα λίστα ελέγχου</value>
+  </data>
+  <data name="CreateFolderBtn" xml:space="preserve">
+    <value>Δημιουργία νέου φακέλου</value>
+  </data>
+  <data name="CreatePollTitle" xml:space="preserve">
+    <value>Νέα ψηφοφορία</value>
+  </data>
+  <data name="DarkTheme" xml:space="preserve">
+    <value>Σκούρο θέμα</value>
+  </data>
+  <data name="DartGameThrow" xml:space="preserve">
+    <value>🎯  Βελάκια</value>
+  </data>
+  <data name="DataStorageCategory" xml:space="preserve">
+    <value>Δεδομένα και Αποθήκευση</value>
+  </data>
+  <data name="DataStorageSub" xml:space="preserve">
+    <value>Χρήση χώρου, αυτόματη λήψη, proxy</value>
+  </data>
+  <data name="DataStorageUpper" xml:space="preserve">
+    <value>ΔΕΔΟΜΕΝΑ &amp; ΑΠΟΘΗΚΕΥΣΗ</value>
+  </data>
+  <data name="DaysCountFmt" xml:space="preserve">
+    <value>{0} ημέρες</value>
+  </data>
+  <data name="DeclineCall" xml:space="preserve">
+    <value>Απόρριψη</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Διαγραφή</value>
+  </data>
+  <data name="DeleteChatConfirm" xml:space="preserve">
+    <value>Αποχώρηση ή διαγραφή αυτής της συνομιλίας από τη λίστα;</value>
+  </data>
+  <data name="DeleteChatMenu" xml:space="preserve">
+    <value>Διαγραφή συνομιλίας</value>
+  </data>
+  <data name="DeleteContactAction" xml:space="preserve">
+    <value>Διαγραφή επαφής</value>
+  </data>
+  <data name="DeletedOrHiddenUser" xml:space="preserve">
+    <value>Επαφή</value>
+  </data>
+  <data name="DeletedUser" xml:space="preserve">
+    <value>Διαγραμμένος λογαριασμός</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Περιγραφή</value>
+  </data>
+  <data name="DeviceFallbackLabel" xml:space="preserve">
+    <value>Συσκευή Telegram</value>
+  </data>
+  <data name="Devices" xml:space="preserve">
+    <value>Συσκευές</value>
+  </data>
+  <data name="Dialogs" xml:space="preserve">
+    <value>Συνομιλίες</value>
+  </data>
+  <data name="DiceGameRoll" xml:space="preserve">
+    <value>🎲  Ζάρια</value>
+  </data>
+  <data name="DictationFailed" xml:space="preserve">
+    <value>Δεν αναγνωρίστηκε ομιλία.</value>
+  </data>
+  <data name="DictationListening" xml:space="preserve">
+    <value>Ακούω... Μιλήστε καθαρά</value>
+  </data>
+  <data name="DictationPrivacyPrompt" xml:space="preserve">
+    <value>Ενεργοποιήστε την αναγνώριση ομιλίας στο απόρρητο των Windows.</value>
+  </data>
+  <data name="DictationTitle" xml:space="preserve">
+    <value>Φωνητική υπαγόρευση</value>
+  </data>
+  <data name="DictationUnavailable" xml:space="preserve">
+    <value>Η φωνητική υπαγόρευση δεν είναι διαθέσιμη σε αυτή τη συσκευή.</value>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>Απενεργοποιημένο</value>
+  </data>
+  <data name="Document" xml:space="preserve">
+    <value>Αρχείο</value>
+  </data>
+  <data name="Documents" xml:space="preserve">
+    <value>Έγγραφα</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>Τέλος</value>
+  </data>
+  <data name="DoubleTapReactionLabel" xml:space="preserve">
+    <value>Γρήγορη αντίδραση με διπλό άγγιγμα</value>
+  </data>
+  <data name="DraftPrefix" xml:space="preserve">
+    <value>Πρόχειρο:</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Επεξεργασία</value>
+  </data>
+  <data name="EditAction" xml:space="preserve">
+    <value>Επεξεργασία</value>
+  </data>
+  <data name="EditContactAction" xml:space="preserve">
+    <value>Επεξεργασία επαφής</value>
+  </data>
+  <data name="EditFolderTitle" xml:space="preserve">
+    <value>Επεξεργασία φακέλου</value>
+  </data>
+  <data name="EditName" xml:space="preserve">
+    <value>Επεξεργασία ονόματος</value>
+  </data>
+  <data name="EditUsername" xml:space="preserve">
+    <value>Επεξεργασία ονόματος χρήστη</value>
+  </data>
+  <data name="EditedLabel" xml:space="preserve">
+    <value>επεξεργάστηκε</value>
+  </data>
+  <data name="EditingMessage" xml:space="preserve">
+    <value>Επεξεργασία μηνύματος</value>
+  </data>
+  <data name="EmojiStatusActive" xml:space="preserve">
+    <value>Προσαρμοσμένη κατάσταση emoji ενεργή</value>
+  </data>
+  <data name="EmojiStatusLabel" xml:space="preserve">
+    <value>Κατάσταση Emoji</value>
+  </data>
+  <data name="EmojiStatusNone" xml:space="preserve">
+    <value>Χωρίς κατάσταση</value>
+  </data>
+  <data name="EmojiUpper" xml:space="preserve">
+    <value>EMOJI</value>
+  </data>
+  <data name="EmptyUser" xml:space="preserve">
+    <value>Διαγραμμένος λογαριασμός</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Ενεργοποιημένο</value>
+  </data>
+  <data name="EnterPassword" xml:space="preserve">
+    <value>Εισαγάγετε τον κωδικό πρόσβασής σας</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Σφάλμα</value>
+  </data>
+  <data name="ErrorTitle" xml:space="preserve">
+    <value>Σφάλμα</value>
+  </data>
+  <data name="Everybody" xml:space="preserve">
+    <value>Όλοι</value>
+  </data>
+  <data name="ExpiredMediaLabel" xml:space="preserve">
+    <value>Αυτοκαταστραφέν πολυμέσο</value>
+  </data>
+  <data name="Fast" xml:space="preserve">
+    <value>Γρήγορο</value>
+  </data>
+  <data name="FastMessage" xml:space="preserve">
+    <value>Το **Telegram** παραδίδει μηνύματα γρηγορότερα από
+οποιαδήποτε άλλη εφαρμογή.</value>
+  </data>
+  <data name="FeaturedStickersLabel" xml:space="preserve">
+    <value>Προτεινόμενα αυτοκόλλητα</value>
+  </data>
+  <data name="FeedAllChannels" xml:space="preserve">
+    <value>Όλα τα κανάλια</value>
+  </data>
+  <data name="FeedEmpty" xml:space="preserve">
+    <value>Δεν υπάρχουν ακόμη πρόσφατες δημοσιεύσεις από τα κανάλια σας.</value>
+  </data>
+  <data name="FeedRecommendedTab" xml:space="preserve">
+    <value>Προτάσεις</value>
+  </data>
+  <data name="FeedSearchPlaceholder" xml:space="preserve">
+    <value>Φίλτρο ροής...</value>
+  </data>
+  <data name="FeedUnmutedOnly" xml:space="preserve">
+    <value>Με ειδοποιήσεις</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>Αρχεία</value>
+  </data>
+  <data name="FilterContactsPlaceholder" xml:space="preserve">
+    <value>Φιλτράρισμα επαφών...</value>
+  </data>
+  <data name="FindBtn" xml:space="preserve">
+    <value>Εύρεση</value>
+  </data>
+  <data name="FirstName" xml:space="preserve">
+    <value>Όνομα</value>
+  </data>
+  <data name="FirstNameLabel" xml:space="preserve">
+    <value>Όνομα</value>
+  </data>
+  <data name="FirstNamePlaceholder" xml:space="preserve">
+    <value>Όνομα</value>
+  </data>
+  <data name="FloodWaitString" xml:space="preserve">
+    <value>Πολλά αιτήματα. Δοκιμάστε ξανά αργότερα.</value>
+  </data>
+  <data name="FolderChatsCountFmt" xml:space="preserve">
+    <value>{0} συνομιλίες</value>
+  </data>
+  <data name="FolderEmptyRuleError" xml:space="preserve">
+    <value>Επιλέξτε τουλάχιστον έναν τύπο συνομιλίας για αυτόν τον φάκελο.</value>
+  </data>
+  <data name="FolderExcludeArchived" xml:space="preserve">
+    <value>Εξαίρεση αρχειοθετημένων</value>
+  </data>
+  <data name="FolderExcludeMuted" xml:space="preserve">
+    <value>Εξαίρεση σε σίγαση</value>
+  </data>
+  <data name="FolderExcludeRead" xml:space="preserve">
+    <value>Εξαίρεση αναγνωσμένων</value>
+  </data>
+  <data name="FolderIncludeBots" xml:space="preserve">
+    <value>Bots</value>
+  </data>
+  <data name="FolderIncludeChannels" xml:space="preserve">
+    <value>Κανάλια</value>
+  </data>
+  <data name="FolderIncludeContacts" xml:space="preserve">
+    <value>Επαφές</value>
+  </data>
+  <data name="FolderIncludeGroups" xml:space="preserve">
+    <value>Ομάδες</value>
+  </data>
+  <data name="FolderIncludeNonContacts" xml:space="preserve">
+    <value>Μη επαφές</value>
+  </data>
+  <data name="FolderNameLabel" xml:space="preserve">
+    <value>Όνομα φακέλου</value>
+  </data>
+  <data name="FolderNamePlaceholder" xml:space="preserve">
+    <value>Εργασία, Ειδήσεις, Φίλοι...</value>
+  </data>
+  <data name="FolderPresetPersonal" xml:space="preserve">
+    <value>Προσωπικά</value>
+  </data>
+  <data name="FolderPresetUnread" xml:space="preserve">
+    <value>Μη αναγνωσμένα</value>
+  </data>
+  <data name="FoldersCountFmt" xml:space="preserve">
+    <value>{0} φάκελοι</value>
+  </data>
+  <data name="FootballGameKick" xml:space="preserve">
+    <value>⚽  Ποδόσφαιρο</value>
+  </data>
+  <data name="Forever" xml:space="preserve">
+    <value>Για πάντα</value>
+  </data>
+  <data name="FormatLinkPrompt" xml:space="preserve">
+    <value>Δημιουργία συνδέσμου</value>
+  </data>
+  <data name="FormatLinkTextLabel" xml:space="preserve">
+    <value>Κείμενο</value>
+  </data>
+  <data name="Forward" xml:space="preserve">
+    <value>Προώθηση</value>
+  </data>
+  <data name="ForwardedFromFmt" xml:space="preserve">
+    <value>Προώθηση από {0}</value>
+  </data>
+  <data name="Free" xml:space="preserve">
+    <value>Δωρεάν</value>
+  </data>
+  <data name="FreeMessage" xml:space="preserve">
+    <value>Το **Telegram** είναι δωρεάν για πάντα. Χωρίς διαφημίσεις.
+Χωρίς συνδρομές.</value>
+  </data>
+  <data name="GIF" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Game" xml:space="preserve">
+    <value>Παιχνίδι</value>
+  </data>
+  <data name="GamesMenu" xml:space="preserve">
+    <value>Παιχνίδια</value>
+  </data>
+  <data name="GeoPoint" xml:space="preserve">
+    <value>Τοποθεσία</value>
+  </data>
+  <data name="GifsUpper" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Ομάδα</value>
+  </data>
+  <data name="GroupDefault" xml:space="preserve">
+    <value>ομάδα</value>
+  </data>
+  <data name="GroupInfoUpper" xml:space="preserve">
+    <value>ΠΛΗΡΟΦΟΡΙΕΣ ΟΜΑΔΑΣ</value>
+  </data>
+  <data name="GroupNoun" xml:space="preserve">
+    <value>Ομάδα</value>
+  </data>
+  <data name="GroupTitlePlaceholder" xml:space="preserve">
+    <value>Όνομα ομάδας</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Ομάδες</value>
+  </data>
+  <data name="HaveNotReceivedCode" xml:space="preserve">
+    <value>Δεν λάβατε τον κωδικό;</value>
+  </data>
+  <data name="HaventReceivedCode" xml:space="preserve">
+    <value>Δεν λάβατε τον κωδικό;</value>
+  </data>
+  <data name="Hidden" xml:space="preserve">
+    <value>Κρυφό</value>
+  </data>
+  <data name="HideReadTimeLabel" xml:space="preserve">
+    <value>Απόκρυψη ώρας ανάγνωσης</value>
+  </data>
+  <data name="HideSenderOption" xml:space="preserve">
+    <value>Απόκρυψη ονόματος αποστολέα</value>
+  </data>
+  <data name="HideTranslation" xml:space="preserve">
+    <value>Απόκρυψη μετάφρασης</value>
+  </data>
+  <data name="Hint" xml:space="preserve">
+    <value>Υπόδειξη</value>
+  </data>
+  <data name="InAppSoundsLabel" xml:space="preserve">
+    <value>Ήχοι εντός εφαρμογής</value>
+  </data>
+  <data name="IncomingCall" xml:space="preserve">
+    <value>Εισερχόμενη κλήση Telegram</value>
+  </data>
+  <data name="Info" xml:space="preserve">
+    <value>Πληροφορίες</value>
+  </data>
+  <data name="InfoMenu" xml:space="preserve">
+    <value>Πληροφορίες</value>
+  </data>
+  <data name="InfoUpper" xml:space="preserve">
+    <value>ΠΛΗΡΟΦΟΡΙΕΣ</value>
+  </data>
+  <data name="Intro1Message" xml:space="preserve">
+    <value>Καλώς ήρθατε στο **Telegram** ―
+την ταχύτερη εφαρμογή μηνυμάτων στον κόσμο.
+Είναι δωρεάν και ασφαλής.</value>
+  </data>
+  <data name="Join" xml:space="preserve">
+    <value>Εγγραφή</value>
+  </data>
+  <data name="JoinChannelUpper" xml:space="preserve">
+    <value>ΕΓΓΡΑΦΗ ΣΤΟ ΚΑΝΑΛΙ</value>
+  </data>
+  <data name="JoinGroupUpper" xml:space="preserve">
+    <value>ΣΥΜΜΕΤΟΧΗ ΣΤΗΝ ΟΜΑΔΑ</value>
+  </data>
+  <data name="JoinLabel" xml:space="preserve">
+    <value>Εγγραφή</value>
+  </data>
+  <data name="JumpBtn" xml:space="preserve">
+    <value>Μετάβαση</value>
+  </data>
+  <data name="JumpToDateMenu" xml:space="preserve">
+    <value>Μετάβαση σε ημερομηνία</value>
+  </data>
+  <data name="JustNowLabel" xml:space="preserve">
+    <value>μόλις τώρα</value>
+  </data>
+  <data name="Keep1Month" xml:space="preserve">
+    <value>1 μήνας</value>
+  </data>
+  <data name="Keep1Week" xml:space="preserve">
+    <value>1 εβδομάδα</value>
+  </data>
+  <data name="Keep3Days" xml:space="preserve">
+    <value>3 ημέρες</value>
+  </data>
+  <data name="KeepAliveBgSetting" xml:space="preserve">
+    <value>Διατήρηση ειδοποιήσεων σε αδράνεια</value>
+  </data>
+  <data name="KeepForever" xml:space="preserve">
+    <value>Για πάντα</value>
+  </data>
+  <data name="KeepMediaLabel" xml:space="preserve">
+    <value>Διατήρηση πολυμέσων</value>
+  </data>
+  <data name="LanguageLabel" xml:space="preserve">
+    <value>Γλώσσα</value>
+  </data>
+  <data name="LastChatFallback" xml:space="preserve">
+    <value>Τελευταία συνομιλία</value>
+  </data>
+  <data name="LastName" xml:space="preserve">
+    <value>Επώνυμο</value>
+  </data>
+  <data name="LastNameLabel" xml:space="preserve">
+    <value>Επώνυμο</value>
+  </data>
+  <data name="LastNamePlaceholder" xml:space="preserve">
+    <value>Επώνυμο</value>
+  </data>
+  <data name="LastSeenDateTime" xml:space="preserve">
+    <value>τελευταία εμφάνιση {0}</value>
+  </data>
+  <data name="LastSeenOnlineSetting" xml:space="preserve">
+    <value>Τελευταία εμφάνιση &amp; σύνδεση</value>
+  </data>
+  <data name="LastSeenRecently" xml:space="preserve">
+    <value>τελευταία εμφάνιση πρόσφατα</value>
+  </data>
+  <data name="LastSeenTodayTime" xml:space="preserve">
+    <value>τελευταία εμφάνιση σήμερα στις {0}</value>
+  </data>
+  <data name="LastSeenWithinMonth" xml:space="preserve">
+    <value>τελευταία εμφάνιση εντός του μήνα</value>
+  </data>
+  <data name="LastSeenWithinWeek" xml:space="preserve">
+    <value>τελευταία εμφάνιση εντός της εβδομάδας</value>
+  </data>
+  <data name="LastSeenYesterdayTime" xml:space="preserve">
+    <value>τελευταία εμφάνιση χθες στις {0}</value>
+  </data>
+  <data name="LeaveChannel" xml:space="preserve">
+    <value>Αποχώρηση από το κανάλι</value>
+  </data>
+  <data name="LeaveGroup" xml:space="preserve">
+    <value>Αποχώρηση από την ομάδα</value>
+  </data>
+  <data name="LeaveLabel" xml:space="preserve">
+    <value>Αποχώρηση</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>Φωτεινό θέμα</value>
+  </data>
+  <data name="Link" xml:space="preserve">
+    <value>Σύνδεσμος</value>
+  </data>
+  <data name="LinkDesktopBtn" xml:space="preserve">
+    <value>Σύνδεση υπολογιστή</value>
+  </data>
+  <data name="LiveLocationLabel" xml:space="preserve">
+    <value>Ζωντανή τοποθεσία</value>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>Τοποθεσία</value>
+  </data>
+  <data name="LogOut" xml:space="preserve">
+    <value>Αποσύνδεση</value>
+  </data>
+  <data name="LogOutConfirmation" xml:space="preserve">
+    <value>Είστε βέβαιοι ότι θέλετε να αποσυνδεθείτε;
+Μπορείτε να χρησιμοποιείτε το Telegram σε όλες τις συσκευές σας ταυτόχρονα.
+Να θυμάστε ότι η αποσύνδεση κλείνει όλες τις Μυστικές Συνομιλίες σας.</value>
+  </data>
+  <data name="LoginConfirmNo" xml:space="preserve">
+    <value>Όχι, δεν είμαι εγώ</value>
+  </data>
+  <data name="LoginConfirmYes" xml:space="preserve">
+    <value>Ναι, είμαι εγώ</value>
+  </data>
+  <data name="ManageConnectedDevices" xml:space="preserve">
+    <value>Διαχείριση συνδεδεμένων συσκευών</value>
+  </data>
+  <data name="ManageStickersLabel" xml:space="preserve">
+    <value>Πακέτα αυτοκόλλητων</value>
+  </data>
+  <data name="MarkAsRead" xml:space="preserve">
+    <value>Σήμανση ως αναγνωσμένο</value>
+  </data>
+  <data name="MarkAsReadAction" xml:space="preserve">
+    <value>Σήμανση ως αναγνωσμένο</value>
+  </data>
+  <data name="MarkAsUnread" xml:space="preserve">
+    <value>Σήμανση ως μη αναγνωσμένο</value>
+  </data>
+  <data name="Media" xml:space="preserve">
+    <value>Πολυμέσα</value>
+  </data>
+  <data name="MediaAudio" xml:space="preserve">
+    <value>Ήχος</value>
+  </data>
+  <data name="MediaCacheEmpty" xml:space="preserve">
+    <value>Η μνήμη πολυμέσων είναι άδεια</value>
+  </data>
+  <data name="MediaDocument" xml:space="preserve">
+    <value>Έγγραφο</value>
+  </data>
+  <data name="MediaItemLabel" xml:space="preserve">
+    <value>Πολυμέσα</value>
+  </data>
+  <data name="MediaPhoto" xml:space="preserve">
+    <value>Φωτογραφία</value>
+  </data>
+  <data name="MediaTabFiles" xml:space="preserve">
+    <value>Αρχεία</value>
+  </data>
+  <data name="MediaTabGroups" xml:space="preserve">
+    <value>ΟΜΑΔΕΣ</value>
+  </data>
+  <data name="MediaTabLinks" xml:space="preserve">
+    <value>Σύνδεσμοι</value>
+  </data>
+  <data name="MediaTabPhotos" xml:space="preserve">
+    <value>Φωτογραφίες</value>
+  </data>
+  <data name="MediaTabSimilar" xml:space="preserve">
+    <value>ΠΑΡΟΜΟΙΑ</value>
+  </data>
+  <data name="MediaTabVideos" xml:space="preserve">
+    <value>Βίντεο</value>
+  </data>
+  <data name="MediaTabVoice" xml:space="preserve">
+    <value>Φωνή</value>
+  </data>
+  <data name="MediaVideo" xml:space="preserve">
+    <value>Βίντεο</value>
+  </data>
+  <data name="MemberRankPlaceholder" xml:space="preserve">
+    <value>Ετικέτα έως 16 χαρακτήρες</value>
+  </data>
+  <data name="MemberRankTitle" xml:space="preserve">
+    <value>Ετικέτα μέλους</value>
+  </data>
+  <data name="Members" xml:space="preserve">
+    <value>Μέλη</value>
+  </data>
+  <data name="MembersCountFmt" xml:space="preserve">
+    <value>{0} μέλη</value>
+  </data>
+  <data name="MembersOnlineCountFmt" xml:space="preserve">
+    <value>{0} μέλη, {1} συνδεδεμένοι</value>
+  </data>
+  <data name="MembersOnlineFmt" xml:space="preserve">
+    <value>{0} μέλη, {1} συνδεδεμένοι</value>
+  </data>
+  <data name="MembersUpper" xml:space="preserve">
+    <value>ΜΕΛΗ</value>
+  </data>
+  <data name="Message" xml:space="preserve">
+    <value>Μήνυμα</value>
+  </data>
+  <data name="MessageActionBotAllowed" xml:space="preserve">
+    <value>Επιτρέψατε σε αυτό το bot να σας στέλνει μηνύματα όταν συνδεθήκατε στο {0}</value>
+  </data>
+  <data name="MessageActionChannelCreate" xml:space="preserve">
+    <value>Το κανάλι δημιουργήθηκε</value>
+  </data>
+  <data name="MessageActionChannelMigrateFrom" xml:space="preserve">
+    <value>Αυτή η ομάδα αναβαθμίστηκε σε υπερομάδα</value>
+  </data>
+  <data name="MessageActionChatAddUser" xml:space="preserve">
+    <value>Ο/Η {0} προσκάλεσε τον/την {1}</value>
+  </data>
+  <data name="MessageActionChatCreate" xml:space="preserve">
+    <value>Ο/Η {0} δημιούργησε την ομάδα "{1}"</value>
+  </data>
+  <data name="MessageActionChatDeletePhoto" xml:space="preserve">
+    <value>Ο/Η {0} αφαίρεσε τη φωτογραφία ομάδας</value>
+  </data>
+  <data name="MessageActionChatDeleteUser" xml:space="preserve">
+    <value>Ο/Η {0} αφαίρεσε τον/την {1}</value>
+  </data>
+  <data name="MessageActionChatEditPhoto" xml:space="preserve">
+    <value>Ο/Η {0} ενημέρωσε τη φωτογραφία ομάδας</value>
+  </data>
+  <data name="MessageActionChatEditTitle" xml:space="preserve">
+    <value>Ο/Η {0} άλλαξε το όνομα ομάδας σε "{1}"</value>
+  </data>
+  <data name="MessageActionChatJoinedByLink" xml:space="preserve">
+    <value>Ο/Η {0} μπήκε στην ομάδα μέσω συνδέσμου πρόσκλησης</value>
+  </data>
+  <data name="MessageActionChatMigrateTo" xml:space="preserve">
+    <value>Η συνομιλία μεταφέρθηκε στο κανάλι "{0}"</value>
+  </data>
+  <data name="MessageActionPaymentSent" xml:space="preserve">
+    <value>Μεταφέρατε με επιτυχία {0} στον/στην {1}</value>
+  </data>
+  <data name="MessageActionPinMessage" xml:space="preserve">
+    <value>Ο/Η {0} καρφίτσωσε ένα μήνυμα</value>
+  </data>
+  <data name="MessageActionSecureValuesSent" xml:space="preserve">
+    <value>Ο/Η {0} έλαβε τα εξής έγγραφα: {1}</value>
+  </data>
+  <data name="MessageTextPlaceholder" xml:space="preserve">
+    <value>Μήνυμα...</value>
+  </data>
+  <data name="MessageTextSize" xml:space="preserve">
+    <value>Μέγεθος κειμένου μηνύματος</value>
+  </data>
+  <data name="MessagesLabel" xml:space="preserve">
+    <value>Μηνύματα</value>
+  </data>
+  <data name="MicPermissionDenied" xml:space="preserve">
+    <value>Η πρόσβαση στο μικρόφωνο απορρίφθηκε</value>
+  </data>
+  <data name="Mobile" xml:space="preserve">
+    <value>Κινητό</value>
+  </data>
+  <data name="MobileTapToCopy" xml:space="preserve">
+    <value>Κινητό • Αγγίξτε για αντιγραφή</value>
+  </data>
+  <data name="MtProxyLinkLabel" xml:space="preserve">
+    <value>Σύνδεσμος MTProxy</value>
+  </data>
+  <data name="Mute" xml:space="preserve">
+    <value>Σίγαση</value>
+  </data>
+  <data name="MuteNotificationsLabel" xml:space="preserve">
+    <value>Σίγαση ειδοποιήσεων</value>
+  </data>
+  <data name="MuteUnmuteMenu" xml:space="preserve">
+    <value>Σίγαση / Κατάργηση σίγασης</value>
+  </data>
+  <data name="MuteUpper" xml:space="preserve">
+    <value>ΣΙΓΑΣΗ</value>
+  </data>
+  <data name="MyProfileCategory" xml:space="preserve">
+    <value>Το προφίλ μου</value>
+  </data>
+  <data name="MyProfileSub" xml:space="preserve">
+    <value>Όνομα, όνομα χρήστη, βιογραφικό, φωτογραφία</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Όνομα</value>
+  </data>
+  <data name="NewChannelMenu" xml:space="preserve">
+    <value>Νέο κανάλι</value>
+  </data>
+  <data name="NewChatMenu" xml:space="preserve">
+    <value>Νέα συνομιλία</value>
+  </data>
+  <data name="NewGroupMenu" xml:space="preserve">
+    <value>Νέα ομάδα</value>
+  </data>
+  <data name="NewLoginDetected" xml:space="preserve">
+    <value>Εντοπίστηκε νέα σύνδεση</value>
+  </data>
+  <data name="NewMessage" xml:space="preserve">
+    <value>Νέο μήνυμα</value>
+  </data>
+  <data name="NewsFeedUpper" xml:space="preserve">
+    <value>ΡΟΗ</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Επόμενο</value>
+  </data>
+  <data name="NoBlockedUsers" xml:space="preserve">
+    <value>Δεν υπάρχουν αποκλεισμένοι χρήστες.</value>
+  </data>
+  <data name="NoBookmarksHint" xml:space="preserve">
+    <value>Δεν υπάρχουν ακόμη σελιδοδείκτες εδώ.</value>
+  </data>
+  <data name="NoCameraFoundMsg" xml:space="preserve">
+    <value>Η κάμερα δεν είναι διαθέσιμη σε αυτή τη συσκευή.</value>
+  </data>
+  <data name="NoChatsHere" xml:space="preserve">
+    <value>Δεν υπάρχουν συνομιλίες εδώ</value>
+  </data>
+  <data name="NoContactsFound" xml:space="preserve">
+    <value>Δεν βρέθηκαν επαφές</value>
+  </data>
+  <data name="NoFoldersHint" xml:space="preserve">
+    <value>Δεν υπάρχουν ακόμα προσαρμοσμένοι φάκελοι.</value>
+  </data>
+  <data name="NoOtherActiveDevices" xml:space="preserve">
+    <value>Δεν υπάρχουν άλλες ενεργές συσκευές.</value>
+  </data>
+  <data name="NoSharedMedia" xml:space="preserve">
+    <value>Δεν υπάρχουν ακόμη πολυμέσα σε αυτή την κατηγορία</value>
+  </data>
+  <data name="NoStickerPacks" xml:space="preserve">
+    <value>Δεν υπάρχουν εγκατεστημένα πακέτα αυτοκόλλητων</value>
+  </data>
+  <data name="Nobody" xml:space="preserve">
+    <value>Κανείς</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Κανένα</value>
+  </data>
+  <data name="NotificationSoundLabel" xml:space="preserve">
+    <value>Ήχος ειδοποίησης</value>
+  </data>
+  <data name="NotificationSounds" xml:space="preserve">
+    <value>Ήχοι ειδοποιήσεων</value>
+  </data>
+  <data name="NotificationsMutedSub" xml:space="preserve">
+    <value>Απενεργοποιημένες</value>
+  </data>
+  <data name="NotificationsQuickReply" xml:space="preserve">
+    <value>Ειδοποιήσεις &amp; Γρήγορη απάντηση</value>
+  </data>
+  <data name="NotificationsSounds" xml:space="preserve">
+    <value>Ειδοποιήσεις και Ήχοι</value>
+  </data>
+  <data name="NotificationsSub" xml:space="preserve">
+    <value>Ήχοι, δόνηση, προεπισκόπηση</value>
+  </data>
+  <data name="NotificationsUpper" xml:space="preserve">
+    <value>ΕΙΔΟΠΟΙΗΣΕΙΣ</value>
+  </data>
+  <data name="Off" xml:space="preserve">
+    <value>Κλειστό</value>
+  </data>
+  <data name="Offline" xml:space="preserve">
+    <value>Εκτός σύνδεσης</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>Εντάξει</value>
+  </data>
+  <data name="On" xml:space="preserve">
+    <value>Ανοιχτό</value>
+  </data>
+  <data name="OnLabel" xml:space="preserve">
+    <value>Ενεργό</value>
+  </data>
+  <data name="Online" xml:space="preserve">
+    <value>Συνδεδεμένος</value>
+  </data>
+  <data name="OnlineLower" xml:space="preserve">
+    <value>συνδεδεμένος</value>
+  </data>
+  <data name="OpenChat" xml:space="preserve">
+    <value>Άνοιγμα συνομιλίας</value>
+  </data>
+  <data name="OpenInChannel" xml:space="preserve">
+    <value>Άνοιγμα στο κανάλι</value>
+  </data>
+  <data name="PaidMediaLabel" xml:space="preserve">
+    <value>Περιεχόμενο επί πληρωμή</value>
+  </data>
+  <data name="PasscodeActiveStatus" xml:space="preserve">
+    <value>Το κλείδωμα με κωδικό είναι ενεργό</value>
+  </data>
+  <data name="PasscodeActiveSub" xml:space="preserve">
+    <value>Κωδικός κλειδώματος ενεργός</value>
+  </data>
+  <data name="PasscodeAutoLockLabel" xml:space="preserve">
+    <value>Αυτόματο κλείδωμα</value>
+  </data>
+  <data name="PasscodeChangeBtn" xml:space="preserve">
+    <value>Αλλαγή κωδικού</value>
+  </data>
+  <data name="PasscodeConfirmPrompt" xml:space="preserve">
+    <value>Εισαγάγετε ξανά τον κωδικό</value>
+  </data>
+  <data name="PasscodeDigitsOnly" xml:space="preserve">
+    <value>Ο κωδικός πρέπει να έχει 4 ψηφία.</value>
+  </data>
+  <data name="PasscodeEnterPrompt" xml:space="preserve">
+    <value>Εισαγάγετε τον κωδικό σας</value>
+  </data>
+  <data name="PasscodeLockTitle" xml:space="preserve">
+    <value>Κλείδωμα με κωδικό</value>
+  </data>
+  <data name="PasscodeMismatch" xml:space="preserve">
+    <value>Οι κωδικοί δεν ταιριάζουν.</value>
+  </data>
+  <data name="PasscodeNewPrompt" xml:space="preserve">
+    <value>Εισαγάγετε νέο 4ψήφιο κωδικό</value>
+  </data>
+  <data name="PasscodeOffStatus" xml:space="preserve">
+    <value>Το κλείδωμα με κωδικό είναι ανενεργό</value>
+  </data>
+  <data name="PasscodeSetBtn" xml:space="preserve">
+    <value>Ορισμός κωδικού</value>
+  </data>
+  <data name="PasscodeTurnOffBtn" xml:space="preserve">
+    <value>Απενεργοποίηση</value>
+  </data>
+  <data name="PasscodeWrong" xml:space="preserve">
+    <value>Λάθος κωδικός.</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Κωδικός πρόσβασης</value>
+  </data>
+  <data name="PasswordHint" xml:space="preserve">
+    <value>Υπόδειξη κωδικού</value>
+  </data>
+  <data name="PasswordInvalidString" xml:space="preserve">
+    <value>Μη έγκυρος κωδικός πρόσβασης. Δοκιμάστε ξανά.</value>
+  </data>
+  <data name="PasswordMessage" xml:space="preserve">
+    <value>Έχετε ενεργοποιήσει την επαλήθευση δύο βημάτων, οπότε ο λογαριασμός σας προστατεύεται με επιπλέον κωδικό.</value>
+  </data>
+  <data name="PasswordOptionalLabel" xml:space="preserve">
+    <value>Κωδικός πρόσβασης</value>
+  </data>
+  <data name="PasteProxyLinkBtn" xml:space="preserve">
+    <value>Επικόλληση συνδέσμου από πρόχειρο</value>
+  </data>
+  <data name="PeekChatEmpty" xml:space="preserve">
+    <value>Δεν υπάρχουν ακόμη πρόσφατα μηνύματα σε αυτή τη συνομιλία.</value>
+  </data>
+  <data name="PeekChatMenu" xml:space="preserve">
+    <value>Προεπισκόπηση χωρίς ανάγνωση</value>
+  </data>
+  <data name="PendingConfirmationUpper" xml:space="preserve">
+    <value>ΑΝΑΜΟΝΗ ΕΠΙΒΕΒΑΙΩΣΗΣ</value>
+  </data>
+  <data name="PendingLoginsMany" xml:space="preserve">
+    <value>{0} νέες συνδέσεις χρειάζονται επιβεβαίωση</value>
+  </data>
+  <data name="PendingLoginsOne" xml:space="preserve">
+    <value>1 νέα σύνδεση χρειάζεται επιβεβαίωση</value>
+  </data>
+  <data name="PhoneCodeExpiredString" xml:space="preserve">
+    <value>Ο κωδικός έληξε. Δοκιμάστε ξανά.</value>
+  </data>
+  <data name="PhoneCodeInvalidString" xml:space="preserve">
+    <value>Εισαγάγατε μη έγκυρο κωδικό. Δοκιμάστε ξανά.</value>
+  </data>
+  <data name="PhoneNumber" xml:space="preserve">
+    <value>Αριθμός τηλεφώνου</value>
+  </data>
+  <data name="PhoneNumberInvalidString" xml:space="preserve">
+    <value>Μη έγκυρος αριθμός τηλεφώνου. Δοκιμάστε ξανά.</value>
+  </data>
+  <data name="Photo" xml:space="preserve">
+    <value>Φωτογραφία</value>
+  </data>
+  <data name="PhotoBrightnessLabel" xml:space="preserve">
+    <value>Φωτεινότητα</value>
+  </data>
+  <data name="PhotoContrastLabel" xml:space="preserve">
+    <value>Αντίθεση</value>
+  </data>
+  <data name="PhotoDrawBtn" xml:space="preserve">
+    <value>Σχεδίαση</value>
+  </data>
+  <data name="PhotoEditorTitle" xml:space="preserve">
+    <value>Επεξεργασία φωτογραφίας</value>
+  </data>
+  <data name="PhotoFlipBtn" xml:space="preserve">
+    <value>Αναστροφή</value>
+  </data>
+  <data name="PhotoRotateBtn" xml:space="preserve">
+    <value>Περιστροφή</value>
+  </data>
+  <data name="PhotoUndoBtn" xml:space="preserve">
+    <value>Αναίρεση</value>
+  </data>
+  <data name="Photos" xml:space="preserve">
+    <value>Φωτογραφίες</value>
+  </data>
+  <data name="PinMessageMenu" xml:space="preserve">
+    <value>Καρφίτσωμα</value>
+  </data>
+  <data name="PinToStartMenu" xml:space="preserve">
+    <value>Καρφίτσωμα στην Έναρξη</value>
+  </data>
+  <data name="PinToTop" xml:space="preserve">
+    <value>Καρφίτσωμα στην κορυφή</value>
+  </data>
+  <data name="PinnedPrefix" xml:space="preserve">
+    <value>Καρφιτσωμένο: </value>
+  </data>
+  <data name="Poll" xml:space="preserve">
+    <value>Ψηφοφορία</value>
+  </data>
+  <data name="PollAnonymous" xml:space="preserve">
+    <value>Ανώνυμη ψηφοφορία</value>
+  </data>
+  <data name="PollCorrectAnswer" xml:space="preserve">
+    <value>Σωστή απάντηση</value>
+  </data>
+  <data name="PollExplanationPlaceholder" xml:space="preserve">
+    <value>Εξήγηση · προαιρετικό</value>
+  </data>
+  <data name="PollMultipleChoice" xml:space="preserve">
+    <value>Πολλαπλές απαντήσεις</value>
+  </data>
+  <data name="PollOptionPlaceholder" xml:space="preserve">
+    <value>Επιλογή</value>
+  </data>
+  <data name="PollQuestionPlaceholder" xml:space="preserve">
+    <value>Κάντε μια ερώτηση</value>
+  </data>
+  <data name="PollQuizMode" xml:space="preserve">
+    <value>Λειτουργία κουίζ</value>
+  </data>
+  <data name="PollVotesFmt" xml:space="preserve">
+    <value>{0} · {1} ψήφοι</value>
+  </data>
+  <data name="PowerSavingAnimSetting" xml:space="preserve">
+    <value>Παύση κινήσεων για εξοικονόμηση μπαταρίας</value>
+  </data>
+  <data name="Powerful" xml:space="preserve">
+    <value>Ισχυρό</value>
+  </data>
+  <data name="PowerfulMessage" xml:space="preserve">
+    <value>Το **Telegram** δεν έχει όρια στο μέγεθος
+των πολυμέσων και των συνομιλιών σας.</value>
+  </data>
+  <data name="PresetIn1Hour" xml:space="preserve">
+    <value>Σε 1 ώρα</value>
+  </data>
+  <data name="PresetIn30Min" xml:space="preserve">
+    <value>Σε 30 λεπτά</value>
+  </data>
+  <data name="PresetTodayEvening" xml:space="preserve">
+    <value>Σήμερα στις 20:00</value>
+  </data>
+  <data name="PresetTomorrowEvening" xml:space="preserve">
+    <value>Αύριο στις 20:00</value>
+  </data>
+  <data name="PresetTomorrowMorning" xml:space="preserve">
+    <value>Αύριο στις 09:00</value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>Απόρρητο</value>
+  </data>
+  <data name="PrivacyCalls" xml:space="preserve">
+    <value>Κλήσεις</value>
+  </data>
+  <data name="PrivacyContacts" xml:space="preserve">
+    <value>Οι επαφές μου</value>
+  </data>
+  <data name="PrivacyEverybody" xml:space="preserve">
+    <value>Όλοι</value>
+  </data>
+  <data name="PrivacyForwards" xml:space="preserve">
+    <value>Προωθημένα μηνύματα</value>
+  </data>
+  <data name="PrivacyInvites" xml:space="preserve">
+    <value>Ομάδες &amp; Κανάλια</value>
+  </data>
+  <data name="PrivacyNobody" xml:space="preserve">
+    <value>Κανείς</value>
+  </data>
+  <data name="PrivacyPhoneNumber" xml:space="preserve">
+    <value>Αριθμός τηλεφώνου</value>
+  </data>
+  <data name="PrivacyPolicyLabel" xml:space="preserve">
+    <value>Πολιτική απορρήτου</value>
+  </data>
+  <data name="PrivacySecurityCategory" xml:space="preserve">
+    <value>Απόρρητο και Ασφάλεια</value>
+  </data>
+  <data name="PrivacySub" xml:space="preserve">
+    <value>Κλείδωμα κωδικού, συσκευές, αποκλεισμένοι χρήστες</value>
+  </data>
+  <data name="PrivacyTitle" xml:space="preserve">
+    <value>Απόρρητο</value>
+  </data>
+  <data name="PrivateNoteHeader" xml:space="preserve">
+    <value>ΙΔΙΩΤΙΚΗ ΣΗΜΕΙΩΣΗ</value>
+  </data>
+  <data name="PrivateNoteHint" xml:space="preserve">
+    <value>Ορατή μόνο σε εσάς</value>
+  </data>
+  <data name="ProfilePhotoVisibility" xml:space="preserve">
+    <value>Ορατότητα φωτογραφίας προφίλ</value>
+  </data>
+  <data name="Proxy" xml:space="preserve">
+    <value>Ρυθμίσεις Proxy</value>
+  </data>
+  <data name="ProxyApplied" xml:space="preserve">
+    <value>Οι ρυθμίσεις proxy εφαρμόστηκαν.</value>
+  </data>
+  <data name="ProxyChecking" xml:space="preserve">
+    <value>Έλεγχος...</value>
+  </data>
+  <data name="ProxyConnectionUpper" xml:space="preserve">
+    <value>PROXY &amp; ΣΥΝΔΕΣΗ</value>
+  </data>
+  <data name="ProxyHost" xml:space="preserve">
+    <value>Κεντρικός υπολογιστής</value>
+  </data>
+  <data name="ProxyInvalidHostPort" xml:space="preserve">
+    <value>Εισαγάγετε διακομιστή και θύρα</value>
+  </data>
+  <data name="ProxyInvalidLink" xml:space="preserve">
+    <value>Μη έγκυρος σύνδεσμος proxy</value>
+  </data>
+  <data name="ProxyLabel" xml:space="preserve">
+    <value>proxy</value>
+  </data>
+  <data name="ProxyLatencyFail" xml:space="preserve">
+    <value>Ο διακομιστής δεν απάντησε</value>
+  </data>
+  <data name="ProxyLatencyOkFmt" xml:space="preserve">
+    <value>Ping: {0} ms</value>
+  </data>
+  <data name="ProxyLinkParsed" xml:space="preserve">
+    <value>Εφαρμόστηκαν στοιχεία συνδέσμου</value>
+  </data>
+  <data name="ProxyModeDirect" xml:space="preserve">
+    <value>Άμεση σύνδεση</value>
+  </data>
+  <data name="ProxyModeLabel" xml:space="preserve">
+    <value>Μέθοδος σύνδεσης</value>
+  </data>
+  <data name="ProxyModeMtProto" xml:space="preserve">
+    <value>Telegram Proxy</value>
+  </data>
+  <data name="ProxyModeSocks5" xml:space="preserve">
+    <value>SOCKS5 Proxy</value>
+  </data>
+  <data name="ProxyPort" xml:space="preserve">
+    <value>Θύρα</value>
+  </data>
+  <data name="ProxyTitle" xml:space="preserve">
+    <value>Proxy</value>
+  </data>
+  <data name="QrCameraUnavailable" xml:space="preserve">
+    <value>Η προεπισκόπηση κάμερας δεν είναι διαθέσιμη. Επιλέξτε εικόνα ή επικολλήστε τον σύνδεσμο παρακάτω.</value>
+  </data>
+  <data name="QrCodeBtn" xml:space="preserve">
+    <value>Κωδικός QR</value>
+  </data>
+  <data name="QrLinkedSuccessFmt" xml:space="preserve">
+    <value>Εξουσιοδοτήθηκε η νέα συσκευή {0} στον λογαριασμό σας.</value>
+  </data>
+  <data name="QrLinkedSuccessTitle" xml:space="preserve">
+    <value>Η συσκευή συνδέθηκε</value>
+  </data>
+  <data name="QrNoUsernamePrompt" xml:space="preserve">
+    <value>Ορίστε πρώτα όνομα χρήστη για να κοινοποιήσετε τον κωδικό QR προφίλ.</value>
+  </data>
+  <data name="QrNotFoundInImage" xml:space="preserve">
+    <value>Δεν βρέθηκε έγκυρος κωδικός σύνδεσης Telegram σε αυτή την εικόνα ή τον σύνδεσμο.</value>
+  </data>
+  <data name="QrPickPhotoBtn" xml:space="preserve">
+    <value>Επιλογή εικόνας</value>
+  </data>
+  <data name="QrProtocolPrompt" xml:space="preserve">
+    <value>Επιβεβαίωση σύνδεσης σε άλλη συσκευή με τον σύνδεσμο που άνοιξε;</value>
+  </data>
+  <data name="QrSaveImageBtn" xml:space="preserve">
+    <value>Αποθήκευση εικόνας</value>
+  </data>
+  <data name="QuickRepliesHint" xml:space="preserve">
+    <value>Μία γρήγορη απάντηση ανά γραμμή</value>
+  </data>
+  <data name="QuickRepliesMenu" xml:space="preserve">
+    <value>Πρότυπα γρήγορης απάντησης</value>
+  </data>
+  <data name="QuickReply1" xml:space="preserve">
+    <value>Εντάξει, κατανοητό</value>
+  </data>
+  <data name="QuickReply2" xml:space="preserve">
+    <value>Απαντώ σύντομα</value>
+  </data>
+  <data name="QuickReply3" xml:space="preserve">
+    <value>Στον δρόμο, γράφω αργότερα</value>
+  </data>
+  <data name="QuickReply4" xml:space="preserve">
+    <value>Ευχαριστώ</value>
+  </data>
+  <data name="QuizLabel" xml:space="preserve">
+    <value>Κουίζ</value>
+  </data>
+  <data name="QuoteReplyMenu" xml:space="preserve">
+    <value>Απάντηση με παράθεση</value>
+  </data>
+  <data name="QuoteSelectHint" xml:space="preserve">
+    <value>Επιλέξτε το τμήμα του μηνύματος προς παράθεση:</value>
+  </data>
+  <data name="RecentlyLabel" xml:space="preserve">
+    <value>πρόσφατα</value>
+  </data>
+  <data name="RecommendedChannelBadge" xml:space="preserve">
+    <value>Προτεινόμενο</value>
+  </data>
+  <data name="RecommendedFoldersUpper" xml:space="preserve">
+    <value>ΠΡΟΤΕΙΝΟΜΕΝΟΙ</value>
+  </data>
+  <data name="ReconnectNow" xml:space="preserve">
+    <value>Επανασύνδεση</value>
+  </data>
+  <data name="Recording" xml:space="preserve">
+    <value>Εγγραφή...</value>
+  </data>
+  <data name="RecordingPrefix" xml:space="preserve">
+    <value>Εγγραφή</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Ανανέωση</value>
+  </data>
+  <data name="ReminderTextPlaceholder" xml:space="preserve">
+    <value>Κείμενο υπενθύμισης...</value>
+  </data>
+  <data name="RemindersCountFmt" xml:space="preserve">
+    <value>{0} υπενθυμίσεις</value>
+  </data>
+  <data name="RemindersTitle" xml:space="preserve">
+    <value>Υπενθυμίσεις</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Αφαίρεση</value>
+  </data>
+  <data name="RemoveBookmarkAction" xml:space="preserve">
+    <value>Αφαίρεση σελιδοδείκτη</value>
+  </data>
+  <data name="RemovedLabel" xml:space="preserve">
+    <value>Αφαιρέθηκε</value>
+  </data>
+  <data name="RenameTagPlaceholder" xml:space="preserve">
+    <value>Εισαγάγετε όνομα ετικέτας</value>
+  </data>
+  <data name="RenameTagTitle" xml:space="preserve">
+    <value>Όνομα ετικέτας</value>
+  </data>
+  <data name="ReplaceMediaMenu" xml:space="preserve">
+    <value>Αντικατάσταση πολυμέσου</value>
+  </data>
+  <data name="RepliedMessageFallback" xml:space="preserve">
+    <value>Μήνυμα</value>
+  </data>
+  <data name="Reply" xml:space="preserve">
+    <value>Απάντηση</value>
+  </data>
+  <data name="ReplyToFmt" xml:space="preserve">
+    <value>Απάντηση σε {0}</value>
+  </data>
+  <data name="RequirePremiumMsgLabel" xml:space="preserve">
+    <value>Μηνύματα μόνο από Premium</value>
+  </data>
+  <data name="ResendAvailableIn" xml:space="preserve">
+    <value>Επαναποστολή διαθέσιμη σε {0}:{1:00}</value>
+  </data>
+  <data name="ResetAllNotifications" xml:space="preserve">
+    <value>Επαναφορά όλων των ειδοποιήσεων</value>
+  </data>
+  <data name="ResetNotificationsConfirm" xml:space="preserve">
+    <value>Όλες οι ρυθμίσεις ειδοποιήσεων επαναφέρθηκαν</value>
+  </data>
+  <data name="ResumeChatFmt" xml:space="preserve">
+    <value>Συνέχεια: {0}</value>
+  </data>
+  <data name="ResumeLastChatSetting" xml:space="preserve">
+    <value>Απομνημόνευση τελευταίου σημείου</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Επανάληψη</value>
+  </data>
+  <data name="RoleAdmin" xml:space="preserve">
+    <value>Διαχειριστής</value>
+  </data>
+  <data name="RoleOwner" xml:space="preserve">
+    <value>Κάτοχος</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Αποθήκευση</value>
+  </data>
+  <data name="SaveBtnLabel" xml:space="preserve">
+    <value>Αποθήκευση</value>
+  </data>
+  <data name="SaveGifMenu" xml:space="preserve">
+    <value>Αποθήκευση στα GIF</value>
+  </data>
+  <data name="SaveMediaMenu" xml:space="preserve">
+    <value>Αποθήκευση πολυμέσου</value>
+  </data>
+  <data name="SaveToCloudMenu" xml:space="preserve">
+    <value>Αποθήκευση στα Αποθηκευμένα μηνύματα</value>
+  </data>
+  <data name="SaveToGalleryLabel" xml:space="preserve">
+    <value>Αποθήκευση φωτογραφιών στη συλλογή</value>
+  </data>
+  <data name="SavedMessages" xml:space="preserve">
+    <value>Αποθηκευμένα μηνύματα</value>
+  </data>
+  <data name="SavedMessagesDesc" xml:space="preserve">
+    <value>Αποθήκευση cloud και υπενθυμίσεις</value>
+  </data>
+  <data name="SavedMessagesUpper" xml:space="preserve">
+    <value>ΑΠΟΘΗΚΕΥΜΕΝΑ ΜΗΝΥΜΑΤΑ</value>
+  </data>
+  <data name="ScanQrHint" xml:space="preserve">
+    <value>Στρέψτε την κάμερα στον κωδικό QR του Telegram στον υπολογιστή, επιλέξτε στιγμιότυπο ή επικολλήστε τον σύνδεσμο.</value>
+  </data>
+  <data name="ScanQrTitle" xml:space="preserve">
+    <value>Σάρωση κωδικού QR</value>
+  </data>
+  <data name="ScheduleAction" xml:space="preserve">
+    <value>Προγραμματισμός</value>
+  </data>
+  <data name="ScheduleFailed" xml:space="preserve">
+    <value>Αποτυχία προγραμματισμού μηνύματος</value>
+  </data>
+  <data name="ScheduleMessageMenu" xml:space="preserve">
+    <value>Προγραμματισμός μηνύματος</value>
+  </data>
+  <data name="ScheduledCountFmt" xml:space="preserve">
+    <value>{0} προγραμματισμένα</value>
+  </data>
+  <data name="ScheduledMessagesTitle" xml:space="preserve">
+    <value>Προγραμματισμένα μηνύματα</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Αναζήτηση</value>
+  </data>
+  <data name="SearchChatsPlaceholder" xml:space="preserve">
+    <value>Αναζήτηση συνομιλιών...</value>
+  </data>
+  <data name="SearchChipChats" xml:space="preserve">
+    <value>Συνομιλίες</value>
+  </data>
+  <data name="SearchChipFiles" xml:space="preserve">
+    <value>Αρχεία</value>
+  </data>
+  <data name="SearchChipLinks" xml:space="preserve">
+    <value>Σύνδεσμοι</value>
+  </data>
+  <data name="SearchChipMessages" xml:space="preserve">
+    <value>Μηνύματα</value>
+  </data>
+  <data name="SearchChipMusic" xml:space="preserve">
+    <value>Μουσική</value>
+  </data>
+  <data name="SearchChipPhotos" xml:space="preserve">
+    <value>Φωτογραφίες</value>
+  </data>
+  <data name="SearchChipVideos" xml:space="preserve">
+    <value>Βίντεο</value>
+  </data>
+  <data name="SearchGifsPlaceholder" xml:space="preserve">
+    <value>Αναζήτηση GIF...</value>
+  </data>
+  <data name="SearchHeaderHint" xml:space="preserve">
+    <value>Συνομιλίες, κανάλια και επαφές</value>
+  </data>
+  <data name="SearchInChatPlaceholder" xml:space="preserve">
+    <value>Αναζήτηση στη συνομιλία...</value>
+  </data>
+  <data name="SearchPlaceholderLong" xml:space="preserve">
+    <value>Αναζήτηση συνομιλιών ή @όνομαχρήστη</value>
+  </data>
+  <data name="SecretChatDiscardedStatus" xml:space="preserve">
+    <value>Η μυστική συνομιλία έκλεισε</value>
+  </data>
+  <data name="SecretChatEncryptedStatus" xml:space="preserve">
+    <value>Κρυπτογραφημένη μυστική συνομιλία</value>
+  </data>
+  <data name="SecretChatNoun" xml:space="preserve">
+    <value>Μυστική συνομιλία</value>
+  </data>
+  <data name="SecretChatUpper" xml:space="preserve">
+    <value>ΜΥΣΤΙΚΗ ΣΥΝΟΜΙΛΙΑ</value>
+  </data>
+  <data name="SecretChatWaitingStatus" xml:space="preserve">
+    <value>Αναμονή αποδοχής από τον συνομιλητή...</value>
+  </data>
+  <data name="SecretKeyHint" xml:space="preserve">
+    <value>Εάν αυτή η εικόνα ταιριάζει με εκείνη της άλλης συσκευής, η συνομιλία είναι προστατευμένη.</value>
+  </data>
+  <data name="SecretKeyTitle" xml:space="preserve">
+    <value>Κλειδί κρυπτογράφησης</value>
+  </data>
+  <data name="Secure" xml:space="preserve">
+    <value>Ασφαλές</value>
+  </data>
+  <data name="SecureMessage" xml:space="preserve">
+    <value>Το **Telegram** κρατά τα μηνύματά σας ασφαλή
+από επιθέσεις χάκερ.</value>
+  </data>
+  <data name="SelectChatHint" xml:space="preserve">
+    <value>Επιλέξτε μια συνομιλία για να ξεκινήσετε</value>
+  </data>
+  <data name="SelectMessagesMenu" xml:space="preserve">
+    <value>Επιλογή μηνυμάτων</value>
+  </data>
+  <data name="SelectedCountFmt" xml:space="preserve">
+    <value>Επιλεγμένα: {0}</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Αποστολή</value>
+  </data>
+  <data name="SendByEnter" xml:space="preserve">
+    <value>Αποστολή με το πλήκτρο Enter</value>
+  </data>
+  <data name="SendNowAction" xml:space="preserve">
+    <value>Αποστολή τώρα</value>
+  </data>
+  <data name="SendSilentMenu" xml:space="preserve">
+    <value>Αποστολή χωρίς ήχο</value>
+  </data>
+  <data name="SendWithEffectMenu" xml:space="preserve">
+    <value>Αποστολή με εφέ</value>
+  </data>
+  <data name="ServiceAddedFmt" xml:space="preserve">
+    <value>Ο/Η {0} πρόσθεσε τον/την {1}</value>
+  </data>
+  <data name="ServiceAdminUpdated" xml:space="preserve">
+    <value>Η ιδιοκτησία ενημερώθηκε</value>
+  </data>
+  <data name="ServiceAutoDeleteOff" xml:space="preserve">
+    <value>Η αυτόματη διαγραφή απενεργοποιήθηκε</value>
+  </data>
+  <data name="ServiceAutoDeleteSetFmt" xml:space="preserve">
+    <value>Χρονόμετρο αυτόματης διαγραφής: {0}</value>
+  </data>
+  <data name="ServiceBoostedFmt" xml:space="preserve">
+    <value>Ο/Η {0} ενίσχυσε τη συνομιλία</value>
+  </data>
+  <data name="ServiceBotConnected" xml:space="preserve">
+    <value>Το bot ενημερώθηκε</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunity" xml:space="preserve">
+    <value>Το κανάλι προστέθηκε στην κοινότητα</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunityFmt" xml:space="preserve">
+    <value>Το κανάλι προστέθηκε στην κοινότητα «{0}»</value>
+  </data>
+  <data name="ServiceChannelCreate" xml:space="preserve">
+    <value>Το κανάλι "{0}" δημιουργήθηκε</value>
+  </data>
+  <data name="ServiceChannelRemovedFromCommunity" xml:space="preserve">
+    <value>Το κανάλι αφαιρέθηκε από την κοινότητα</value>
+  </data>
+  <data name="ServiceChatAppearanceUpdated" xml:space="preserve">
+    <value>Η εμφάνιση της συνομιλίας ενημερώθηκε</value>
+  </data>
+  <data name="ServiceChatCreate" xml:space="preserve">
+    <value>Ο/Η {0} δημιούργησε το "{1}"</value>
+  </data>
+  <data name="ServiceChecklistUpdatedFmt" xml:space="preserve">
+    <value>Ο/Η {0} ενημέρωσε τη λίστα ελέγχου</value>
+  </data>
+  <data name="ServiceConferenceCall" xml:space="preserve">
+    <value>Συνδιάσκεψη</value>
+  </data>
+  <data name="ServiceContactSignUp" xml:space="preserve">
+    <value>Ο/Η {0} μπήκε στο Telegram</value>
+  </data>
+  <data name="ServiceDeletePhoto" xml:space="preserve">
+    <value>Ο/Η {0} αφαίρεσε τη φωτογραφία συνομιλίας</value>
+  </data>
+  <data name="ServiceEditPhoto" xml:space="preserve">
+    <value>Ο/Η {0} ενημέρωσε τη φωτογραφία συνομιλίας</value>
+  </data>
+  <data name="ServiceEditTitle" xml:space="preserve">
+    <value>Ο/Η {0} άλλαξε τον τίτλο σε "{1}"</value>
+  </data>
+  <data name="ServiceGameScoreFmt" xml:space="preserve">
+    <value>Ο/Η {0} σκόραρε {1}</value>
+  </data>
+  <data name="ServiceGiveawayResultsFmt" xml:space="preserve">
+    <value>Επιλέχθηκαν νικητές κλήρωσης: {0}</value>
+  </data>
+  <data name="ServiceGiveawayStarted" xml:space="preserve">
+    <value>Η κλήρωση ξεκίνησε</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunity" xml:space="preserve">
+    <value>Η ομάδα προστέθηκε στην κοινότητα</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunityFmt" xml:space="preserve">
+    <value>Η ομάδα προστέθηκε στην κοινότητα «{0}»</value>
+  </data>
+  <data name="ServiceGroupCall" xml:space="preserve">
+    <value>Ομαδική κλήση</value>
+  </data>
+  <data name="ServiceGroupRemovedFromCommunity" xml:space="preserve">
+    <value>Η ομάδα αφαιρέθηκε από την κοινότητα</value>
+  </data>
+  <data name="ServiceGroupUpgraded" xml:space="preserve">
+    <value>Η ομάδα αναβαθμίστηκε σε υπερομάδα</value>
+  </data>
+  <data name="ServiceHistoryCleared" xml:space="preserve">
+    <value>Το ιστορικό εκκαθαρίστηκε</value>
+  </data>
+  <data name="ServiceInvitedToVoiceChatFmt" xml:space="preserve">
+    <value>Ο/Η {0} προσκάλεσε τον/την {1} σε φωνητική συνομιλία</value>
+  </data>
+  <data name="ServiceJoinedFmt" xml:space="preserve">
+    <value>Ο/Η {0} συμμετέχει</value>
+  </data>
+  <data name="ServiceJoinedLink" xml:space="preserve">
+    <value>Μπήκε μέσω συνδέσμου πρόσκλησης</value>
+  </data>
+  <data name="ServiceJoinedViaCommunityFmt" xml:space="preserve">
+    <value>Ο/Η {0} μπήκε μέσω της κοινότητας «{1}»</value>
+  </data>
+  <data name="ServiceLeftFmt" xml:space="preserve">
+    <value>Ο/Η {0} αποχώρησε από την ομάδα</value>
+  </data>
+  <data name="ServiceNotification" xml:space="preserve">
+    <value>Ειδοποίηση</value>
+  </data>
+  <data name="ServicePayment" xml:space="preserve">
+    <value>Ενημέρωση πληρωμής</value>
+  </data>
+  <data name="ServicePinned" xml:space="preserve">
+    <value>Το μήνυμα καρφιτσώθηκε</value>
+  </data>
+  <data name="ServiceSavingAllowed" xml:space="preserve">
+    <value>Η αποθήκευση περιεχομένου επιτράπηκε</value>
+  </data>
+  <data name="ServiceSavingRestricted" xml:space="preserve">
+    <value>Η αποθήκευση περιεχομένου περιορίστηκε</value>
+  </data>
+  <data name="ServiceScreenshotFmt" xml:space="preserve">
+    <value>Ο/Η {0} έλαβε στιγμιότυπο οθόνης</value>
+  </data>
+  <data name="ServiceSentGiftFmt" xml:space="preserve">
+    <value>Ο/Η {0} έστειλε ένα δώρο</value>
+  </data>
+  <data name="ServiceTopicCreatedFmt" xml:space="preserve">
+    <value>Το θέμα «{0}» δημιουργήθηκε</value>
+  </data>
+  <data name="ServiceTopicEditedFmt" xml:space="preserve">
+    <value>Το θέμα μετονομάστηκε σε «{0}»</value>
+  </data>
+  <data name="ServiceTopicUpdated" xml:space="preserve">
+    <value>Το θέμα ενημερώθηκε</value>
+  </data>
+  <data name="ServiceUserJoined" xml:space="preserve">
+    <value>Μπήκε στην ομάδα</value>
+  </data>
+  <data name="ServiceUserJoinedLinkFmt" xml:space="preserve">
+    <value>Ο/Η {0} μπήκε μέσω συνδέσμου πρόσκλησης</value>
+  </data>
+  <data name="ServiceUserPinnedFmt" xml:space="preserve">
+    <value>Ο/Η {0} καρφίτσωσε ένα μήνυμα</value>
+  </data>
+  <data name="ServiceVoiceChatEndedFmt" xml:space="preserve">
+    <value>Η φωνητική συνομιλία έληξε · {0}</value>
+  </data>
+  <data name="ServiceVoiceChatScheduled" xml:space="preserve">
+    <value>Προγραμματίστηκε φωνητική συνομιλία</value>
+  </data>
+  <data name="ServiceVoiceChatStarted" xml:space="preserve">
+    <value>Η φωνητική συνομιλία ξεκίνησε</value>
+  </data>
+  <data name="SetReminderMenu" xml:space="preserve">
+    <value>Ορισμός υπενθύμισης</value>
+  </data>
+  <data name="SetReminderTitle" xml:space="preserve">
+    <value>Ορισμός υπενθύμισης</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Ρυθμίσεις</value>
+  </data>
+  <data name="SharedMediaUpper" xml:space="preserve">
+    <value>ΚΟΙΝΑ ΠΟΛΥΜΕΣΑ</value>
+  </data>
+  <data name="ShowMessagePreview" xml:space="preserve">
+    <value>Προεπισκόπηση μηνυμάτων</value>
+  </data>
+  <data name="ShowTranslateOption" xml:space="preserve">
+    <value>Εμφάνιση κουμπιού μετάφρασης</value>
+  </data>
+  <data name="SignInMessage" xml:space="preserve">
+    <value>Επιβεβαιώστε τον κωδικό χώρας και εισαγάγετε τον αριθμό τηλεφώνου σας.</value>
+  </data>
+  <data name="SignUp" xml:space="preserve">
+    <value>Εγγραφή</value>
+  </data>
+  <data name="SignUpMessage" xml:space="preserve">
+    <value>Εισαγάγετε το όνομά σας για να ολοκληρωθεί η εγγραφή.</value>
+  </data>
+  <data name="SigningInProgress" xml:space="preserve">
+    <value>Σύνδεση...</value>
+  </data>
+  <data name="SizeLarge" xml:space="preserve">
+    <value>Μεγάλο</value>
+  </data>
+  <data name="SizeNormal" xml:space="preserve">
+    <value>Κανονικό</value>
+  </data>
+  <data name="SizeSmall" xml:space="preserve">
+    <value>Μικρό</value>
+  </data>
+  <data name="SlowModeBtn" xml:space="preserve">
+    <value>Αργή λειτουργία</value>
+  </data>
+  <data name="SlowModeOff" xml:space="preserve">
+    <value>Κλειστό</value>
+  </data>
+  <data name="SmartCopyCodeFmt" xml:space="preserve">
+    <value>Αντιγραφή κωδικού {0}</value>
+  </data>
+  <data name="SmartReminderAtFmt" xml:space="preserve">
+    <value>Υπενθύμιση στις {0}</value>
+  </data>
+  <data name="SmartRepliesSetting" xml:space="preserve">
+    <value>Έξυπνες απαντήσεις και υποδείξεις</value>
+  </data>
+  <data name="SmartReplyLater" xml:space="preserve">
+    <value>Θα το δω αργότερα</value>
+  </data>
+  <data name="SmartReplyOk" xml:space="preserve">
+    <value>Εντάξει</value>
+  </data>
+  <data name="SmartReplyThanks" xml:space="preserve">
+    <value>Ευχαριστώ!</value>
+  </data>
+  <data name="SmartReplyYes" xml:space="preserve">
+    <value>Ναι</value>
+  </data>
+  <data name="SmartSummaryEmpty" xml:space="preserve">
+    <value>Δεν υπάρχουν ακόμη μηνύματα για σύνοψη εδώ.</value>
+  </data>
+  <data name="SmartSummaryLinksHdr" xml:space="preserve">
+    <value>Σύνδεσμοι</value>
+  </data>
+  <data name="SmartSummaryMenu" xml:space="preserve">
+    <value>Έξυπνη σύνοψη συνομιλίας</value>
+  </data>
+  <data name="SmartSummaryNumbersHdr" xml:space="preserve">
+    <value>Κωδικοί και ώρες</value>
+  </data>
+  <data name="SmartSummaryQuestionsHdr" xml:space="preserve">
+    <value>Ερωτήσεις</value>
+  </data>
+  <data name="SmartSummaryRecentHdr" xml:space="preserve">
+    <value>Πρόσφατα μηνύματα</value>
+  </data>
+  <data name="SmartSummaryTitle" xml:space="preserve">
+    <value>Έξυπνη σύνοψη</value>
+  </data>
+  <data name="SmartSummaryUnreadHdr" xml:space="preserve">
+    <value>Μη αναγνωσμένα σημεία</value>
+  </data>
+  <data name="SortByName" xml:space="preserve">
+    <value>Ταξινόμηση: Όνομα</value>
+  </data>
+  <data name="SortByNameShort" xml:space="preserve">
+    <value>Κατά όνομα</value>
+  </data>
+  <data name="SortByOnline" xml:space="preserve">
+    <value>Ταξινόμηση: Σύνδεση</value>
+  </data>
+  <data name="SortByOnlineShort" xml:space="preserve">
+    <value>Κατά σύνδεση</value>
+  </data>
+  <data name="SortContactsLabel" xml:space="preserve">
+    <value>Ταξινόμηση επαφών</value>
+  </data>
+  <data name="Sound" xml:space="preserve">
+    <value>Ήχος</value>
+  </data>
+  <data name="SoundDefault" xml:space="preserve">
+    <value>Προεπιλογή · Telegram</value>
+  </data>
+  <data name="SoundOptionFmt" xml:space="preserve">
+    <value>Ήχος {0}</value>
+  </data>
+  <data name="SoundSystemDefault" xml:space="preserve">
+    <value>Προεπιλογή συστήματος</value>
+  </data>
+  <data name="Speaker" xml:space="preserve">
+    <value>Ηχείο</value>
+  </data>
+  <data name="StartMessaging" xml:space="preserve">
+    <value>Έναρξη μηνυμάτων</value>
+  </data>
+  <data name="StartSecretChatBtn" xml:space="preserve">
+    <value>Έναρξη μυστικής συνομιλίας</value>
+  </data>
+  <data name="StatsAvgReactionsLabel" xml:space="preserve">
+    <value>Αντιδράσεις ανά ανάρτηση</value>
+  </data>
+  <data name="StatsAvgSharesLabel" xml:space="preserve">
+    <value>Κοινοποιήσεις ανά ανάρτηση</value>
+  </data>
+  <data name="StatsAvgViewsLabel" xml:space="preserve">
+    <value>Προβολές ανά ανάρτηση</value>
+  </data>
+  <data name="StatsFollowersLabel" xml:space="preserve">
+    <value>Συνδρομητές</value>
+  </data>
+  <data name="StatsNotificationsLabel" xml:space="preserve">
+    <value>Ενεργές ειδοποιήσεις</value>
+  </data>
+  <data name="StatsRecentPostsHeader" xml:space="preserve">
+    <value>Δραστηριότητα πρόσφατων αναρτήσεων</value>
+  </data>
+  <data name="Sticker" xml:space="preserve">
+    <value>Αυτοκόλλητο</value>
+  </data>
+  <data name="Stickers" xml:space="preserve">
+    <value>Αυτοκόλλητα</value>
+  </data>
+  <data name="StickersCountUnit" xml:space="preserve">
+    <value>αυτοκόλλητα</value>
+  </data>
+  <data name="StickersUpper" xml:space="preserve">
+    <value>ΑΥΤΟΚΟΛΛΗΤΑ</value>
+  </data>
+  <data name="StorageBreakdownUpper" xml:space="preserve">
+    <value>ΔΕΔΟΜΕΝΑ CACHE</value>
+  </data>
+  <data name="StorageEmptyLabel" xml:space="preserve">
+    <value>Η προσωρινή μνήμη είναι άδεια</value>
+  </data>
+  <data name="StorageUsageDesc" xml:space="preserve">
+    <value>Παλαιά αποθηκευμένα πολυμέσα που δεν ανοίχτηκαν πρόσφατα διαγράφονται αυτόματα.</value>
+  </data>
+  <data name="StorageUsageTitle" xml:space="preserve">
+    <value>Χρήση αποθήκευσης</value>
+  </data>
+  <data name="StoryLabel" xml:space="preserve">
+    <value>Ιστορία</value>
+  </data>
+  <data name="StoryMediaCard" xml:space="preserve">
+    <value>Ιστορία · πατήστε για προβολή</value>
+  </data>
+  <data name="StoryUnavailable" xml:space="preserve">
+    <value>Αυτή η ιστορία δεν είναι πλέον διαθέσιμη</value>
+  </data>
+  <data name="SubscribersCountFmt" xml:space="preserve">
+    <value>{0} συνδρομητές</value>
+  </data>
+  <data name="Supergroup" xml:space="preserve">
+    <value>Υπερομάδα</value>
+  </data>
+  <data name="SupergroupNoun" xml:space="preserve">
+    <value>Υπερομάδα</value>
+  </data>
+  <data name="SwitchOff" xml:space="preserve">
+    <value>Κλειστό</value>
+  </data>
+  <data name="SwitchOn" xml:space="preserve">
+    <value>Ανοιχτό</value>
+  </data>
+  <data name="SwitchTheme" xml:space="preserve">
+    <value>Αλλαγή θέματος</value>
+  </data>
+  <data name="SystemDefaultLang" xml:space="preserve">
+    <value>Προεπιλογή συστήματος</value>
+  </data>
+  <data name="TapToRetry" xml:space="preserve">
+    <value>Αγγίξτε για επανάληψη</value>
+  </data>
+  <data name="TelegramCallTitle" xml:space="preserve">
+    <value>Κλήση Telegram</value>
+  </data>
+  <data name="TelegramPremiumUpper" xml:space="preserve">
+    <value>TELEGRAM PREMIUM</value>
+  </data>
+  <data name="Terminate" xml:space="preserve">
+    <value>Τερματισμός</value>
+  </data>
+  <data name="TerminateAllConfirmMsg" xml:space="preserve">
+    <value>Είστε βέβαιοι ότι θέλετε αποσύνδεση από όλες τις άλλες συσκευές;</value>
+  </data>
+  <data name="TerminateAllSessions" xml:space="preserve">
+    <value>Τερματισμός όλων των άλλων συνεδριών</value>
+  </data>
+  <data name="TestNotificationBody" xml:space="preserve">
+    <value>Οι ειδοποιήσεις, ο ήχος και η δόνηση είναι ενεργά.</value>
+  </data>
+  <data name="TestNotificationBtn" xml:space="preserve">
+    <value>Δοκιμή ειδοποίησης</value>
+  </data>
+  <data name="ThemeLabel" xml:space="preserve">
+    <value>Θέμα</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>Σύστημα</value>
+  </data>
+  <data name="ThisDeviceLabel" xml:space="preserve">
+    <value>Αυτή η συσκευή</value>
+  </data>
+  <data name="ThisDeviceUpper" xml:space="preserve">
+    <value>ΑΥΤΗ Η ΣΥΣΚΕΥΗ</value>
+  </data>
+  <data name="TileDigestFmt" xml:space="preserve">
+    <value>{0} μη αναγνωσμένα σε {1} συνομιλίες</value>
+  </data>
+  <data name="TileNewShort" xml:space="preserve">
+    <value>νέο</value>
+  </data>
+  <data name="TileUnreadFmt" xml:space="preserve">
+    <value>{0} μη αναγνωσμένα</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Τίτλος</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>Σήμερα</value>
+  </data>
+  <data name="TodayAtFmt" xml:space="preserve">
+    <value>σήμερα στις {0}</value>
+  </data>
+  <data name="TranscribeFailed" xml:space="preserve">
+    <value>Αδυναμία μεταγραφής ήχου</value>
+  </data>
+  <data name="TranscribingLabel" xml:space="preserve">
+    <value>Μεταγραφή...</value>
+  </data>
+  <data name="Translate" xml:space="preserve">
+    <value>Μετάφραση</value>
+  </data>
+  <data name="TranslateUnavailable" xml:space="preserve">
+    <value>Η μετάφραση δεν είναι διαθέσιμη τώρα</value>
+  </data>
+  <data name="TranslationFailed" xml:space="preserve">
+    <value>Αδυναμία μετάφρασης αυτή τη στιγμή.</value>
+  </data>
+  <data name="TtlOff" xml:space="preserve">
+    <value>Κλειστό</value>
+  </data>
+  <data name="TtlViewOnce" xml:space="preserve">
+    <value>1x</value>
+  </data>
+  <data name="TwoStepNotConfigured" xml:space="preserve">
+    <value>Η επαλήθευση δύο βημάτων δεν έχει ρυθμιστεί σε αυτόν τον λογαριασμό.</value>
+  </data>
+  <data name="TypingStatus" xml:space="preserve">
+    <value>πληκτρολογεί...</value>
+  </data>
+  <data name="UnarchiveChat" xml:space="preserve">
+    <value>Κατάργηση αρχειοθέτησης</value>
+  </data>
+  <data name="Unblock" xml:space="preserve">
+    <value>Αναίρεση αποκλεισμού</value>
+  </data>
+  <data name="UnblockUserLabel" xml:space="preserve">
+    <value>Αναίρεση αποκλεισμού χρήστη</value>
+  </data>
+  <data name="Unblocked" xml:space="preserve">
+    <value>Αφαιρέθηκε από αποκλεισμό</value>
+  </data>
+  <data name="UnitBytes" xml:space="preserve">
+    <value>B</value>
+  </data>
+  <data name="UnitGB" xml:space="preserve">
+    <value>GB</value>
+  </data>
+  <data name="UnitKB" xml:space="preserve">
+    <value>KB</value>
+  </data>
+  <data name="UnitMB" xml:space="preserve">
+    <value>MB</value>
+  </data>
+  <data name="Unmute" xml:space="preserve">
+    <value>Κατάργηση σίγασης</value>
+  </data>
+  <data name="UnpinFromTop" xml:space="preserve">
+    <value>Ξεκαρφίτσωμα από την κορυφή</value>
+  </data>
+  <data name="UnpinMessageMenu" xml:space="preserve">
+    <value>Ξεκαρφίτσωμα</value>
+  </data>
+  <data name="Unread" xml:space="preserve">
+    <value>Μη αναγνωσμένα</value>
+  </data>
+  <data name="Updating" xml:space="preserve">
+    <value>Ενημέρωση</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>Χρήστης</value>
+  </data>
+  <data name="UserDefault" xml:space="preserve">
+    <value>Χρήστης</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>Όνομα χρήστη</value>
+  </data>
+  <data name="UsernameOptionalLabel" xml:space="preserve">
+    <value>Όνομα χρήστη</value>
+  </data>
+  <data name="VerifyingPassword" xml:space="preserve">
+    <value>Επαλήθευση κωδικού πρόσβασης...</value>
+  </data>
+  <data name="VersionFormat" xml:space="preserve">
+    <value>Έκδοση {0}</value>
+  </data>
+  <data name="VibrationLabel" xml:space="preserve">
+    <value>Δόνηση</value>
+  </data>
+  <data name="Video" xml:space="preserve">
+    <value>Βίντεο</value>
+  </data>
+  <data name="VideoMessage" xml:space="preserve">
+    <value>Βιντεομήνυμα</value>
+  </data>
+  <data name="Videos" xml:space="preserve">
+    <value>Βίντεο</value>
+  </data>
+  <data name="ViewOnceShort" xml:space="preserve">
+    <value>1x</value>
+  </data>
+  <data name="Visible" xml:space="preserve">
+    <value>Ορατό</value>
+  </data>
+  <data name="VoiceEncodeFailed" xml:space="preserve">
+    <value>Αποτυχία κωδικοποίησης ή αποστολής φωνητικού μηνύματος.</value>
+  </data>
+  <data name="VoiceMessage" xml:space="preserve">
+    <value>Φωνητικό μήνυμα</value>
+  </data>
+  <data name="VoiceRecordFailed" xml:space="preserve">
+    <value>Αποτυχία ηχογράφησης φωνητικού μηνύματος</value>
+  </data>
+  <data name="VoiceTooShort" xml:space="preserve">
+    <value>Πολύ σύντομο φωνητικό μήνυμα.</value>
+  </data>
+  <data name="VoiceWarnWeakNetSetting" xml:space="preserve">
+    <value>Φωνητική ειδοποίηση αδύναμου σήματος</value>
+  </data>
+  <data name="WaitingForNetwork" xml:space="preserve">
+    <value>Αναμονή για δίκτυο</value>
+  </data>
+  <data name="WakeScreenOnPushSetting" xml:space="preserve">
+    <value>Αφύπνιση οθόνης σε νέο μήνυμα</value>
+  </data>
+  <data name="WarnWeakNetworkSetting" xml:space="preserve">
+    <value>Ειδοποίηση σε αδύναμο δίκτυο 2G ή 3G</value>
+  </data>
+  <data name="WeakNetBannerFmt" xml:space="preserve">
+    <value>Αδύναμο δίκτυο κινητής {0}: αργή σύνδεση</value>
+  </data>
+  <data name="WeakNetLowSignal" xml:space="preserve">
+    <value>Αδύναμο σήμα κινητής: αργό δίκτυο</value>
+  </data>
+  <data name="WeakNetVoiceFmt" xml:space="preserve">
+    <value>Προσοχή. Αδύναμη σύνδεση κινητής {0}.</value>
+  </data>
+  <data name="WeakNetVoiceLow" xml:space="preserve">
+    <value>Προσοχή. Αδύναμο σήμα κινητής τηλεφωνίας.</value>
+  </data>
+  <data name="WindowsHelloPrompt" xml:space="preserve">
+    <value>Ξεκλείδωμα Telegram με Windows Hello</value>
+  </data>
+  <data name="WindowsHelloUnlockLabel" xml:space="preserve">
+    <value>Ξεκλείδωμα με Windows Hello</value>
+  </data>
+  <data name="Yesterday" xml:space="preserve">
+    <value>Χθες</value>
+  </data>
+  <data name="YesterdayAtFmt" xml:space="preserve">
+    <value>χθες στις {0}</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>Εσείς</value>
+  </data>
+  <data name="YouPrefix" xml:space="preserve">
+    <value>Εσείς:</value>
+  </data>
+  <data name="YourMessage" xml:space="preserve">
+    <value>Πληκτρολογήστε το μήνυμά σας</value>
+  </data>
+  <data name="YourPassword" xml:space="preserve">
+    <value>Ο κωδικός πρόσβασής σας</value>
+  </data>
+  <data name="YourPhone" xml:space="preserve">
+    <value>Το τηλέφωνό σας</value>
+  </data>
+  <data name="YourPhoneConfirmHint" xml:space="preserve">
+    <value>Επιβεβαιώστε τον κωδικό χώρας και εισαγάγετε τον αριθμό τηλεφώνου σας.</value>
+  </data>
+</root>

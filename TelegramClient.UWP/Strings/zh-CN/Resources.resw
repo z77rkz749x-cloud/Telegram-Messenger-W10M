@@ -1,0 +1,2464 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="About" xml:space="preserve">
+    <value>关于</value>
+  </data>
+  <data name="AboutApp" xml:space="preserve">
+    <value>关于</value>
+  </data>
+  <data name="AboutDescriptionFull" xml:space="preserve">
+    <value>Telegram Messenger 是一款快速、同步且安全的云端即时通讯应用。
+
+Telegram 原创团队：
+• Pavel Durov 与 Nikolai Durov — Telegram 创始人，2013 年。
+• Telegram Messenger LLP 与 Telegram FZ-LLC — 原始平台与全球云端服务。
+• Evgeny Nadymov — Windows Phone 原版 Telegram 开发者。
+• Windows 10 Mobile 1.0.1.0 版 — 清晰高清图片显示、休眠时亮屏提醒通知、完整接收 Telegram 官方消息、语音听写、智能助手、2G 与 3G 弱网屏幕及语音提醒、自适应断点续看、频道推荐、聊天书签、内容防转发保护、群成员头衔、多账号、加密私密对话、Windows Hello 解锁与 24 种语言。</value>
+  </data>
+  <data name="AccountDefault" xml:space="preserve">
+    <value>账号</value>
+  </data>
+  <data name="AccountSlotFmt" xml:space="preserve">
+    <value>账号 {0}</value>
+  </data>
+  <data name="AccountsHeader" xml:space="preserve">
+    <value>账号列表</value>
+  </data>
+  <data name="ActionChoosingSticker" xml:space="preserve">
+    <value>正在选择贴纸...</value>
+  </data>
+  <data name="ActionGroupFmt" xml:space="preserve">
+    <value>{0}正在{1}</value>
+  </data>
+  <data name="ActionRecordingVideo" xml:space="preserve">
+    <value>录制视频...</value>
+  </data>
+  <data name="ActionRecordingVoice" xml:space="preserve">
+    <value>录制语音...</value>
+  </data>
+  <data name="ActionSendingAudio" xml:space="preserve">
+    <value>发送音频...</value>
+  </data>
+  <data name="ActionSendingFile" xml:space="preserve">
+    <value>发送文件...</value>
+  </data>
+  <data name="ActionSendingPhoto" xml:space="preserve">
+    <value>发送照片...</value>
+  </data>
+  <data name="ActionSendingVideo" xml:space="preserve">
+    <value>发送视频...</value>
+  </data>
+  <data name="ActionTyping" xml:space="preserve">
+    <value>输入中...</value>
+  </data>
+  <data name="ActiveSessionsUpper" xml:space="preserve">
+    <value>活跃会话</value>
+  </data>
+  <data name="AddAccountBtn" xml:space="preserve">
+    <value>添加账号</value>
+  </data>
+  <data name="AddBookmarkAction" xml:space="preserve">
+    <value>加入书签</value>
+  </data>
+  <data name="AddContactAction" xml:space="preserve">
+    <value>添加联系人</value>
+  </data>
+  <data name="AddContactPlus" xml:space="preserve">
+    <value>+ 添加联系人</value>
+  </data>
+  <data name="AddItemPlus" xml:space="preserve">
+    <value>+ 添加项目</value>
+  </data>
+  <data name="AddOptionPlus" xml:space="preserve">
+    <value>+ 添加选项</value>
+  </data>
+  <data name="AddStickerPackBtn" xml:space="preserve">
+    <value>添加</value>
+  </data>
+  <data name="AddedLabel" xml:space="preserve">
+    <value>已添加</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>管理员</value>
+  </data>
+  <data name="AiApiKeyLabel" xml:space="preserve">
+    <value>个人密钥</value>
+  </data>
+  <data name="AiAskAction" xml:space="preserve">
+    <value>提问</value>
+  </data>
+  <data name="AiAssistantTitle" xml:space="preserve">
+    <value>智能助手</value>
+  </data>
+  <data name="AiEmptyDraftHint" xml:space="preserve">
+    <value>请先输入消息内容。</value>
+  </data>
+  <data name="AiImproveDraftAction" xml:space="preserve">
+    <value>润色草稿</value>
+  </data>
+  <data name="AiModeOffline" xml:space="preserve">
+    <value>内置智能模式</value>
+  </data>
+  <data name="AiOutputPlaceholder" xml:space="preserve">
+    <value>选择下方操作以总结对话或润色文字</value>
+  </data>
+  <data name="AiQuestionPlaceholder" xml:space="preserve">
+    <value>针对此聊天提问...</value>
+  </data>
+  <data name="AiSettingsAction" xml:space="preserve">
+    <value>助手设置</value>
+  </data>
+  <data name="AiSettingsHint" xml:space="preserve">
+    <value>无需设置即可使用。如需云端增强回答，可填写个人密钥。</value>
+  </data>
+  <data name="AiSummarizeAction" xml:space="preserve">
+    <value>总结对话重点</value>
+  </data>
+  <data name="AiTranslateDraftAction" xml:space="preserve">
+    <value>发送前翻译</value>
+  </data>
+  <data name="AiUseTextAction" xml:space="preserve">
+    <value>填入输入框</value>
+  </data>
+  <data name="AllTopicsChip" xml:space="preserve">
+    <value>全部话题</value>
+  </data>
+  <data name="AllowOthersAppend" xml:space="preserve">
+    <value>允许他人添加条目</value>
+  </data>
+  <data name="AllowOthersComplete" xml:space="preserve">
+    <value>允许他人标记完成</value>
+  </data>
+  <data name="AlsoDeleteForOther" xml:space="preserve">
+    <value>同时为对方删除</value>
+  </data>
+  <data name="Answer" xml:space="preserve">
+    <value>接听</value>
+  </data>
+  <data name="AnswerCall" xml:space="preserve">
+    <value>接听</value>
+  </data>
+  <data name="AppFullName" xml:space="preserve">
+    <value>Telegram Messenger</value>
+  </data>
+  <data name="AppName" xml:space="preserve">
+    <value>Telegram</value>
+  </data>
+  <data name="ApplyProxySettings" xml:space="preserve">
+    <value>应用代理设置</value>
+  </data>
+  <data name="ArchiveChat" xml:space="preserve">
+    <value>归档对话</value>
+  </data>
+  <data name="ArchiveMuteUnknown" xml:space="preserve">
+    <value>归档并静音非联系人</value>
+  </data>
+  <data name="ArchivedChats" xml:space="preserve">
+    <value>已归档对话</value>
+  </data>
+  <data name="AttachFailedFmt" xml:space="preserve">
+    <value>无法附加媒体：{0}</value>
+  </data>
+  <data name="Audio" xml:space="preserve">
+    <value>音频</value>
+  </data>
+  <data name="AudioFile" xml:space="preserve">
+    <value>音频曲目</value>
+  </data>
+  <data name="Auto" xml:space="preserve">
+    <value>自动</value>
+  </data>
+  <data name="AutoDataSaverCellSetting" xml:space="preserve">
+    <value>弱网时自动节省流量</value>
+  </data>
+  <data name="AutoDelete1Day" xml:space="preserve">
+    <value>24 小时</value>
+  </data>
+  <data name="AutoDelete1Month" xml:space="preserve">
+    <value>1 个月</value>
+  </data>
+  <data name="AutoDelete1Week" xml:space="preserve">
+    <value>7 天</value>
+  </data>
+  <data name="AutoDeleteMenu" xml:space="preserve">
+    <value>消息自动删除</value>
+  </data>
+  <data name="AutoDeleteOff" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="AutoDeleteOffMsg" xml:space="preserve">
+    <value>已关闭自动删除</value>
+  </data>
+  <data name="AutoDeleteSetFmt" xml:space="preserve">
+    <value>自动删除计时：{0}</value>
+  </data>
+  <data name="AutoDeleteStatusFmt" xml:space="preserve">
+    <value>自动删除 · {0}</value>
+  </data>
+  <data name="AutoDeleteTitle" xml:space="preserve">
+    <value>消息自动删除</value>
+  </data>
+  <data name="AutoDownloadPhotos" xml:space="preserve">
+    <value>自动下载照片</value>
+  </data>
+  <data name="AutoDownloadVoice" xml:space="preserve">
+    <value>自动下载语音消息</value>
+  </data>
+  <data name="AutoLock1Hour" xml:space="preserve">
+    <value>1 小时后</value>
+  </data>
+  <data name="AutoLock1Min" xml:space="preserve">
+    <value>1 分钟后</value>
+  </data>
+  <data name="AutoLock5Min" xml:space="preserve">
+    <value>5 分钟后</value>
+  </data>
+  <data name="AutoPlayGifsLabel" xml:space="preserve">
+    <value>自动播放 GIF</value>
+  </data>
+  <data name="AutolockDisabled" xml:space="preserve">
+    <value>已禁用</value>
+  </data>
+  <data name="BackToAllChats" xml:space="preserve">
+    <value>返回全部对话</value>
+  </data>
+  <data name="Background" xml:space="preserve">
+    <value>后台</value>
+  </data>
+  <data name="BasketballGameShot" xml:space="preserve">
+    <value>🏀  篮球</value>
+  </data>
+  <data name="Bio" xml:space="preserve">
+    <value>个人简介</value>
+  </data>
+  <data name="BioUpdated" xml:space="preserve">
+    <value>简介已更新。</value>
+  </data>
+  <data name="BirthdayDayLabel" xml:space="preserve">
+    <value>日</value>
+  </data>
+  <data name="BirthdayLabel" xml:space="preserve">
+    <value>生日</value>
+  </data>
+  <data name="BirthdayMonthLabel" xml:space="preserve">
+    <value>月</value>
+  </data>
+  <data name="BirthdayNotSet" xml:space="preserve">
+    <value>未设置</value>
+  </data>
+  <data name="BirthdayYearLabel" xml:space="preserve">
+    <value>年</value>
+  </data>
+  <data name="BlockUserLabel" xml:space="preserve">
+    <value>屏蔽用户</value>
+  </data>
+  <data name="BlockedUsers" xml:space="preserve">
+    <value>黑名单</value>
+  </data>
+  <data name="Bot" xml:space="preserve">
+    <value>机器人</value>
+  </data>
+  <data name="Bots" xml:space="preserve">
+    <value>机器人</value>
+  </data>
+  <data name="BowlingGameRoll" xml:space="preserve">
+    <value>🎳  保龄球</value>
+  </data>
+  <data name="BroadcastChannelOption" xml:space="preserve">
+    <value>广播频道</value>
+  </data>
+  <data name="CachedFilesFmt" xml:space="preserve">
+    <value>{0} 个已存文件 · {1}</value>
+  </data>
+  <data name="CalculatingCacheSize" xml:space="preserve">
+    <value>正在计算存储空间...</value>
+  </data>
+  <data name="Call" xml:space="preserve">
+    <value>通话</value>
+  </data>
+  <data name="CallAction" xml:space="preserve">
+    <value>通话</value>
+  </data>
+  <data name="CallBusy" xml:space="preserve">
+    <value>对方忙线</value>
+  </data>
+  <data name="CallCalling" xml:space="preserve">
+    <value>呼叫中...</value>
+  </data>
+  <data name="CallCancelled" xml:space="preserve">
+    <value>已取消通话</value>
+  </data>
+  <data name="CallConnecting" xml:space="preserve">
+    <value>正在连接...</value>
+  </data>
+  <data name="CallDeclined" xml:space="preserve">
+    <value>已拒接</value>
+  </data>
+  <data name="CallEncryptionHint" xml:space="preserve">
+    <value>若两部手机上四个表情完全一致，说明此次通话受端到端加密保护。</value>
+  </data>
+  <data name="CallEnded" xml:space="preserve">
+    <value>通话结束</value>
+  </data>
+  <data name="CallExchangingKeys" xml:space="preserve">
+    <value>正在交换加密密钥...</value>
+  </data>
+  <data name="CallFailed" xml:space="preserve">
+    <value>通话失败</value>
+  </data>
+  <data name="CallIncoming" xml:space="preserve">
+    <value>来电</value>
+  </data>
+  <data name="CallMissed" xml:space="preserve">
+    <value>未接来电</value>
+  </data>
+  <data name="CallMute" xml:space="preserve">
+    <value>静音</value>
+  </data>
+  <data name="CallOutgoing" xml:space="preserve">
+    <value>去电</value>
+  </data>
+  <data name="CallPrivacyRestricted" xml:space="preserve">
+    <value>对方限制了语音通话权限</value>
+  </data>
+  <data name="CallReturnBannerFmt" xml:space="preserve">
+    <value>返回通话 · {0} · {1}</value>
+  </data>
+  <data name="CallRinging" xml:space="preserve">
+    <value>响铃中...</value>
+  </data>
+  <data name="CallSpeaker" xml:space="preserve">
+    <value>扬声器</value>
+  </data>
+  <data name="Calls" xml:space="preserve">
+    <value>通话记录</value>
+  </data>
+  <data name="CameraCaptionPlaceholder" xml:space="preserve">
+    <value>添加说明...</value>
+  </data>
+  <data name="CameraMenu" xml:space="preserve">
+    <value>相机</value>
+  </data>
+  <data name="CameraPhotoMode" xml:space="preserve">
+    <value>拍照</value>
+  </data>
+  <data name="CameraRetakeBtn" xml:space="preserve">
+    <value>重拍</value>
+  </data>
+  <data name="CameraRoundMode" xml:space="preserve">
+    <value>视频消息</value>
+  </data>
+  <data name="CameraSendBtn" xml:space="preserve">
+    <value>发送</value>
+  </data>
+  <data name="CameraVideoMode" xml:space="preserve">
+    <value>录像</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="CannotSendMessages" xml:space="preserve">
+    <value>无法在此对话发送消息</value>
+  </data>
+  <data name="CaptionOptional" xml:space="preserve">
+    <value>说明</value>
+  </data>
+  <data name="CatAvatarsStickers" xml:space="preserve">
+    <value>头像与贴纸</value>
+  </data>
+  <data name="CatDocuments" xml:space="preserve">
+    <value>文档</value>
+  </data>
+  <data name="CatPhotos" xml:space="preserve">
+    <value>照片</value>
+  </data>
+  <data name="CatVideosGifs" xml:space="preserve">
+    <value>视频与动图</value>
+  </data>
+  <data name="CatVoiceAudio" xml:space="preserve">
+    <value>语音与音乐</value>
+  </data>
+  <data name="ChangeProfilePhoto" xml:space="preserve">
+    <value>更换头像</value>
+  </data>
+  <data name="ChangeProxy" xml:space="preserve">
+    <value>设置代理</value>
+  </data>
+  <data name="Channel" xml:space="preserve">
+    <value>频道</value>
+  </data>
+  <data name="ChannelAboutPlaceholder" xml:space="preserve">
+    <value>频道描述</value>
+  </data>
+  <data name="ChannelInfoUpper" xml:space="preserve">
+    <value>频道信息</value>
+  </data>
+  <data name="ChannelLower" xml:space="preserve">
+    <value>频道</value>
+  </data>
+  <data name="ChannelStatsBtn" xml:space="preserve">
+    <value>数据统计</value>
+  </data>
+  <data name="ChannelTitlePlaceholder" xml:space="preserve">
+    <value>频道名称</value>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>聊天</value>
+  </data>
+  <data name="ChatBookmarksMenu" xml:space="preserve">
+    <value>聊天书签</value>
+  </data>
+  <data name="ChatFoldersCategory" xml:space="preserve">
+    <value>对话文件夹</value>
+  </data>
+  <data name="ChatFoldersSub" xml:space="preserve">
+    <value>为不同类别的对话创建文件夹，快速切换查看。</value>
+  </data>
+  <data name="ChatSettingsCategory" xml:space="preserve">
+    <value>聊天设置</value>
+  </data>
+  <data name="ChatSettingsSub" xml:space="preserve">
+    <value>主题、字体大小、贴纸、联系人</value>
+  </data>
+  <data name="ChatTitle" xml:space="preserve">
+    <value>聊天</value>
+  </data>
+  <data name="ChatUpper" xml:space="preserve">
+    <value>聊天</value>
+  </data>
+  <data name="Chats" xml:space="preserve">
+    <value>对话</value>
+  </data>
+  <data name="ChatsAppearanceUpper" xml:space="preserve">
+    <value>聊天与外观</value>
+  </data>
+  <data name="CheckProxyLatencyBtn" xml:space="preserve">
+    <value>测试延迟</value>
+  </data>
+  <data name="ChecklistItemPlaceholder" xml:space="preserve">
+    <value>待办事项</value>
+  </data>
+  <data name="ChecklistMenu" xml:space="preserve">
+    <value>清单</value>
+  </data>
+  <data name="ChecklistTitlePlaceholder" xml:space="preserve">
+    <value>清单标题</value>
+  </data>
+  <data name="ChooseYourCountry" xml:space="preserve">
+    <value>选择国家或地区</value>
+  </data>
+  <data name="ClearBirthdayBtn" xml:space="preserve">
+    <value>移除生日</value>
+  </data>
+  <data name="ClearEmojiStatus" xml:space="preserve">
+    <value>清除状态</value>
+  </data>
+  <data name="ClearHistoryConfirm" xml:space="preserve">
+    <value>确定删除此对话中的所有消息？</value>
+  </data>
+  <data name="ClearHistoryMenu" xml:space="preserve">
+    <value>清空记录</value>
+  </data>
+  <data name="ClearMediaCache" xml:space="preserve">
+    <value>清理本地媒体文件</value>
+  </data>
+  <data name="ClearSelectedCache" xml:space="preserve">
+    <value>清理所选项目</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="ClosedPoll" xml:space="preserve">
+    <value>投票已结束</value>
+  </data>
+  <data name="CloudBased" xml:space="preserve">
+    <value>云端同步</value>
+  </data>
+  <data name="CloudBasedMessage" xml:space="preserve">
+    <value>**Telegram** 让你随时随地在多台
+设备间无缝同步消息。</value>
+  </data>
+  <data name="CloudStorageLabel" xml:space="preserve">
+    <value>云端存储</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>验证码</value>
+  </data>
+  <data name="CodeLabel" xml:space="preserve">
+    <value>验证码</value>
+  </data>
+  <data name="ConfirmDeleteContactFmt" xml:space="preserve">
+    <value>从联系人中移除 {0}？</value>
+  </data>
+  <data name="ConfirmMessage" xml:space="preserve">
+    <value>我们已向你的号码 **{0}** 发送了包含验证码的消息</value>
+  </data>
+  <data name="ConfirmStickerBody" xml:space="preserve">
+    <value>确定发送这张贴纸到当前聊天吗？</value>
+  </data>
+  <data name="ConfirmStickerSendSetting" xml:space="preserve">
+    <value>发送贴纸前确认</value>
+  </data>
+  <data name="ConfirmStickerTitle" xml:space="preserve">
+    <value>发送贴纸？</value>
+  </data>
+  <data name="Connected" xml:space="preserve">
+    <value>已连接</value>
+  </data>
+  <data name="ConnectedCleanStatus" xml:space="preserve">
+    <value>已连接</value>
+  </data>
+  <data name="ConnectedDeviceOne" xml:space="preserve">
+    <value>1 台已连接设备</value>
+  </data>
+  <data name="ConnectedDevicesFmt" xml:space="preserve">
+    <value>{0} 台已连接设备</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>连接中</value>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>联系人</value>
+  </data>
+  <data name="ContactNotRegistered" xml:space="preserve">
+    <value>该手机号尚未注册 Telegram</value>
+  </data>
+  <data name="Contacts" xml:space="preserve">
+    <value>联系人</value>
+  </data>
+  <data name="ContactsUpper" xml:space="preserve">
+    <value>联系人</value>
+  </data>
+  <data name="ContentProtectionBtn" xml:space="preserve">
+    <value>内容保护</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>已复制</value>
+  </data>
+  <data name="CopiedLabel" xml:space="preserve">
+    <value>已复制</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="CopyInviteLinkBtn" xml:space="preserve">
+    <value>邀请链接</value>
+  </data>
+  <data name="CopyLink" xml:space="preserve">
+    <value>复制链接</value>
+  </data>
+  <data name="CopyMessageLink" xml:space="preserve">
+    <value>复制消息链接</value>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>国家/地区</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>创建</value>
+  </data>
+  <data name="CreateAction" xml:space="preserve">
+    <value>创建</value>
+  </data>
+  <data name="CreateBtn" xml:space="preserve">
+    <value>创建</value>
+  </data>
+  <data name="CreateChecklistTitle" xml:space="preserve">
+    <value>新建清单</value>
+  </data>
+  <data name="CreateFolderBtn" xml:space="preserve">
+    <value>创建新文件夹</value>
+  </data>
+  <data name="CreatePollTitle" xml:space="preserve">
+    <value>新建投票</value>
+  </data>
+  <data name="DarkTheme" xml:space="preserve">
+    <value>深色主题</value>
+  </data>
+  <data name="DartGameThrow" xml:space="preserve">
+    <value>🎯  飞镖</value>
+  </data>
+  <data name="DataStorageCategory" xml:space="preserve">
+    <value>数据与存储</value>
+  </data>
+  <data name="DataStorageSub" xml:space="preserve">
+    <value>存储空间、自动下载、代理</value>
+  </data>
+  <data name="DataStorageUpper" xml:space="preserve">
+    <value>数据与存储</value>
+  </data>
+  <data name="DaysCountFmt" xml:space="preserve">
+    <value>{0} 天</value>
+  </data>
+  <data name="DeclineCall" xml:space="preserve">
+    <value>拒接</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="DeleteChatConfirm" xml:space="preserve">
+    <value>退出并从列表中删除此对话？</value>
+  </data>
+  <data name="DeleteChatMenu" xml:space="preserve">
+    <value>删除对话</value>
+  </data>
+  <data name="DeleteContactAction" xml:space="preserve">
+    <value>删除联系人</value>
+  </data>
+  <data name="DeletedOrHiddenUser" xml:space="preserve">
+    <value>联系人</value>
+  </data>
+  <data name="DeletedUser" xml:space="preserve">
+    <value>已注销账号</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>简介</value>
+  </data>
+  <data name="DeviceFallbackLabel" xml:space="preserve">
+    <value>Telegram 设备</value>
+  </data>
+  <data name="Devices" xml:space="preserve">
+    <value>设备</value>
+  </data>
+  <data name="Dialogs" xml:space="preserve">
+    <value>对话</value>
+  </data>
+  <data name="DiceGameRoll" xml:space="preserve">
+    <value>🎲  骰子</value>
+  </data>
+  <data name="DictationFailed" xml:space="preserve">
+    <value>未能识别语音内容。</value>
+  </data>
+  <data name="DictationListening" xml:space="preserve">
+    <value>正在聆听... 请清晰说话</value>
+  </data>
+  <data name="DictationPrivacyPrompt" xml:space="preserve">
+    <value>请在 Windows 隐私设置中开启语音识别。</value>
+  </data>
+  <data name="DictationTitle" xml:space="preserve">
+    <value>语音听写</value>
+  </data>
+  <data name="DictationUnavailable" xml:space="preserve">
+    <value>此设备不支持语音听写。</value>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>已禁用</value>
+  </data>
+  <data name="Document" xml:space="preserve">
+    <value>文件</value>
+  </data>
+  <data name="Documents" xml:space="preserve">
+    <value>文档</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>完成</value>
+  </data>
+  <data name="DoubleTapReactionLabel" xml:space="preserve">
+    <value>双击快速回应</value>
+  </data>
+  <data name="DraftPrefix" xml:space="preserve">
+    <value>草稿：</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>编辑</value>
+  </data>
+  <data name="EditAction" xml:space="preserve">
+    <value>编辑</value>
+  </data>
+  <data name="EditContactAction" xml:space="preserve">
+    <value>编辑联系人</value>
+  </data>
+  <data name="EditFolderTitle" xml:space="preserve">
+    <value>编辑文件夹</value>
+  </data>
+  <data name="EditName" xml:space="preserve">
+    <value>修改姓名</value>
+  </data>
+  <data name="EditUsername" xml:space="preserve">
+    <value>修改用户名</value>
+  </data>
+  <data name="EditedLabel" xml:space="preserve">
+    <value>已编辑</value>
+  </data>
+  <data name="EditingMessage" xml:space="preserve">
+    <value>正在编辑消息</value>
+  </data>
+  <data name="EmojiStatusActive" xml:space="preserve">
+    <value>已启用表情状态</value>
+  </data>
+  <data name="EmojiStatusLabel" xml:space="preserve">
+    <value>表情状态</value>
+  </data>
+  <data name="EmojiStatusNone" xml:space="preserve">
+    <value>无状态</value>
+  </data>
+  <data name="EmojiUpper" xml:space="preserve">
+    <value>表情</value>
+  </data>
+  <data name="EmptyUser" xml:space="preserve">
+    <value>已注销账号</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>已开启</value>
+  </data>
+  <data name="EnterPassword" xml:space="preserve">
+    <value>输入两步验证密码</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>错误</value>
+  </data>
+  <data name="ErrorTitle" xml:space="preserve">
+    <value>错误</value>
+  </data>
+  <data name="Everybody" xml:space="preserve">
+    <value>所有人</value>
+  </data>
+  <data name="ExpiredMediaLabel" xml:space="preserve">
+    <value>已过期的自毁媒体</value>
+  </data>
+  <data name="Fast" xml:space="preserve">
+    <value>极速</value>
+  </data>
+  <data name="FastMessage" xml:space="preserve">
+    <value>**Telegram** 传递消息的速度
+超越其他同类应用。</value>
+  </data>
+  <data name="FeaturedStickersLabel" xml:space="preserve">
+    <value>精选贴纸</value>
+  </data>
+  <data name="FeedAllChannels" xml:space="preserve">
+    <value>全部频道</value>
+  </data>
+  <data name="FeedEmpty" xml:space="preserve">
+    <value>所关注频道暂无最新内容。</value>
+  </data>
+  <data name="FeedRecommendedTab" xml:space="preserve">
+    <value>推荐频道</value>
+  </data>
+  <data name="FeedSearchPlaceholder" xml:space="preserve">
+    <value>筛选动态...</value>
+  </data>
+  <data name="FeedUnmutedOnly" xml:space="preserve">
+    <value>开启提醒的</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>文件</value>
+  </data>
+  <data name="FilterContactsPlaceholder" xml:space="preserve">
+    <value>筛选联系人...</value>
+  </data>
+  <data name="FindBtn" xml:space="preserve">
+    <value>查找</value>
+  </data>
+  <data name="FirstName" xml:space="preserve">
+    <value>名字</value>
+  </data>
+  <data name="FirstNameLabel" xml:space="preserve">
+    <value>名字</value>
+  </data>
+  <data name="FirstNamePlaceholder" xml:space="preserve">
+    <value>名字</value>
+  </data>
+  <data name="FloodWaitString" xml:space="preserve">
+    <value>操作过于频繁，请稍后再试。</value>
+  </data>
+  <data name="FolderChatsCountFmt" xml:space="preserve">
+    <value>{0} 个对话</value>
+  </data>
+  <data name="FolderEmptyRuleError" xml:space="preserve">
+    <value>请至少为此文件夹选择一种对话类型。</value>
+  </data>
+  <data name="FolderExcludeArchived" xml:space="preserve">
+    <value>排除已归档</value>
+  </data>
+  <data name="FolderExcludeMuted" xml:space="preserve">
+    <value>排除已静音</value>
+  </data>
+  <data name="FolderExcludeRead" xml:space="preserve">
+    <value>排除已读</value>
+  </data>
+  <data name="FolderIncludeBots" xml:space="preserve">
+    <value>机器人</value>
+  </data>
+  <data name="FolderIncludeChannels" xml:space="preserve">
+    <value>频道</value>
+  </data>
+  <data name="FolderIncludeContacts" xml:space="preserve">
+    <value>联系人</value>
+  </data>
+  <data name="FolderIncludeGroups" xml:space="preserve">
+    <value>群组</value>
+  </data>
+  <data name="FolderIncludeNonContacts" xml:space="preserve">
+    <value>非联系人</value>
+  </data>
+  <data name="FolderNameLabel" xml:space="preserve">
+    <value>文件夹名称</value>
+  </data>
+  <data name="FolderNamePlaceholder" xml:space="preserve">
+    <value>工作、资讯、朋友...</value>
+  </data>
+  <data name="FolderPresetPersonal" xml:space="preserve">
+    <value>个人</value>
+  </data>
+  <data name="FolderPresetUnread" xml:space="preserve">
+    <value>未读</value>
+  </data>
+  <data name="FoldersCountFmt" xml:space="preserve">
+    <value>{0} 个文件夹</value>
+  </data>
+  <data name="FootballGameKick" xml:space="preserve">
+    <value>⚽  足球</value>
+  </data>
+  <data name="Forever" xml:space="preserve">
+    <value>永久</value>
+  </data>
+  <data name="FormatLinkPrompt" xml:space="preserve">
+    <value>创建链接</value>
+  </data>
+  <data name="FormatLinkTextLabel" xml:space="preserve">
+    <value>显示文字</value>
+  </data>
+  <data name="Forward" xml:space="preserve">
+    <value>转发</value>
+  </data>
+  <data name="ForwardedFromFmt" xml:space="preserve">
+    <value>转发自 {0}</value>
+  </data>
+  <data name="Free" xml:space="preserve">
+    <value>免费</value>
+  </data>
+  <data name="FreeMessage" xml:space="preserve">
+    <value>**Telegram** 永久免费，无广告
+亦无订阅费。</value>
+  </data>
+  <data name="GIF" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Game" xml:space="preserve">
+    <value>游戏</value>
+  </data>
+  <data name="GamesMenu" xml:space="preserve">
+    <value>小游戏</value>
+  </data>
+  <data name="GeoPoint" xml:space="preserve">
+    <value>位置</value>
+  </data>
+  <data name="GifsUpper" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>群组</value>
+  </data>
+  <data name="GroupDefault" xml:space="preserve">
+    <value>群组</value>
+  </data>
+  <data name="GroupInfoUpper" xml:space="preserve">
+    <value>群组信息</value>
+  </data>
+  <data name="GroupNoun" xml:space="preserve">
+    <value>群组</value>
+  </data>
+  <data name="GroupTitlePlaceholder" xml:space="preserve">
+    <value>群组名称</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>群组</value>
+  </data>
+  <data name="HaveNotReceivedCode" xml:space="preserve">
+    <value>没有收到验证码？</value>
+  </data>
+  <data name="HaventReceivedCode" xml:space="preserve">
+    <value>没有收到验证码？</value>
+  </data>
+  <data name="Hidden" xml:space="preserve">
+    <value>已隐藏</value>
+  </data>
+  <data name="HideReadTimeLabel" xml:space="preserve">
+    <value>隐藏已读时间</value>
+  </data>
+  <data name="HideSenderOption" xml:space="preserve">
+    <value>隐藏原发送者</value>
+  </data>
+  <data name="HideTranslation" xml:space="preserve">
+    <value>隐藏翻译</value>
+  </data>
+  <data name="Hint" xml:space="preserve">
+    <value>提示</value>
+  </data>
+  <data name="InAppSoundsLabel" xml:space="preserve">
+    <value>应用内提示音</value>
+  </data>
+  <data name="IncomingCall" xml:space="preserve">
+    <value>Telegram 语音来电</value>
+  </data>
+  <data name="Info" xml:space="preserve">
+    <value>信息</value>
+  </data>
+  <data name="InfoMenu" xml:space="preserve">
+    <value>资料</value>
+  </data>
+  <data name="InfoUpper" xml:space="preserve">
+    <value>信息</value>
+  </data>
+  <data name="Intro1Message" xml:space="preserve">
+    <value>欢迎来到 **Telegram** —
+全球超快的即时通讯软件，
+免费且安全。</value>
+  </data>
+  <data name="Join" xml:space="preserve">
+    <value>加入</value>
+  </data>
+  <data name="JoinChannelUpper" xml:space="preserve">
+    <value>加入频道</value>
+  </data>
+  <data name="JoinGroupUpper" xml:space="preserve">
+    <value>加入群组</value>
+  </data>
+  <data name="JoinLabel" xml:space="preserve">
+    <value>加入</value>
+  </data>
+  <data name="JumpBtn" xml:space="preserve">
+    <value>前往</value>
+  </data>
+  <data name="JumpToDateMenu" xml:space="preserve">
+    <value>跳转到日期</value>
+  </data>
+  <data name="JustNowLabel" xml:space="preserve">
+    <value>刚刚</value>
+  </data>
+  <data name="Keep1Month" xml:space="preserve">
+    <value>1 个月</value>
+  </data>
+  <data name="Keep1Week" xml:space="preserve">
+    <value>1 周</value>
+  </data>
+  <data name="Keep3Days" xml:space="preserve">
+    <value>3 天</value>
+  </data>
+  <data name="KeepAliveBgSetting" xml:space="preserve">
+    <value>休眠期间保持通知活跃</value>
+  </data>
+  <data name="KeepForever" xml:space="preserve">
+    <value>永久</value>
+  </data>
+  <data name="KeepMediaLabel" xml:space="preserve">
+    <value>媒体保留时长</value>
+  </data>
+  <data name="LanguageLabel" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="LastChatFallback" xml:space="preserve">
+    <value>上次对话</value>
+  </data>
+  <data name="LastName" xml:space="preserve">
+    <value>姓氏</value>
+  </data>
+  <data name="LastNameLabel" xml:space="preserve">
+    <value>姓氏</value>
+  </data>
+  <data name="LastNamePlaceholder" xml:space="preserve">
+    <value>姓氏</value>
+  </data>
+  <data name="LastSeenDateTime" xml:space="preserve">
+    <value>最后上线于 {0}</value>
+  </data>
+  <data name="LastSeenOnlineSetting" xml:space="preserve">
+    <value>上线时间与在线状态</value>
+  </data>
+  <data name="LastSeenRecently" xml:space="preserve">
+    <value>近期曾上线</value>
+  </data>
+  <data name="LastSeenTodayTime" xml:space="preserve">
+    <value>今天 {0} 上线</value>
+  </data>
+  <data name="LastSeenWithinMonth" xml:space="preserve">
+    <value>一月内曾上线</value>
+  </data>
+  <data name="LastSeenWithinWeek" xml:space="preserve">
+    <value>一周内曾上线</value>
+  </data>
+  <data name="LastSeenYesterdayTime" xml:space="preserve">
+    <value>昨天 {0} 上线</value>
+  </data>
+  <data name="LeaveChannel" xml:space="preserve">
+    <value>退出频道</value>
+  </data>
+  <data name="LeaveGroup" xml:space="preserve">
+    <value>退出群组</value>
+  </data>
+  <data name="LeaveLabel" xml:space="preserve">
+    <value>退出</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>浅色主题</value>
+  </data>
+  <data name="Link" xml:space="preserve">
+    <value>链接</value>
+  </data>
+  <data name="LinkDesktopBtn" xml:space="preserve">
+    <value>绑定电脑客户端</value>
+  </data>
+  <data name="LiveLocationLabel" xml:space="preserve">
+    <value>实时位置</value>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>位置</value>
+  </data>
+  <data name="LogOut" xml:space="preserve">
+    <value>退出登录</value>
+  </data>
+  <data name="LogOutConfirmation" xml:space="preserve">
+    <value>确定要退出当前账号吗？
+你可以同时在多个设备上使用。
+注意，退出将清除本机加密对话。</value>
+  </data>
+  <data name="LoginConfirmNo" xml:space="preserve">
+    <value>不是我</value>
+  </data>
+  <data name="LoginConfirmYes" xml:space="preserve">
+    <value>是我本人</value>
+  </data>
+  <data name="ManageConnectedDevices" xml:space="preserve">
+    <value>管理已连接设备</value>
+  </data>
+  <data name="ManageStickersLabel" xml:space="preserve">
+    <value>贴纸包</value>
+  </data>
+  <data name="MarkAsRead" xml:space="preserve">
+    <value>标为已读</value>
+  </data>
+  <data name="MarkAsReadAction" xml:space="preserve">
+    <value>标为已读</value>
+  </data>
+  <data name="MarkAsUnread" xml:space="preserve">
+    <value>标为未读</value>
+  </data>
+  <data name="Media" xml:space="preserve">
+    <value>媒体</value>
+  </data>
+  <data name="MediaAudio" xml:space="preserve">
+    <value>音频</value>
+  </data>
+  <data name="MediaCacheEmpty" xml:space="preserve">
+    <value>暂无本地媒体文件</value>
+  </data>
+  <data name="MediaDocument" xml:space="preserve">
+    <value>文档</value>
+  </data>
+  <data name="MediaItemLabel" xml:space="preserve">
+    <value>媒体</value>
+  </data>
+  <data name="MediaPhoto" xml:space="preserve">
+    <value>照片</value>
+  </data>
+  <data name="MediaTabFiles" xml:space="preserve">
+    <value>文件</value>
+  </data>
+  <data name="MediaTabGroups" xml:space="preserve">
+    <value>共同群组</value>
+  </data>
+  <data name="MediaTabLinks" xml:space="preserve">
+    <value>链接</value>
+  </data>
+  <data name="MediaTabPhotos" xml:space="preserve">
+    <value>照片</value>
+  </data>
+  <data name="MediaTabSimilar" xml:space="preserve">
+    <value>相似频道</value>
+  </data>
+  <data name="MediaTabVideos" xml:space="preserve">
+    <value>视频</value>
+  </data>
+  <data name="MediaTabVoice" xml:space="preserve">
+    <value>语音</value>
+  </data>
+  <data name="MediaVideo" xml:space="preserve">
+    <value>视频</value>
+  </data>
+  <data name="MemberRankPlaceholder" xml:space="preserve">
+    <value>最多 16 个字符的头衔</value>
+  </data>
+  <data name="MemberRankTitle" xml:space="preserve">
+    <value>成员头衔</value>
+  </data>
+  <data name="Members" xml:space="preserve">
+    <value>成员</value>
+  </data>
+  <data name="MembersCountFmt" xml:space="preserve">
+    <value>{0} 位成员</value>
+  </data>
+  <data name="MembersOnlineCountFmt" xml:space="preserve">
+    <value>{0} 位成员，{1} 人在线</value>
+  </data>
+  <data name="MembersOnlineFmt" xml:space="preserve">
+    <value>{0} 位成员，{1} 人在线</value>
+  </data>
+  <data name="MembersUpper" xml:space="preserve">
+    <value>成员</value>
+  </data>
+  <data name="Message" xml:space="preserve">
+    <value>消息</value>
+  </data>
+  <data name="MessageActionBotAllowed" xml:space="preserve">
+    <value>你允许此机器人在登录 {0} 后向你发消息</value>
+  </data>
+  <data name="MessageActionChannelCreate" xml:space="preserve">
+    <value>频道已创建</value>
+  </data>
+  <data name="MessageActionChannelMigrateFrom" xml:space="preserve">
+    <value>此群已升级为超级群组</value>
+  </data>
+  <data name="MessageActionChatAddUser" xml:space="preserve">
+    <value>{0} 邀请了 {1}</value>
+  </data>
+  <data name="MessageActionChatCreate" xml:space="preserve">
+    <value>{0} 创建了群组「{1}」</value>
+  </data>
+  <data name="MessageActionChatDeletePhoto" xml:space="preserve">
+    <value>{0} 删除了群头像</value>
+  </data>
+  <data name="MessageActionChatDeleteUser" xml:space="preserve">
+    <value>{0} 移出了 {1}</value>
+  </data>
+  <data name="MessageActionChatEditPhoto" xml:space="preserve">
+    <value>{0} 更换了群头像</value>
+  </data>
+  <data name="MessageActionChatEditTitle" xml:space="preserve">
+    <value>{0} 将群名称修改为「{1}」</value>
+  </data>
+  <data name="MessageActionChatJoinedByLink" xml:space="preserve">
+    <value>{0} 通过邀请链接加入了群组</value>
+  </data>
+  <data name="MessageActionChatMigrateTo" xml:space="preserve">
+    <value>对话已迁移至频道「{0}」</value>
+  </data>
+  <data name="MessageActionPaymentSent" xml:space="preserve">
+    <value>你成功向 {1} 支付了 {0}</value>
+  </data>
+  <data name="MessageActionPinMessage" xml:space="preserve">
+    <value>{0} 置顶了一条消息</value>
+  </data>
+  <data name="MessageActionSecureValuesSent" xml:space="preserve">
+    <value>{0} 已接收以下文档：{1}</value>
+  </data>
+  <data name="MessageTextPlaceholder" xml:space="preserve">
+    <value>消息...</value>
+  </data>
+  <data name="MessageTextSize" xml:space="preserve">
+    <value>消息文字大小</value>
+  </data>
+  <data name="MessagesLabel" xml:space="preserve">
+    <value>消息</value>
+  </data>
+  <data name="MicPermissionDenied" xml:space="preserve">
+    <value>麦克风权限未开启</value>
+  </data>
+  <data name="Mobile" xml:space="preserve">
+    <value>手机</value>
+  </data>
+  <data name="MobileTapToCopy" xml:space="preserve">
+    <value>手机 • 点击复制</value>
+  </data>
+  <data name="MtProxyLinkLabel" xml:space="preserve">
+    <value>MTProxy 链接</value>
+  </data>
+  <data name="Mute" xml:space="preserve">
+    <value>静音</value>
+  </data>
+  <data name="MuteNotificationsLabel" xml:space="preserve">
+    <value>关闭此对话通知</value>
+  </data>
+  <data name="MuteUnmuteMenu" xml:space="preserve">
+    <value>开启或关闭通知</value>
+  </data>
+  <data name="MuteUpper" xml:space="preserve">
+    <value>静音</value>
+  </data>
+  <data name="MyProfileCategory" xml:space="preserve">
+    <value>我的资料</value>
+  </data>
+  <data name="MyProfileSub" xml:space="preserve">
+    <value>姓名、用户名、简介、头像</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="NewChannelMenu" xml:space="preserve">
+    <value>新建频道</value>
+  </data>
+  <data name="NewChatMenu" xml:space="preserve">
+    <value>发起对话</value>
+  </data>
+  <data name="NewGroupMenu" xml:space="preserve">
+    <value>新建群组</value>
+  </data>
+  <data name="NewLoginDetected" xml:space="preserve">
+    <value>检测到新设备登录</value>
+  </data>
+  <data name="NewMessage" xml:space="preserve">
+    <value>新消息</value>
+  </data>
+  <data name="NewsFeedUpper" xml:space="preserve">
+    <value>资讯流</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>下一步</value>
+  </data>
+  <data name="NoBlockedUsers" xml:space="preserve">
+    <value>暂无黑名单用户。</value>
+  </data>
+  <data name="NoBookmarksHint" xml:space="preserve">
+    <value>此聊天暂无书签消息。</value>
+  </data>
+  <data name="NoCameraFoundMsg" xml:space="preserve">
+    <value>当前设备找不到可用相机。</value>
+  </data>
+  <data name="NoChatsHere" xml:space="preserve">
+    <value>这里还没有对话</value>
+  </data>
+  <data name="NoContactsFound" xml:space="preserve">
+    <value>未找到联系人</value>
+  </data>
+  <data name="NoFoldersHint" xml:space="preserve">
+    <value>尚未创建任何文件夹。</value>
+  </data>
+  <data name="NoOtherActiveDevices" xml:space="preserve">
+    <value>无其他在线设备。</value>
+  </data>
+  <data name="NoSharedMedia" xml:space="preserve">
+    <value>该分类暂无媒体内容</value>
+  </data>
+  <data name="NoStickerPacks" xml:space="preserve">
+    <value>未安装任何贴纸包</value>
+  </data>
+  <data name="Nobody" xml:space="preserve">
+    <value>没有人</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="NotificationSoundLabel" xml:space="preserve">
+    <value>通知提示音</value>
+  </data>
+  <data name="NotificationSounds" xml:space="preserve">
+    <value>通知声音</value>
+  </data>
+  <data name="NotificationsMutedSub" xml:space="preserve">
+    <value>已关闭</value>
+  </data>
+  <data name="NotificationsQuickReply" xml:space="preserve">
+    <value>通知与快捷回复</value>
+  </data>
+  <data name="NotificationsSounds" xml:space="preserve">
+    <value>通知与声音</value>
+  </data>
+  <data name="NotificationsSub" xml:space="preserve">
+    <value>铃声、振动、内容预览</value>
+  </data>
+  <data name="NotificationsUpper" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="Off" xml:space="preserve">
+    <value>关</value>
+  </data>
+  <data name="Offline" xml:space="preserve">
+    <value>离线</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>确定</value>
+  </data>
+  <data name="On" xml:space="preserve">
+    <value>开</value>
+  </data>
+  <data name="OnLabel" xml:space="preserve">
+    <value>开启</value>
+  </data>
+  <data name="Online" xml:space="preserve">
+    <value>在线</value>
+  </data>
+  <data name="OnlineLower" xml:space="preserve">
+    <value>在线</value>
+  </data>
+  <data name="OpenChat" xml:space="preserve">
+    <value>打开对话</value>
+  </data>
+  <data name="OpenInChannel" xml:space="preserve">
+    <value>在频道中查看</value>
+  </data>
+  <data name="PaidMediaLabel" xml:space="preserve">
+    <value>付费媒体</value>
+  </data>
+  <data name="PasscodeActiveStatus" xml:space="preserve">
+    <value>已启用密码锁</value>
+  </data>
+  <data name="PasscodeActiveSub" xml:space="preserve">
+    <value>密码锁已开启</value>
+  </data>
+  <data name="PasscodeAutoLockLabel" xml:space="preserve">
+    <value>自动锁定</value>
+  </data>
+  <data name="PasscodeChangeBtn" xml:space="preserve">
+    <value>更改密码锁</value>
+  </data>
+  <data name="PasscodeConfirmPrompt" xml:space="preserve">
+    <value>请再次输入密码</value>
+  </data>
+  <data name="PasscodeDigitsOnly" xml:space="preserve">
+    <value>密码必须为 4 位数字。</value>
+  </data>
+  <data name="PasscodeEnterPrompt" xml:space="preserve">
+    <value>请输入密码锁</value>
+  </data>
+  <data name="PasscodeLockTitle" xml:space="preserve">
+    <value>密码锁定</value>
+  </data>
+  <data name="PasscodeMismatch" xml:space="preserve">
+    <value>两次输入的密码不一致。</value>
+  </data>
+  <data name="PasscodeNewPrompt" xml:space="preserve">
+    <value>设置新的 4 位数字密码</value>
+  </data>
+  <data name="PasscodeOffStatus" xml:space="preserve">
+    <value>密码锁未启用</value>
+  </data>
+  <data name="PasscodeSetBtn" xml:space="preserve">
+    <value>设置密码锁</value>
+  </data>
+  <data name="PasscodeTurnOffBtn" xml:space="preserve">
+    <value>关闭密码锁</value>
+  </data>
+  <data name="PasscodeWrong" xml:space="preserve">
+    <value>密码错误。</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>密码</value>
+  </data>
+  <data name="PasswordHint" xml:space="preserve">
+    <value>密码提示</value>
+  </data>
+  <data name="PasswordInvalidString" xml:space="preserve">
+    <value>密码错误，请重试。</value>
+  </data>
+  <data name="PasswordMessage" xml:space="preserve">
+    <value>你已启用两步验证，登录需要输入额外密码。</value>
+  </data>
+  <data name="PasswordOptionalLabel" xml:space="preserve">
+    <value>密码</value>
+  </data>
+  <data name="PasteProxyLinkBtn" xml:space="preserve">
+    <value>从剪贴板粘贴代理链接</value>
+  </data>
+  <data name="PeekChatEmpty" xml:space="preserve">
+    <value>该对话暂无最近消息。</value>
+  </data>
+  <data name="PeekChatMenu" xml:space="preserve">
+    <value>预览而不标为已读</value>
+  </data>
+  <data name="PendingConfirmationUpper" xml:space="preserve">
+    <value>待确认登录</value>
+  </data>
+  <data name="PendingLoginsMany" xml:space="preserve">
+    <value>{0} 条新登录待确认</value>
+  </data>
+  <data name="PendingLoginsOne" xml:space="preserve">
+    <value>1 条新登录待确认</value>
+  </data>
+  <data name="PhoneCodeExpiredString" xml:space="preserve">
+    <value>验证码已过期，请重试。</value>
+  </data>
+  <data name="PhoneCodeInvalidString" xml:space="preserve">
+    <value>验证码不正确，请重试。</value>
+  </data>
+  <data name="PhoneNumber" xml:space="preserve">
+    <value>手机号码</value>
+  </data>
+  <data name="PhoneNumberInvalidString" xml:space="preserve">
+    <value>手机号码无效，请重试。</value>
+  </data>
+  <data name="Photo" xml:space="preserve">
+    <value>照片</value>
+  </data>
+  <data name="PhotoBrightnessLabel" xml:space="preserve">
+    <value>亮度</value>
+  </data>
+  <data name="PhotoContrastLabel" xml:space="preserve">
+    <value>对比度</value>
+  </data>
+  <data name="PhotoDrawBtn" xml:space="preserve">
+    <value>涂鸦</value>
+  </data>
+  <data name="PhotoEditorTitle" xml:space="preserve">
+    <value>编辑图片</value>
+  </data>
+  <data name="PhotoFlipBtn" xml:space="preserve">
+    <value>翻转</value>
+  </data>
+  <data name="PhotoRotateBtn" xml:space="preserve">
+    <value>旋转</value>
+  </data>
+  <data name="PhotoUndoBtn" xml:space="preserve">
+    <value>撤销</value>
+  </data>
+  <data name="Photos" xml:space="preserve">
+    <value>照片</value>
+  </data>
+  <data name="PinMessageMenu" xml:space="preserve">
+    <value>置顶</value>
+  </data>
+  <data name="PinToStartMenu" xml:space="preserve">
+    <value>固定到开始屏幕</value>
+  </data>
+  <data name="PinToTop" xml:space="preserve">
+    <value>置顶对话</value>
+  </data>
+  <data name="PinnedPrefix" xml:space="preserve">
+    <value>置顶消息：</value>
+  </data>
+  <data name="Poll" xml:space="preserve">
+    <value>投票</value>
+  </data>
+  <data name="PollAnonymous" xml:space="preserve">
+    <value>匿名投票</value>
+  </data>
+  <data name="PollCorrectAnswer" xml:space="preserve">
+    <value>正确答案</value>
+  </data>
+  <data name="PollExplanationPlaceholder" xml:space="preserve">
+    <value>答案解析 · 可选</value>
+  </data>
+  <data name="PollMultipleChoice" xml:space="preserve">
+    <value>多选</value>
+  </data>
+  <data name="PollOptionPlaceholder" xml:space="preserve">
+    <value>选项</value>
+  </data>
+  <data name="PollQuestionPlaceholder" xml:space="preserve">
+    <value>输入问题</value>
+  </data>
+  <data name="PollQuizMode" xml:space="preserve">
+    <value>问答模式</value>
+  </data>
+  <data name="PollVotesFmt" xml:space="preserve">
+    <value>{0} · {1} 票</value>
+  </data>
+  <data name="PowerSavingAnimSetting" xml:space="preserve">
+    <value>省电模式暂停动画</value>
+  </data>
+  <data name="Powerful" xml:space="preserve">
+    <value>强大</value>
+  </data>
+  <data name="PowerfulMessage" xml:space="preserve">
+    <value>**Telegram** 不限制你的媒体
+与聊天记录大小。</value>
+  </data>
+  <data name="PresetIn1Hour" xml:space="preserve">
+    <value>1 小时后</value>
+  </data>
+  <data name="PresetIn30Min" xml:space="preserve">
+    <value>30 分钟后</value>
+  </data>
+  <data name="PresetTodayEvening" xml:space="preserve">
+    <value>今天 20:00</value>
+  </data>
+  <data name="PresetTomorrowEvening" xml:space="preserve">
+    <value>明天 20:00</value>
+  </data>
+  <data name="PresetTomorrowMorning" xml:space="preserve">
+    <value>明天 09:00</value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>隐私</value>
+  </data>
+  <data name="PrivacyCalls" xml:space="preserve">
+    <value>语音通话</value>
+  </data>
+  <data name="PrivacyContacts" xml:space="preserve">
+    <value>我的联系人</value>
+  </data>
+  <data name="PrivacyEverybody" xml:space="preserve">
+    <value>所有人</value>
+  </data>
+  <data name="PrivacyForwards" xml:space="preserve">
+    <value>转发消息来源</value>
+  </data>
+  <data name="PrivacyInvites" xml:space="preserve">
+    <value>群组与频道邀请</value>
+  </data>
+  <data name="PrivacyNobody" xml:space="preserve">
+    <value>没有人</value>
+  </data>
+  <data name="PrivacyPhoneNumber" xml:space="preserve">
+    <value>手机号码</value>
+  </data>
+  <data name="PrivacyPolicyLabel" xml:space="preserve">
+    <value>隐私政策</value>
+  </data>
+  <data name="PrivacySecurityCategory" xml:space="preserve">
+    <value>隐私与安全</value>
+  </data>
+  <data name="PrivacySub" xml:space="preserve">
+    <value>密码锁、设备、黑名单</value>
+  </data>
+  <data name="PrivacyTitle" xml:space="preserve">
+    <value>隐私设置</value>
+  </data>
+  <data name="PrivateNoteHeader" xml:space="preserve">
+    <value>私人备注</value>
+  </data>
+  <data name="PrivateNoteHint" xml:space="preserve">
+    <value>仅你自己可见</value>
+  </data>
+  <data name="ProfilePhotoVisibility" xml:space="preserve">
+    <value>头像可见范围</value>
+  </data>
+  <data name="Proxy" xml:space="preserve">
+    <value>代理设置</value>
+  </data>
+  <data name="ProxyApplied" xml:space="preserve">
+    <value>代理设置已应用。</value>
+  </data>
+  <data name="ProxyChecking" xml:space="preserve">
+    <value>检测中...</value>
+  </data>
+  <data name="ProxyConnectionUpper" xml:space="preserve">
+    <value>代理与连接</value>
+  </data>
+  <data name="ProxyHost" xml:space="preserve">
+    <value>服务器</value>
+  </data>
+  <data name="ProxyInvalidHostPort" xml:space="preserve">
+    <value>请输入服务器和端口</value>
+  </data>
+  <data name="ProxyInvalidLink" xml:space="preserve">
+    <value>无效的代理链接</value>
+  </data>
+  <data name="ProxyLabel" xml:space="preserve">
+    <value>代理</value>
+  </data>
+  <data name="ProxyLatencyFail" xml:space="preserve">
+    <value>服务器未响应</value>
+  </data>
+  <data name="ProxyLatencyOkFmt" xml:space="preserve">
+    <value>延迟：{0} 毫秒</value>
+  </data>
+  <data name="ProxyLinkParsed" xml:space="preserve">
+    <value>链接参数已应用</value>
+  </data>
+  <data name="ProxyModeDirect" xml:space="preserve">
+    <value>直连</value>
+  </data>
+  <data name="ProxyModeLabel" xml:space="preserve">
+    <value>连接方式</value>
+  </data>
+  <data name="ProxyModeMtProto" xml:space="preserve">
+    <value>Telegram 代理</value>
+  </data>
+  <data name="ProxyModeSocks5" xml:space="preserve">
+    <value>SOCKS5 代理</value>
+  </data>
+  <data name="ProxyPort" xml:space="preserve">
+    <value>端口</value>
+  </data>
+  <data name="ProxyTitle" xml:space="preserve">
+    <value>代理</value>
+  </data>
+  <data name="QrCameraUnavailable" xml:space="preserve">
+    <value>相机预览不可用，请选择图片或粘贴下方链接。</value>
+  </data>
+  <data name="QrCodeBtn" xml:space="preserve">
+    <value>二维码</value>
+  </data>
+  <data name="QrLinkedSuccessFmt" xml:space="preserve">
+    <value>已授权新设备 {0} 登录你的账号。</value>
+  </data>
+  <data name="QrLinkedSuccessTitle" xml:space="preserve">
+    <value>设备已关联</value>
+  </data>
+  <data name="QrNoUsernamePrompt" xml:space="preserve">
+    <value>请先设置用户名，再分享个人二维码。</value>
+  </data>
+  <data name="QrNotFoundInImage" xml:space="preserve">
+    <value>未在所选内容中找到有效的登录二维码。</value>
+  </data>
+  <data name="QrPickPhotoBtn" xml:space="preserve">
+    <value>选择图片</value>
+  </data>
+  <data name="QrProtocolPrompt" xml:space="preserve">
+    <value>确认使用此链接在其他设备登录？</value>
+  </data>
+  <data name="QrSaveImageBtn" xml:space="preserve">
+    <value>保存图片</value>
+  </data>
+  <data name="QuickRepliesHint" xml:space="preserve">
+    <value>每行一条快捷回复短语</value>
+  </data>
+  <data name="QuickRepliesMenu" xml:space="preserve">
+    <value>快捷回复模板</value>
+  </data>
+  <data name="QuickReply1" xml:space="preserve">
+    <value>好的，明白了</value>
+  </data>
+  <data name="QuickReply2" xml:space="preserve">
+    <value>马上回复你</value>
+  </data>
+  <data name="QuickReply3" xml:space="preserve">
+    <value>在路上，稍后联系</value>
+  </data>
+  <data name="QuickReply4" xml:space="preserve">
+    <value>谢谢</value>
+  </data>
+  <data name="QuizLabel" xml:space="preserve">
+    <value>问答</value>
+  </data>
+  <data name="QuoteReplyMenu" xml:space="preserve">
+    <value>引用回复</value>
+  </data>
+  <data name="QuoteSelectHint" xml:space="preserve">
+    <value>选择要引用的消息片段：</value>
+  </data>
+  <data name="RecentlyLabel" xml:space="preserve">
+    <value>最近</value>
+  </data>
+  <data name="RecommendedChannelBadge" xml:space="preserve">
+    <value>推荐</value>
+  </data>
+  <data name="RecommendedFoldersUpper" xml:space="preserve">
+    <value>推荐文件夹</value>
+  </data>
+  <data name="ReconnectNow" xml:space="preserve">
+    <value>立即重连</value>
+  </data>
+  <data name="Recording" xml:space="preserve">
+    <value>录音中...</value>
+  </data>
+  <data name="RecordingPrefix" xml:space="preserve">
+    <value>录音</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>刷新</value>
+  </data>
+  <data name="ReminderTextPlaceholder" xml:space="preserve">
+    <value>提醒内容...</value>
+  </data>
+  <data name="RemindersCountFmt" xml:space="preserve">
+    <value>{0} 条提醒</value>
+  </data>
+  <data name="RemindersTitle" xml:space="preserve">
+    <value>提醒列表</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="RemoveBookmarkAction" xml:space="preserve">
+    <value>移除书签</value>
+  </data>
+  <data name="RemovedLabel" xml:space="preserve">
+    <value>已移除</value>
+  </data>
+  <data name="RenameTagPlaceholder" xml:space="preserve">
+    <value>输入标签名称</value>
+  </data>
+  <data name="RenameTagTitle" xml:space="preserve">
+    <value>标签名称</value>
+  </data>
+  <data name="ReplaceMediaMenu" xml:space="preserve">
+    <value>替换媒体</value>
+  </data>
+  <data name="RepliedMessageFallback" xml:space="preserve">
+    <value>消息</value>
+  </data>
+  <data name="Reply" xml:space="preserve">
+    <value>回复</value>
+  </data>
+  <data name="ReplyToFmt" xml:space="preserve">
+    <value>回复 {0}</value>
+  </data>
+  <data name="RequirePremiumMsgLabel" xml:space="preserve">
+    <value>仅限 Premium 用户私信</value>
+  </data>
+  <data name="ResendAvailableIn" xml:space="preserve">
+    <value>{0}:{1:00} 后可重发</value>
+  </data>
+  <data name="ResetAllNotifications" xml:space="preserve">
+    <value>重置所有通知设置</value>
+  </data>
+  <data name="ResetNotificationsConfirm" xml:space="preserve">
+    <value>所有通知设置已恢复默认</value>
+  </data>
+  <data name="ResumeChatFmt" xml:space="preserve">
+    <value>继续：{0}</value>
+  </data>
+  <data name="ResumeLastChatSetting" xml:space="preserve">
+    <value>记住上次浏览位置</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>重试</value>
+  </data>
+  <data name="RoleAdmin" xml:space="preserve">
+    <value>管理员</value>
+  </data>
+  <data name="RoleOwner" xml:space="preserve">
+    <value>群主</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="SaveBtnLabel" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="SaveGifMenu" xml:space="preserve">
+    <value>保存到 GIF</value>
+  </data>
+  <data name="SaveMediaMenu" xml:space="preserve">
+    <value>保存媒体</value>
+  </data>
+  <data name="SaveToCloudMenu" xml:space="preserve">
+    <value>存至收藏夹</value>
+  </data>
+  <data name="SaveToGalleryLabel" xml:space="preserve">
+    <value>保存照片到相册</value>
+  </data>
+  <data name="SavedMessages" xml:space="preserve">
+    <value>收藏夹</value>
+  </data>
+  <data name="SavedMessagesDesc" xml:space="preserve">
+    <value>云端保存与个人备忘</value>
+  </data>
+  <data name="SavedMessagesUpper" xml:space="preserve">
+    <value>收藏夹</value>
+  </data>
+  <data name="ScanQrHint" xml:space="preserve">
+    <value>将相机对准电脑屏幕上的 Telegram 二维码，或选取截图。</value>
+  </data>
+  <data name="ScanQrTitle" xml:space="preserve">
+    <value>扫描二维码</value>
+  </data>
+  <data name="ScheduleAction" xml:space="preserve">
+    <value>定时发送</value>
+  </data>
+  <data name="ScheduleFailed" xml:space="preserve">
+    <value>定时发送失败</value>
+  </data>
+  <data name="ScheduleMessageMenu" xml:space="preserve">
+    <value>定时消息</value>
+  </data>
+  <data name="ScheduledCountFmt" xml:space="preserve">
+    <value>{0} 条定时消息</value>
+  </data>
+  <data name="ScheduledMessagesTitle" xml:space="preserve">
+    <value>定时消息列表</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>搜索</value>
+  </data>
+  <data name="SearchChatsPlaceholder" xml:space="preserve">
+    <value>搜索对话...</value>
+  </data>
+  <data name="SearchChipChats" xml:space="preserve">
+    <value>对话</value>
+  </data>
+  <data name="SearchChipFiles" xml:space="preserve">
+    <value>文件</value>
+  </data>
+  <data name="SearchChipLinks" xml:space="preserve">
+    <value>链接</value>
+  </data>
+  <data name="SearchChipMessages" xml:space="preserve">
+    <value>消息</value>
+  </data>
+  <data name="SearchChipMusic" xml:space="preserve">
+    <value>音乐</value>
+  </data>
+  <data name="SearchChipPhotos" xml:space="preserve">
+    <value>照片</value>
+  </data>
+  <data name="SearchChipVideos" xml:space="preserve">
+    <value>视频</value>
+  </data>
+  <data name="SearchGifsPlaceholder" xml:space="preserve">
+    <value>搜索 GIF...</value>
+  </data>
+  <data name="SearchHeaderHint" xml:space="preserve">
+    <value>对话、频道与联系人</value>
+  </data>
+  <data name="SearchInChatPlaceholder" xml:space="preserve">
+    <value>在对话中搜索...</value>
+  </data>
+  <data name="SearchPlaceholderLong" xml:space="preserve">
+    <value>搜索对话或 @用户名</value>
+  </data>
+  <data name="SecretChatDiscardedStatus" xml:space="preserve">
+    <value>私密对话已关闭</value>
+  </data>
+  <data name="SecretChatEncryptedStatus" xml:space="preserve">
+    <value>端到端加密对话</value>
+  </data>
+  <data name="SecretChatNoun" xml:space="preserve">
+    <value>私密对话</value>
+  </data>
+  <data name="SecretChatUpper" xml:space="preserve">
+    <value>私密对话</value>
+  </data>
+  <data name="SecretChatWaitingStatus" xml:space="preserve">
+    <value>等待对方接受邀请...</value>
+  </data>
+  <data name="SecretKeyHint" xml:space="preserve">
+    <value>若此图案与对方设备一致，说明连接完全安全。</value>
+  </data>
+  <data name="SecretKeyTitle" xml:space="preserve">
+    <value>加密密钥</value>
+  </data>
+  <data name="Secure" xml:space="preserve">
+    <value>安全</value>
+  </data>
+  <data name="SecureMessage" xml:space="preserve">
+    <value>**Telegram** 全力保护你的聊天
+免受攻击窃取。</value>
+  </data>
+  <data name="SelectChatHint" xml:space="preserve">
+    <value>选择一个对话开始交流</value>
+  </data>
+  <data name="SelectMessagesMenu" xml:space="preserve">
+    <value>多选消息</value>
+  </data>
+  <data name="SelectedCountFmt" xml:space="preserve">
+    <value>已选：{0}</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>发送</value>
+  </data>
+  <data name="SendByEnter" xml:space="preserve">
+    <value>按回车键发送消息</value>
+  </data>
+  <data name="SendNowAction" xml:space="preserve">
+    <value>立即发送</value>
+  </data>
+  <data name="SendSilentMenu" xml:space="preserve">
+    <value>静音发送</value>
+  </data>
+  <data name="SendWithEffectMenu" xml:space="preserve">
+    <value>带特效发送</value>
+  </data>
+  <data name="ServiceAddedFmt" xml:space="preserve">
+    <value>{0} 邀请了 {1}</value>
+  </data>
+  <data name="ServiceAdminUpdated" xml:space="preserve">
+    <value>权限已变更</value>
+  </data>
+  <data name="ServiceAutoDeleteOff" xml:space="preserve">
+    <value>消息自动删除已关闭</value>
+  </data>
+  <data name="ServiceAutoDeleteSetFmt" xml:space="preserve">
+    <value>消息自动删除时间已设为 {0}</value>
+  </data>
+  <data name="ServiceBoostedFmt" xml:space="preserve">
+    <value>{0} 为对话助力</value>
+  </data>
+  <data name="ServiceBotConnected" xml:space="preserve">
+    <value>机器人已更新</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunity" xml:space="preserve">
+    <value>频道已加入社区</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunityFmt" xml:space="preserve">
+    <value>频道已加入社区「{0}」</value>
+  </data>
+  <data name="ServiceChannelCreate" xml:space="preserve">
+    <value>频道「{0}」已创建</value>
+  </data>
+  <data name="ServiceChannelRemovedFromCommunity" xml:space="preserve">
+    <value>频道已移出社区</value>
+  </data>
+  <data name="ServiceChatAppearanceUpdated" xml:space="preserve">
+    <value>对话外观已更新</value>
+  </data>
+  <data name="ServiceChatCreate" xml:space="preserve">
+    <value>{0} 创建了「{1}」</value>
+  </data>
+  <data name="ServiceChecklistUpdatedFmt" xml:space="preserve">
+    <value>{0} 更新了清单</value>
+  </data>
+  <data name="ServiceConferenceCall" xml:space="preserve">
+    <value>多人通话</value>
+  </data>
+  <data name="ServiceContactSignUp" xml:space="preserve">
+    <value>{0} 加入了 Telegram</value>
+  </data>
+  <data name="ServiceDeletePhoto" xml:space="preserve">
+    <value>{0} 删除了对话头像</value>
+  </data>
+  <data name="ServiceEditPhoto" xml:space="preserve">
+    <value>{0} 更新了对话头像</value>
+  </data>
+  <data name="ServiceEditTitle" xml:space="preserve">
+    <value>{0} 将名称修改为「{1}」</value>
+  </data>
+  <data name="ServiceGameScoreFmt" xml:space="preserve">
+    <value>{0} 获得了 {1}</value>
+  </data>
+  <data name="ServiceGiveawayResultsFmt" xml:space="preserve">
+    <value>抽奖中奖者已选出：{0}</value>
+  </data>
+  <data name="ServiceGiveawayStarted" xml:space="preserve">
+    <value>抽奖活动已开始</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunity" xml:space="preserve">
+    <value>群组已加入社区</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunityFmt" xml:space="preserve">
+    <value>群组已加入社区「{0}」</value>
+  </data>
+  <data name="ServiceGroupCall" xml:space="preserve">
+    <value>群组通话</value>
+  </data>
+  <data name="ServiceGroupRemovedFromCommunity" xml:space="preserve">
+    <value>群组已移出社区</value>
+  </data>
+  <data name="ServiceGroupUpgraded" xml:space="preserve">
+    <value>群组已升级为超级群组</value>
+  </data>
+  <data name="ServiceHistoryCleared" xml:space="preserve">
+    <value>聊天记录已清空</value>
+  </data>
+  <data name="ServiceInvitedToVoiceChatFmt" xml:space="preserve">
+    <value>{0} 邀请 {1} 加入语聊</value>
+  </data>
+  <data name="ServiceJoinedFmt" xml:space="preserve">
+    <value>{0} 加入了对话</value>
+  </data>
+  <data name="ServiceJoinedLink" xml:space="preserve">
+    <value>通过链接加入</value>
+  </data>
+  <data name="ServiceJoinedViaCommunityFmt" xml:space="preserve">
+    <value>{0} 通过社区「{1}」加入</value>
+  </data>
+  <data name="ServiceLeftFmt" xml:space="preserve">
+    <value>{0} 离开了群组</value>
+  </data>
+  <data name="ServiceNotification" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="ServicePayment" xml:space="preserve">
+    <value>支付通知</value>
+  </data>
+  <data name="ServicePinned" xml:space="preserve">
+    <value>置顶了消息</value>
+  </data>
+  <data name="ServiceSavingAllowed" xml:space="preserve">
+    <value>已允许保存内容</value>
+  </data>
+  <data name="ServiceSavingRestricted" xml:space="preserve">
+    <value>已禁止保存内容</value>
+  </data>
+  <data name="ServiceScreenshotFmt" xml:space="preserve">
+    <value>{0} 截取了屏幕</value>
+  </data>
+  <data name="ServiceSentGiftFmt" xml:space="preserve">
+    <value>{0} 送出了一份礼物</value>
+  </data>
+  <data name="ServiceTopicCreatedFmt" xml:space="preserve">
+    <value>话题「{0}」已创建</value>
+  </data>
+  <data name="ServiceTopicEditedFmt" xml:space="preserve">
+    <value>话题更名为「{0}」</value>
+  </data>
+  <data name="ServiceTopicUpdated" xml:space="preserve">
+    <value>话题已更新</value>
+  </data>
+  <data name="ServiceUserJoined" xml:space="preserve">
+    <value>加入了群组</value>
+  </data>
+  <data name="ServiceUserJoinedLinkFmt" xml:space="preserve">
+    <value>{0} 通过邀请链接加入</value>
+  </data>
+  <data name="ServiceUserPinnedFmt" xml:space="preserve">
+    <value>{0} 置顶了一条消息</value>
+  </data>
+  <data name="ServiceVoiceChatEndedFmt" xml:space="preserve">
+    <value>语音通话结束 · {0}</value>
+  </data>
+  <data name="ServiceVoiceChatScheduled" xml:space="preserve">
+    <value>语音通话已预约</value>
+  </data>
+  <data name="ServiceVoiceChatStarted" xml:space="preserve">
+    <value>语音通话已开始</value>
+  </data>
+  <data name="SetReminderMenu" xml:space="preserve">
+    <value>设置提醒</value>
+  </data>
+  <data name="SetReminderTitle" xml:space="preserve">
+    <value>设置提醒</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="SharedMediaUpper" xml:space="preserve">
+    <value>共享媒体</value>
+  </data>
+  <data name="ShowMessagePreview" xml:space="preserve">
+    <value>显示消息预览</value>
+  </data>
+  <data name="ShowTranslateOption" xml:space="preserve">
+    <value>显示消息翻译按钮</value>
+  </data>
+  <data name="SignInMessage" xml:space="preserve">
+    <value>请确认国家代码并输入你的手机号码。</value>
+  </data>
+  <data name="SignUp" xml:space="preserve">
+    <value>注册</value>
+  </data>
+  <data name="SignUpMessage" xml:space="preserve">
+    <value>请输入你的姓名以完成注册。</value>
+  </data>
+  <data name="SigningInProgress" xml:space="preserve">
+    <value>正在登录...</value>
+  </data>
+  <data name="SizeLarge" xml:space="preserve">
+    <value>大</value>
+  </data>
+  <data name="SizeNormal" xml:space="preserve">
+    <value>标准</value>
+  </data>
+  <data name="SizeSmall" xml:space="preserve">
+    <value>小</value>
+  </data>
+  <data name="SlowModeBtn" xml:space="preserve">
+    <value>慢速模式</value>
+  </data>
+  <data name="SlowModeOff" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="SmartCopyCodeFmt" xml:space="preserve">
+    <value>复制验证码 {0}</value>
+  </data>
+  <data name="SmartReminderAtFmt" xml:space="preserve">
+    <value>提醒时间 {0}</value>
+  </data>
+  <data name="SmartRepliesSetting" xml:space="preserve">
+    <value>智能回复与聊天提示</value>
+  </data>
+  <data name="SmartReplyLater" xml:space="preserve">
+    <value>稍后查看</value>
+  </data>
+  <data name="SmartReplyOk" xml:space="preserve">
+    <value>好的</value>
+  </data>
+  <data name="SmartReplyThanks" xml:space="preserve">
+    <value>谢谢！</value>
+  </data>
+  <data name="SmartReplyYes" xml:space="preserve">
+    <value>是的</value>
+  </data>
+  <data name="SmartSummaryEmpty" xml:space="preserve">
+    <value>暂无消息可供总结。</value>
+  </data>
+  <data name="SmartSummaryLinksHdr" xml:space="preserve">
+    <value>链接</value>
+  </data>
+  <data name="SmartSummaryMenu" xml:space="preserve">
+    <value>智能聊天总结</value>
+  </data>
+  <data name="SmartSummaryNumbersHdr" xml:space="preserve">
+    <value>验证码与时间</value>
+  </data>
+  <data name="SmartSummaryQuestionsHdr" xml:space="preserve">
+    <value>疑问与问题</value>
+  </data>
+  <data name="SmartSummaryRecentHdr" xml:space="preserve">
+    <value>近期消息</value>
+  </data>
+  <data name="SmartSummaryTitle" xml:space="preserve">
+    <value>智能摘要</value>
+  </data>
+  <data name="SmartSummaryUnreadHdr" xml:space="preserve">
+    <value>未读重点</value>
+  </data>
+  <data name="SortByName" xml:space="preserve">
+    <value>排序：名称</value>
+  </data>
+  <data name="SortByNameShort" xml:space="preserve">
+    <value>按名称</value>
+  </data>
+  <data name="SortByOnline" xml:space="preserve">
+    <value>排序：在线</value>
+  </data>
+  <data name="SortByOnlineShort" xml:space="preserve">
+    <value>按上线时间</value>
+  </data>
+  <data name="SortContactsLabel" xml:space="preserve">
+    <value>联系人排序方式</value>
+  </data>
+  <data name="Sound" xml:space="preserve">
+    <value>声音</value>
+  </data>
+  <data name="SoundDefault" xml:space="preserve">
+    <value>默认 · Telegram</value>
+  </data>
+  <data name="SoundOptionFmt" xml:space="preserve">
+    <value>提示音 {0}</value>
+  </data>
+  <data name="SoundSystemDefault" xml:space="preserve">
+    <value>系统默认</value>
+  </data>
+  <data name="Speaker" xml:space="preserve">
+    <value>扬声器</value>
+  </data>
+  <data name="StartMessaging" xml:space="preserve">
+    <value>开始聊天</value>
+  </data>
+  <data name="StartSecretChatBtn" xml:space="preserve">
+    <value>发起私密对话</value>
+  </data>
+  <data name="StatsAvgReactionsLabel" xml:space="preserve">
+    <value>平均每帖回应</value>
+  </data>
+  <data name="StatsAvgSharesLabel" xml:space="preserve">
+    <value>平均每帖转发</value>
+  </data>
+  <data name="StatsAvgViewsLabel" xml:space="preserve">
+    <value>平均每帖阅读</value>
+  </data>
+  <data name="StatsFollowersLabel" xml:space="preserve">
+    <value>订阅用户</value>
+  </data>
+  <data name="StatsNotificationsLabel" xml:space="preserve">
+    <value>开启通知比例</value>
+  </data>
+  <data name="StatsRecentPostsHeader" xml:space="preserve">
+    <value>近期动态表现</value>
+  </data>
+  <data name="Sticker" xml:space="preserve">
+    <value>贴纸</value>
+  </data>
+  <data name="Stickers" xml:space="preserve">
+    <value>贴纸</value>
+  </data>
+  <data name="StickersCountUnit" xml:space="preserve">
+    <value>张贴纸</value>
+  </data>
+  <data name="StickersUpper" xml:space="preserve">
+    <value>贴纸</value>
+  </data>
+  <data name="StorageBreakdownUpper" xml:space="preserve">
+    <value>本地媒体详情</value>
+  </data>
+  <data name="StorageEmptyLabel" xml:space="preserve">
+    <value>暂未占用空间</value>
+  </data>
+  <data name="StorageUsageDesc" xml:space="preserve">
+    <value>久未打开的旧媒体文件将会自动清理以节省空间。</value>
+  </data>
+  <data name="StorageUsageTitle" xml:space="preserve">
+    <value>存储用量</value>
+  </data>
+  <data name="StoryLabel" xml:space="preserve">
+    <value>动态故事</value>
+  </data>
+  <data name="StoryMediaCard" xml:space="preserve">
+    <value>故事 · 点击查看</value>
+  </data>
+  <data name="StoryUnavailable" xml:space="preserve">
+    <value>该故事已不可用</value>
+  </data>
+  <data name="SubscribersCountFmt" xml:space="preserve">
+    <value>{0} 位订阅者</value>
+  </data>
+  <data name="Supergroup" xml:space="preserve">
+    <value>超级群组</value>
+  </data>
+  <data name="SupergroupNoun" xml:space="preserve">
+    <value>超级群组</value>
+  </data>
+  <data name="SwitchOff" xml:space="preserve">
+    <value>关</value>
+  </data>
+  <data name="SwitchOn" xml:space="preserve">
+    <value>开</value>
+  </data>
+  <data name="SwitchTheme" xml:space="preserve">
+    <value>切换主题</value>
+  </data>
+  <data name="SystemDefaultLang" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="TapToRetry" xml:space="preserve">
+    <value>点击重试</value>
+  </data>
+  <data name="TelegramCallTitle" xml:space="preserve">
+    <value>Telegram 通话</value>
+  </data>
+  <data name="TelegramPremiumUpper" xml:space="preserve">
+    <value>TELEGRAM PREMIUM</value>
+  </data>
+  <data name="Terminate" xml:space="preserve">
+    <value>注销</value>
+  </data>
+  <data name="TerminateAllConfirmMsg" xml:space="preserve">
+    <value>确定退出其他所有设备吗？</value>
+  </data>
+  <data name="TerminateAllSessions" xml:space="preserve">
+    <value>终止其他所有会话</value>
+  </data>
+  <data name="TestNotificationBody" xml:space="preserve">
+    <value>通知、铃声与振动均正常工作。</value>
+  </data>
+  <data name="TestNotificationBtn" xml:space="preserve">
+    <value>发送测试通知</value>
+  </data>
+  <data name="ThemeLabel" xml:space="preserve">
+    <value>界面主题</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="ThisDeviceLabel" xml:space="preserve">
+    <value>当前设备</value>
+  </data>
+  <data name="ThisDeviceUpper" xml:space="preserve">
+    <value>当前设备</value>
+  </data>
+  <data name="TileDigestFmt" xml:space="preserve">
+    <value>{1} 个对话中有 {0} 条未读</value>
+  </data>
+  <data name="TileNewShort" xml:space="preserve">
+    <value>新消息</value>
+  </data>
+  <data name="TileUnreadFmt" xml:space="preserve">
+    <value>{0} 未读</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>标题</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>今天</value>
+  </data>
+  <data name="TodayAtFmt" xml:space="preserve">
+    <value>今天 {0}</value>
+  </data>
+  <data name="TranscribeFailed" xml:space="preserve">
+    <value>语音转文字失败</value>
+  </data>
+  <data name="TranscribingLabel" xml:space="preserve">
+    <value>正在转文字...</value>
+  </data>
+  <data name="Translate" xml:space="preserve">
+    <value>翻译</value>
+  </data>
+  <data name="TranslateUnavailable" xml:space="preserve">
+    <value>暂不支持翻译</value>
+  </data>
+  <data name="TranslationFailed" xml:space="preserve">
+    <value>暂时无法翻译文本。</value>
+  </data>
+  <data name="TtlOff" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="TtlViewOnce" xml:space="preserve">
+    <value>1x</value>
+  </data>
+  <data name="TwoStepNotConfigured" xml:space="preserve">
+    <value>当前账号尚未设置两步验证。</value>
+  </data>
+  <data name="TypingStatus" xml:space="preserve">
+    <value>正在输入...</value>
+  </data>
+  <data name="UnarchiveChat" xml:space="preserve">
+    <value>取消归档</value>
+  </data>
+  <data name="Unblock" xml:space="preserve">
+    <value>解除屏蔽</value>
+  </data>
+  <data name="UnblockUserLabel" xml:space="preserve">
+    <value>取消屏蔽用户</value>
+  </data>
+  <data name="Unblocked" xml:space="preserve">
+    <value>已解除屏蔽</value>
+  </data>
+  <data name="UnitBytes" xml:space="preserve">
+    <value>B</value>
+  </data>
+  <data name="UnitGB" xml:space="preserve">
+    <value>GB</value>
+  </data>
+  <data name="UnitKB" xml:space="preserve">
+    <value>KB</value>
+  </data>
+  <data name="UnitMB" xml:space="preserve">
+    <value>MB</value>
+  </data>
+  <data name="Unmute" xml:space="preserve">
+    <value>取消静音</value>
+  </data>
+  <data name="UnpinFromTop" xml:space="preserve">
+    <value>取消置顶</value>
+  </data>
+  <data name="UnpinMessageMenu" xml:space="preserve">
+    <value>取消置顶</value>
+  </data>
+  <data name="Unread" xml:space="preserve">
+    <value>未读</value>
+  </data>
+  <data name="Updating" xml:space="preserve">
+    <value>更新中</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>用户</value>
+  </data>
+  <data name="UserDefault" xml:space="preserve">
+    <value>用户</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>用户名</value>
+  </data>
+  <data name="UsernameOptionalLabel" xml:space="preserve">
+    <value>用户名</value>
+  </data>
+  <data name="VerifyingPassword" xml:space="preserve">
+    <value>正在验证密码...</value>
+  </data>
+  <data name="VersionFormat" xml:space="preserve">
+    <value>版本 {0}</value>
+  </data>
+  <data name="VibrationLabel" xml:space="preserve">
+    <value>振动</value>
+  </data>
+  <data name="Video" xml:space="preserve">
+    <value>视频</value>
+  </data>
+  <data name="VideoMessage" xml:space="preserve">
+    <value>视频消息</value>
+  </data>
+  <data name="Videos" xml:space="preserve">
+    <value>视频</value>
+  </data>
+  <data name="ViewOnceShort" xml:space="preserve">
+    <value>1x</value>
+  </data>
+  <data name="Visible" xml:space="preserve">
+    <value>可见</value>
+  </data>
+  <data name="VoiceEncodeFailed" xml:space="preserve">
+    <value>语音录制或发送失败。</value>
+  </data>
+  <data name="VoiceMessage" xml:space="preserve">
+    <value>语音消息</value>
+  </data>
+  <data name="VoiceRecordFailed" xml:space="preserve">
+    <value>语音录制失败</value>
+  </data>
+  <data name="VoiceTooShort" xml:space="preserve">
+    <value>录音时间太短。</value>
+  </data>
+  <data name="VoiceWarnWeakNetSetting" xml:space="preserve">
+    <value>弱网语音提示</value>
+  </data>
+  <data name="WaitingForNetwork" xml:space="preserve">
+    <value>等待网络</value>
+  </data>
+  <data name="WakeScreenOnPushSetting" xml:space="preserve">
+    <value>收到消息时点亮屏幕</value>
+  </data>
+  <data name="WarnWeakNetworkSetting" xml:space="preserve">
+    <value>弱 2G 或 3G 网络提醒</value>
+  </data>
+  <data name="WeakNetBannerFmt" xml:space="preserve">
+    <value>移动网络较弱 {0}：网速较慢</value>
+  </data>
+  <data name="WeakNetLowSignal" xml:space="preserve">
+    <value>手机信号较弱：网络较慢</value>
+  </data>
+  <data name="WeakNetVoiceFmt" xml:space="preserve">
+    <value>注意。当前移动网络较弱，处于 {0} 网络。</value>
+  </data>
+  <data name="WeakNetVoiceLow" xml:space="preserve">
+    <value>注意。当前手机信号较弱。</value>
+  </data>
+  <data name="WindowsHelloPrompt" xml:space="preserve">
+    <value>使用 Windows Hello 解锁</value>
+  </data>
+  <data name="WindowsHelloUnlockLabel" xml:space="preserve">
+    <value>Windows Hello 解锁</value>
+  </data>
+  <data name="Yesterday" xml:space="preserve">
+    <value>昨天</value>
+  </data>
+  <data name="YesterdayAtFmt" xml:space="preserve">
+    <value>昨天 {0}</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>你</value>
+  </data>
+  <data name="YouPrefix" xml:space="preserve">
+    <value>我：</value>
+  </data>
+  <data name="YourMessage" xml:space="preserve">
+    <value>输入消息内容</value>
+  </data>
+  <data name="YourPassword" xml:space="preserve">
+    <value>你的密码</value>
+  </data>
+  <data name="YourPhone" xml:space="preserve">
+    <value>你的手机号</value>
+  </data>
+  <data name="YourPhoneConfirmHint" xml:space="preserve">
+    <value>请确认国家代码并输入手机号码。</value>
+  </data>
+</root>

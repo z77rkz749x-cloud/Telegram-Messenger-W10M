@@ -65,13 +65,13 @@
     <value>Uygulama Hakkında</value>
   </data>
   <data name="AboutDescriptionFull" xml:space="preserve">
-    <value>Telegram Messenger hızlı, eşitlenen ve güvenli bir bulut mesajlaşma hizmetidir.
+    <value>Telegram Messenger hızlı, eşzamanlı ve güvenli bir bulut mesajlaşma hizmetidir.
 
-Orijinal Telegram Yaratıcıları:
-• Pavel Durov ve Nikolai Durov — Telegram kurucuları ve geliştiricileri, 2013.
-• Telegram Messenger LLP ve Telegram FZ-LLC — özgün platform, tasarım ve küresel bulut altyapısı.
-• Evgeny Nadymov — Windows Phone için orijinal Telegram uygulamasının geliştiricisi.
-• Windows 10 Mobile Sürümü 1.0.1.0 — görüntülü not ve zamanlayıcılı dahili kamera, ekranı anında uyandıran bildirimler, hızlı mesaj menüsü, klasik Windows Phone geçişleri, bot düğmeleri, sabitleme, bahsetmeler, bulut taslakları, oyunlar ve 14 dil, gönderensiz iletme, grup ve kanal oluşturma, çoklu seçim, tarihe gitme, geçmiş temizleme, davet bağlantıları ve Başlangıç ekranı sohbet kutucukları, üç hesaba kadar geçiş, gizli sohbetler, Windows Hello kilidi, dahili fotoğraf düzenleyici, medya değiştirme, test açıklamaları, mini müzik çalar, kanal istatistikleri, yavaş mod, arama filtreleri, QR kartları ve Continuum desteği.</value>
+Orijinal Telegram yaratıcıları:
+• Pavel Durov ve Nikolai Durov — Telegram kurucuları, 2013.
+• Telegram Messenger LLP ve Telegram FZ-LLC — orijinal platform ve küresel altyapı.
+• Evgeny Nadymov — Windows Phone için Telegram geliştiricisi.
+• Windows 10 Mobile Sürümü 1.0.1.0 — net yüksek çözünürlüklü fotoğraflar, uyku modunda ekranı uyandıran bildirimler, resmi Telegram mesajları, sesli dikte, akıllı asistan, zayıf 2G veya 3G ağ uyarısı, uyarlanabilir devam etme, kanal önerileri, sohbet yer imleri, içerik koruması, üye etiketleri, çoklu hesap, gizli sohbetler, Windows Hello ve 24 dil.</value>
   </data>
   <data name="AccountDefault" xml:space="preserve">
     <value>Hesap</value>
@@ -115,6 +115,9 @@ Orijinal Telegram Yaratıcıları:
   <data name="AddAccountBtn" xml:space="preserve">
     <value>Hesap ekle</value>
   </data>
+  <data name="AddBookmarkAction" xml:space="preserve">
+    <value>Yer imlerine ekle</value>
+  </data>
   <data name="AddContactAction" xml:space="preserve">
     <value>Kişi Ekle</value>
   </data>
@@ -135,6 +138,45 @@ Orijinal Telegram Yaratıcıları:
   </data>
   <data name="Admin" xml:space="preserve">
     <value>Yönetici</value>
+  </data>
+  <data name="AiApiKeyLabel" xml:space="preserve">
+    <value>Kişisel anahtar</value>
+  </data>
+  <data name="AiAskAction" xml:space="preserve">
+    <value>Sor</value>
+  </data>
+  <data name="AiAssistantTitle" xml:space="preserve">
+    <value>Yapay Zeka Asistanı</value>
+  </data>
+  <data name="AiEmptyDraftHint" xml:space="preserve">
+    <value>Önce bir mesaj yazın.</value>
+  </data>
+  <data name="AiImproveDraftAction" xml:space="preserve">
+    <value>Taslağı iyileştir</value>
+  </data>
+  <data name="AiModeOffline" xml:space="preserve">
+    <value>Yerleşik asistan</value>
+  </data>
+  <data name="AiOutputPlaceholder" xml:space="preserve">
+    <value>Özetlemek veya düzenlemek için aşağıdan bir işlem seçin</value>
+  </data>
+  <data name="AiQuestionPlaceholder" xml:space="preserve">
+    <value>Bu sohbet hakkında bir soru sor...</value>
+  </data>
+  <data name="AiSettingsAction" xml:space="preserve">
+    <value>Asistan ayarları</value>
+  </data>
+  <data name="AiSettingsHint" xml:space="preserve">
+    <value>Ayar yapmadan hemen çalışır. İsterseniz kişisel anahtar ekleyin.</value>
+  </data>
+  <data name="AiSummarizeAction" xml:space="preserve">
+    <value>Sohbeti özetle</value>
+  </data>
+  <data name="AiTranslateDraftAction" xml:space="preserve">
+    <value>Göndermeden önce çevir</value>
+  </data>
+  <data name="AiUseTextAction" xml:space="preserve">
+    <value>Mesaja ekle</value>
   </data>
   <data name="AllTopicsChip" xml:space="preserve">
     <value>Tüm konular</value>
@@ -183,6 +225,9 @@ Orijinal Telegram Yaratıcıları:
   </data>
   <data name="Auto" xml:space="preserve">
     <value>Oto</value>
+  </data>
+  <data name="AutoDataSaverCellSetting" xml:space="preserve">
+    <value>Yavaş ağda veriden tasarruf et</value>
   </data>
   <data name="AutoDelete1Day" xml:space="preserve">
     <value>24 saat</value>
@@ -418,6 +463,9 @@ Orijinal Telegram Yaratıcıları:
   <data name="Chat" xml:space="preserve">
     <value>Sohbet</value>
   </data>
+  <data name="ChatBookmarksMenu" xml:space="preserve">
+    <value>Sohbet Yer İmleri</value>
+  </data>
   <data name="ChatFoldersCategory" xml:space="preserve">
     <value>Sohbet Klasörleri</value>
   </data>
@@ -503,6 +551,15 @@ cihazdan erişmenizi sağlar.</value>
   <data name="ConfirmMessage" xml:space="preserve">
     <value>Aktivasyon kodu içeren SMS telefonunuza gönderildi: **{0}**</value>
   </data>
+  <data name="ConfirmStickerBody" xml:space="preserve">
+    <value>Bu çıkartma sohbete gönderilsin mi?</value>
+  </data>
+  <data name="ConfirmStickerSendSetting" xml:space="preserve">
+    <value>Çıkartma göndermeden önce sor</value>
+  </data>
+  <data name="ConfirmStickerTitle" xml:space="preserve">
+    <value>Çıkartma gönderilsin mi?</value>
+  </data>
   <data name="Connected" xml:space="preserve">
     <value>Bağlı</value>
   </data>
@@ -529,6 +586,9 @@ cihazdan erişmenizi sağlar.</value>
   </data>
   <data name="ContactsUpper" xml:space="preserve">
     <value>KİŞİLER</value>
+  </data>
+  <data name="ContentProtectionBtn" xml:space="preserve">
+    <value>İçerik koruması</value>
   </data>
   <data name="Copied" xml:space="preserve">
     <value>Kopyalandı</value>
@@ -623,6 +683,21 @@ cihazdan erişmenizi sağlar.</value>
   <data name="DiceGameRoll" xml:space="preserve">
     <value>🎲  Zar</value>
   </data>
+  <data name="DictationFailed" xml:space="preserve">
+    <value>Konuşma algılanamadı.</value>
+  </data>
+  <data name="DictationListening" xml:space="preserve">
+    <value>Dinleniyor... Net konuşun</value>
+  </data>
+  <data name="DictationPrivacyPrompt" xml:space="preserve">
+    <value>Windows gizlilik ayarlarından konuşma tanımayı açın.</value>
+  </data>
+  <data name="DictationTitle" xml:space="preserve">
+    <value>Sesli Dikte</value>
+  </data>
+  <data name="DictationUnavailable" xml:space="preserve">
+    <value>Bu cihazda sesli dikte kullanılamıyor.</value>
+  </data>
   <data name="Disabled" xml:space="preserve">
     <value>Kapalı</value>
   </data>
@@ -631,6 +706,12 @@ cihazdan erişmenizi sağlar.</value>
   </data>
   <data name="Documents" xml:space="preserve">
     <value>Belgeler</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>Bitti</value>
+  </data>
+  <data name="DoubleTapReactionLabel" xml:space="preserve">
+    <value>Çift dokunuş hızlı tepkisi</value>
   </data>
   <data name="DraftPrefix" xml:space="preserve">
     <value>Taslak:</value>
@@ -707,6 +788,12 @@ uygulamalardan daha hızlı iletir.</value>
   </data>
   <data name="FeedEmpty" xml:space="preserve">
     <value>Abone olunan kanallardan henüz yeni gönderi yok.</value>
+  </data>
+  <data name="FeedRecommendedTab" xml:space="preserve">
+    <value>Öneriler</value>
+  </data>
+  <data name="FeedSearchPlaceholder" xml:space="preserve">
+    <value>Akışta ara...</value>
   </data>
   <data name="FeedUnmutedOnly" xml:space="preserve">
     <value>Sesli</value>
@@ -906,6 +993,9 @@ dünyanın en hızlı mesajlaşma uygulaması.
   <data name="Keep3Days" xml:space="preserve">
     <value>3 gün</value>
   </data>
+  <data name="KeepAliveBgSetting" xml:space="preserve">
+    <value>Uykuda bildirimleri canlı tut</value>
+  </data>
   <data name="KeepForever" xml:space="preserve">
     <value>Süresiz</value>
   </data>
@@ -914,6 +1004,9 @@ dünyanın en hızlı mesajlaşma uygulaması.
   </data>
   <data name="LanguageLabel" xml:space="preserve">
     <value>Dil</value>
+  </data>
+  <data name="LastChatFallback" xml:space="preserve">
+    <value>Son sohbet</value>
   </data>
   <data name="LastName" xml:space="preserve">
     <value>Soyad</value>
@@ -963,6 +1056,9 @@ dünyanın en hızlı mesajlaşma uygulaması.
   <data name="LinkDesktopBtn" xml:space="preserve">
     <value>Cihazı kodla bağla</value>
   </data>
+  <data name="LiveLocationLabel" xml:space="preserve">
+    <value>Canlı konum</value>
+  </data>
   <data name="Location" xml:space="preserve">
     <value>Konum</value>
   </data>
@@ -1007,6 +1103,9 @@ Unutmayın: çıkış yaparsanız bu cihazdaki Gizli Sohbetler silinir.</value>
   <data name="MediaDocument" xml:space="preserve">
     <value>Belge</value>
   </data>
+  <data name="MediaItemLabel" xml:space="preserve">
+    <value>Medya</value>
+  </data>
   <data name="MediaPhoto" xml:space="preserve">
     <value>Fotoğraf</value>
   </data>
@@ -1033,6 +1132,12 @@ Unutmayın: çıkış yaparsanız bu cihazdaki Gizli Sohbetler silinir.</value>
   </data>
   <data name="MediaVideo" xml:space="preserve">
     <value>Video</value>
+  </data>
+  <data name="MemberRankPlaceholder" xml:space="preserve">
+    <value>En fazla 16 karakter etiket</value>
+  </data>
+  <data name="MemberRankTitle" xml:space="preserve">
+    <value>Üye etiketi</value>
   </data>
   <data name="Members" xml:space="preserve">
     <value>Üyeler</value>
@@ -1160,6 +1265,9 @@ Unutmayın: çıkış yaparsanız bu cihazdaki Gizli Sohbetler silinir.</value>
   <data name="NoBlockedUsers" xml:space="preserve">
     <value>Engellenmiş kullanıcı yok.</value>
   </data>
+  <data name="NoBookmarksHint" xml:space="preserve">
+    <value>Bu sohbette henüz yer imi yok.</value>
+  </data>
   <data name="NoCameraFoundMsg" xml:space="preserve">
     <value>Kamera bu cihazda kullanılamıyor.</value>
   </data>
@@ -1220,6 +1328,9 @@ Unutmayın: çıkış yaparsanız bu cihazdaki Gizli Sohbetler silinir.</value>
   <data name="On" xml:space="preserve">
     <value>Açık</value>
   </data>
+  <data name="OnLabel" xml:space="preserve">
+    <value>Açık</value>
+  </data>
   <data name="Online" xml:space="preserve">
     <value>Çevrimiçi</value>
   </data>
@@ -1231,6 +1342,9 @@ Unutmayın: çıkış yaparsanız bu cihazdaki Gizli Sohbetler silinir.</value>
   </data>
   <data name="OpenInChannel" xml:space="preserve">
     <value>Kanalda aç</value>
+  </data>
+  <data name="PaidMediaLabel" xml:space="preserve">
+    <value>Ücretli medya</value>
   </data>
   <data name="PasscodeActiveStatus" xml:space="preserve">
     <value>Parola kilidi açık</value>
@@ -1385,6 +1499,9 @@ Unutmayın: çıkış yaparsanız bu cihazdaki Gizli Sohbetler silinir.</value>
   <data name="PollVotesFmt" xml:space="preserve">
     <value>{0} · {1} oy</value>
   </data>
+  <data name="PowerSavingAnimSetting" xml:space="preserve">
+    <value>Pil tasarrufu için animasyonları duraklat</value>
+  </data>
   <data name="Powerful" xml:space="preserve">
     <value>Güçlü</value>
   </data>
@@ -1530,6 +1647,24 @@ boyutuna hiçbir sınır koymaz.</value>
   <data name="QrSaveImageBtn" xml:space="preserve">
     <value>Görseli kaydet</value>
   </data>
+  <data name="QuickRepliesHint" xml:space="preserve">
+    <value>Her satıra bir hızlı yanıt</value>
+  </data>
+  <data name="QuickRepliesMenu" xml:space="preserve">
+    <value>Hızlı yanıt şablonları</value>
+  </data>
+  <data name="QuickReply1" xml:space="preserve">
+    <value>Tamam, anladım</value>
+  </data>
+  <data name="QuickReply2" xml:space="preserve">
+    <value>Birazdan dönerim</value>
+  </data>
+  <data name="QuickReply3" xml:space="preserve">
+    <value>Yoldayım, sonra yazarım</value>
+  </data>
+  <data name="QuickReply4" xml:space="preserve">
+    <value>Teşekkürler</value>
+  </data>
   <data name="QuizLabel" xml:space="preserve">
     <value>Test</value>
   </data>
@@ -1541,6 +1676,9 @@ boyutuna hiçbir sınır koymaz.</value>
   </data>
   <data name="RecentlyLabel" xml:space="preserve">
     <value>yakın zamanda</value>
+  </data>
+  <data name="RecommendedChannelBadge" xml:space="preserve">
+    <value>Önerilen</value>
   </data>
   <data name="RecommendedFoldersUpper" xml:space="preserve">
     <value>ÖNERİLEN</value>
@@ -1568,6 +1706,9 @@ boyutuna hiçbir sınır koymaz.</value>
   </data>
   <data name="Remove" xml:space="preserve">
     <value>Kaldır</value>
+  </data>
+  <data name="RemoveBookmarkAction" xml:space="preserve">
+    <value>Yer imini kaldır</value>
   </data>
   <data name="RemovedLabel" xml:space="preserve">
     <value>Kaldırıldı</value>
@@ -1601,6 +1742,12 @@ boyutuna hiçbir sınır koymaz.</value>
   </data>
   <data name="ResetNotificationsConfirm" xml:space="preserve">
     <value>Tüm bildirim ayarları sıfırlandı</value>
+  </data>
+  <data name="ResumeChatFmt" xml:space="preserve">
+    <value>Devam et: {0}</value>
+  </data>
+  <data name="ResumeLastChatSetting" xml:space="preserve">
+    <value>Son kalınan yeri hatırla</value>
   </data>
   <data name="Retry" xml:space="preserve">
     <value>Tekrar dene</value>
@@ -2062,6 +2209,15 @@ korsanlarından korur.</value>
   <data name="StorageUsageTitle" xml:space="preserve">
     <value>Depolama Kullanımı</value>
   </data>
+  <data name="StoryLabel" xml:space="preserve">
+    <value>Hikaye</value>
+  </data>
+  <data name="StoryMediaCard" xml:space="preserve">
+    <value>Hikaye · görüntülemek için dokun</value>
+  </data>
+  <data name="StoryUnavailable" xml:space="preserve">
+    <value>Bu hikaye artık mevcut değil</value>
+  </data>
   <data name="SubscribersCountFmt" xml:space="preserve">
     <value>{0} abone</value>
   </data>
@@ -2148,6 +2304,9 @@ korsanlarından korur.</value>
   </data>
   <data name="TranslateUnavailable" xml:space="preserve">
     <value>Çeviri şu anda kullanılamıyor</value>
+  </data>
+  <data name="TranslationFailed" xml:space="preserve">
+    <value>Metin şu an çevrilemedi.</value>
   </data>
   <data name="TtlOff" xml:space="preserve">
     <value>Kapalı</value>
@@ -2248,8 +2407,29 @@ korsanlarından korur.</value>
   <data name="VoiceTooShort" xml:space="preserve">
     <value>Sesli mesaj çok kısa.</value>
   </data>
+  <data name="VoiceWarnWeakNetSetting" xml:space="preserve">
+    <value>Zayıf sinyalde sesli uyarı</value>
+  </data>
   <data name="WaitingForNetwork" xml:space="preserve">
     <value>Ağ bekleniyor</value>
+  </data>
+  <data name="WakeScreenOnPushSetting" xml:space="preserve">
+    <value>Mesajda ekranı uyandır</value>
+  </data>
+  <data name="WarnWeakNetworkSetting" xml:space="preserve">
+    <value>Zayıf 2G veya 3G ağında uyar</value>
+  </data>
+  <data name="WeakNetBannerFmt" xml:space="preserve">
+    <value>Zayıf mobil ağ {0}: bağlantı yavaş</value>
+  </data>
+  <data name="WeakNetLowSignal" xml:space="preserve">
+    <value>Zayıf hücresel sinyal: ağ yavaş</value>
+  </data>
+  <data name="WeakNetVoiceFmt" xml:space="preserve">
+    <value>Dikkat. Zayıf mobil bağlantı {0}.</value>
+  </data>
+  <data name="WeakNetVoiceLow" xml:space="preserve">
+    <value>Dikkat. Zayıf mobil sinyal.</value>
   </data>
   <data name="WindowsHelloPrompt" xml:space="preserve">
     <value>Telegram kilidini Windows Hello ile aç</value>

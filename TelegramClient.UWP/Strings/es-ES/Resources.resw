@@ -68,10 +68,10 @@
     <value>Telegram Messenger es un servicio de mensajería en la nube rápido, sincronizado y seguro.
 
 Creadores del Telegram original:
-• Pavel Durov y Nikolai Durov — fundadores y creadores de Telegram, 2013.
-• Telegram Messenger LLP y Telegram FZ-LLC — plataforma original, diseño e infraestructura en la nube.
-• Evgeny Nadymov — creador de la aplicación original de Telegram para Windows Phone.
-• Edición Windows 10 Mobile 1.0.1.0 — cámara integrada con videonotas y temporizador, avisos que despiertan el teléfono al instante, menú rápido de mensajes, transiciones clásicas, botones de bots, mensajes fijados, menciones, borradores en la nube, juegos y 14 idiomas, reenvío sin autor, creación de grupos y canales, selección múltiple, ir a fecha, limpieza de historial, enlaces de invitación y mosaicos de chat en Inicio, cambio entre hasta tres cuentas, chats secretos, desbloqueo Windows Hello, editor de fotos, reemplazo de archivos, explicaciones de cuestionarios, minireproductor musical, estadísticas de canales, modo lento, filtros de búsqueda, tarjetas QR y Continuum.</value>
+• Pavel Durov y Nikolai Durov — fundadores de Telegram, 2013.
+• Telegram Messenger LLP y Telegram FZ-LLC — plataforma original e infraestructura global.
+• Evgeny Nadymov — creador de Telegram para Windows Phone.
+• Edición Windows 10 Mobile 1.0.1.0 — fotos nítidas en alta definición, notificaciones fiables que despiertan la pantalla, todos los avisos oficiales de Telegram, dictado por voz, asistente inteligente, alerta visual y hablada de red 2G o 3G débil, continuación adaptativa, canales recomendados, marcadores en chats, protección de reenvío, etiquetas de miembros, varias cuentas, chats secretos, Windows Hello y 24 idiomas.</value>
   </data>
   <data name="AccountDefault" xml:space="preserve">
     <value>Cuenta</value>
@@ -115,6 +115,9 @@ Creadores del Telegram original:
   <data name="AddAccountBtn" xml:space="preserve">
     <value>Añadir cuenta</value>
   </data>
+  <data name="AddBookmarkAction" xml:space="preserve">
+    <value>Guardar en marcadores</value>
+  </data>
   <data name="AddContactAction" xml:space="preserve">
     <value>Añadir contacto</value>
   </data>
@@ -135,6 +138,45 @@ Creadores del Telegram original:
   </data>
   <data name="Admin" xml:space="preserve">
     <value>Administrador</value>
+  </data>
+  <data name="AiApiKeyLabel" xml:space="preserve">
+    <value>Clave personal</value>
+  </data>
+  <data name="AiAskAction" xml:space="preserve">
+    <value>Preguntar</value>
+  </data>
+  <data name="AiAssistantTitle" xml:space="preserve">
+    <value>Asistente IA</value>
+  </data>
+  <data name="AiEmptyDraftHint" xml:space="preserve">
+    <value>Escribe un mensaje primero para mejorarlo.</value>
+  </data>
+  <data name="AiImproveDraftAction" xml:space="preserve">
+    <value>Mejorar borrador</value>
+  </data>
+  <data name="AiModeOffline" xml:space="preserve">
+    <value>Asistente integrado</value>
+  </data>
+  <data name="AiOutputPlaceholder" xml:space="preserve">
+    <value>Elige una opción abajo para resumir el chat o mejorar tu texto</value>
+  </data>
+  <data name="AiQuestionPlaceholder" xml:space="preserve">
+    <value>Pregunta sobre este chat...</value>
+  </data>
+  <data name="AiSettingsAction" xml:space="preserve">
+    <value>Ajustes del asistente</value>
+  </data>
+  <data name="AiSettingsHint" xml:space="preserve">
+    <value>Funciona sin configuración previa. Puedes añadir tu clave personal si quieres.</value>
+  </data>
+  <data name="AiSummarizeAction" xml:space="preserve">
+    <value>Resumir mensajes recientes</value>
+  </data>
+  <data name="AiTranslateDraftAction" xml:space="preserve">
+    <value>Traducir antes de enviar</value>
+  </data>
+  <data name="AiUseTextAction" xml:space="preserve">
+    <value>Insertar en el mensaje</value>
   </data>
   <data name="AllTopicsChip" xml:space="preserve">
     <value>Todos los temas</value>
@@ -183,6 +225,9 @@ Creadores del Telegram original:
   </data>
   <data name="Auto" xml:space="preserve">
     <value>Auto</value>
+  </data>
+  <data name="AutoDataSaverCellSetting" xml:space="preserve">
+    <value>Ahorrar datos en red lenta</value>
   </data>
   <data name="AutoDelete1Day" xml:space="preserve">
     <value>24 horas</value>
@@ -418,6 +463,9 @@ Creadores del Telegram original:
   <data name="Chat" xml:space="preserve">
     <value>Chat</value>
   </data>
+  <data name="ChatBookmarksMenu" xml:space="preserve">
+    <value>Marcadores del chat</value>
+  </data>
   <data name="ChatFoldersCategory" xml:space="preserve">
     <value>Carpetas de chats</value>
   </data>
@@ -503,6 +551,15 @@ desde múltiples dispositivos.</value>
   <data name="ConfirmMessage" xml:space="preserve">
     <value>Enviamos un SMS con el código de activación al número **{0}**</value>
   </data>
+  <data name="ConfirmStickerBody" xml:space="preserve">
+    <value>¿Enviar este sticker al chat?</value>
+  </data>
+  <data name="ConfirmStickerSendSetting" xml:space="preserve">
+    <value>Confirmar antes de enviar stickers</value>
+  </data>
+  <data name="ConfirmStickerTitle" xml:space="preserve">
+    <value>¿Enviar sticker?</value>
+  </data>
   <data name="Connected" xml:space="preserve">
     <value>Conectado</value>
   </data>
@@ -529,6 +586,9 @@ desde múltiples dispositivos.</value>
   </data>
   <data name="ContactsUpper" xml:space="preserve">
     <value>CONTACTOS</value>
+  </data>
+  <data name="ContentProtectionBtn" xml:space="preserve">
+    <value>Proteger contenido</value>
   </data>
   <data name="Copied" xml:space="preserve">
     <value>Copiado</value>
@@ -623,6 +683,21 @@ desde múltiples dispositivos.</value>
   <data name="DiceGameRoll" xml:space="preserve">
     <value>🎲  Dado</value>
   </data>
+  <data name="DictationFailed" xml:space="preserve">
+    <value>No se pudo reconocer la voz.</value>
+  </data>
+  <data name="DictationListening" xml:space="preserve">
+    <value>Escuchando... Habla claro ahora</value>
+  </data>
+  <data name="DictationPrivacyPrompt" xml:space="preserve">
+    <value>Activa el reconocimiento de voz en la privacidad de Windows.</value>
+  </data>
+  <data name="DictationTitle" xml:space="preserve">
+    <value>Dictado por voz</value>
+  </data>
+  <data name="DictationUnavailable" xml:space="preserve">
+    <value>El dictado por voz no está disponible en este dispositivo.</value>
+  </data>
   <data name="Disabled" xml:space="preserve">
     <value>Desactivado</value>
   </data>
@@ -631,6 +706,12 @@ desde múltiples dispositivos.</value>
   </data>
   <data name="Documents" xml:space="preserve">
     <value>Archivos</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>Listo</value>
+  </data>
+  <data name="DoubleTapReactionLabel" xml:space="preserve">
+    <value>Reacción rápida al tocar dos veces</value>
   </data>
   <data name="DraftPrefix" xml:space="preserve">
     <value>Borrador:</value>
@@ -707,6 +788,12 @@ que cualquier otra aplicación.</value>
   </data>
   <data name="FeedEmpty" xml:space="preserve">
     <value>Aún no hay publicaciones recientes de tus canales.</value>
+  </data>
+  <data name="FeedRecommendedTab" xml:space="preserve">
+    <value>Descubrir</value>
+  </data>
+  <data name="FeedSearchPlaceholder" xml:space="preserve">
+    <value>Filtrar noticias...</value>
   </data>
   <data name="FeedUnmutedOnly" xml:space="preserve">
     <value>Con sonido</value>
@@ -906,6 +993,9 @@ Es gratis y segura.</value>
   <data name="Keep3Days" xml:space="preserve">
     <value>3 días</value>
   </data>
+  <data name="KeepAliveBgSetting" xml:space="preserve">
+    <value>Mantener alertas activas en reposo</value>
+  </data>
   <data name="KeepForever" xml:space="preserve">
     <value>Siempre</value>
   </data>
@@ -914,6 +1004,9 @@ Es gratis y segura.</value>
   </data>
   <data name="LanguageLabel" xml:space="preserve">
     <value>Idioma</value>
+  </data>
+  <data name="LastChatFallback" xml:space="preserve">
+    <value>Último chat</value>
   </data>
   <data name="LastName" xml:space="preserve">
     <value>Apellidos</value>
@@ -963,6 +1056,9 @@ Es gratis y segura.</value>
   <data name="LinkDesktopBtn" xml:space="preserve">
     <value>Vincular dispositivo por código</value>
   </data>
+  <data name="LiveLocationLabel" xml:space="preserve">
+    <value>Ubicación en directo</value>
+  </data>
   <data name="Location" xml:space="preserve">
     <value>Ubicación</value>
   </data>
@@ -1007,6 +1103,9 @@ Recuerda que, al cerrar sesión, eliminas tus chats secretos.</value>
   <data name="MediaDocument" xml:space="preserve">
     <value>Archivo</value>
   </data>
+  <data name="MediaItemLabel" xml:space="preserve">
+    <value>Multimedia</value>
+  </data>
   <data name="MediaPhoto" xml:space="preserve">
     <value>Foto</value>
   </data>
@@ -1033,6 +1132,12 @@ Recuerda que, al cerrar sesión, eliminas tus chats secretos.</value>
   </data>
   <data name="MediaVideo" xml:space="preserve">
     <value>Vídeo</value>
+  </data>
+  <data name="MemberRankPlaceholder" xml:space="preserve">
+    <value>Etiqueta hasta 16 caracteres</value>
+  </data>
+  <data name="MemberRankTitle" xml:space="preserve">
+    <value>Etiqueta del miembro</value>
   </data>
   <data name="Members" xml:space="preserve">
     <value>Miembros</value>
@@ -1160,6 +1265,9 @@ Recuerda que, al cerrar sesión, eliminas tus chats secretos.</value>
   <data name="NoBlockedUsers" xml:space="preserve">
     <value>No hay usuarios bloqueados.</value>
   </data>
+  <data name="NoBookmarksHint" xml:space="preserve">
+    <value>Aún no hay mensajes guardados en este chat.</value>
+  </data>
   <data name="NoCameraFoundMsg" xml:space="preserve">
     <value>La cámara no está disponible en este dispositivo.</value>
   </data>
@@ -1220,6 +1328,9 @@ Recuerda que, al cerrar sesión, eliminas tus chats secretos.</value>
   <data name="On" xml:space="preserve">
     <value>Activado</value>
   </data>
+  <data name="OnLabel" xml:space="preserve">
+    <value>Activado</value>
+  </data>
   <data name="Online" xml:space="preserve">
     <value>En línea</value>
   </data>
@@ -1231,6 +1342,9 @@ Recuerda que, al cerrar sesión, eliminas tus chats secretos.</value>
   </data>
   <data name="OpenInChannel" xml:space="preserve">
     <value>Abrir en el canal</value>
+  </data>
+  <data name="PaidMediaLabel" xml:space="preserve">
+    <value>Contenido de pago</value>
   </data>
   <data name="PasscodeActiveStatus" xml:space="preserve">
     <value>El código de bloqueo está activado</value>
@@ -1385,6 +1499,9 @@ Recuerda que, al cerrar sesión, eliminas tus chats secretos.</value>
   <data name="PollVotesFmt" xml:space="preserve">
     <value>{0} · {1} votos</value>
   </data>
+  <data name="PowerSavingAnimSetting" xml:space="preserve">
+    <value>Pausar animaciones para ahorrar batería</value>
+  </data>
   <data name="Powerful" xml:space="preserve">
     <value>Poderosa</value>
   </data>
@@ -1530,6 +1647,24 @@ tamaño de tus chats y archivos.</value>
   <data name="QrSaveImageBtn" xml:space="preserve">
     <value>Guardar imagen</value>
   </data>
+  <data name="QuickRepliesHint" xml:space="preserve">
+    <value>Una respuesta rápida por línea</value>
+  </data>
+  <data name="QuickRepliesMenu" xml:space="preserve">
+    <value>Plantillas de respuesta</value>
+  </data>
+  <data name="QuickReply1" xml:space="preserve">
+    <value>Vale, entendido</value>
+  </data>
+  <data name="QuickReply2" xml:space="preserve">
+    <value>Respondo enseguida</value>
+  </data>
+  <data name="QuickReply3" xml:space="preserve">
+    <value>Voy en camino, luego escribo</value>
+  </data>
+  <data name="QuickReply4" xml:space="preserve">
+    <value>Gracias</value>
+  </data>
   <data name="QuizLabel" xml:space="preserve">
     <value>Cuestionario</value>
   </data>
@@ -1541,6 +1676,9 @@ tamaño de tus chats y archivos.</value>
   </data>
   <data name="RecentlyLabel" xml:space="preserve">
     <value>recientemente</value>
+  </data>
+  <data name="RecommendedChannelBadge" xml:space="preserve">
+    <value>Recomendado</value>
   </data>
   <data name="RecommendedFoldersUpper" xml:space="preserve">
     <value>RECOMENDADAS</value>
@@ -1568,6 +1706,9 @@ tamaño de tus chats y archivos.</value>
   </data>
   <data name="Remove" xml:space="preserve">
     <value>Eliminar</value>
+  </data>
+  <data name="RemoveBookmarkAction" xml:space="preserve">
+    <value>Quitar marcador</value>
   </data>
   <data name="RemovedLabel" xml:space="preserve">
     <value>Eliminado</value>
@@ -1601,6 +1742,12 @@ tamaño de tus chats y archivos.</value>
   </data>
   <data name="ResetNotificationsConfirm" xml:space="preserve">
     <value>Ajustes de notificaciones restablecidos</value>
+  </data>
+  <data name="ResumeChatFmt" xml:space="preserve">
+    <value>Continuar: {0}</value>
+  </data>
+  <data name="ResumeLastChatSetting" xml:space="preserve">
+    <value>Recordar última pantalla</value>
   </data>
   <data name="Retry" xml:space="preserve">
     <value>Volver a intentar</value>
@@ -2062,6 +2209,15 @@ a salvo del ataque de hackers.</value>
   <data name="StorageUsageTitle" xml:space="preserve">
     <value>Uso de almacenamiento</value>
   </data>
+  <data name="StoryLabel" xml:space="preserve">
+    <value>Historia</value>
+  </data>
+  <data name="StoryMediaCard" xml:space="preserve">
+    <value>Historia · toca para ver</value>
+  </data>
+  <data name="StoryUnavailable" xml:space="preserve">
+    <value>Esta historia ya no está disponible</value>
+  </data>
   <data name="SubscribersCountFmt" xml:space="preserve">
     <value>{0} suscriptores</value>
   </data>
@@ -2148,6 +2304,9 @@ a salvo del ataque de hackers.</value>
   </data>
   <data name="TranslateUnavailable" xml:space="preserve">
     <value>Traducción no disponible ahora</value>
+  </data>
+  <data name="TranslationFailed" xml:space="preserve">
+    <value>No se pudo traducir ahora mismo.</value>
   </data>
   <data name="TtlOff" xml:space="preserve">
     <value>No</value>
@@ -2248,8 +2407,29 @@ a salvo del ataque de hackers.</value>
   <data name="VoiceTooShort" xml:space="preserve">
     <value>Mensaje de voz demasiado corto.</value>
   </data>
+  <data name="VoiceWarnWeakNetSetting" xml:space="preserve">
+    <value>Aviso por voz ante señal débil</value>
+  </data>
   <data name="WaitingForNetwork" xml:space="preserve">
     <value>Esperando red</value>
+  </data>
+  <data name="WakeScreenOnPushSetting" xml:space="preserve">
+    <value>Encender pantalla con notificaciones</value>
+  </data>
+  <data name="WarnWeakNetworkSetting" xml:space="preserve">
+    <value>Avisar si la red es 2G o 3G</value>
+  </data>
+  <data name="WeakNetBannerFmt" xml:space="preserve">
+    <value>Red móvil débil {0}: conexión lenta</value>
+  </data>
+  <data name="WeakNetLowSignal" xml:space="preserve">
+    <value>Señal móvil débil: red lenta</value>
+  </data>
+  <data name="WeakNetVoiceFmt" xml:space="preserve">
+    <value>Atención. Conexión móvil débil {0}.</value>
+  </data>
+  <data name="WeakNetVoiceLow" xml:space="preserve">
+    <value>Atención. Señal móvil débil.</value>
   </data>
   <data name="WindowsHelloPrompt" xml:space="preserve">
     <value>Desbloquear Telegram con Windows Hello</value>

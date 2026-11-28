@@ -120,6 +120,8 @@
                         <MenuFlyout>
                             <MenuFlyoutItem x:Name="MenuInfoItem" Text="Info" res:Loc.Text="InfoMenu" Click="MenuInfoItem_Click" />
                             <MenuFlyoutItem x:Name="MenuSearchItem" Text="Search" res:Loc.Text="Search" Click="MenuSearchItem_Click" />
+                            <MenuFlyoutItem x:Name="MenuBookmarksItem" Text="Chat Bookmarks" res:Loc.Text="ChatBookmarksMenu" Click="MenuBookmarksItem_Click" />
+                            <MenuFlyoutItem x:Name="MenuAiAssistantItem" Text="AI Assistant" res:Loc.Text="AiAssistantTitle" Click="AiToolsButton_Click" />
                             <MenuFlyoutItem x:Name="MenuSmartSummaryItem" Text="Smart summary" res:Loc.Text="SmartSummaryMenu" Click="MenuSmartSummaryItem_Click" />
                             <MenuFlyoutItem x:Name="MenuSendSilentItem" Text="Send without sound" res:Loc.Text="SendSilentMenu" Click="MenuSendSilentItem_Click" />
                             <MenuFlyoutItem x:Name="MenuScheduleItem" Text="Schedule message" res:Loc.Text="ScheduleMessageMenu" Click="MenuScheduleItem_Click" />
@@ -141,14 +143,34 @@
                          Visibility="Collapsed" />
         </Grid>
 
-        <!-- Row 1: Inline Chat Search Bar (collapsed unless opened) -->
-        <Border x:Name="ChatSearchBar"
-                Grid.Row="1"
-                Background="{ThemeResource AppSurfaceBrush}"
-                BorderBrush="{ThemeResource AppDividerBrush}"
-                BorderThickness="0,0,0,1"
-                Padding="10,6"
-                Visibility="Collapsed">
+        <!-- Row 1: Network Quality Warning & Inline Chat Search Bar -->
+        <StackPanel Grid.Row="1">
+            <Border x:Name="NetworkQualityBanner"
+                    Background="#FF8A5A00"
+                    BorderBrush="#FFFFB900"
+                    BorderThickness="0,0,0,1"
+                    Padding="10,6"
+                    Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Background="#FFFFB900" Padding="5,1" Margin="0,0,8,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="NetworkQualityBadgeText" Text="3G" FontSize="11" FontWeight="Bold" Foreground="Black" />
+                    </Border>
+                    <TextBlock x:Name="NetworkQualityMessageText" Grid.Column="1" FontSize="12" Foreground="White" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Button x:Name="DismissNetworkWarningButton" Grid.Column="2" Content="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="White" Background="Transparent" BorderThickness="0" Padding="8,2" Click="DismissNetworkWarningButton_Click" />
+                </Grid>
+            </Border>
+
+            <Border x:Name="ChatSearchBar"
+                    Background="{ThemeResource AppSurfaceBrush}"
+                    BorderBrush="{ThemeResource AppDividerBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="10,6"
+                    Visibility="Collapsed">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -164,6 +186,7 @@
                 <Button Grid.Column="2" Content="&#xE711;" FontFamily="Segoe MDL2 Assets" Background="Transparent" BorderThickness="0" Padding="10,6" Click="CloseChatSearchButton_Click" />
             </Grid>
         </Border>
+        </StackPanel>
 
         <!-- Row 2: Pinned Message Strip -->
         <Border x:Name="PinnedMessageBanner"
@@ -389,7 +412,9 @@
                         <!-- Frameless Transparent Sticker -->
                         <Grid HorizontalAlignment="{Binding StickerAlignment}"
                               Margin="12,4"
-                              Visibility="{Binding StickerOnlyVisibility}">
+                              Visibility="{Binding StickerOnlyVisibility}"
+                              Tapped="StickerBubble_Tapped"
+                              DoubleTapped="MessageBubble_DoubleTapped">
                             <StackPanel>
                                 <TextBlock Text="{Binding SenderName}"
                                            FontSize="12"
@@ -450,15 +475,43 @@
                                     CornerRadius="0"
                                     Padding="10,7"
                                     MinWidth="84"
-                                    Tapped="MessageBubble_Tapped">
+                                    Tapped="MessageBubble_Tapped"
+                                    DoubleTapped="MessageBubble_DoubleTapped">
                                 <StackPanel>
-                                    <!-- Sender / Channel Header -->
-                                    <TextBlock Text="{Binding SenderName}"
-                                               FontSize="13"
-                                               FontWeight="SemiBold"
-                                               Foreground="{Binding SenderBrush}"
-                                               Margin="0,0,0,3"
-                                               Visibility="{Binding SenderVisibility}" />
+                                    <!-- Sender / Channel Header + Group Rank Badge + Bookmark -->
+                                    <Grid Visibility="{Binding SenderVisibility}" Margin="0,0,0,3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding SenderName}"
+                                                   FontSize="13"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{Binding SenderBrush}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   MaxLines="1" />
+                                        <Border Grid.Column="1"
+                                                Background="#2200AFF0"
+                                                Padding="5,1"
+                                                Margin="6,0,0,0"
+                                                Visibility="{Binding SenderRankVisibility}"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding SenderRank}"
+                                                       FontSize="10"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{StaticResource TelegramBlueBrush}" />
+                                        </Border>
+                                        <TextBlock Grid.Column="2"
+                                                   Text="&#xE735;"
+                                                   FontFamily="Segoe MDL2 Assets"
+                                                   FontSize="11"
+                                                   Foreground="#FFFFB900"
+                                                   Margin="5,0,0,0"
+                                                   VerticalAlignment="Center"
+                                                   Visibility="{Binding BookmarkBadgeVisibility}" />
+                                    </Grid>
 
                                     <!-- Forwarded Header -->
                                     <Border BorderBrush="{StaticResource TelegramBlueBrush}"
@@ -1329,7 +1382,9 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
@@ -1338,7 +1393,7 @@
 
                     <Button x:Name="EmojiToggleButton"
                             Grid.Column="0"
-                            Width="34" Height="40"
+                            Width="32" Height="40"
                             Background="Transparent"
                             BorderThickness="0"
                             Padding="4"
@@ -1351,7 +1406,7 @@
                     <Button x:Name="FormatToggleButton"
                             Grid.Column="1"
                             Content="Aa"
-                            Width="30" Height="40"
+                            Width="28" Height="40"
                             FontSize="13"
                             FontWeight="SemiBold"
                             Foreground="{ThemeResource AppSubtleBrush}"
@@ -1360,7 +1415,19 @@
                             Padding="2"
                             Click="FormatToggleButton_Click" />
 
-                    <Border Grid.Column="2"
+                    <Button x:Name="AiToolsButton"
+                            Grid.Column="2"
+                            Content="✦"
+                            Width="28" Height="40"
+                            FontSize="15"
+                            FontWeight="SemiBold"
+                            Foreground="{StaticResource TelegramBlueBrush}"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="2"
+                            Click="AiToolsButton_Click" />
+
+                    <Border Grid.Column="3"
                             CornerRadius="4"
                             BorderThickness="1"
                             BorderBrush="#33888888"
@@ -1383,8 +1450,8 @@
                     </Border>
 
                     <Button x:Name="BotKeyboardToggleButton"
-                            Grid.Column="3"
-                            Width="34" Height="40"
+                            Grid.Column="4"
+                            Width="32" Height="40"
                             Background="Transparent"
                             BorderThickness="0"
                             Padding="4"
@@ -1393,9 +1460,20 @@
                         <Image Source="ms-appx:///Assets/Images/W10M/ic_botkeyboard_2x.png" Width="22" Height="22" />
                     </Button>
 
+                    <Button x:Name="DictateButton"
+                            Grid.Column="5"
+                            Width="30" Height="40"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="2"
+                            Foreground="{ThemeResource AppSubtleBrush}"
+                            Click="DictateButton_Click">
+                        <TextBlock Text="&#xEC71;" FontFamily="Segoe MDL2 Assets" FontSize="17" />
+                    </Button>
+
                     <Button x:Name="CameraQuickButton"
-                            Grid.Column="4"
-                            Width="36" Height="40"
+                            Grid.Column="6"
+                            Width="34" Height="40"
                             Background="Transparent"
                             BorderThickness="0"
                             Padding="4"
@@ -1404,8 +1482,8 @@
                     </Button>
 
                     <Button x:Name="AttachButton"
-                            Grid.Column="5"
-                            Width="36" Height="40"
+                            Grid.Column="7"
+                            Width="34" Height="40"
                             Background="Transparent"
                             BorderThickness="0"
                             Padding="4">
@@ -1418,6 +1496,7 @@
                                 <MenuFlyoutItem x:Name="AttachFileItem" Text="Document" res:Loc.Text="Document" Click="AttachFileItem_Click" />
                                 <MenuFlyoutItem x:Name="AttachPollItem" Text="Poll" res:Loc.Text="Poll" Click="AttachPollItem_Click" />
                                 <MenuFlyoutItem x:Name="AttachChecklistItem" Text="Checklist" res:Loc.Text="ChecklistMenu" Click="AttachChecklistItem_Click" Visibility="Collapsed" />
+                                <MenuFlyoutItem x:Name="AttachQuickRepliesItem" Text="Quick reply templates" res:Loc.Text="QuickRepliesMenu" Click="AttachQuickRepliesItem_Click" />
                                 <MenuFlyoutSubItem x:Name="AttachGameItem" Text="Games" res:Loc.Text="GamesMenu">
                                     <MenuFlyoutItem Text="🎲  Dice" res:Loc.Text="DiceGameRoll" Tag="🎲" Click="SendGameEmoji_Click" />
                                     <MenuFlyoutItem Text="🎯  Darts" res:Loc.Text="DartGameThrow" Tag="🎯" Click="SendGameEmoji_Click" />
@@ -1429,7 +1508,7 @@
                         </Button.Flyout>
                     </Button>
 
-                    <Grid Grid.Column="6">
+                    <Grid Grid.Column="8">
                         <Button x:Name="MicButton"
                                 Width="38" Height="40"
                                 Background="Transparent"
@@ -1918,7 +1997,8 @@
                     <Image x:Name="FullScreenPhotoImage"
                            Stretch="Uniform"
                            HorizontalAlignment="Center"
-                           VerticalAlignment="Center" />
+                           VerticalAlignment="Center"
+                           DoubleTapped="FullScreenPhotoImage_DoubleTapped" />
                 </Grid>
             </ScrollViewer>
 
@@ -1989,7 +2069,8 @@
                           AreTransportControlsEnabled="True"
                           AutoPlay="True"
                           Stretch="Uniform"
-                          MediaOpened="FullScreenVideoPlayer_MediaOpened" />
+                          MediaOpened="FullScreenVideoPlayer_MediaOpened"
+                          MediaFailed="FullScreenVideoPlayer_MediaFailed" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12">
                 <Button x:Name="VideoSpeedButton"
                         Content="1x"
@@ -2064,6 +2145,7 @@
                             <Button x:Name="MsgActCopyBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="{ThemeResource AppForegroundBrush}" FontSize="16" Content="Copy" res:Loc.Content="Copy" Visibility="Collapsed" Click="MsgActCopyBtn_Click" />
                             <Button x:Name="MsgActCopyLinkBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="{ThemeResource AppForegroundBrush}" FontSize="16" Content="Copy message link" res:Loc.Content="CopyMessageLink" Visibility="Collapsed" Click="MsgActCopyLinkBtn_Click" />
                             <Button x:Name="MsgActPinBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="{ThemeResource AppForegroundBrush}" FontSize="16" Visibility="Collapsed" Click="MsgActPinBtn_Click" />
+                            <Button x:Name="MsgActBookmarkBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="{ThemeResource AppForegroundBrush}" FontSize="16" Visibility="Collapsed" Click="MsgActBookmarkBtn_Click" />
                             <Button x:Name="MsgActReminderBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="{ThemeResource AppForegroundBrush}" FontSize="16" Visibility="Collapsed" Click="MsgActReminderBtn_Click" />
                             <Button x:Name="MsgActTranslateBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="{ThemeResource AppForegroundBrush}" FontSize="16" Visibility="Collapsed" Click="MsgActTranslateBtn_Click" />
                             <Button x:Name="MsgActEditBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="{ThemeResource AppForegroundBrush}" FontSize="16" Content="Edit" res:Loc.Content="Edit" Visibility="Collapsed" Click="MsgActEditBtn_Click" />

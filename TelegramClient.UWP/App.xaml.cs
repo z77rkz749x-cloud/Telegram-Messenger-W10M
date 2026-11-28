@@ -45,6 +45,8 @@ namespace TelegramClient.UWP
         private IRandomAccessStream _activeSoundStream;
         private MediaElement _tonePlayer;
         private IRandomAccessStream _activeToneStream;
+        private MediaElement _ttsPlayer;
+        private IRandomAccessStream _activeTtsStream;
         private MessageEffectOverlayControl _effectOverlay;
         private PasscodeOverlayControl _passcodeOverlay;
         private CallOverlayControl _callOverlay;
@@ -183,6 +185,16 @@ namespace TelegramClient.UWP
                 };
                 try { _tonePlayer.AudioCategory = AudioCategory.Alerts; } catch { }
 
+                _ttsPlayer = new MediaElement
+                {
+                    AutoPlay = true,
+                    Width = 0,
+                    Height = 0,
+                    Opacity = 0,
+                    IsHitTestVisible = false
+                };
+                try { _ttsPlayer.AudioCategory = AudioCategory.Speech; } catch { }
+
                 _effectOverlay = new MessageEffectOverlayControl();
                 _passcodeOverlay = new PasscodeOverlayControl();
                 _callOverlay = new CallOverlayControl();
@@ -199,6 +211,7 @@ namespace TelegramClient.UWP
                 Grid.SetRow(_rootFrame, 1);
                 Grid.SetRowSpan(_soundPlayer, 2);
                 Grid.SetRowSpan(_tonePlayer, 2);
+                Grid.SetRowSpan(_ttsPlayer, 2);
                 Grid.SetRowSpan(_effectOverlay, 2);
                 Grid.SetRowSpan(_passcodeOverlay, 2);
                 Grid.SetRowSpan(_callOverlay, 2);
@@ -207,6 +220,7 @@ namespace TelegramClient.UWP
                 _rootHost.Children.Add(_rootFrame);
                 _rootHost.Children.Add(_soundPlayer);
                 _rootHost.Children.Add(_tonePlayer);
+                _rootHost.Children.Add(_ttsPlayer);
                 _rootHost.Children.Add(_effectOverlay);
                 _rootHost.Children.Add(_passcodeOverlay);
                 _rootHost.Children.Add(_callOverlay);
@@ -420,15 +434,75 @@ namespace TelegramClient.UWP
             }
         }
 
-        private static void EnsureSocketTaskReady()
+        public static Guid EnsureSocketTaskReady()
         {
             const string entryPoint = "Telegram.Background.UWP.TelegramPushTask";
             try
             {
-                if (!TelegramAppService.Instance.NotificationsEnabled) return;
+                if (!TelegramAppService.Instance.NotificationsEnabled) return Guid.Empty;
+                foreach (var kv in BackgroundTaskRegistration.AllTasks)
+                {
+                    if (string.Equals(kv.Value?.Name, "TelegramPushSocketTask", StringComparison.Ordinal))
+                    {
+                        SettingsHelper.SetValue("SocketTaskId", kv.Value.TaskId.ToString());
+                        return kv.Value.TaskId;
+                    }
+                }
                 var sockReg = EnsureTaskRegistered("TelegramPushSocketTask", entryPoint, new SocketActivityTrigger(), requireInternet: false);
                 if (sockReg != null)
+                {
                     SettingsHelper.SetValue("SocketTaskId", sockReg.TaskId.ToString());
+                    return sockReg.TaskId;
+                }
+            }
+            catch { }
+            if (Guid.TryParse(SettingsHelper.GetValue<string>("SocketTaskId"), out Guid saved))
+                return saved;
+            return Guid.Empty;
+        }
+
+        public static async Task SpeakWarningAsync(string text, string preferredLangPrefix = null)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return;
+            try
+            {
+                if (!(Current is App app) || app._ttsPlayer == null) return;
+                if (!ApiInformation.IsTypePresent("Windows.Media.SpeechSynthesis.SpeechSynthesizer")) return;
+
+                using (var synth = new Windows.Media.SpeechSynthesis.SpeechSynthesizer())
+                {
+                    if (!string.IsNullOrWhiteSpace(preferredLangPrefix))
+                    {
+                        foreach (var v in Windows.Media.SpeechSynthesis.SpeechSynthesizer.AllVoices)
+                        {
+                            if (v != null && v.Language != null && v.Language.StartsWith(preferredLangPrefix, StringComparison.OrdinalIgnoreCase))
+                            {
+                                synth.Voice = v;
+                                break;
+                            }
+                        }
+                    }
+
+                    var speechStream = await synth.SynthesizeTextToStreamAsync(text).AsTask();
+                    if (speechStream == null) return;
+
+                    Execute.BeginOnUIThread(() =>
+                    {
+                        try
+                        {
+                            var prev = app._activeTtsStream;
+                            app._activeTtsStream = speechStream;
+                            app._ttsPlayer.Stop();
+                            app._ttsPlayer.SetSource(speechStream, speechStream.ContentType);
+                            app._ttsPlayer.Play();
+                            if (prev != null && !ReferenceEquals(prev, speechStream))
+                            {
+                                try { prev.Dispose(); } catch { }
+                            }
+                        }
+                        catch { }
+                    });
+                }
             }
             catch { }
         }
@@ -875,10 +949,36 @@ namespace TelegramClient.UWP
                 TelegramAppService.Instance.UpdateTileAndBadge();
                 DisposeExtendedSession();
 
-                // Transfer the live MTProto socket immediately to the hardware OS Socket Broker
-                // instead of holding ExtendedExecution, so the phone sleeps normally and wakes
-                // instantaneously when incoming TCP packets or WNS pushes arrive.
-                await TelegramAppService.Instance.OnSuspendingAsync(keepAliveForExtendedExecution: false);
+                // By default transfer the live socket to the OS Socket Broker so the phone sleeps cleanly
+                // and wakes immediately on TCP or WNS push packets. Optionally hold an ExtendedExecutionSession
+                // when user enables KeepAliveExtendedSession.
+                bool keepAlive = false;
+                var svc = TelegramAppService.Instance;
+                if (svc.KeepAliveExtendedSession && svc.IsAuthorized && svc.NotificationsEnabled)
+                {
+                    try
+                    {
+                        var ext = new ExtendedExecutionSession
+                        {
+                            Reason = ExtendedExecutionReason.Unspecified,
+                            Description = "Telegram realtime notifications"
+                        };
+                        ext.Revoked += (_, __) => { try { DisposeExtendedSession(); } catch { } };
+                        var res = await ext.RequestExtensionAsync().AsTask();
+                        if (res == ExtendedExecutionResult.Allowed)
+                        {
+                            _bgSession = ext;
+                            keepAlive = true;
+                        }
+                        else
+                        {
+                            ext.Dispose();
+                        }
+                    }
+                    catch { keepAlive = false; }
+                }
+
+                await svc.OnSuspendingAsync(keepAliveForExtendedExecution: keepAlive);
             }
             catch { }
             finally

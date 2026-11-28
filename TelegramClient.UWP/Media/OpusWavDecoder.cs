@@ -7,13 +7,38 @@ namespace TelegramClient.UWP.Media
 {
     public static class OpusWavDecoder
     {
+        private static short DetectOpusChannels(byte[] oggBytes)
+        {
+            if (oggBytes != null && oggBytes.Length >= 38)
+            {
+                // Locate "OpusHead" (8 bytes) followed by version (1) + channel count (1)
+                int searchLimit = Math.Min(oggBytes.Length - 10, 512);
+                for (int i = 0; i <= searchLimit; i++)
+                {
+                    if (oggBytes[i] == (byte)'O'
+                        && oggBytes[i + 1] == (byte)'p'
+                        && oggBytes[i + 2] == (byte)'u'
+                        && oggBytes[i + 3] == (byte)'s'
+                        && oggBytes[i + 4] == (byte)'H'
+                        && oggBytes[i + 5] == (byte)'e'
+                        && oggBytes[i + 6] == (byte)'a'
+                        && oggBytes[i + 7] == (byte)'d')
+                    {
+                        byte ch = oggBytes[i + 9];
+                        return ch >= 2 ? (short)2 : (short)1;
+                    }
+                }
+            }
+            return 1;
+        }
+
         public static byte[] DecodeOggOpusToWavBytes(byte[] oggBytes)
         {
             if (oggBytes == null || oggBytes.Length < 28)
                 throw new ArgumentException("Invalid Ogg Opus payload");
 
             const int sampleRate = 48000;
-            const short channels = 1;
+            short channels = DetectOpusChannels(oggBytes);
             const short bitsPerSample = 16;
 
             using (var input = new MemoryStream(oggBytes, false))
@@ -25,17 +50,24 @@ namespace TelegramClient.UWP.Media
 
                 var decoder = OpusDecoder.Create(sampleRate, channels);
                 var oggIn = new OpusOggReadStream(decoder, input);
-                var byteBuf = new byte[4096];
+                var byteBuf = new byte[8192];
 
-                while (oggIn.HasNextPacket)
+                try
                 {
-                    short[] samples = oggIn.DecodeNextPacket();
-                    if (samples == null || samples.Length == 0) continue;
+                    while (oggIn.HasNextPacket)
+                    {
+                        short[] samples = oggIn.DecodeNextPacket();
+                        if (samples == null || samples.Length == 0) continue;
 
-                    int needed = samples.Length * 2;
-                    if (byteBuf.Length < needed) byteBuf = new byte[needed];
-                    Buffer.BlockCopy(samples, 0, byteBuf, 0, needed);
-                    pcmOut.Write(byteBuf, 0, needed);
+                        int needed = samples.Length * 2;
+                        if (byteBuf.Length < needed) byteBuf = new byte[needed];
+                        Buffer.BlockCopy(samples, 0, byteBuf, 0, needed);
+                        pcmOut.Write(byteBuf, 0, needed);
+                    }
+                }
+                catch
+                {
+                    if (pcmOut.Length <= 44) throw;
                 }
 
                 long dataSize = pcmOut.Length - 44;

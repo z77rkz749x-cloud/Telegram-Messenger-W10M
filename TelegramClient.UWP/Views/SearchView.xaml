@@ -32,15 +32,32 @@
                        FontSize="14"
                        Foreground="{ThemeResource AppSubtleBrush}"
                        Margin="0,0,0,6" />
-            <TextBox x:Name="QueryBox"
-                     BorderBrush="{StaticResource TelegramBlueBrush}"
-                     BorderThickness="2"
-                     FontSize="16"
-                     Padding="8,7"
-                     PlaceholderText="Search chats or @username"
-                     res:Loc.Placeholder="SearchPlaceholderLong"
-                     TextChanged="QueryBox_TextChanged"
-                     KeyDown="QueryBox_KeyDown" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="QueryBox"
+                         Grid.Column="0"
+                         BorderBrush="{StaticResource TelegramBlueBrush}"
+                         BorderThickness="2"
+                         FontSize="16"
+                         Padding="8,7"
+                         PlaceholderText="Search chats or @username"
+                         res:Loc.Placeholder="SearchPlaceholderLong"
+                         TextChanged="QueryBox_TextChanged"
+                         KeyDown="QueryBox_KeyDown" />
+                <Button x:Name="SearchDictateButton"
+                        Grid.Column="1"
+                        Width="44" Height="40"
+                        Margin="6,0,0,0"
+                        Background="{ThemeResource AppChromeBrush}"
+                        Foreground="{ThemeResource AppForegroundBrush}"
+                        BorderThickness="0"
+                        Click="SearchDictateButton_Click">
+                    <TextBlock Text="&#xEC71;" FontFamily="Segoe MDL2 Assets" FontSize="18" />
+                </Button>
+            </Grid>
             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,8,0,0">
                 <StackPanel Orientation="Horizontal">
                     <Button x:Name="ChipChatsBtn" Tag="chats" Content="Chats" res:Loc.Content="SearchChipChats" Background="{StaticResource TelegramBlueBrush}" Foreground="White" BorderThickness="0" Padding="12,6" Margin="0,0,6,0" Click="SearchChip_Click" />

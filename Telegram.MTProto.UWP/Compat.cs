@@ -220,6 +220,8 @@ namespace WTelegram
 			{
 				socket.Control.NoDelay = true;
 				socket.Control.KeepAlive = true;
+				if (EnableBrokerTransfer)
+					socket.Control.QualityOfService = SocketQualityOfService.LowLatency;
 			}
 			catch { }
 

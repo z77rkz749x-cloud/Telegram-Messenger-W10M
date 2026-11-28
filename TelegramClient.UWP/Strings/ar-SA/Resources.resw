@@ -1,0 +1,2464 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="About" xml:space="preserve">
+    <value>حول التطبيق</value>
+  </data>
+  <data name="AboutApp" xml:space="preserve">
+    <value>حول التطبيق</value>
+  </data>
+  <data name="AboutDescriptionFull" xml:space="preserve">
+    <value>تيليجرام ماسنجر خدمة مراسلة سحابية سريعة ومتزامنة وآمنة.
+
+مبتكرو تيليجرام الأصلي:
+• بافل دوروف ونيكولاي دوروف — مؤسسا تيليجرام عام 2013.
+• Telegram Messenger LLP و Telegram FZ-LLC — المنصة والبنية السحابية العالمية.
+• يفغيني ناديموف — مطور تطبيق تيليجرام الأصلي لويندوز فون.
+• إصدار Windows 10 Mobile 1.0.1.0 — صور عالية الدقة، تنبيهات توقظ الشاشة من السكون، استقبال كل رسائل تيليجرام الرسمية، الإملاء الصوتي، المساعد الذكي، تنبيه الشبكة الضعيفة بالصوت والشاشة، الاستئناف التلقائي، توصيات القنوات، الإشارات المرجعية، حماية المحتوى، ألقاب الأعضاء، تعدد الحسابات، المحادثات السرية، Windows Hello و24 لغة.</value>
+  </data>
+  <data name="AccountDefault" xml:space="preserve">
+    <value>حساب</value>
+  </data>
+  <data name="AccountSlotFmt" xml:space="preserve">
+    <value>الحساب {0}</value>
+  </data>
+  <data name="AccountsHeader" xml:space="preserve">
+    <value>الحسابات</value>
+  </data>
+  <data name="ActionChoosingSticker" xml:space="preserve">
+    <value>يختار ملصقاً...</value>
+  </data>
+  <data name="ActionGroupFmt" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="ActionRecordingVideo" xml:space="preserve">
+    <value>يسجّل فيديو...</value>
+  </data>
+  <data name="ActionRecordingVoice" xml:space="preserve">
+    <value>يسجّل رسالة صوتية...</value>
+  </data>
+  <data name="ActionSendingAudio" xml:space="preserve">
+    <value>يرسل ملفاً صوتياً...</value>
+  </data>
+  <data name="ActionSendingFile" xml:space="preserve">
+    <value>يرسل ملفاً...</value>
+  </data>
+  <data name="ActionSendingPhoto" xml:space="preserve">
+    <value>يرسل صورة...</value>
+  </data>
+  <data name="ActionSendingVideo" xml:space="preserve">
+    <value>يرسل فيديو...</value>
+  </data>
+  <data name="ActionTyping" xml:space="preserve">
+    <value>يكتب...</value>
+  </data>
+  <data name="ActiveSessionsUpper" xml:space="preserve">
+    <value>الجلسات النشطة</value>
+  </data>
+  <data name="AddAccountBtn" xml:space="preserve">
+    <value>إضافة حساب</value>
+  </data>
+  <data name="AddBookmarkAction" xml:space="preserve">
+    <value>إضافة إلى المفضلة</value>
+  </data>
+  <data name="AddContactAction" xml:space="preserve">
+    <value>إضافة جهة اتصال</value>
+  </data>
+  <data name="AddContactPlus" xml:space="preserve">
+    <value>+ إضافة جهة اتصال</value>
+  </data>
+  <data name="AddItemPlus" xml:space="preserve">
+    <value>+ إضافة عنصر</value>
+  </data>
+  <data name="AddOptionPlus" xml:space="preserve">
+    <value>+ إضافة خيار</value>
+  </data>
+  <data name="AddStickerPackBtn" xml:space="preserve">
+    <value>إضافة</value>
+  </data>
+  <data name="AddedLabel" xml:space="preserve">
+    <value>تمت الإضافة</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>مشرف</value>
+  </data>
+  <data name="AiApiKeyLabel" xml:space="preserve">
+    <value>مفتاح شخصي</value>
+  </data>
+  <data name="AiAskAction" xml:space="preserve">
+    <value>اسأل</value>
+  </data>
+  <data name="AiAssistantTitle" xml:space="preserve">
+    <value>المساعد الذكي</value>
+  </data>
+  <data name="AiEmptyDraftHint" xml:space="preserve">
+    <value>اكتب رسالة أولاً لتحسينها.</value>
+  </data>
+  <data name="AiImproveDraftAction" xml:space="preserve">
+    <value>تحسين المسودة</value>
+  </data>
+  <data name="AiModeOffline" xml:space="preserve">
+    <value>المساعد المدمج</value>
+  </data>
+  <data name="AiOutputPlaceholder" xml:space="preserve">
+    <value>اختر إجراءً أدناه لتلخيص المحادثة أو تحسين النص</value>
+  </data>
+  <data name="AiQuestionPlaceholder" xml:space="preserve">
+    <value>اسأل عن هذه المحادثة...</value>
+  </data>
+  <data name="AiSettingsAction" xml:space="preserve">
+    <value>إعدادات المساعد</value>
+  </data>
+  <data name="AiSettingsHint" xml:space="preserve">
+    <value>يعمل مباشرة دون إعداد. يمكنك إضافة مفتاحك الشخصي للردود السحابية.</value>
+  </data>
+  <data name="AiSummarizeAction" xml:space="preserve">
+    <value>ملخص المحادثة</value>
+  </data>
+  <data name="AiTranslateDraftAction" xml:space="preserve">
+    <value>ترجمة قبل الإرسال</value>
+  </data>
+  <data name="AiUseTextAction" xml:space="preserve">
+    <value>إدراج في الرسالة</value>
+  </data>
+  <data name="AllTopicsChip" xml:space="preserve">
+    <value>كل المواضيع</value>
+  </data>
+  <data name="AllowOthersAppend" xml:space="preserve">
+    <value>السماح للآخرين بإضافة عناصر</value>
+  </data>
+  <data name="AllowOthersComplete" xml:space="preserve">
+    <value>السماح للآخرين بإنهاء المهام</value>
+  </data>
+  <data name="AlsoDeleteForOther" xml:space="preserve">
+    <value>حذف لدى الطرف الآخر أيضاً</value>
+  </data>
+  <data name="Answer" xml:space="preserve">
+    <value>إجابة</value>
+  </data>
+  <data name="AnswerCall" xml:space="preserve">
+    <value>رد</value>
+  </data>
+  <data name="AppFullName" xml:space="preserve">
+    <value>Telegram Messenger</value>
+  </data>
+  <data name="AppName" xml:space="preserve">
+    <value>Telegram</value>
+  </data>
+  <data name="ApplyProxySettings" xml:space="preserve">
+    <value>تطبيق إعدادات البروكسي</value>
+  </data>
+  <data name="ArchiveChat" xml:space="preserve">
+    <value>أرشفة المحادثة</value>
+  </data>
+  <data name="ArchiveMuteUnknown" xml:space="preserve">
+    <value>أرشفة وكتم غير جهات الاتصال</value>
+  </data>
+  <data name="ArchivedChats" xml:space="preserve">
+    <value>المحادثات المؤرشفة</value>
+  </data>
+  <data name="AttachFailedFmt" xml:space="preserve">
+    <value>تعذر إرفاق الوسائط: {0}</value>
+  </data>
+  <data name="Audio" xml:space="preserve">
+    <value>صوت</value>
+  </data>
+  <data name="AudioFile" xml:space="preserve">
+    <value>مقطع صوتي</value>
+  </data>
+  <data name="Auto" xml:space="preserve">
+    <value>تلقائي</value>
+  </data>
+  <data name="AutoDataSaverCellSetting" xml:space="preserve">
+    <value>توفير البيانات على الشبكة البطيئة</value>
+  </data>
+  <data name="AutoDelete1Day" xml:space="preserve">
+    <value>24 ساعة</value>
+  </data>
+  <data name="AutoDelete1Month" xml:space="preserve">
+    <value>شهر واحد</value>
+  </data>
+  <data name="AutoDelete1Week" xml:space="preserve">
+    <value>7 أيام</value>
+  </data>
+  <data name="AutoDeleteMenu" xml:space="preserve">
+    <value>الحذف التلقائي للرسائل</value>
+  </data>
+  <data name="AutoDeleteOff" xml:space="preserve">
+    <value>متوقف</value>
+  </data>
+  <data name="AutoDeleteOffMsg" xml:space="preserve">
+    <value>تم إيقاف الحذف التلقائي</value>
+  </data>
+  <data name="AutoDeleteSetFmt" xml:space="preserve">
+    <value>مؤقت الحذف التلقائي: {0}</value>
+  </data>
+  <data name="AutoDeleteStatusFmt" xml:space="preserve">
+    <value>حذف تلقائي · {0}</value>
+  </data>
+  <data name="AutoDeleteTitle" xml:space="preserve">
+    <value>الحذف التلقائي للرسائل</value>
+  </data>
+  <data name="AutoDownloadPhotos" xml:space="preserve">
+    <value>تنزيل الصور تلقائياً</value>
+  </data>
+  <data name="AutoDownloadVoice" xml:space="preserve">
+    <value>تنزيل الرسائل الصوتية تلقائياً</value>
+  </data>
+  <data name="AutoLock1Hour" xml:space="preserve">
+    <value>خلال ساعة</value>
+  </data>
+  <data name="AutoLock1Min" xml:space="preserve">
+    <value>خلال دقيقة</value>
+  </data>
+  <data name="AutoLock5Min" xml:space="preserve">
+    <value>خلال 5 دقائق</value>
+  </data>
+  <data name="AutoPlayGifsLabel" xml:space="preserve">
+    <value>تشغيل صور GIF تلقائياً</value>
+  </data>
+  <data name="AutolockDisabled" xml:space="preserve">
+    <value>معطل</value>
+  </data>
+  <data name="BackToAllChats" xml:space="preserve">
+    <value>العودة إلى كل المحادثات</value>
+  </data>
+  <data name="Background" xml:space="preserve">
+    <value>الخلفية</value>
+  </data>
+  <data name="BasketballGameShot" xml:space="preserve">
+    <value>🏀  كرة السلة</value>
+  </data>
+  <data name="Bio" xml:space="preserve">
+    <value>النبذة</value>
+  </data>
+  <data name="BioUpdated" xml:space="preserve">
+    <value>تم تحديث النبذة.</value>
+  </data>
+  <data name="BirthdayDayLabel" xml:space="preserve">
+    <value>اليوم</value>
+  </data>
+  <data name="BirthdayLabel" xml:space="preserve">
+    <value>تاريخ الميلاد</value>
+  </data>
+  <data name="BirthdayMonthLabel" xml:space="preserve">
+    <value>الشهر</value>
+  </data>
+  <data name="BirthdayNotSet" xml:space="preserve">
+    <value>غير محدد</value>
+  </data>
+  <data name="BirthdayYearLabel" xml:space="preserve">
+    <value>السنة</value>
+  </data>
+  <data name="BlockUserLabel" xml:space="preserve">
+    <value>حظر المستخدم</value>
+  </data>
+  <data name="BlockedUsers" xml:space="preserve">
+    <value>القائمة السوداء</value>
+  </data>
+  <data name="Bot" xml:space="preserve">
+    <value>بوت</value>
+  </data>
+  <data name="Bots" xml:space="preserve">
+    <value>البوتات</value>
+  </data>
+  <data name="BowlingGameRoll" xml:space="preserve">
+    <value>🎳  بولينغ</value>
+  </data>
+  <data name="BroadcastChannelOption" xml:space="preserve">
+    <value>قناة بث</value>
+  </data>
+  <data name="CachedFilesFmt" xml:space="preserve">
+    <value>{0} ملفات محفوظة · {1}</value>
+  </data>
+  <data name="CalculatingCacheSize" xml:space="preserve">
+    <value>جارٍ حساب حجم المحفوظات...</value>
+  </data>
+  <data name="Call" xml:space="preserve">
+    <value>اتصال</value>
+  </data>
+  <data name="CallAction" xml:space="preserve">
+    <value>اتصال</value>
+  </data>
+  <data name="CallBusy" xml:space="preserve">
+    <value>الخط مشغول</value>
+  </data>
+  <data name="CallCalling" xml:space="preserve">
+    <value>جارٍ الاتصال...</value>
+  </data>
+  <data name="CallCancelled" xml:space="preserve">
+    <value>مكالمة ملغاة</value>
+  </data>
+  <data name="CallConnecting" xml:space="preserve">
+    <value>جارٍ التوصيل...</value>
+  </data>
+  <data name="CallDeclined" xml:space="preserve">
+    <value>مكالمة مرفوضة</value>
+  </data>
+  <data name="CallEncryptionHint" xml:space="preserve">
+    <value>إذا تطابقت الرموز التعبيرية الأربعة في الهاتفين فالمكالمة مشفرة تماماً.</value>
+  </data>
+  <data name="CallEnded" xml:space="preserve">
+    <value>انتهت المكالمة</value>
+  </data>
+  <data name="CallExchangingKeys" xml:space="preserve">
+    <value>جارٍ تبادل مفاتيح التشفير...</value>
+  </data>
+  <data name="CallFailed" xml:space="preserve">
+    <value>فشلت المكالمة</value>
+  </data>
+  <data name="CallIncoming" xml:space="preserve">
+    <value>مكالمة واردة</value>
+  </data>
+  <data name="CallMissed" xml:space="preserve">
+    <value>مكالمة فائتة</value>
+  </data>
+  <data name="CallMute" xml:space="preserve">
+    <value>كتم</value>
+  </data>
+  <data name="CallOutgoing" xml:space="preserve">
+    <value>مكالمة صادرة</value>
+  </data>
+  <data name="CallPrivacyRestricted" xml:space="preserve">
+    <value>يقيد هذا المستخدم المكالمات الصوتية</value>
+  </data>
+  <data name="CallReturnBannerFmt" xml:space="preserve">
+    <value>العودة إلى المكالمة · {0} · {1}</value>
+  </data>
+  <data name="CallRinging" xml:space="preserve">
+    <value>يرن...</value>
+  </data>
+  <data name="CallSpeaker" xml:space="preserve">
+    <value>مكبر الصوت</value>
+  </data>
+  <data name="Calls" xml:space="preserve">
+    <value>المكالمات</value>
+  </data>
+  <data name="CameraCaptionPlaceholder" xml:space="preserve">
+    <value>إضافة شرح...</value>
+  </data>
+  <data name="CameraMenu" xml:space="preserve">
+    <value>الكاميرا</value>
+  </data>
+  <data name="CameraPhotoMode" xml:space="preserve">
+    <value>صورة</value>
+  </data>
+  <data name="CameraRetakeBtn" xml:space="preserve">
+    <value>إعادة</value>
+  </data>
+  <data name="CameraRoundMode" xml:space="preserve">
+    <value>رسالة فيديو</value>
+  </data>
+  <data name="CameraSendBtn" xml:space="preserve">
+    <value>إرسال</value>
+  </data>
+  <data name="CameraVideoMode" xml:space="preserve">
+    <value>فيديو</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="CannotSendMessages" xml:space="preserve">
+    <value>لا يمكنك إرسال رسائل في هذه المحادثة</value>
+  </data>
+  <data name="CaptionOptional" xml:space="preserve">
+    <value>تسمية توضيحية</value>
+  </data>
+  <data name="CatAvatarsStickers" xml:space="preserve">
+    <value>الصور والملصقات</value>
+  </data>
+  <data name="CatDocuments" xml:space="preserve">
+    <value>المستندات</value>
+  </data>
+  <data name="CatPhotos" xml:space="preserve">
+    <value>الصور</value>
+  </data>
+  <data name="CatVideosGifs" xml:space="preserve">
+    <value>الفيديو والصور المتحركة</value>
+  </data>
+  <data name="CatVoiceAudio" xml:space="preserve">
+    <value>الصوتيات</value>
+  </data>
+  <data name="ChangeProfilePhoto" xml:space="preserve">
+    <value>تغيير صورة الملف الشخصي</value>
+  </data>
+  <data name="ChangeProxy" xml:space="preserve">
+    <value>إعداد البروكسي</value>
+  </data>
+  <data name="Channel" xml:space="preserve">
+    <value>قناة</value>
+  </data>
+  <data name="ChannelAboutPlaceholder" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="ChannelInfoUpper" xml:space="preserve">
+    <value>معلومات القناة</value>
+  </data>
+  <data name="ChannelLower" xml:space="preserve">
+    <value>قناة</value>
+  </data>
+  <data name="ChannelStatsBtn" xml:space="preserve">
+    <value>الإحصائيات</value>
+  </data>
+  <data name="ChannelTitlePlaceholder" xml:space="preserve">
+    <value>اسم القناة</value>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>محادثة</value>
+  </data>
+  <data name="ChatBookmarksMenu" xml:space="preserve">
+    <value>إشارات المحادثة</value>
+  </data>
+  <data name="ChatFoldersCategory" xml:space="preserve">
+    <value>مجلدات المحادثات</value>
+  </data>
+  <data name="ChatFoldersSub" xml:space="preserve">
+    <value>أنشئ مجلدات لتصنيف محادثاتك والتنقل بينها بسرعة.</value>
+  </data>
+  <data name="ChatSettingsCategory" xml:space="preserve">
+    <value>إعدادات المحادثات</value>
+  </data>
+  <data name="ChatSettingsSub" xml:space="preserve">
+    <value>المظهر، حجم الخط، الملصقات، جهات الاتصال</value>
+  </data>
+  <data name="ChatTitle" xml:space="preserve">
+    <value>محادثة</value>
+  </data>
+  <data name="ChatUpper" xml:space="preserve">
+    <value>محادثة</value>
+  </data>
+  <data name="Chats" xml:space="preserve">
+    <value>المحادثات</value>
+  </data>
+  <data name="ChatsAppearanceUpper" xml:space="preserve">
+    <value>المحادثات والمظهر</value>
+  </data>
+  <data name="CheckProxyLatencyBtn" xml:space="preserve">
+    <value>فحص السرعة</value>
+  </data>
+  <data name="ChecklistItemPlaceholder" xml:space="preserve">
+    <value>عنصر مهمة</value>
+  </data>
+  <data name="ChecklistMenu" xml:space="preserve">
+    <value>قائمة مهام</value>
+  </data>
+  <data name="ChecklistTitlePlaceholder" xml:space="preserve">
+    <value>عنوان القائمة</value>
+  </data>
+  <data name="ChooseYourCountry" xml:space="preserve">
+    <value>اختر بلدك</value>
+  </data>
+  <data name="ClearBirthdayBtn" xml:space="preserve">
+    <value>إزالة تاريخ الميلاد</value>
+  </data>
+  <data name="ClearEmojiStatus" xml:space="preserve">
+    <value>مسح الحالة</value>
+  </data>
+  <data name="ClearHistoryConfirm" xml:space="preserve">
+    <value>حذف جميع الرسائل في هذه المحادثة؟</value>
+  </data>
+  <data name="ClearHistoryMenu" xml:space="preserve">
+    <value>مسح السجل</value>
+  </data>
+  <data name="ClearMediaCache" xml:space="preserve">
+    <value>مسح ملفات الوسائط المحفوظة</value>
+  </data>
+  <data name="ClearSelectedCache" xml:space="preserve">
+    <value>مسح المحدد</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="ClosedPoll" xml:space="preserve">
+    <value>استفتاء مغلق</value>
+  </data>
+  <data name="CloudBased" xml:space="preserve">
+    <value>سحابي</value>
+  </data>
+  <data name="CloudBasedMessage" xml:space="preserve">
+    <value>**تيليجرام** يتيح لك الوصول لرسائلك
+من عدة أجهزة بسهولة.</value>
+  </data>
+  <data name="CloudStorageLabel" xml:space="preserve">
+    <value>التخزين السحابي</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>الرمز</value>
+  </data>
+  <data name="CodeLabel" xml:space="preserve">
+    <value>الرمز</value>
+  </data>
+  <data name="ConfirmDeleteContactFmt" xml:space="preserve">
+    <value>إزالة {0} من جهات اتصال تيليجرام؟</value>
+  </data>
+  <data name="ConfirmMessage" xml:space="preserve">
+    <value>أرسلنا رسالة تحتوي رمز التفعيل إلى رقمك **{0}**</value>
+  </data>
+  <data name="ConfirmStickerBody" xml:space="preserve">
+    <value>هل تريد إرسال هذا الملصق إلى المحادثة؟</value>
+  </data>
+  <data name="ConfirmStickerSendSetting" xml:space="preserve">
+    <value>التأكيد قبل إرسال الملصقات</value>
+  </data>
+  <data name="ConfirmStickerTitle" xml:space="preserve">
+    <value>إرسال الملصق؟</value>
+  </data>
+  <data name="Connected" xml:space="preserve">
+    <value>متصل</value>
+  </data>
+  <data name="ConnectedCleanStatus" xml:space="preserve">
+    <value>متصل</value>
+  </data>
+  <data name="ConnectedDeviceOne" xml:space="preserve">
+    <value>جهاز واحد متصل</value>
+  </data>
+  <data name="ConnectedDevicesFmt" xml:space="preserve">
+    <value>{0} أجهزة متصلة</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>جارٍ الاتصال</value>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>جهة اتصال</value>
+  </data>
+  <data name="ContactNotRegistered" xml:space="preserve">
+    <value>رقم الهاتف غير مسجل في تيليجرام</value>
+  </data>
+  <data name="Contacts" xml:space="preserve">
+    <value>جهات الاتصال</value>
+  </data>
+  <data name="ContactsUpper" xml:space="preserve">
+    <value>جهات الاتصال</value>
+  </data>
+  <data name="ContentProtectionBtn" xml:space="preserve">
+    <value>حماية المحتوى</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>تم النسخ</value>
+  </data>
+  <data name="CopiedLabel" xml:space="preserve">
+    <value>تم النسخ</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>نسخ</value>
+  </data>
+  <data name="CopyInviteLinkBtn" xml:space="preserve">
+    <value>رابط الدعوة</value>
+  </data>
+  <data name="CopyLink" xml:space="preserve">
+    <value>نسخ الرابط</value>
+  </data>
+  <data name="CopyMessageLink" xml:space="preserve">
+    <value>نسخ رابط الرسالة</value>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>البلد</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>إنشاء</value>
+  </data>
+  <data name="CreateAction" xml:space="preserve">
+    <value>إنشاء</value>
+  </data>
+  <data name="CreateBtn" xml:space="preserve">
+    <value>إنشاء</value>
+  </data>
+  <data name="CreateChecklistTitle" xml:space="preserve">
+    <value>قائمة مهام جديدة</value>
+  </data>
+  <data name="CreateFolderBtn" xml:space="preserve">
+    <value>إنشاء مجلد جديد</value>
+  </data>
+  <data name="CreatePollTitle" xml:space="preserve">
+    <value>استفتاء جديد</value>
+  </data>
+  <data name="DarkTheme" xml:space="preserve">
+    <value>الوضع الداكن</value>
+  </data>
+  <data name="DartGameThrow" xml:space="preserve">
+    <value>🎯  السهام</value>
+  </data>
+  <data name="DataStorageCategory" xml:space="preserve">
+    <value>البيانات والتخزين</value>
+  </data>
+  <data name="DataStorageSub" xml:space="preserve">
+    <value>استهلاك المساحة، التنزيل التلقائي، البروكسي</value>
+  </data>
+  <data name="DataStorageUpper" xml:space="preserve">
+    <value>البيانات والتخزين</value>
+  </data>
+  <data name="DaysCountFmt" xml:space="preserve">
+    <value>{0} أيام</value>
+  </data>
+  <data name="DeclineCall" xml:space="preserve">
+    <value>رفض</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="DeleteChatConfirm" xml:space="preserve">
+    <value>مغادرة أو حذف هذه المحادثة من قائمتك؟</value>
+  </data>
+  <data name="DeleteChatMenu" xml:space="preserve">
+    <value>حذف المحادثة</value>
+  </data>
+  <data name="DeleteContactAction" xml:space="preserve">
+    <value>حذف جهة الاتصال</value>
+  </data>
+  <data name="DeletedOrHiddenUser" xml:space="preserve">
+    <value>جهة اتصال</value>
+  </data>
+  <data name="DeletedUser" xml:space="preserve">
+    <value>حساب محذوف</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="DeviceFallbackLabel" xml:space="preserve">
+    <value>جهاز تيليجرام</value>
+  </data>
+  <data name="Devices" xml:space="preserve">
+    <value>الأجهزة</value>
+  </data>
+  <data name="Dialogs" xml:space="preserve">
+    <value>المحادثات</value>
+  </data>
+  <data name="DiceGameRoll" xml:space="preserve">
+    <value>🎲  النرد</value>
+  </data>
+  <data name="DictationFailed" xml:space="preserve">
+    <value>تعذر التعرف على الصوت.</value>
+  </data>
+  <data name="DictationListening" xml:space="preserve">
+    <value>جارٍ الاستماع... تحدث بوضوح</value>
+  </data>
+  <data name="DictationPrivacyPrompt" xml:space="preserve">
+    <value>فعّل التعرف على الكلام في إعدادات خصوصية ويندوز.</value>
+  </data>
+  <data name="DictationTitle" xml:space="preserve">
+    <value>الإملاء الصوتي</value>
+  </data>
+  <data name="DictationUnavailable" xml:space="preserve">
+    <value>الإملاء الصوتي غير متاح على هذا الجهاز.</value>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>معطل</value>
+  </data>
+  <data name="Document" xml:space="preserve">
+    <value>ملف</value>
+  </data>
+  <data name="Documents" xml:space="preserve">
+    <value>المستندات</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>تم</value>
+  </data>
+  <data name="DoubleTapReactionLabel" xml:space="preserve">
+    <value>رد فعل سريع بالنقر المزدوج</value>
+  </data>
+  <data name="DraftPrefix" xml:space="preserve">
+    <value>مسودة:</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="EditAction" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="EditContactAction" xml:space="preserve">
+    <value>تعديل جهة الاتصال</value>
+  </data>
+  <data name="EditFolderTitle" xml:space="preserve">
+    <value>تعديل المجلد</value>
+  </data>
+  <data name="EditName" xml:space="preserve">
+    <value>تعديل الاسم</value>
+  </data>
+  <data name="EditUsername" xml:space="preserve">
+    <value>تعديل اسم المستخدم</value>
+  </data>
+  <data name="EditedLabel" xml:space="preserve">
+    <value>معدّلة</value>
+  </data>
+  <data name="EditingMessage" xml:space="preserve">
+    <value>تعديل الرسالة</value>
+  </data>
+  <data name="EmojiStatusActive" xml:space="preserve">
+    <value>حالة الإيموجي مفعلة</value>
+  </data>
+  <data name="EmojiStatusLabel" xml:space="preserve">
+    <value>حالة الإيموجي</value>
+  </data>
+  <data name="EmojiStatusNone" xml:space="preserve">
+    <value>لا توجد حالة</value>
+  </data>
+  <data name="EmojiUpper" xml:space="preserve">
+    <value>الرموز</value>
+  </data>
+  <data name="EmptyUser" xml:space="preserve">
+    <value>حساب محذوف</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>مفعّل</value>
+  </data>
+  <data name="EnterPassword" xml:space="preserve">
+    <value>أدخل كلمة المرور</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>خطأ</value>
+  </data>
+  <data name="ErrorTitle" xml:space="preserve">
+    <value>خطأ</value>
+  </data>
+  <data name="Everybody" xml:space="preserve">
+    <value>الجميع</value>
+  </data>
+  <data name="ExpiredMediaLabel" xml:space="preserve">
+    <value>وسائط منتهية الصلاحية</value>
+  </data>
+  <data name="Fast" xml:space="preserve">
+    <value>سريع</value>
+  </data>
+  <data name="FastMessage" xml:space="preserve">
+    <value>**تيليجرام** يوصل الرسائل أسرع
+من أي تطبيق آخر.</value>
+  </data>
+  <data name="FeaturedStickersLabel" xml:space="preserve">
+    <value>ملصقات مميزة</value>
+  </data>
+  <data name="FeedAllChannels" xml:space="preserve">
+    <value>كل القنوات</value>
+  </data>
+  <data name="FeedEmpty" xml:space="preserve">
+    <value>لا توجد منشورات حديثة من القنوات بعد.</value>
+  </data>
+  <data name="FeedRecommendedTab" xml:space="preserve">
+    <value>مقترحات</value>
+  </data>
+  <data name="FeedSearchPlaceholder" xml:space="preserve">
+    <value>بحث في الخلاصة...</value>
+  </data>
+  <data name="FeedUnmutedOnly" xml:space="preserve">
+    <value>مع تنبيهات</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>الملفات</value>
+  </data>
+  <data name="FilterContactsPlaceholder" xml:space="preserve">
+    <value>تصفية جهات الاتصال...</value>
+  </data>
+  <data name="FindBtn" xml:space="preserve">
+    <value>بحث</value>
+  </data>
+  <data name="FirstName" xml:space="preserve">
+    <value>الاسم الأول</value>
+  </data>
+  <data name="FirstNameLabel" xml:space="preserve">
+    <value>الاسم الأول</value>
+  </data>
+  <data name="FirstNamePlaceholder" xml:space="preserve">
+    <value>الاسم الأول</value>
+  </data>
+  <data name="FloodWaitString" xml:space="preserve">
+    <value>محاولات كثيرة. يرجى المحاولة لاحقاً.</value>
+  </data>
+  <data name="FolderChatsCountFmt" xml:space="preserve">
+    <value>{0} محادثات</value>
+  </data>
+  <data name="FolderEmptyRuleError" xml:space="preserve">
+    <value>اختر نوع محادثة واحد على الأقل لهذا المجلد.</value>
+  </data>
+  <data name="FolderExcludeArchived" xml:space="preserve">
+    <value>استبعاد المؤرشفة</value>
+  </data>
+  <data name="FolderExcludeMuted" xml:space="preserve">
+    <value>استبعاد المكتومة</value>
+  </data>
+  <data name="FolderExcludeRead" xml:space="preserve">
+    <value>استبعاد المقروءة</value>
+  </data>
+  <data name="FolderIncludeBots" xml:space="preserve">
+    <value>البوتات</value>
+  </data>
+  <data name="FolderIncludeChannels" xml:space="preserve">
+    <value>القنوات</value>
+  </data>
+  <data name="FolderIncludeContacts" xml:space="preserve">
+    <value>جهات الاتصال</value>
+  </data>
+  <data name="FolderIncludeGroups" xml:space="preserve">
+    <value>المجموعات</value>
+  </data>
+  <data name="FolderIncludeNonContacts" xml:space="preserve">
+    <value>غير جهات الاتصال</value>
+  </data>
+  <data name="FolderNameLabel" xml:space="preserve">
+    <value>اسم المجلد</value>
+  </data>
+  <data name="FolderNamePlaceholder" xml:space="preserve">
+    <value>العمل، الأخبار، الأصدقاء...</value>
+  </data>
+  <data name="FolderPresetPersonal" xml:space="preserve">
+    <value>شخصي</value>
+  </data>
+  <data name="FolderPresetUnread" xml:space="preserve">
+    <value>غير مقروء</value>
+  </data>
+  <data name="FoldersCountFmt" xml:space="preserve">
+    <value>{0} مجلدات</value>
+  </data>
+  <data name="FootballGameKick" xml:space="preserve">
+    <value>⚽  كرة القدم</value>
+  </data>
+  <data name="Forever" xml:space="preserve">
+    <value>للأبد</value>
+  </data>
+  <data name="FormatLinkPrompt" xml:space="preserve">
+    <value>إدراج رابط</value>
+  </data>
+  <data name="FormatLinkTextLabel" xml:space="preserve">
+    <value>النص</value>
+  </data>
+  <data name="Forward" xml:space="preserve">
+    <value>إعادة توجيه</value>
+  </data>
+  <data name="ForwardedFromFmt" xml:space="preserve">
+    <value>مُعاد توجيهها من {0}</value>
+  </data>
+  <data name="Free" xml:space="preserve">
+    <value>مجاني</value>
+  </data>
+  <data name="FreeMessage" xml:space="preserve">
+    <value>**تيليجرام** مجاني للأبد. بدون إعلانات
+وبدون رسوم اشتراك.</value>
+  </data>
+  <data name="GIF" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Game" xml:space="preserve">
+    <value>لعبة</value>
+  </data>
+  <data name="GamesMenu" xml:space="preserve">
+    <value>ألعاب</value>
+  </data>
+  <data name="GeoPoint" xml:space="preserve">
+    <value>موقع</value>
+  </data>
+  <data name="GifsUpper" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>مجموعة</value>
+  </data>
+  <data name="GroupDefault" xml:space="preserve">
+    <value>مجموعة</value>
+  </data>
+  <data name="GroupInfoUpper" xml:space="preserve">
+    <value>معلومات المجموعة</value>
+  </data>
+  <data name="GroupNoun" xml:space="preserve">
+    <value>مجموعة</value>
+  </data>
+  <data name="GroupTitlePlaceholder" xml:space="preserve">
+    <value>اسم المجموعة</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>المجموعات</value>
+  </data>
+  <data name="HaveNotReceivedCode" xml:space="preserve">
+    <value>لم يصلك الرمز؟</value>
+  </data>
+  <data name="HaventReceivedCode" xml:space="preserve">
+    <value>لم يصلك الرمز؟</value>
+  </data>
+  <data name="Hidden" xml:space="preserve">
+    <value>مخفي</value>
+  </data>
+  <data name="HideReadTimeLabel" xml:space="preserve">
+    <value>إخفاء وقت القراءة</value>
+  </data>
+  <data name="HideSenderOption" xml:space="preserve">
+    <value>إخفاء اسم المرسل</value>
+  </data>
+  <data name="HideTranslation" xml:space="preserve">
+    <value>إخفاء الترجمة</value>
+  </data>
+  <data name="Hint" xml:space="preserve">
+    <value>تلميح</value>
+  </data>
+  <data name="InAppSoundsLabel" xml:space="preserve">
+    <value>أصوات داخل التطبيق</value>
+  </data>
+  <data name="IncomingCall" xml:space="preserve">
+    <value>مكالمة تيليجرام واردة</value>
+  </data>
+  <data name="Info" xml:space="preserve">
+    <value>معلومات</value>
+  </data>
+  <data name="InfoMenu" xml:space="preserve">
+    <value>معلومات</value>
+  </data>
+  <data name="InfoUpper" xml:space="preserve">
+    <value>معلومات</value>
+  </data>
+  <data name="Intro1Message" xml:space="preserve">
+    <value>أهلاً بك في **تيليجرام** —
+أسرع تطبيق مراسلة في العالم.
+مجاني وآمن.</value>
+  </data>
+  <data name="Join" xml:space="preserve">
+    <value>انضمام</value>
+  </data>
+  <data name="JoinChannelUpper" xml:space="preserve">
+    <value>انضمام للقناة</value>
+  </data>
+  <data name="JoinGroupUpper" xml:space="preserve">
+    <value>انضمام للمجموعة</value>
+  </data>
+  <data name="JoinLabel" xml:space="preserve">
+    <value>انضمام</value>
+  </data>
+  <data name="JumpBtn" xml:space="preserve">
+    <value>انتقال</value>
+  </data>
+  <data name="JumpToDateMenu" xml:space="preserve">
+    <value>الانتقال إلى تاريخ</value>
+  </data>
+  <data name="JustNowLabel" xml:space="preserve">
+    <value>الآن</value>
+  </data>
+  <data name="Keep1Month" xml:space="preserve">
+    <value>شهر واحد</value>
+  </data>
+  <data name="Keep1Week" xml:space="preserve">
+    <value>أسبوع واحد</value>
+  </data>
+  <data name="Keep3Days" xml:space="preserve">
+    <value>3 أيام</value>
+  </data>
+  <data name="KeepAliveBgSetting" xml:space="preserve">
+    <value>إبقاء التنبيهات نشطة أثناء السكون</value>
+  </data>
+  <data name="KeepForever" xml:space="preserve">
+    <value>للأبد</value>
+  </data>
+  <data name="KeepMediaLabel" xml:space="preserve">
+    <value>الاحتفاظ بالوسائط</value>
+  </data>
+  <data name="LanguageLabel" xml:space="preserve">
+    <value>اللغة</value>
+  </data>
+  <data name="LastChatFallback" xml:space="preserve">
+    <value>آخر محادثة</value>
+  </data>
+  <data name="LastName" xml:space="preserve">
+    <value>اسم العائلة</value>
+  </data>
+  <data name="LastNameLabel" xml:space="preserve">
+    <value>اسم العائلة</value>
+  </data>
+  <data name="LastNamePlaceholder" xml:space="preserve">
+    <value>اسم العائلة</value>
+  </data>
+  <data name="LastSeenDateTime" xml:space="preserve">
+    <value>آخر ظهور {0}</value>
+  </data>
+  <data name="LastSeenOnlineSetting" xml:space="preserve">
+    <value>آخر ظهور ومتصل</value>
+  </data>
+  <data name="LastSeenRecently" xml:space="preserve">
+    <value>آخر ظهور قريباً</value>
+  </data>
+  <data name="LastSeenTodayTime" xml:space="preserve">
+    <value>آخر ظهور اليوم الساعة {0}</value>
+  </data>
+  <data name="LastSeenWithinMonth" xml:space="preserve">
+    <value>آخر ظهور خلال شهر</value>
+  </data>
+  <data name="LastSeenWithinWeek" xml:space="preserve">
+    <value>آخر ظهور خلال أسبوع</value>
+  </data>
+  <data name="LastSeenYesterdayTime" xml:space="preserve">
+    <value>آخر ظهور أمس الساعة {0}</value>
+  </data>
+  <data name="LeaveChannel" xml:space="preserve">
+    <value>مغادرة القناة</value>
+  </data>
+  <data name="LeaveGroup" xml:space="preserve">
+    <value>مغادرة المجموعة</value>
+  </data>
+  <data name="LeaveLabel" xml:space="preserve">
+    <value>مغادرة</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>المظهر الفاتح</value>
+  </data>
+  <data name="Link" xml:space="preserve">
+    <value>رابط</value>
+  </data>
+  <data name="LinkDesktopBtn" xml:space="preserve">
+    <value>ربط جهاز حاسوب</value>
+  </data>
+  <data name="LiveLocationLabel" xml:space="preserve">
+    <value>موقع مباشر</value>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>موقع</value>
+  </data>
+  <data name="LogOut" xml:space="preserve">
+    <value>تسجيل الخروج</value>
+  </data>
+  <data name="LogOutConfirmation" xml:space="preserve">
+    <value>هل أنت متأكد من تسجيل الخروج؟
+يمكنك استخدام تيليجرام على جميع أجهزتك معاً.
+تسجيل الخروج يغلق محادثاتك السرية.</value>
+  </data>
+  <data name="LoginConfirmNo" xml:space="preserve">
+    <value>لا، ليس أنا</value>
+  </data>
+  <data name="LoginConfirmYes" xml:space="preserve">
+    <value>نعم، هذا أنا</value>
+  </data>
+  <data name="ManageConnectedDevices" xml:space="preserve">
+    <value>إدارة الأجهزة المتصلة</value>
+  </data>
+  <data name="ManageStickersLabel" xml:space="preserve">
+    <value>حزم الملصقات</value>
+  </data>
+  <data name="MarkAsRead" xml:space="preserve">
+    <value>تحديد كمقروء</value>
+  </data>
+  <data name="MarkAsReadAction" xml:space="preserve">
+    <value>تحديد كمقروء</value>
+  </data>
+  <data name="MarkAsUnread" xml:space="preserve">
+    <value>تحديد كغير مقروء</value>
+  </data>
+  <data name="Media" xml:space="preserve">
+    <value>وسائط</value>
+  </data>
+  <data name="MediaAudio" xml:space="preserve">
+    <value>صوت</value>
+  </data>
+  <data name="MediaCacheEmpty" xml:space="preserve">
+    <value>ذاكرة الوسائط فارغة</value>
+  </data>
+  <data name="MediaDocument" xml:space="preserve">
+    <value>مستند</value>
+  </data>
+  <data name="MediaItemLabel" xml:space="preserve">
+    <value>وسائط</value>
+  </data>
+  <data name="MediaPhoto" xml:space="preserve">
+    <value>صورة</value>
+  </data>
+  <data name="MediaTabFiles" xml:space="preserve">
+    <value>الملفات</value>
+  </data>
+  <data name="MediaTabGroups" xml:space="preserve">
+    <value>المجموعات</value>
+  </data>
+  <data name="MediaTabLinks" xml:space="preserve">
+    <value>الروابط</value>
+  </data>
+  <data name="MediaTabPhotos" xml:space="preserve">
+    <value>الصور</value>
+  </data>
+  <data name="MediaTabSimilar" xml:space="preserve">
+    <value>مشابهة</value>
+  </data>
+  <data name="MediaTabVideos" xml:space="preserve">
+    <value>الفيديو</value>
+  </data>
+  <data name="MediaTabVoice" xml:space="preserve">
+    <value>الصوتيات</value>
+  </data>
+  <data name="MediaVideo" xml:space="preserve">
+    <value>فيديو</value>
+  </data>
+  <data name="MemberRankPlaceholder" xml:space="preserve">
+    <value>لقب حتى 16 حرفاً</value>
+  </data>
+  <data name="MemberRankTitle" xml:space="preserve">
+    <value>لقب العضو</value>
+  </data>
+  <data name="Members" xml:space="preserve">
+    <value>الأعضاء</value>
+  </data>
+  <data name="MembersCountFmt" xml:space="preserve">
+    <value>{0} أعضاء</value>
+  </data>
+  <data name="MembersOnlineCountFmt" xml:space="preserve">
+    <value>{0} أعضاء، {1} متصل</value>
+  </data>
+  <data name="MembersOnlineFmt" xml:space="preserve">
+    <value>{0} أعضاء، {1} متصل</value>
+  </data>
+  <data name="MembersUpper" xml:space="preserve">
+    <value>الأعضاء</value>
+  </data>
+  <data name="Message" xml:space="preserve">
+    <value>رسالة</value>
+  </data>
+  <data name="MessageActionBotAllowed" xml:space="preserve">
+    <value>سمحت لهذا البوت بمراسلتك عبر {0}</value>
+  </data>
+  <data name="MessageActionChannelCreate" xml:space="preserve">
+    <value>تم إنشاء القناة</value>
+  </data>
+  <data name="MessageActionChannelMigrateFrom" xml:space="preserve">
+    <value>تمت ترقية المجموعة لمجموعة خارقة</value>
+  </data>
+  <data name="MessageActionChatAddUser" xml:space="preserve">
+    <value>{0} دعا {1}</value>
+  </data>
+  <data name="MessageActionChatCreate" xml:space="preserve">
+    <value>{0} أنشأ المجموعة «{1}»</value>
+  </data>
+  <data name="MessageActionChatDeletePhoto" xml:space="preserve">
+    <value>{0} أزال صورة المجموعة</value>
+  </data>
+  <data name="MessageActionChatDeleteUser" xml:space="preserve">
+    <value>{0} أزال {1}</value>
+  </data>
+  <data name="MessageActionChatEditPhoto" xml:space="preserve">
+    <value>{0} غيّر صورة المجموعة</value>
+  </data>
+  <data name="MessageActionChatEditTitle" xml:space="preserve">
+    <value>{0} غيّر اسم المجموعة إلى «{1}»</value>
+  </data>
+  <data name="MessageActionChatJoinedByLink" xml:space="preserve">
+    <value>{0} انضم عبر رابط الدعوة</value>
+  </data>
+  <data name="MessageActionChatMigrateTo" xml:space="preserve">
+    <value>انتقلت المحادثة إلى قناة «{0}»</value>
+  </data>
+  <data name="MessageActionPaymentSent" xml:space="preserve">
+    <value>لقد حوّلت للتو {0} إلى {1}</value>
+  </data>
+  <data name="MessageActionPinMessage" xml:space="preserve">
+    <value>{0} ثبّت رسالة</value>
+  </data>
+  <data name="MessageActionSecureValuesSent" xml:space="preserve">
+    <value>{0} استلم المستندات التالية: {1}</value>
+  </data>
+  <data name="MessageTextPlaceholder" xml:space="preserve">
+    <value>رسالة...</value>
+  </data>
+  <data name="MessageTextSize" xml:space="preserve">
+    <value>حجم خط الرسائل</value>
+  </data>
+  <data name="MessagesLabel" xml:space="preserve">
+    <value>الرسائل</value>
+  </data>
+  <data name="MicPermissionDenied" xml:space="preserve">
+    <value>تم رفض الوصول للميكروفون</value>
+  </data>
+  <data name="Mobile" xml:space="preserve">
+    <value>جوال</value>
+  </data>
+  <data name="MobileTapToCopy" xml:space="preserve">
+    <value>جوال • انقر للنسخ</value>
+  </data>
+  <data name="MtProxyLinkLabel" xml:space="preserve">
+    <value>رابط MTProxy</value>
+  </data>
+  <data name="Mute" xml:space="preserve">
+    <value>كتم</value>
+  </data>
+  <data name="MuteNotificationsLabel" xml:space="preserve">
+    <value>كتم الإشعارات</value>
+  </data>
+  <data name="MuteUnmuteMenu" xml:space="preserve">
+    <value>كتم أو إلغاء الكتم</value>
+  </data>
+  <data name="MuteUpper" xml:space="preserve">
+    <value>كتم</value>
+  </data>
+  <data name="MyProfileCategory" xml:space="preserve">
+    <value>ملفي الشخصي</value>
+  </data>
+  <data name="MyProfileSub" xml:space="preserve">
+    <value>الاسم، المعرف، النبذة، الصورة</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="NewChannelMenu" xml:space="preserve">
+    <value>قناة جديدة</value>
+  </data>
+  <data name="NewChatMenu" xml:space="preserve">
+    <value>محادثة جديدة</value>
+  </data>
+  <data name="NewGroupMenu" xml:space="preserve">
+    <value>مجموعة جديدة</value>
+  </data>
+  <data name="NewLoginDetected" xml:space="preserve">
+    <value>تم رصد تسجيل دخول جديد</value>
+  </data>
+  <data name="NewMessage" xml:space="preserve">
+    <value>رسالة جديدة</value>
+  </data>
+  <data name="NewsFeedUpper" xml:space="preserve">
+    <value>الخلاصة</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>التالي</value>
+  </data>
+  <data name="NoBlockedUsers" xml:space="preserve">
+    <value>لا يوجد مستخدمون محظورون.</value>
+  </data>
+  <data name="NoBookmarksHint" xml:space="preserve">
+    <value>لا توجد إشارات مرجعية في هذه المحادثة.</value>
+  </data>
+  <data name="NoCameraFoundMsg" xml:space="preserve">
+    <value>الكاميرا غير متوفرة على هذا الجهاز.</value>
+  </data>
+  <data name="NoChatsHere" xml:space="preserve">
+    <value>لا توجد محادثات هنا</value>
+  </data>
+  <data name="NoContactsFound" xml:space="preserve">
+    <value>لم يتم العثور على جهات اتصال</value>
+  </data>
+  <data name="NoFoldersHint" xml:space="preserve">
+    <value>لا توجد مجلدات محادثات بعد.</value>
+  </data>
+  <data name="NoOtherActiveDevices" xml:space="preserve">
+    <value>لا توجد أجهزة نشطة أخرى.</value>
+  </data>
+  <data name="NoSharedMedia" xml:space="preserve">
+    <value>لا توجد وسائط في هذا القسم بعد</value>
+  </data>
+  <data name="NoStickerPacks" xml:space="preserve">
+    <value>لا توجد حزم ملصقات مثبتة</value>
+  </data>
+  <data name="Nobody" xml:space="preserve">
+    <value>لا أحد</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>لا شيء</value>
+  </data>
+  <data name="NotificationSoundLabel" xml:space="preserve">
+    <value>صوت الإشعارات</value>
+  </data>
+  <data name="NotificationSounds" xml:space="preserve">
+    <value>أصوات الإشعارات</value>
+  </data>
+  <data name="NotificationsMutedSub" xml:space="preserve">
+    <value>معطّلة</value>
+  </data>
+  <data name="NotificationsQuickReply" xml:space="preserve">
+    <value>الإشعارات والرد السريع</value>
+  </data>
+  <data name="NotificationsSounds" xml:space="preserve">
+    <value>الإشعارات والأصوات</value>
+  </data>
+  <data name="NotificationsSub" xml:space="preserve">
+    <value>الأصوات، الاهتزاز، المعاينة</value>
+  </data>
+  <data name="NotificationsUpper" xml:space="preserve">
+    <value>الإشعارات</value>
+  </data>
+  <data name="Off" xml:space="preserve">
+    <value>إيقاف</value>
+  </data>
+  <data name="Offline" xml:space="preserve">
+    <value>غير متصل</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>حسناً</value>
+  </data>
+  <data name="On" xml:space="preserve">
+    <value>تشغيل</value>
+  </data>
+  <data name="OnLabel" xml:space="preserve">
+    <value>تشغيل</value>
+  </data>
+  <data name="Online" xml:space="preserve">
+    <value>متصل</value>
+  </data>
+  <data name="OnlineLower" xml:space="preserve">
+    <value>متصل</value>
+  </data>
+  <data name="OpenChat" xml:space="preserve">
+    <value>فتح المحادثة</value>
+  </data>
+  <data name="OpenInChannel" xml:space="preserve">
+    <value>فتح في القناة</value>
+  </data>
+  <data name="PaidMediaLabel" xml:space="preserve">
+    <value>وسائط مدفوعة</value>
+  </data>
+  <data name="PasscodeActiveStatus" xml:space="preserve">
+    <value>قفل الرمز مفعل</value>
+  </data>
+  <data name="PasscodeActiveSub" xml:space="preserve">
+    <value>قفل الرمز يعمل</value>
+  </data>
+  <data name="PasscodeAutoLockLabel" xml:space="preserve">
+    <value>القفل التلقائي</value>
+  </data>
+  <data name="PasscodeChangeBtn" xml:space="preserve">
+    <value>تغيير الرمز</value>
+  </data>
+  <data name="PasscodeConfirmPrompt" xml:space="preserve">
+    <value>أعد إدخال الرمز</value>
+  </data>
+  <data name="PasscodeDigitsOnly" xml:space="preserve">
+    <value>الرمز يجب أن يكون من 4 أرقام.</value>
+  </data>
+  <data name="PasscodeEnterPrompt" xml:space="preserve">
+    <value>أدخل الرمز</value>
+  </data>
+  <data name="PasscodeLockTitle" xml:space="preserve">
+    <value>رمز القفل</value>
+  </data>
+  <data name="PasscodeMismatch" xml:space="preserve">
+    <value>الرمزان غير متطابقين.</value>
+  </data>
+  <data name="PasscodeNewPrompt" xml:space="preserve">
+    <value>أدخل رمزاً جديداً من 4 أرقام</value>
+  </data>
+  <data name="PasscodeOffStatus" xml:space="preserve">
+    <value>قفل الرمز متوقف</value>
+  </data>
+  <data name="PasscodeSetBtn" xml:space="preserve">
+    <value>تعيين رمز قفل</value>
+  </data>
+  <data name="PasscodeTurnOffBtn" xml:space="preserve">
+    <value>إيقاف</value>
+  </data>
+  <data name="PasscodeWrong" xml:space="preserve">
+    <value>الرمز غير صحيح.</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>كلمة المرور</value>
+  </data>
+  <data name="PasswordHint" xml:space="preserve">
+    <value>تلميح كلمة المرور</value>
+  </data>
+  <data name="PasswordInvalidString" xml:space="preserve">
+    <value>كلمة مرور غير صالحة. حاول مجدداً.</value>
+  </data>
+  <data name="PasswordMessage" xml:space="preserve">
+    <value>التحقق بخطوتين مفعل، حسابك محمي بكلمة مرور إضافية.</value>
+  </data>
+  <data name="PasswordOptionalLabel" xml:space="preserve">
+    <value>كلمة المرور</value>
+  </data>
+  <data name="PasteProxyLinkBtn" xml:space="preserve">
+    <value>لصق رابط من الحافظة</value>
+  </data>
+  <data name="PeekChatEmpty" xml:space="preserve">
+    <value>لا توجد رسائل حديثة في هذه المحادثة.</value>
+  </data>
+  <data name="PeekChatMenu" xml:space="preserve">
+    <value>معاينة دون قراءة</value>
+  </data>
+  <data name="PendingConfirmationUpper" xml:space="preserve">
+    <value>بانتظار التأكيد</value>
+  </data>
+  <data name="PendingLoginsMany" xml:space="preserve">
+    <value>{0} تسجيلات دخول بانتظار التأكيد</value>
+  </data>
+  <data name="PendingLoginsOne" xml:space="preserve">
+    <value>تسجيل دخول واحد بانتظار التأكيد</value>
+  </data>
+  <data name="PhoneCodeExpiredString" xml:space="preserve">
+    <value>انتهت صلاحية الرمز. حاول مجدداً.</value>
+  </data>
+  <data name="PhoneCodeInvalidString" xml:space="preserve">
+    <value>الرمز المدخل غير صحيح. حاول مجدداً.</value>
+  </data>
+  <data name="PhoneNumber" xml:space="preserve">
+    <value>رقم الهاتف</value>
+  </data>
+  <data name="PhoneNumberInvalidString" xml:space="preserve">
+    <value>رقم الهاتف غير صالح. حاول مجدداً.</value>
+  </data>
+  <data name="Photo" xml:space="preserve">
+    <value>صورة</value>
+  </data>
+  <data name="PhotoBrightnessLabel" xml:space="preserve">
+    <value>السطوع</value>
+  </data>
+  <data name="PhotoContrastLabel" xml:space="preserve">
+    <value>التباين</value>
+  </data>
+  <data name="PhotoDrawBtn" xml:space="preserve">
+    <value>رسم</value>
+  </data>
+  <data name="PhotoEditorTitle" xml:space="preserve">
+    <value>تعديل الصورة</value>
+  </data>
+  <data name="PhotoFlipBtn" xml:space="preserve">
+    <value>قلب</value>
+  </data>
+  <data name="PhotoRotateBtn" xml:space="preserve">
+    <value>تدوير</value>
+  </data>
+  <data name="PhotoUndoBtn" xml:space="preserve">
+    <value>تراجع</value>
+  </data>
+  <data name="Photos" xml:space="preserve">
+    <value>الصور</value>
+  </data>
+  <data name="PinMessageMenu" xml:space="preserve">
+    <value>تثبيت</value>
+  </data>
+  <data name="PinToStartMenu" xml:space="preserve">
+    <value>تثبيت في البدء</value>
+  </data>
+  <data name="PinToTop" xml:space="preserve">
+    <value>تثبيت بالأعلى</value>
+  </data>
+  <data name="PinnedPrefix" xml:space="preserve">
+    <value>مثبتة: </value>
+  </data>
+  <data name="Poll" xml:space="preserve">
+    <value>استفتاء</value>
+  </data>
+  <data name="PollAnonymous" xml:space="preserve">
+    <value>تصويت مجهول</value>
+  </data>
+  <data name="PollCorrectAnswer" xml:space="preserve">
+    <value>الإجابة الصحيحة</value>
+  </data>
+  <data name="PollExplanationPlaceholder" xml:space="preserve">
+    <value>شرح · اختياري</value>
+  </data>
+  <data name="PollMultipleChoice" xml:space="preserve">
+    <value>خيارات متعددة</value>
+  </data>
+  <data name="PollOptionPlaceholder" xml:space="preserve">
+    <value>خيار</value>
+  </data>
+  <data name="PollQuestionPlaceholder" xml:space="preserve">
+    <value>اطرح سؤالاً</value>
+  </data>
+  <data name="PollQuizMode" xml:space="preserve">
+    <value>وضع الاختبار</value>
+  </data>
+  <data name="PollVotesFmt" xml:space="preserve">
+    <value>{0} · {1} أصوات</value>
+  </data>
+  <data name="PowerSavingAnimSetting" xml:space="preserve">
+    <value>إيقاف الحركات لتوفير البطارية</value>
+  </data>
+  <data name="Powerful" xml:space="preserve">
+    <value>قوي</value>
+  </data>
+  <data name="PowerfulMessage" xml:space="preserve">
+    <value>**تيليجرام** لا يضع حدوداً لحجم
+الوسائط والمحادثات.</value>
+  </data>
+  <data name="PresetIn1Hour" xml:space="preserve">
+    <value>خلال ساعة</value>
+  </data>
+  <data name="PresetIn30Min" xml:space="preserve">
+    <value>خلال 30 دقيقة</value>
+  </data>
+  <data name="PresetTodayEvening" xml:space="preserve">
+    <value>اليوم الساعة 20:00</value>
+  </data>
+  <data name="PresetTomorrowEvening" xml:space="preserve">
+    <value>غداً الساعة 20:00</value>
+  </data>
+  <data name="PresetTomorrowMorning" xml:space="preserve">
+    <value>غداً الساعة 09:00</value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>الخصوصية</value>
+  </data>
+  <data name="PrivacyCalls" xml:space="preserve">
+    <value>المكالمات</value>
+  </data>
+  <data name="PrivacyContacts" xml:space="preserve">
+    <value>جهات اتصالي</value>
+  </data>
+  <data name="PrivacyEverybody" xml:space="preserve">
+    <value>الجميع</value>
+  </data>
+  <data name="PrivacyForwards" xml:space="preserve">
+    <value>الرسائل المعاد توجيهها</value>
+  </data>
+  <data name="PrivacyInvites" xml:space="preserve">
+    <value>المجموعات والقنوات</value>
+  </data>
+  <data name="PrivacyNobody" xml:space="preserve">
+    <value>لا أحد</value>
+  </data>
+  <data name="PrivacyPhoneNumber" xml:space="preserve">
+    <value>رقم الهاتف</value>
+  </data>
+  <data name="PrivacyPolicyLabel" xml:space="preserve">
+    <value>سياسة الخصوصية</value>
+  </data>
+  <data name="PrivacySecurityCategory" xml:space="preserve">
+    <value>الخصوصية والأمان</value>
+  </data>
+  <data name="PrivacySub" xml:space="preserve">
+    <value>رمز القفل، الأجهزة، المحظورون</value>
+  </data>
+  <data name="PrivacyTitle" xml:space="preserve">
+    <value>الخصوصية</value>
+  </data>
+  <data name="PrivateNoteHeader" xml:space="preserve">
+    <value>ملاحظة خاصة</value>
+  </data>
+  <data name="PrivateNoteHint" xml:space="preserve">
+    <value>مرئية لك فقط</value>
+  </data>
+  <data name="ProfilePhotoVisibility" xml:space="preserve">
+    <value>ظهور الصورة الشخصية</value>
+  </data>
+  <data name="Proxy" xml:space="preserve">
+    <value>إعدادات البروكسي</value>
+  </data>
+  <data name="ProxyApplied" xml:space="preserve">
+    <value>تم تطبيق إعدادات البروكسي.</value>
+  </data>
+  <data name="ProxyChecking" xml:space="preserve">
+    <value>جارٍ الفحص...</value>
+  </data>
+  <data name="ProxyConnectionUpper" xml:space="preserve">
+    <value>البروكسي والاتصال</value>
+  </data>
+  <data name="ProxyHost" xml:space="preserve">
+    <value>الخادم</value>
+  </data>
+  <data name="ProxyInvalidHostPort" xml:space="preserve">
+    <value>أدخل الخادم والمنفذ</value>
+  </data>
+  <data name="ProxyInvalidLink" xml:space="preserve">
+    <value>رابط بروكسي غير صالح</value>
+  </data>
+  <data name="ProxyLabel" xml:space="preserve">
+    <value>بروكسي</value>
+  </data>
+  <data name="ProxyLatencyFail" xml:space="preserve">
+    <value>الخادم لم يستجب</value>
+  </data>
+  <data name="ProxyLatencyOkFmt" xml:space="preserve">
+    <value>الاستجابة: {0} مللي ثانية</value>
+  </data>
+  <data name="ProxyLinkParsed" xml:space="preserve">
+    <value>تم استيراد بيانات الرابط</value>
+  </data>
+  <data name="ProxyModeDirect" xml:space="preserve">
+    <value>اتصال مباشر</value>
+  </data>
+  <data name="ProxyModeLabel" xml:space="preserve">
+    <value>طريقة الاتصال</value>
+  </data>
+  <data name="ProxyModeMtProto" xml:space="preserve">
+    <value>بروكسي تيليجرام</value>
+  </data>
+  <data name="ProxyModeSocks5" xml:space="preserve">
+    <value>بروكسي SOCKS5</value>
+  </data>
+  <data name="ProxyPort" xml:space="preserve">
+    <value>المنفذ</value>
+  </data>
+  <data name="ProxyTitle" xml:space="preserve">
+    <value>البروكسي</value>
+  </data>
+  <data name="QrCameraUnavailable" xml:space="preserve">
+    <value>معاينة الكاميرا غير متاحة. اختر صورة أو الصق الرابط أدناه.</value>
+  </data>
+  <data name="QrCodeBtn" xml:space="preserve">
+    <value>رمز QR</value>
+  </data>
+  <data name="QrLinkedSuccessFmt" xml:space="preserve">
+    <value>تم ربط الجهاز الجديد {0} بحسابك.</value>
+  </data>
+  <data name="QrLinkedSuccessTitle" xml:space="preserve">
+    <value>تم ربط الجهاز</value>
+  </data>
+  <data name="QrNoUsernamePrompt" xml:space="preserve">
+    <value>أنشئ اسم مستخدم أولاً لمشاركة رمز QR الخاص بك.</value>
+  </data>
+  <data name="QrNotFoundInImage" xml:space="preserve">
+    <value>لم يتم العثور على رمز دخول تيليجرام صالح.</value>
+  </data>
+  <data name="QrPickPhotoBtn" xml:space="preserve">
+    <value>اختيار صورة</value>
+  </data>
+  <data name="QrProtocolPrompt" xml:space="preserve">
+    <value>تأكيد تسجيل الدخول على جهاز آخر عبر الرابط المفتوح؟</value>
+  </data>
+  <data name="QrSaveImageBtn" xml:space="preserve">
+    <value>حفظ الصورة</value>
+  </data>
+  <data name="QuickRepliesHint" xml:space="preserve">
+    <value>عبارة رد سريع واحدة في كل سطر</value>
+  </data>
+  <data name="QuickRepliesMenu" xml:space="preserve">
+    <value>قوالب الرد السريع</value>
+  </data>
+  <data name="QuickReply1" xml:space="preserve">
+    <value>حسناً، فهمت</value>
+  </data>
+  <data name="QuickReply2" xml:space="preserve">
+    <value>سأرد قريباً</value>
+  </data>
+  <data name="QuickReply3" xml:space="preserve">
+    <value>في الطريق، سأكتب لاحقاً</value>
+  </data>
+  <data name="QuickReply4" xml:space="preserve">
+    <value>شكراً لك</value>
+  </data>
+  <data name="QuizLabel" xml:space="preserve">
+    <value>اختبار</value>
+  </data>
+  <data name="QuoteReplyMenu" xml:space="preserve">
+    <value>رد باقتباس</value>
+  </data>
+  <data name="QuoteSelectHint" xml:space="preserve">
+    <value>حدد جزءاً من الرسالة لاقتباسه:</value>
+  </data>
+  <data name="RecentlyLabel" xml:space="preserve">
+    <value>مؤخراً</value>
+  </data>
+  <data name="RecommendedChannelBadge" xml:space="preserve">
+    <value>مقترح</value>
+  </data>
+  <data name="RecommendedFoldersUpper" xml:space="preserve">
+    <value>مقترح</value>
+  </data>
+  <data name="ReconnectNow" xml:space="preserve">
+    <value>إعادة الاتصال</value>
+  </data>
+  <data name="Recording" xml:space="preserve">
+    <value>جارٍ التسجيل...</value>
+  </data>
+  <data name="RecordingPrefix" xml:space="preserve">
+    <value>تسجيل</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>تحديث</value>
+  </data>
+  <data name="ReminderTextPlaceholder" xml:space="preserve">
+    <value>نص التذكير...</value>
+  </data>
+  <data name="RemindersCountFmt" xml:space="preserve">
+    <value>{0} تذكيرات</value>
+  </data>
+  <data name="RemindersTitle" xml:space="preserve">
+    <value>التذكيرات</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>إزالة</value>
+  </data>
+  <data name="RemoveBookmarkAction" xml:space="preserve">
+    <value>إزالة الإشارة</value>
+  </data>
+  <data name="RemovedLabel" xml:space="preserve">
+    <value>تمت الإزالة</value>
+  </data>
+  <data name="RenameTagPlaceholder" xml:space="preserve">
+    <value>أدخل اسم الوسم</value>
+  </data>
+  <data name="RenameTagTitle" xml:space="preserve">
+    <value>اسم الوسم</value>
+  </data>
+  <data name="ReplaceMediaMenu" xml:space="preserve">
+    <value>استبدال الوسائط</value>
+  </data>
+  <data name="RepliedMessageFallback" xml:space="preserve">
+    <value>رسالة</value>
+  </data>
+  <data name="Reply" xml:space="preserve">
+    <value>رد</value>
+  </data>
+  <data name="ReplyToFmt" xml:space="preserve">
+    <value>رد على {0}</value>
+  </data>
+  <data name="RequirePremiumMsgLabel" xml:space="preserve">
+    <value>الرسائل من بريميوم فقط</value>
+  </data>
+  <data name="ResendAvailableIn" xml:space="preserve">
+    <value>إعادة الإرسال خلال {0}:{1:00}</value>
+  </data>
+  <data name="ResetAllNotifications" xml:space="preserve">
+    <value>إعادة ضبط الإشعارات</value>
+  </data>
+  <data name="ResetNotificationsConfirm" xml:space="preserve">
+    <value>تمت إعادة ضبط جميع إعدادات الإشعارات</value>
+  </data>
+  <data name="ResumeChatFmt" xml:space="preserve">
+    <value>متابعة: {0}</value>
+  </data>
+  <data name="ResumeLastChatSetting" xml:space="preserve">
+    <value>تذكر آخر موضع مفتوح</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>إعادة المحاولة</value>
+  </data>
+  <data name="RoleAdmin" xml:space="preserve">
+    <value>مشرف</value>
+  </data>
+  <data name="RoleOwner" xml:space="preserve">
+    <value>المالك</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
+  <data name="SaveBtnLabel" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
+  <data name="SaveGifMenu" xml:space="preserve">
+    <value>حفظ في GIF</value>
+  </data>
+  <data name="SaveMediaMenu" xml:space="preserve">
+    <value>حفظ الوسائط</value>
+  </data>
+  <data name="SaveToCloudMenu" xml:space="preserve">
+    <value>حفظ في الرسائل المحفوظة</value>
+  </data>
+  <data name="SaveToGalleryLabel" xml:space="preserve">
+    <value>حفظ الصور في المعرض</value>
+  </data>
+  <data name="SavedMessages" xml:space="preserve">
+    <value>الرسائل المحفوظة</value>
+  </data>
+  <data name="SavedMessagesDesc" xml:space="preserve">
+    <value>التخزين السحابي والتذكيرات</value>
+  </data>
+  <data name="SavedMessagesUpper" xml:space="preserve">
+    <value>الرسائل المحفوظة</value>
+  </data>
+  <data name="ScanQrHint" xml:space="preserve">
+    <value>وجّه الكاميرا نحو رمز QR على حاسوبك أو اختر صورة.</value>
+  </data>
+  <data name="ScanQrTitle" xml:space="preserve">
+    <value>مسح رمز QR</value>
+  </data>
+  <data name="ScheduleAction" xml:space="preserve">
+    <value>جدولة</value>
+  </data>
+  <data name="ScheduleFailed" xml:space="preserve">
+    <value>فشلت جدولة الرسالة</value>
+  </data>
+  <data name="ScheduleMessageMenu" xml:space="preserve">
+    <value>جدولة رسالة</value>
+  </data>
+  <data name="ScheduledCountFmt" xml:space="preserve">
+    <value>{0} مجدولة</value>
+  </data>
+  <data name="ScheduledMessagesTitle" xml:space="preserve">
+    <value>الرسائل المجدولة</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>بحث</value>
+  </data>
+  <data name="SearchChatsPlaceholder" xml:space="preserve">
+    <value>البحث في المحادثات...</value>
+  </data>
+  <data name="SearchChipChats" xml:space="preserve">
+    <value>المحادثات</value>
+  </data>
+  <data name="SearchChipFiles" xml:space="preserve">
+    <value>الملفات</value>
+  </data>
+  <data name="SearchChipLinks" xml:space="preserve">
+    <value>الروابط</value>
+  </data>
+  <data name="SearchChipMessages" xml:space="preserve">
+    <value>الرسائل</value>
+  </data>
+  <data name="SearchChipMusic" xml:space="preserve">
+    <value>الموسيقى</value>
+  </data>
+  <data name="SearchChipPhotos" xml:space="preserve">
+    <value>الصور</value>
+  </data>
+  <data name="SearchChipVideos" xml:space="preserve">
+    <value>الفيديو</value>
+  </data>
+  <data name="SearchGifsPlaceholder" xml:space="preserve">
+    <value>البحث في GIF...</value>
+  </data>
+  <data name="SearchHeaderHint" xml:space="preserve">
+    <value>المحادثات والقنوات وجهات الاتصال</value>
+  </data>
+  <data name="SearchInChatPlaceholder" xml:space="preserve">
+    <value>البحث في المحادثة...</value>
+  </data>
+  <data name="SearchPlaceholderLong" xml:space="preserve">
+    <value>ابحث في المحادثات أو المعرف</value>
+  </data>
+  <data name="SecretChatDiscardedStatus" xml:space="preserve">
+    <value>تم إنهاء المحادثة السرية</value>
+  </data>
+  <data name="SecretChatEncryptedStatus" xml:space="preserve">
+    <value>محادثة سرية مشفرة</value>
+  </data>
+  <data name="SecretChatNoun" xml:space="preserve">
+    <value>محادثة سرية</value>
+  </data>
+  <data name="SecretChatUpper" xml:space="preserve">
+    <value>محادثة سرية</value>
+  </data>
+  <data name="SecretChatWaitingStatus" xml:space="preserve">
+    <value>بانتظار قبول الطرف الآخر...</value>
+  </data>
+  <data name="SecretKeyHint" xml:space="preserve">
+    <value>إذا تطابقت هذه الصورة مع الجهاز الآخر فالمحادثة آمنة.</value>
+  </data>
+  <data name="SecretKeyTitle" xml:space="preserve">
+    <value>مفتاح التشفير</value>
+  </data>
+  <data name="Secure" xml:space="preserve">
+    <value>آمن</value>
+  </data>
+  <data name="SecureMessage" xml:space="preserve">
+    <value>**تيليجرام** يحمي رسائلك من
+أي هجمات اختراق.</value>
+  </data>
+  <data name="SelectChatHint" xml:space="preserve">
+    <value>اختر محادثة لبدء المراسلة</value>
+  </data>
+  <data name="SelectMessagesMenu" xml:space="preserve">
+    <value>تحديد رسائل</value>
+  </data>
+  <data name="SelectedCountFmt" xml:space="preserve">
+    <value>المحدد: {0}</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>إرسال</value>
+  </data>
+  <data name="SendByEnter" xml:space="preserve">
+    <value>الإرسال بمفتاح الإدخال</value>
+  </data>
+  <data name="SendNowAction" xml:space="preserve">
+    <value>إرسال الآن</value>
+  </data>
+  <data name="SendSilentMenu" xml:space="preserve">
+    <value>إرسال بدون صوت</value>
+  </data>
+  <data name="SendWithEffectMenu" xml:space="preserve">
+    <value>إرسال بتأثير</value>
+  </data>
+  <data name="ServiceAddedFmt" xml:space="preserve">
+    <value>{0} أضاف {1}</value>
+  </data>
+  <data name="ServiceAdminUpdated" xml:space="preserve">
+    <value>تم تحديث الملكية</value>
+  </data>
+  <data name="ServiceAutoDeleteOff" xml:space="preserve">
+    <value>تم تعطيل الحذف التلقائي</value>
+  </data>
+  <data name="ServiceAutoDeleteSetFmt" xml:space="preserve">
+    <value>تم تعيين الحذف التلقائي إلى {0}</value>
+  </data>
+  <data name="ServiceBoostedFmt" xml:space="preserve">
+    <value>{0} عزّز المحادثة</value>
+  </data>
+  <data name="ServiceBotConnected" xml:space="preserve">
+    <value>تم تحديث البوت</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunity" xml:space="preserve">
+    <value>أُضيفت القناة للمجتمع</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunityFmt" xml:space="preserve">
+    <value>أُضيفت القناة لمجتمع «{0}»</value>
+  </data>
+  <data name="ServiceChannelCreate" xml:space="preserve">
+    <value>تم إنشاء القناة «{0}»</value>
+  </data>
+  <data name="ServiceChannelRemovedFromCommunity" xml:space="preserve">
+    <value>أُزيلت القناة من المجتمع</value>
+  </data>
+  <data name="ServiceChatAppearanceUpdated" xml:space="preserve">
+    <value>تم تحديث مظهر المحادثة</value>
+  </data>
+  <data name="ServiceChatCreate" xml:space="preserve">
+    <value>{0} أنشأ «{1}»</value>
+  </data>
+  <data name="ServiceChecklistUpdatedFmt" xml:space="preserve">
+    <value>{0} حدّث قائمة المهام</value>
+  </data>
+  <data name="ServiceConferenceCall" xml:space="preserve">
+    <value>مكالمة جماعية</value>
+  </data>
+  <data name="ServiceContactSignUp" xml:space="preserve">
+    <value>{0} انضم إلى تيليجرام</value>
+  </data>
+  <data name="ServiceDeletePhoto" xml:space="preserve">
+    <value>{0} حذف صورة المحادثة</value>
+  </data>
+  <data name="ServiceEditPhoto" xml:space="preserve">
+    <value>{0} حدّث صورة المحادثة</value>
+  </data>
+  <data name="ServiceEditTitle" xml:space="preserve">
+    <value>{0} غيّر الاسم إلى «{1}»</value>
+  </data>
+  <data name="ServiceGameScoreFmt" xml:space="preserve">
+    <value>{0} أحرز {1}</value>
+  </data>
+  <data name="ServiceGiveawayResultsFmt" xml:space="preserve">
+    <value>الفائزون بالهبة: {0}</value>
+  </data>
+  <data name="ServiceGiveawayStarted" xml:space="preserve">
+    <value>بدأ توزيع الهبة</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunity" xml:space="preserve">
+    <value>أُضيفت المجموعة للمجتمع</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunityFmt" xml:space="preserve">
+    <value>أُضيفت المجموعة لمجتمع «{0}»</value>
+  </data>
+  <data name="ServiceGroupCall" xml:space="preserve">
+    <value>مكالمة مجموعة</value>
+  </data>
+  <data name="ServiceGroupRemovedFromCommunity" xml:space="preserve">
+    <value>أُزيلت المجموعة من المجتمع</value>
+  </data>
+  <data name="ServiceGroupUpgraded" xml:space="preserve">
+    <value>تمت ترقية المجموعة</value>
+  </data>
+  <data name="ServiceHistoryCleared" xml:space="preserve">
+    <value>تم مسح السجل</value>
+  </data>
+  <data name="ServiceInvitedToVoiceChatFmt" xml:space="preserve">
+    <value>{0} دعا {1} للمحادثة الصوتية</value>
+  </data>
+  <data name="ServiceJoinedFmt" xml:space="preserve">
+    <value>{0} انضم</value>
+  </data>
+  <data name="ServiceJoinedLink" xml:space="preserve">
+    <value>انضم عبر رابط الدعوة</value>
+  </data>
+  <data name="ServiceJoinedViaCommunityFmt" xml:space="preserve">
+    <value>{0} انضم عبر مجتمع «{1}»</value>
+  </data>
+  <data name="ServiceLeftFmt" xml:space="preserve">
+    <value>{0} غادر المجموعة</value>
+  </data>
+  <data name="ServiceNotification" xml:space="preserve">
+    <value>إشعار</value>
+  </data>
+  <data name="ServicePayment" xml:space="preserve">
+    <value>تحديث دفع</value>
+  </data>
+  <data name="ServicePinned" xml:space="preserve">
+    <value>تم تثبيت رسالة</value>
+  </data>
+  <data name="ServiceSavingAllowed" xml:space="preserve">
+    <value>تم تفعيل حفظ المحتوى</value>
+  </data>
+  <data name="ServiceSavingRestricted" xml:space="preserve">
+    <value>تم تقييد حفظ المحتوى</value>
+  </data>
+  <data name="ServiceScreenshotFmt" xml:space="preserve">
+    <value>{0} التقط صورة للشاشة</value>
+  </data>
+  <data name="ServiceSentGiftFmt" xml:space="preserve">
+    <value>{0} أرسل هدية</value>
+  </data>
+  <data name="ServiceTopicCreatedFmt" xml:space="preserve">
+    <value>تم إنشاء موضوع «{0}»</value>
+  </data>
+  <data name="ServiceTopicEditedFmt" xml:space="preserve">
+    <value>تم تغيير الموضوع إلى «{0}»</value>
+  </data>
+  <data name="ServiceTopicUpdated" xml:space="preserve">
+    <value>تم تحديث الموضوع</value>
+  </data>
+  <data name="ServiceUserJoined" xml:space="preserve">
+    <value>انضم إلى المجموعة</value>
+  </data>
+  <data name="ServiceUserJoinedLinkFmt" xml:space="preserve">
+    <value>{0} انضم عبر رابط</value>
+  </data>
+  <data name="ServiceUserPinnedFmt" xml:space="preserve">
+    <value>{0} ثبّت رسالة</value>
+  </data>
+  <data name="ServiceVoiceChatEndedFmt" xml:space="preserve">
+    <value>انتهت المحادثة الصوتية · {0}</value>
+  </data>
+  <data name="ServiceVoiceChatScheduled" xml:space="preserve">
+    <value>محادثة صوتية مجدولة</value>
+  </data>
+  <data name="ServiceVoiceChatStarted" xml:space="preserve">
+    <value>بدأت المحادثة الصوتية</value>
+  </data>
+  <data name="SetReminderMenu" xml:space="preserve">
+    <value>تعيين تذكير</value>
+  </data>
+  <data name="SetReminderTitle" xml:space="preserve">
+    <value>تعيين تذكير</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>الإعدادات</value>
+  </data>
+  <data name="SharedMediaUpper" xml:space="preserve">
+    <value>الوسائط المشتركة</value>
+  </data>
+  <data name="ShowMessagePreview" xml:space="preserve">
+    <value>إظهار معاينة الرسالة</value>
+  </data>
+  <data name="ShowTranslateOption" xml:space="preserve">
+    <value>إظهار زر ترجمة الرسائل</value>
+  </data>
+  <data name="SignInMessage" xml:space="preserve">
+    <value>يرجى تأكيد رمز بلدك وإدخال رقم هاتفك.</value>
+  </data>
+  <data name="SignUp" xml:space="preserve">
+    <value>تسجيل حساب</value>
+  </data>
+  <data name="SignUpMessage" xml:space="preserve">
+    <value>أدخل اسمك لإكمال التسجيل.</value>
+  </data>
+  <data name="SigningInProgress" xml:space="preserve">
+    <value>جارٍ تسجيل الدخول...</value>
+  </data>
+  <data name="SizeLarge" xml:space="preserve">
+    <value>كبير</value>
+  </data>
+  <data name="SizeNormal" xml:space="preserve">
+    <value>عادي</value>
+  </data>
+  <data name="SizeSmall" xml:space="preserve">
+    <value>صغير</value>
+  </data>
+  <data name="SlowModeBtn" xml:space="preserve">
+    <value>الوضع البطيء</value>
+  </data>
+  <data name="SlowModeOff" xml:space="preserve">
+    <value>متوقف</value>
+  </data>
+  <data name="SmartCopyCodeFmt" xml:space="preserve">
+    <value>نسخ الرمز {0}</value>
+  </data>
+  <data name="SmartReminderAtFmt" xml:space="preserve">
+    <value>تذكير عند {0}</value>
+  </data>
+  <data name="SmartRepliesSetting" xml:space="preserve">
+    <value>ردود ذكية وتلميحات المحادثة</value>
+  </data>
+  <data name="SmartReplyLater" xml:space="preserve">
+    <value>سأتحقق لاحقاً</value>
+  </data>
+  <data name="SmartReplyOk" xml:space="preserve">
+    <value>حسناً</value>
+  </data>
+  <data name="SmartReplyThanks" xml:space="preserve">
+    <value>شكراً لك!</value>
+  </data>
+  <data name="SmartReplyYes" xml:space="preserve">
+    <value>نعم</value>
+  </data>
+  <data name="SmartSummaryEmpty" xml:space="preserve">
+    <value>لا توجد رسائل لتلخيصها هنا بعد.</value>
+  </data>
+  <data name="SmartSummaryLinksHdr" xml:space="preserve">
+    <value>روابط</value>
+  </data>
+  <data name="SmartSummaryMenu" xml:space="preserve">
+    <value>ملخص ذكي للمحادثة</value>
+  </data>
+  <data name="SmartSummaryNumbersHdr" xml:space="preserve">
+    <value>أرقام ومواعيد</value>
+  </data>
+  <data name="SmartSummaryQuestionsHdr" xml:space="preserve">
+    <value>أسئلة</value>
+  </data>
+  <data name="SmartSummaryRecentHdr" xml:space="preserve">
+    <value>الرسائل الأخيرة</value>
+  </data>
+  <data name="SmartSummaryTitle" xml:space="preserve">
+    <value>ملخص ذكي</value>
+  </data>
+  <data name="SmartSummaryUnreadHdr" xml:space="preserve">
+    <value>أهم غير المقروء</value>
+  </data>
+  <data name="SortByName" xml:space="preserve">
+    <value>الترتيب: الاسم</value>
+  </data>
+  <data name="SortByNameShort" xml:space="preserve">
+    <value>بالاسم</value>
+  </data>
+  <data name="SortByOnline" xml:space="preserve">
+    <value>الترتيب: الظهور</value>
+  </data>
+  <data name="SortByOnlineShort" xml:space="preserve">
+    <value>بآخر ظهور</value>
+  </data>
+  <data name="SortContactsLabel" xml:space="preserve">
+    <value>ترتيب جهات الاتصال</value>
+  </data>
+  <data name="Sound" xml:space="preserve">
+    <value>الصوت</value>
+  </data>
+  <data name="SoundDefault" xml:space="preserve">
+    <value>الافتراضي · تيليجرام</value>
+  </data>
+  <data name="SoundOptionFmt" xml:space="preserve">
+    <value>تنبيه {0}</value>
+  </data>
+  <data name="SoundSystemDefault" xml:space="preserve">
+    <value>افتراضي النظام</value>
+  </data>
+  <data name="Speaker" xml:space="preserve">
+    <value>مكبر الصوت</value>
+  </data>
+  <data name="StartMessaging" xml:space="preserve">
+    <value>ابدأ المراسلة</value>
+  </data>
+  <data name="StartSecretChatBtn" xml:space="preserve">
+    <value>بدء محادثة سرية</value>
+  </data>
+  <data name="StatsAvgReactionsLabel" xml:space="preserve">
+    <value>التفاعلات لكل منشور</value>
+  </data>
+  <data name="StatsAvgSharesLabel" xml:space="preserve">
+    <value>المشاركات لكل منشور</value>
+  </data>
+  <data name="StatsAvgViewsLabel" xml:space="preserve">
+    <value>المشاهدات لكل منشور</value>
+  </data>
+  <data name="StatsFollowersLabel" xml:space="preserve">
+    <value>المشتركون</value>
+  </data>
+  <data name="StatsNotificationsLabel" xml:space="preserve">
+    <value>الإشعارات المفعلة</value>
+  </data>
+  <data name="StatsRecentPostsHeader" xml:space="preserve">
+    <value>نشاط المنشورات الأخيرة</value>
+  </data>
+  <data name="Sticker" xml:space="preserve">
+    <value>ملصق</value>
+  </data>
+  <data name="Stickers" xml:space="preserve">
+    <value>ملصقات</value>
+  </data>
+  <data name="StickersCountUnit" xml:space="preserve">
+    <value>ملصقات</value>
+  </data>
+  <data name="StickersUpper" xml:space="preserve">
+    <value>الملصقات</value>
+  </data>
+  <data name="StorageBreakdownUpper" xml:space="preserve">
+    <value>البيانات المحفوظة</value>
+  </data>
+  <data name="StorageEmptyLabel" xml:space="preserve">
+    <value>التخزين المؤقت فارغ</value>
+  </data>
+  <data name="StorageUsageDesc" xml:space="preserve">
+    <value>تتم إزالة الوسائط القديمة غير المفتوحة حديثاً تلقائياً.</value>
+  </data>
+  <data name="StorageUsageTitle" xml:space="preserve">
+    <value>استخدام التخزين</value>
+  </data>
+  <data name="StoryLabel" xml:space="preserve">
+    <value>قصة</value>
+  </data>
+  <data name="StoryMediaCard" xml:space="preserve">
+    <value>قصة · انقر للعرض</value>
+  </data>
+  <data name="StoryUnavailable" xml:space="preserve">
+    <value>لم تعد هذه القصة متاحة</value>
+  </data>
+  <data name="SubscribersCountFmt" xml:space="preserve">
+    <value>{0} مشترك</value>
+  </data>
+  <data name="Supergroup" xml:space="preserve">
+    <value>مجموعة خارقة</value>
+  </data>
+  <data name="SupergroupNoun" xml:space="preserve">
+    <value>مجموعة خارقة</value>
+  </data>
+  <data name="SwitchOff" xml:space="preserve">
+    <value>إيقاف</value>
+  </data>
+  <data name="SwitchOn" xml:space="preserve">
+    <value>تشغيل</value>
+  </data>
+  <data name="SwitchTheme" xml:space="preserve">
+    <value>تبديل المظهر</value>
+  </data>
+  <data name="SystemDefaultLang" xml:space="preserve">
+    <value>افتراضي النظام</value>
+  </data>
+  <data name="TapToRetry" xml:space="preserve">
+    <value>اضغط لإعادة المحاولة</value>
+  </data>
+  <data name="TelegramCallTitle" xml:space="preserve">
+    <value>مكالمة تيليجرام</value>
+  </data>
+  <data name="TelegramPremiumUpper" xml:space="preserve">
+    <value>TELEGRAM PREMIUM</value>
+  </data>
+  <data name="Terminate" xml:space="preserve">
+    <value>إنهاء</value>
+  </data>
+  <data name="TerminateAllConfirmMsg" xml:space="preserve">
+    <value>هل تريد حقاً تسجيل الخروج من كل الأجهزة الأخرى؟</value>
+  </data>
+  <data name="TerminateAllSessions" xml:space="preserve">
+    <value>إنهاء جميع الجلسات الأخرى</value>
+  </data>
+  <data name="TestNotificationBody" xml:space="preserve">
+    <value>الإشعارات والصوت والاهتزاز تعمل.</value>
+  </data>
+  <data name="TestNotificationBtn" xml:space="preserve">
+    <value>اختبار الإشعار</value>
+  </data>
+  <data name="ThemeLabel" xml:space="preserve">
+    <value>المظهر</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>النظام</value>
+  </data>
+  <data name="ThisDeviceLabel" xml:space="preserve">
+    <value>هذا الجهاز</value>
+  </data>
+  <data name="ThisDeviceUpper" xml:space="preserve">
+    <value>هذا الجهاز</value>
+  </data>
+  <data name="TileDigestFmt" xml:space="preserve">
+    <value>{0} غير مقروءة في {1} محادثات</value>
+  </data>
+  <data name="TileNewShort" xml:space="preserve">
+    <value>جديد</value>
+  </data>
+  <data name="TileUnreadFmt" xml:space="preserve">
+    <value>{0} غير مقروءة</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>العنوان</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>اليوم</value>
+  </data>
+  <data name="TodayAtFmt" xml:space="preserve">
+    <value>اليوم في {0}</value>
+  </data>
+  <data name="TranscribeFailed" xml:space="preserve">
+    <value>تعذر تحويل الصوت لنص</value>
+  </data>
+  <data name="TranscribingLabel" xml:space="preserve">
+    <value>جارٍ التحويل لنص...</value>
+  </data>
+  <data name="Translate" xml:space="preserve">
+    <value>ترجمة</value>
+  </data>
+  <data name="TranslateUnavailable" xml:space="preserve">
+    <value>الترجمة غير متاحة حالياً</value>
+  </data>
+  <data name="TranslationFailed" xml:space="preserve">
+    <value>تعذرت الترجمة حالياً.</value>
+  </data>
+  <data name="TtlOff" xml:space="preserve">
+    <value>متوقف</value>
+  </data>
+  <data name="TtlViewOnce" xml:space="preserve">
+    <value>1x</value>
+  </data>
+  <data name="TwoStepNotConfigured" xml:space="preserve">
+    <value>التحقق بخطوتين غير مضبوط في هذا الحساب.</value>
+  </data>
+  <data name="TypingStatus" xml:space="preserve">
+    <value>يكتب...</value>
+  </data>
+  <data name="UnarchiveChat" xml:space="preserve">
+    <value>إلغاء الأرشفة</value>
+  </data>
+  <data name="Unblock" xml:space="preserve">
+    <value>رفع الحظر</value>
+  </data>
+  <data name="UnblockUserLabel" xml:space="preserve">
+    <value>رفع حظر المستخدم</value>
+  </data>
+  <data name="Unblocked" xml:space="preserve">
+    <value>تم رفع الحظر</value>
+  </data>
+  <data name="UnitBytes" xml:space="preserve">
+    <value>ب</value>
+  </data>
+  <data name="UnitGB" xml:space="preserve">
+    <value>غ.ب</value>
+  </data>
+  <data name="UnitKB" xml:space="preserve">
+    <value>ك.ب</value>
+  </data>
+  <data name="UnitMB" xml:space="preserve">
+    <value>م.ب</value>
+  </data>
+  <data name="Unmute" xml:space="preserve">
+    <value>إلغاء الكتم</value>
+  </data>
+  <data name="UnpinFromTop" xml:space="preserve">
+    <value>إلغاء التثبيت</value>
+  </data>
+  <data name="UnpinMessageMenu" xml:space="preserve">
+    <value>إلغاء التثبيت</value>
+  </data>
+  <data name="Unread" xml:space="preserve">
+    <value>غير مقروء</value>
+  </data>
+  <data name="Updating" xml:space="preserve">
+    <value>جارٍ التحديث</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>مستخدم</value>
+  </data>
+  <data name="UserDefault" xml:space="preserve">
+    <value>مستخدم</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>اسم المستخدم</value>
+  </data>
+  <data name="UsernameOptionalLabel" xml:space="preserve">
+    <value>اسم المستخدم</value>
+  </data>
+  <data name="VerifyingPassword" xml:space="preserve">
+    <value>جارٍ التحقق من كلمة المرور...</value>
+  </data>
+  <data name="VersionFormat" xml:space="preserve">
+    <value>الإصدار {0}</value>
+  </data>
+  <data name="VibrationLabel" xml:space="preserve">
+    <value>الاهتزاز</value>
+  </data>
+  <data name="Video" xml:space="preserve">
+    <value>فيديو</value>
+  </data>
+  <data name="VideoMessage" xml:space="preserve">
+    <value>رسالة فيديو</value>
+  </data>
+  <data name="Videos" xml:space="preserve">
+    <value>الفيديو</value>
+  </data>
+  <data name="ViewOnceShort" xml:space="preserve">
+    <value>1x</value>
+  </data>
+  <data name="Visible" xml:space="preserve">
+    <value>مرئي</value>
+  </data>
+  <data name="VoiceEncodeFailed" xml:space="preserve">
+    <value>فشل ترميز أو إرسال الصوت.</value>
+  </data>
+  <data name="VoiceMessage" xml:space="preserve">
+    <value>رسالة صوتية</value>
+  </data>
+  <data name="VoiceRecordFailed" xml:space="preserve">
+    <value>فشل تسجيل الرسالة الصوتية</value>
+  </data>
+  <data name="VoiceTooShort" xml:space="preserve">
+    <value>الرسالة الصوتية قصيرة جداً.</value>
+  </data>
+  <data name="VoiceWarnWeakNetSetting" xml:space="preserve">
+    <value>تنبيه صوتي عند ضعف الإشارة</value>
+  </data>
+  <data name="WaitingForNetwork" xml:space="preserve">
+    <value>بانتظار الشبكة</value>
+  </data>
+  <data name="WakeScreenOnPushSetting" xml:space="preserve">
+    <value>إيقاظ الشاشة عند وصول رسالة</value>
+  </data>
+  <data name="WarnWeakNetworkSetting" xml:space="preserve">
+    <value>التنبيه عند شبكة 2G أو 3G ضعيفة</value>
+  </data>
+  <data name="WeakNetBannerFmt" xml:space="preserve">
+    <value>شبكة جوال ضعيفة {0}: اتصال بطيء</value>
+  </data>
+  <data name="WeakNetLowSignal" xml:space="preserve">
+    <value>إشارة جوال ضعيفة: شبكة بطيئة</value>
+  </data>
+  <data name="WeakNetVoiceFmt" xml:space="preserve">
+    <value>انتبه. اتصال الجوال ضعيف {0}.</value>
+  </data>
+  <data name="WeakNetVoiceLow" xml:space="preserve">
+    <value>انتبه. إشارة الهاتف ضعيفة.</value>
+  </data>
+  <data name="WindowsHelloPrompt" xml:space="preserve">
+    <value>فتح تيليجرام عبر Windows Hello</value>
+  </data>
+  <data name="WindowsHelloUnlockLabel" xml:space="preserve">
+    <value>الفتح عبر Windows Hello</value>
+  </data>
+  <data name="Yesterday" xml:space="preserve">
+    <value>أمس</value>
+  </data>
+  <data name="YesterdayAtFmt" xml:space="preserve">
+    <value>أمس في {0}</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>أنت</value>
+  </data>
+  <data name="YouPrefix" xml:space="preserve">
+    <value>أنت:</value>
+  </data>
+  <data name="YourMessage" xml:space="preserve">
+    <value>اكتب رسالتك</value>
+  </data>
+  <data name="YourPassword" xml:space="preserve">
+    <value>كلمة مرورك</value>
+  </data>
+  <data name="YourPhone" xml:space="preserve">
+    <value>رقم هاتفك</value>
+  </data>
+  <data name="YourPhoneConfirmHint" xml:space="preserve">
+    <value>يرجى تأكيد رمز بلدك وإدخال رقم هاتفك.</value>
+  </data>
+</root>

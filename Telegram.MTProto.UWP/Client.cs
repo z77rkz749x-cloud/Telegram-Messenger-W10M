@@ -197,7 +197,7 @@ namespace WTelegram
 			GC.SuppressFinalize(this);
 		}
 
-		public async Task<bool> TransferMainSocketToBrokerAsync(string socketId = "TgPushSocket", int keepAliveSeconds = 900)
+		public async Task<bool> TransferMainSocketToBrokerAsync(string socketId = "TgPushSocket", int keepAliveSeconds = 180)
 		{
 			if (!IsMainDC || _tcpClient == null || !_tcpClient.IsConnected || _httpClient != null)
 			{
@@ -213,7 +213,7 @@ namespace WTelegram
 			catch { }
 			try
 			{
-				await this.PingDelayDisconnect(_random.Next(), 1200).WaitAsync(200).ConfigureAwait(false);
+				await this.PingDelayDisconnect(_random.Next(), 420).WaitAsync(200).ConfigureAwait(false);
 			}
 			catch { }
 

@@ -65,13 +65,13 @@
     <value>Про застосунок</value>
   </data>
   <data name="AboutDescriptionFull" xml:space="preserve">
-    <value>Telegram Messenger — швидкий, синхронізований та безпечний хмарний месенджер.
+    <value>Telegram Messenger — швидкий, синхронізований та надійний хмарний месенджер.
 
 Творці оригінального Telegram:
 • Павло Дуров і Микола Дуров — засновники та творці Telegram, 2013 рік.
-• Telegram Messenger LLP та Telegram FZ-LLC — оригінальна платформа, дизайн і глобальна хмарна інфраструктура.
-• Євгеній Надимов — творець оригінального клієнта Telegram для Windows Phone.
-• Видання для Windows 10 Mobile, версія 1.0.1.0 — вбудована камера з відеокружечками та таймером, миттєві сповіщення з пробудженням, швидке меню повідомлень, класичні переходи Windows Phone, кнопки ботів, закріплення, кнопка згадок, хмарні чернетки, ігри, вхід за QR-кодом і 14 мов, пересилання без автора, створення груп і каналів, вибір кількох повідомлень, перехід до дати, очищення історії, посилання-запрошення та плитки чатів на робочий стіл, перемикання до трьох акаунтів, секретні чати з перевіркою ключа, вхід через Windows Hello, вбудований редактор фото, заміна медіа, пояснення вікторин, міні-плеєр музики, статистика каналів, повільний режим, фільтри пошуку, QR-картки та режим Continuum.</value>
+• Telegram Messenger LLP та Telegram FZ-LLC — оригінальна платформа, дизайн та глобальна хмарна інфраструктура.
+• Євген Надимов — автор класичного застосунку Telegram для Windows Phone.
+• Редакція для Windows 10 Mobile 1.0.1.0 — чіткі фото у високій якості, надійне пробудження екрана при сповіщеннях, усі офіційні повідомлення Telegram, відтворення всіх типів вкладень, голосове диктування, розумний помічник, попередження про слабку мережу 2G чи 3G голосом і на екрані, адаптивне продовження, стрічка з рекомендаціями, реакції подвійним дотиком, шаблони відповідей, закладки в чаті, захист пересилання, теги учасників, кілька акаунтів, секретні чати, Windows Hello, редактор фото та 24 мови.</value>
   </data>
   <data name="AccountDefault" xml:space="preserve">
     <value>Акаунт</value>
@@ -115,6 +115,9 @@
   <data name="AddAccountBtn" xml:space="preserve">
     <value>Додати акаунт</value>
   </data>
+  <data name="AddBookmarkAction" xml:space="preserve">
+    <value>У закладки чату</value>
+  </data>
   <data name="AddContactAction" xml:space="preserve">
     <value>Додати контакт</value>
   </data>
@@ -135,6 +138,45 @@
   </data>
   <data name="Admin" xml:space="preserve">
     <value>Адмін</value>
+  </data>
+  <data name="AiApiKeyLabel" xml:space="preserve">
+    <value>Особистий ключ</value>
+  </data>
+  <data name="AiAskAction" xml:space="preserve">
+    <value>Запитати</value>
+  </data>
+  <data name="AiAssistantTitle" xml:space="preserve">
+    <value>ШІ-помічник</value>
+  </data>
+  <data name="AiEmptyDraftHint" xml:space="preserve">
+    <value>Спочатку введи текст повідомлення.</value>
+  </data>
+  <data name="AiImproveDraftAction" xml:space="preserve">
+    <value>Покращити чернетку</value>
+  </data>
+  <data name="AiModeOffline" xml:space="preserve">
+    <value>Вбудований помічник</value>
+  </data>
+  <data name="AiOutputPlaceholder" xml:space="preserve">
+    <value>Обери дію нижче для короткого переказу або покращення тексту</value>
+  </data>
+  <data name="AiQuestionPlaceholder" xml:space="preserve">
+    <value>Запитай про цей чат...</value>
+  </data>
+  <data name="AiSettingsAction" xml:space="preserve">
+    <value>Налаштування помічника</value>
+  </data>
+  <data name="AiSettingsHint" xml:space="preserve">
+    <value>Працює одразу без налаштування. За бажанням додай особистий ключ для хмарних відповідей.</value>
+  </data>
+  <data name="AiSummarizeAction" xml:space="preserve">
+    <value>Короткий переказ чату</value>
+  </data>
+  <data name="AiTranslateDraftAction" xml:space="preserve">
+    <value>Перекласти перед надсиланням</value>
+  </data>
+  <data name="AiUseTextAction" xml:space="preserve">
+    <value>Вставити в повідомлення</value>
   </data>
   <data name="AllTopicsChip" xml:space="preserve">
     <value>Усі теми</value>
@@ -183,6 +225,9 @@
   </data>
   <data name="Auto" xml:space="preserve">
     <value>Авто</value>
+  </data>
+  <data name="AutoDataSaverCellSetting" xml:space="preserve">
+    <value>Заощаджувати трафік у слабкій мережі</value>
   </data>
   <data name="AutoDelete1Day" xml:space="preserve">
     <value>24 години</value>
@@ -418,6 +463,9 @@
   <data name="Chat" xml:space="preserve">
     <value>Чат</value>
   </data>
+  <data name="ChatBookmarksMenu" xml:space="preserve">
+    <value>Закладки чату</value>
+  </data>
   <data name="ChatFoldersCategory" xml:space="preserve">
     <value>Папки чатів</value>
   </data>
@@ -503,6 +551,15 @@
   <data name="ConfirmMessage" xml:space="preserve">
     <value>Ми надіслали SMS з кодом активації на ваш номер **{0}**</value>
   </data>
+  <data name="ConfirmStickerBody" xml:space="preserve">
+    <value>Надіслати вибраний стікер у чат?</value>
+  </data>
+  <data name="ConfirmStickerSendSetting" xml:space="preserve">
+    <value>Підтверджувати надсилання стікера</value>
+  </data>
+  <data name="ConfirmStickerTitle" xml:space="preserve">
+    <value>Надіслати стікер?</value>
+  </data>
   <data name="Connected" xml:space="preserve">
     <value>Підключено</value>
   </data>
@@ -529,6 +586,9 @@
   </data>
   <data name="ContactsUpper" xml:space="preserve">
     <value>КОНТАКТИ</value>
+  </data>
+  <data name="ContentProtectionBtn" xml:space="preserve">
+    <value>Захист вмісту</value>
   </data>
   <data name="Copied" xml:space="preserve">
     <value>Скопійовано</value>
@@ -623,6 +683,21 @@
   <data name="DiceGameRoll" xml:space="preserve">
     <value>🎲  Кубик</value>
   </data>
+  <data name="DictationFailed" xml:space="preserve">
+    <value>Не вдалося розпізнати мовлення.</value>
+  </data>
+  <data name="DictationListening" xml:space="preserve">
+    <value>Слухаю... Говори чітко в мікрофон</value>
+  </data>
+  <data name="DictationPrivacyPrompt" xml:space="preserve">
+    <value>Увімкни розпізнавання мовлення в параметрах конфіденційності Windows.</value>
+  </data>
+  <data name="DictationTitle" xml:space="preserve">
+    <value>Голосове диктування</value>
+  </data>
+  <data name="DictationUnavailable" xml:space="preserve">
+    <value>Голосове диктування недоступне на цьому пристрої.</value>
+  </data>
   <data name="Disabled" xml:space="preserve">
     <value>Вимк.</value>
   </data>
@@ -631,6 +706,12 @@
   </data>
   <data name="Documents" xml:space="preserve">
     <value>Документи</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="DoubleTapReactionLabel" xml:space="preserve">
+    <value>Реакція подвійним дотиком</value>
   </data>
   <data name="DraftPrefix" xml:space="preserve">
     <value>Чернетка:</value>
@@ -707,6 +788,12 @@
   </data>
   <data name="FeedEmpty" xml:space="preserve">
     <value>Поки що немає свіжих публікацій із ваших каналів.</value>
+  </data>
+  <data name="FeedRecommendedTab" xml:space="preserve">
+    <value>Рекомендації</value>
+  </data>
+  <data name="FeedSearchPlaceholder" xml:space="preserve">
+    <value>Пошук у стрічці...</value>
   </data>
   <data name="FeedUnmutedOnly" xml:space="preserve">
     <value>Зі звуком</value>
@@ -906,6 +993,9 @@
   <data name="Keep3Days" xml:space="preserve">
     <value>3 дні</value>
   </data>
+  <data name="KeepAliveBgSetting" xml:space="preserve">
+    <value>Утримувати сповіщення у сні</value>
+  </data>
   <data name="KeepForever" xml:space="preserve">
     <value>Завжди</value>
   </data>
@@ -914,6 +1004,9 @@
   </data>
   <data name="LanguageLabel" xml:space="preserve">
     <value>Мова</value>
+  </data>
+  <data name="LastChatFallback" xml:space="preserve">
+    <value>Останній чат</value>
   </data>
   <data name="LastName" xml:space="preserve">
     <value>Прізвище</value>
@@ -963,6 +1056,9 @@
   <data name="LinkDesktopBtn" xml:space="preserve">
     <value>Підключити пристрій за кодом</value>
   </data>
+  <data name="LiveLocationLabel" xml:space="preserve">
+    <value>Поточна геопозиція</value>
+  </data>
   <data name="Location" xml:space="preserve">
     <value>Геопозиція</value>
   </data>
@@ -1007,6 +1103,9 @@
   <data name="MediaDocument" xml:space="preserve">
     <value>Файл</value>
   </data>
+  <data name="MediaItemLabel" xml:space="preserve">
+    <value>Медіа</value>
+  </data>
   <data name="MediaPhoto" xml:space="preserve">
     <value>Фото</value>
   </data>
@@ -1033,6 +1132,12 @@
   </data>
   <data name="MediaVideo" xml:space="preserve">
     <value>Відео</value>
+  </data>
+  <data name="MemberRankPlaceholder" xml:space="preserve">
+    <value>Тег до 16 символів</value>
+  </data>
+  <data name="MemberRankTitle" xml:space="preserve">
+    <value>Тег учасника</value>
   </data>
   <data name="Members" xml:space="preserve">
     <value>Учасники</value>
@@ -1160,6 +1265,9 @@
   <data name="NoBlockedUsers" xml:space="preserve">
     <value>Немає заблокованих користувачів.</value>
   </data>
+  <data name="NoBookmarksHint" xml:space="preserve">
+    <value>У цьому чаті ще немає закладок.</value>
+  </data>
   <data name="NoCameraFoundMsg" xml:space="preserve">
     <value>Камера недоступна на цьому пристрої.</value>
   </data>
@@ -1220,6 +1328,9 @@
   <data name="On" xml:space="preserve">
     <value>Увімкнено</value>
   </data>
+  <data name="OnLabel" xml:space="preserve">
+    <value>Увімк</value>
+  </data>
   <data name="Online" xml:space="preserve">
     <value>У мережі</value>
   </data>
@@ -1231,6 +1342,9 @@
   </data>
   <data name="OpenInChannel" xml:space="preserve">
     <value>Відкрити в каналі</value>
+  </data>
+  <data name="PaidMediaLabel" xml:space="preserve">
+    <value>Платне медіа</value>
   </data>
   <data name="PasscodeActiveStatus" xml:space="preserve">
     <value>Код-пароль увімкнено</value>
@@ -1385,6 +1499,9 @@
   <data name="PollVotesFmt" xml:space="preserve">
     <value>{0} · голосів: {1}</value>
   </data>
+  <data name="PowerSavingAnimSetting" xml:space="preserve">
+    <value>Зупиняти анімації для економії заряду</value>
+  </data>
   <data name="Powerful" xml:space="preserve">
     <value>Потужний</value>
   </data>
@@ -1530,6 +1647,24 @@
   <data name="QrSaveImageBtn" xml:space="preserve">
     <value>Зберегти зображення</value>
   </data>
+  <data name="QuickRepliesHint" xml:space="preserve">
+    <value>По одній фразі на рядок</value>
+  </data>
+  <data name="QuickRepliesMenu" xml:space="preserve">
+    <value>Шаблони швидких відповідей</value>
+  </data>
+  <data name="QuickReply1" xml:space="preserve">
+    <value>Добре, зрозумів</value>
+  </data>
+  <data name="QuickReply2" xml:space="preserve">
+    <value>Скоро відповім</value>
+  </data>
+  <data name="QuickReply3" xml:space="preserve">
+    <value>В дорозі, напишу пізніше</value>
+  </data>
+  <data name="QuickReply4" xml:space="preserve">
+    <value>Дякую</value>
+  </data>
   <data name="QuizLabel" xml:space="preserve">
     <value>Вікторина</value>
   </data>
@@ -1541,6 +1676,9 @@
   </data>
   <data name="RecentlyLabel" xml:space="preserve">
     <value>нещодавно</value>
+  </data>
+  <data name="RecommendedChannelBadge" xml:space="preserve">
+    <value>Рекомендовано</value>
   </data>
   <data name="RecommendedFoldersUpper" xml:space="preserve">
     <value>РЕКОМЕНДОВАНІ</value>
@@ -1568,6 +1706,9 @@
   </data>
   <data name="Remove" xml:space="preserve">
     <value>Видалити</value>
+  </data>
+  <data name="RemoveBookmarkAction" xml:space="preserve">
+    <value>Прибрати із закладок</value>
   </data>
   <data name="RemovedLabel" xml:space="preserve">
     <value>Видалено</value>
@@ -1601,6 +1742,12 @@
   </data>
   <data name="ResetNotificationsConfirm" xml:space="preserve">
     <value>Усі налаштування сповіщень скинуто</value>
+  </data>
+  <data name="ResumeChatFmt" xml:space="preserve">
+    <value>Продовжити: {0}</value>
+  </data>
+  <data name="ResumeLastChatSetting" xml:space="preserve">
+    <value>Пам’ятати місце зупинки</value>
   </data>
   <data name="Retry" xml:space="preserve">
     <value>Повторити</value>
@@ -2062,6 +2209,15 @@
   <data name="StorageUsageTitle" xml:space="preserve">
     <value>Використання пам'яті</value>
   </data>
+  <data name="StoryLabel" xml:space="preserve">
+    <value>Історія</value>
+  </data>
+  <data name="StoryMediaCard" xml:space="preserve">
+    <value>Історія · торкнись для перегляду</value>
+  </data>
+  <data name="StoryUnavailable" xml:space="preserve">
+    <value>Ця історія більше недоступна</value>
+  </data>
   <data name="SubscribersCountFmt" xml:space="preserve">
     <value>Підписників: {0}</value>
   </data>
@@ -2148,6 +2304,9 @@
   </data>
   <data name="TranslateUnavailable" xml:space="preserve">
     <value>Переклад зараз недоступний</value>
+  </data>
+  <data name="TranslationFailed" xml:space="preserve">
+    <value>Зараз не вдалося перекласти текст.</value>
   </data>
   <data name="TtlOff" xml:space="preserve">
     <value>Вимк</value>
@@ -2248,8 +2407,29 @@
   <data name="VoiceTooShort" xml:space="preserve">
     <value>Голосове повідомлення закоротке.</value>
   </data>
+  <data name="VoiceWarnWeakNetSetting" xml:space="preserve">
+    <value>Голосове сповіщення про слабкий зв’язок</value>
+  </data>
   <data name="WaitingForNetwork" xml:space="preserve">
     <value>Очікування мережі</value>
+  </data>
+  <data name="WakeScreenOnPushSetting" xml:space="preserve">
+    <value>Будити екран при сповіщенні</value>
+  </data>
+  <data name="WarnWeakNetworkSetting" xml:space="preserve">
+    <value>Попереджати про слабку мережу 2G та 3G</value>
+  </data>
+  <data name="WeakNetBannerFmt" xml:space="preserve">
+    <value>Слабка мобільна мережа {0}: повільне з’єднання</value>
+  </data>
+  <data name="WeakNetLowSignal" xml:space="preserve">
+    <value>Слабкий сигнал мережі: низька швидкість</value>
+  </data>
+  <data name="WeakNetVoiceFmt" xml:space="preserve">
+    <value>Увага. Слабке мобільне підключення {0}.</value>
+  </data>
+  <data name="WeakNetVoiceLow" xml:space="preserve">
+    <value>Увага. Слабкий мобільний сигнал.</value>
   </data>
   <data name="WindowsHelloPrompt" xml:space="preserve">
     <value>Розблокувати Telegram за допомогою Windows Hello</value>

@@ -74,13 +74,26 @@ namespace TelegramClient.UWP.Views
             Loc.RefreshTree(this);
             if (e.NavigationMode != NavigationMode.Back)
             {
-                _activeFilter = "chats";
+                string saved = SettingsHelper.GetValue<string>("SearchLastFilter", "chats");
+                _activeFilter = string.IsNullOrWhiteSpace(saved) ? "chats" : saved.Trim().ToLowerInvariant();
                 UpdateFilterChipStyles();
                 QueryBox.Text = string.Empty;
             }
             if (_activeFilter == "chats")
                 PopulateLocal(QueryBox.Text);
             QueryBox.Focus(FocusState.Programmatic);
+        }
+
+        private async void SearchDictateButton_Click(object sender, RoutedEventArgs e)
+        {
+            var spoken = await VoiceDictationHelper.DictateTextAsync();
+            if (string.IsNullOrWhiteSpace(spoken)) return;
+            string cur = QueryBox.Text ?? string.Empty;
+            QueryBox.Text = string.IsNullOrWhiteSpace(cur) ? spoken.Trim() : (cur.TrimEnd() + " " + spoken.Trim());
+            QueryBox.SelectionStart = QueryBox.Text.Length;
+            QueryBox.Focus(FocusState.Programmatic);
+            if (_activeFilter != "chats")
+                RunGlobalSearchAsync();
         }
 
         private void UpdateFilterChipStyles()
@@ -107,6 +120,7 @@ namespace TelegramClient.UWP.Views
             if (string.Equals(tag, _activeFilter, StringComparison.Ordinal)) return;
 
             _activeFilter = tag;
+            SettingsHelper.SetValue("SearchLastFilter", _activeFilter);
             UpdateFilterChipStyles();
 
             if (_activeFilter == "chats")

@@ -245,7 +245,7 @@ namespace Telegram.Background.UWP
                 if (socketTaskId != Guid.Empty && GetBool(settings, "NotificationsEnabled", true) && !fgActive)
                 {
                     try { await Task.WhenAny(client.Updates_GetState(), Task.Delay(1200)).ConfigureAwait(false); } catch { }
-                    handedToBroker = await client.TransferMainSocketToBrokerAsync("TgPushSocket", 900).ConfigureAwait(false);
+                    handedToBroker = await client.TransferMainSocketToBrokerAsync("TgPushSocket", 180).ConfigureAwait(false);
                 }
             }
             catch
@@ -523,13 +523,13 @@ namespace Telegram.Background.UWP
                     }
                 }
 
-                // Inspect dialogs so channels and archived unmuted unread notify & update Live Tile
-                if (gotDiffEmpty && !isPushWake && freshIncoming.Count == 0 && phoneCalls.Count == 0)
-                {
-                    return;
-                }
+                // Always inspect dialogs so channels, bots, and 777000 notify even when GetDifference is empty
+                if (!users.ContainsKey(777000L))
+                    users[777000L] = new User { id = 777000L, first_name = "Telegram" };
 
-                int dlgLimit = (gotDiffEmpty && isPushWake) ? 15 : 35;
+                PersistServiceNotificationsToSlot(settings, freshIncoming);
+
+                int dlgLimit = (gotDiffEmpty && isPushWake) ? 20 : 35;
                 var dlgRes = await client.Messages_GetDialogs(offset_date: default, offset_id: 0, offset_peer: InputPeer.Self, limit: dlgLimit, folder_id: 0).ConfigureAwait(false);
                 if (dlgRes is Messages_Dialogs md)
                 {
@@ -609,7 +609,9 @@ namespace Telegram.Background.UWP
                     }
 
                     bool showPreview = GetBool(settings, "ShowNotificationPreview", true);
+                    bool wakeOnPush = GetBool(settings, "WakeScreenOnPush", true);
                     string soundFile = SanitizeSoundChoice(GetString(settings, "NotificationSoundFile", "Default.wav"));
+                    var shownSvcIds = LoadSvcHashSet(settings);
 
                     var toShow = freshIncoming
                         .Where(m =>
@@ -622,28 +624,39 @@ namespace Telegram.Background.UWP
                             dlgByPeer.TryGetValue(pk, out var dlg);
                             return !IsPeerMutedEffective(m.Peer, dlg, chats, mutedPeers, unmutedPeers, settings);
                         })
-                        .Where(m => !lastNotifiedMap.TryGetValue(GetPeerKey(m.Peer), out int lastId) || m.id > lastId)
-                        .OrderBy(m => m.id)
+                        .Where(m => m.id < 0
+                            ? !shownSvcIds.Contains(m.id.ToString(CultureInfo.InvariantCulture))
+                            : (!lastNotifiedMap.TryGetValue(GetPeerKey(m.Peer), out int lastId) || m.id > lastId))
+                        .OrderBy(m => m.Date)
+                        .ThenBy(m => m.id)
                         .ToList();
 
                     bool anyShown = false;
-                    bool anyLoud = false;
+                    bool svcSetChanged = false;
                     int startIdx = Math.Max(0, toShow.Count - 5);
                     for (int i = startIdx; i < toShow.Count; i++)
                     {
                         var m = toShow[i];
                         string pk = GetPeerKey(m.Peer);
-                        bool msgLoud = soundsEnabled && !m.flags.HasFlag(Message.Flags.silent);
-                        if (ShowBackgroundToast(m, pk, users, chats, selfId, showPreview, msgLoud, soundFile, langOverride))
+                        bool msgSilent = m.flags.HasFlag(Message.Flags.silent);
+                        bool msgLoud = soundsEnabled && !msgSilent;
+                        bool msgWake = wakeOnPush && !msgSilent;
+                        if (ShowBackgroundToast(m, pk, users, chats, selfId, showPreview, msgLoud, soundFile, langOverride, msgWake))
                         {
                             anyShown = true;
-                            if (!m.flags.HasFlag(Message.Flags.silent)) anyLoud = true;
-                            if (!lastNotifiedMap.TryGetValue(pk, out int cur) || m.id > cur)
+                            if (m.id < 0)
+                            {
+                                if (shownSvcIds.Add(m.id.ToString(CultureInfo.InvariantCulture)))
+                                    svcSetChanged = true;
+                            }
+                            else if (!lastNotifiedMap.TryGetValue(pk, out int cur) || m.id > cur)
+                            {
                                 lastNotifiedMap[pk] = m.id;
+                            }
                         }
                     }
 
-                    if (anyShown && anyLoud && vibrateEnabled)
+                    if (anyShown && vibrateEnabled)
                         TryVibrate(280);
 
                     // Only advance backlog beyond the 5-toast cap if notifications succeeded
@@ -653,10 +666,19 @@ namespace Telegram.Background.UWP
                         {
                             var m = toShow[i];
                             string pk = GetPeerKey(m.Peer);
-                            if (!lastNotifiedMap.TryGetValue(pk, out int cur) || m.id > cur)
+                            if (m.id < 0)
+                            {
+                                if (shownSvcIds.Add(m.id.ToString(CultureInfo.InvariantCulture)))
+                                    svcSetChanged = true;
+                            }
+                            else if (!lastNotifiedMap.TryGetValue(pk, out int cur) || m.id > cur)
+                            {
                                 lastNotifiedMap[pk] = m.id;
+                            }
                         }
                         SaveLastNotifiedMap(settings, lastNotifiedMap);
+                        if (svcSetChanged)
+                            SaveSvcHashSet(settings, shownSvcIds);
                     }
 
                     UpdateBadgeAndTile(md, users, chats, selfId, langOverride, settings, mutedPeers, unmutedPeers);
@@ -718,12 +740,89 @@ namespace Telegram.Background.UWP
                         string k = GetPeerKey(cm.Peer) + "#" + cm.id.ToString(CultureInfo.InvariantCulture);
                         if (seenKeys.Add(k)) dest.Add(cm);
                     }
+                    else if (upd is UpdateServiceNotification usn && (!string.IsNullOrWhiteSpace(usn.message) || usn.media != null))
+                    {
+                        DateTime svcDate = usn.inbox_date != default(DateTime) ? usn.inbox_date : DateTime.UtcNow;
+                        string rawText = !string.IsNullOrWhiteSpace(usn.message) ? usn.message : "[Telegram Notification]";
+                        string sig = (usn.type ?? string.Empty) + "|" + svcDate.ToUniversalTime().Ticks.ToString(CultureInfo.InvariantCulture) + "|" + rawText;
+                        unchecked
+                        {
+                            uint h = 2166136261u;
+                            for (int i = 0; i < sig.Length; i++)
+                                h = (h ^ sig[i]) * 16777619u;
+                            int negId = -(100000 + (int)(h % 80000000u));
+                            var svcMsg = new Message
+                            {
+                                id = negId,
+                                from_id = new PeerUser { user_id = 777000L },
+                                peer_id = new PeerUser { user_id = 777000L },
+                                date = svcDate,
+                                message = rawText,
+                                media = usn.media,
+                                entities = usn.entities
+                            };
+                            string sk = "u:777000#" + negId.ToString(CultureInfo.InvariantCulture);
+                            if (seenKeys.Add(sk)) dest.Add(svcMsg);
+                        }
+                    }
                     else if (upd is UpdatePhoneCall upc && upc.phone_call != null)
                     {
                         phoneCalls.Add(upc.phone_call);
                     }
                 }
             }
+        }
+
+        private static void PersistServiceNotificationsToSlot(IDictionary<string, object> settings, List<Message> incoming)
+        {
+            if (incoming == null || incoming.Count == 0) return;
+            var svcList = incoming.Where(m => m != null && m.id < 0 && m.Peer is PeerUser pu && pu.user_id == 777000L).ToList();
+            if (svcList.Count == 0) return;
+            try
+            {
+                int slot = GetInt(settings, "ActiveAccountSlot", 0);
+                if (slot < 0 || slot > 2) slot = 0;
+                string path = Path.Combine(ApplicationData.Current.LocalFolder.Path, "svc777000_slot" + slot.ToString(CultureInfo.InvariantCulture) + ".bin");
+                var existingIds = new HashSet<int>();
+                var lines = new List<string>();
+                if (File.Exists(path))
+                {
+                    foreach (var line in File.ReadAllLines(path, Encoding.UTF8))
+                    {
+                        if (string.IsNullOrWhiteSpace(line)) continue;
+                        lines.Add(line);
+                        int p = line.IndexOf('|');
+                        if (p > 0 && int.TryParse(line.Substring(0, p), NumberStyles.Integer, CultureInfo.InvariantCulture, out int eid))
+                            existingIds.Add(eid);
+                    }
+                }
+                bool changed = false;
+                foreach (var m in svcList)
+                {
+                    if (!existingIds.Add(m.id)) continue;
+                    string b64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(m.message ?? string.Empty));
+                    long ticks = m.Date != default(DateTime) ? m.Date.ToUniversalTime().Ticks : DateTime.UtcNow.Ticks;
+                    lines.Add(m.id.ToString(CultureInfo.InvariantCulture) + "|" + ticks.ToString(CultureInfo.InvariantCulture) + "|" + b64);
+                    changed = true;
+                }
+                if (changed)
+                {
+                    if (lines.Count > 80) lines = lines.Skip(lines.Count - 80).ToList();
+                    File.WriteAllLines(path, lines, Encoding.UTF8);
+                }
+            }
+            catch { }
+        }
+
+        private static HashSet<string> LoadSvcHashSet(IDictionary<string, object> settings)
+        {
+            return LoadPeerSet(settings, "LastSvcMsgHashes");
+        }
+
+        private static void SaveSvcHashSet(IDictionary<string, object> settings, HashSet<string> hashes)
+        {
+            if (hashes == null) return;
+            settings["LastSvcMsgHashes"] = string.Join(",", hashes.Reverse().Take(60));
         }
 
         private static HashSet<string> LoadPeerSet(IDictionary<string, object> settings, string key)
@@ -749,6 +848,7 @@ namespace Telegram.Background.UWP
             IDictionary<string, object> settings)
         {
             if (peer == null) return false;
+            if (peer is PeerUser offPu && offPu.user_id == 777000L) return false;
             if (dlg?.notify_settings != null)
             {
                 bool hasExplicitMute = dlg.notify_settings.flags.HasFlag(PeerNotifySettings.Flags.has_mute_until)
@@ -909,10 +1009,12 @@ namespace Telegram.Background.UWP
             bool showPreview,
             bool soundsEnabled,
             string soundFile,
-            string langOverride)
+            string langOverride,
+            bool wakeScreen = true)
         {
             string title = "Telegram Messenger";
             string body = GetLoc("NewMessage", "New message", langOverride);
+            string wakeAttr = wakeScreen ? " scenario='reminder'" : string.Empty;
             try
             {
                 IPeerInfo chatObj = GetPeerInfo(msg.Peer, users, chats);
@@ -966,7 +1068,7 @@ namespace Telegram.Background.UWP
                     audioXml = "<audio src='ms-appx:///Assets/Sounds/" + EscapeXml(soundFile) + "'/>";
 
                 string xml =
-                    "<toast launch='action=open&amp;peer=" + EscapeXml(peerKey) + "'>" +
+                    "<toast" + wakeAttr + " launch='action=open&amp;peer=" + EscapeXml(peerKey) + "'>" +
                     "<visual><binding template='ToastGeneric'>" +
                     imgXml +
                     "<text>" + EscapeXml(title) + "</text>" +
@@ -993,7 +1095,7 @@ namespace Telegram.Background.UWP
                 try
                 {
                     string fallbackXml =
-                        "<toast launch='action=open&amp;peer=" + EscapeXml(peerKey) + "'>" +
+                        "<toast" + wakeAttr + " launch='action=open&amp;peer=" + EscapeXml(peerKey) + "'>" +
                         "<visual><binding template='ToastGeneric'>" +
                         "<text>" + EscapeXml(title ?? "Telegram Messenger") + "</text>" +
                         "<text>" + EscapeXml(body ?? "New message") + "</text>" +

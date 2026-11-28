@@ -328,6 +328,14 @@
                                 Margin="0,8,0,0"
                                 Visibility="Collapsed"
                                 Click="SlowModeButton_Click" />
+                        <Button x:Name="ToggleNoForwardsButton"
+                                Content="Content protection"
+                                res:Loc.Content="ContentProtectionBtn"
+                                Style="{StaticResource TelegramMetroOutlineButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Margin="0,8,0,0"
+                                Visibility="Collapsed"
+                                Click="ToggleNoForwardsButton_Click" />
                     </StackPanel>
                 </Border>
 
@@ -408,7 +416,7 @@
                     <ItemsControl x:Name="MembersList">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Grid Padding="16,8" Background="Transparent" Tapped="MemberRow_Tapped">
+                                <Grid Padding="16,8" Background="Transparent" Tapped="MemberRow_Tapped" RightTapped="MemberRow_RightTapped" Holding="MemberRow_Holding">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />

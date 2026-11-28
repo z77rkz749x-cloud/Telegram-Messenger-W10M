@@ -1293,6 +1293,33 @@ namespace TelegramClient.UWP.Models
         public Visibility SenderVisibility { get; set; }
         public SolidColorBrush SenderBrush { get; set; }
 
+        public string SenderRank { get; set; }
+        public Visibility SenderRankVisibility => !string.IsNullOrWhiteSpace(SenderRank) ? Visibility.Visible : Visibility.Collapsed;
+
+        private bool _isBookmarked;
+        public bool IsBookmarked
+        {
+            get => _isBookmarked;
+            set
+            {
+                if (_isBookmarked != value)
+                {
+                    _isBookmarked = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(BookmarkBadgeVisibility));
+                }
+            }
+        }
+        public Visibility BookmarkBadgeVisibility => _isBookmarked ? Visibility.Visible : Visibility.Collapsed;
+
+        public string InteractiveActionKind { get; set; }
+        public Peer StoryPeer { get; set; }
+        public int StoryId { get; set; }
+        public double GeoLat { get; set; }
+        public double GeoLon { get; set; }
+        public long ContactUserId { get; set; }
+        public string PhotoPixelSummary { get; set; }
+
         public string ForwardedFrom { get; set; }
         public Visibility ForwardVisibility => string.IsNullOrEmpty(ForwardedFrom) ? Visibility.Collapsed : Visibility.Visible;
 
@@ -1628,7 +1655,8 @@ namespace TelegramClient.UWP.Models
         public string WebPageSiteName { get; set; }
         public string WebPageTitle { get; set; }
         public string WebPageDescription { get; set; }
-        public Visibility WebPageVisibility => !string.IsNullOrEmpty(WebPageUrl) && (!string.IsNullOrEmpty(WebPageTitle) || !string.IsNullOrEmpty(WebPageSiteName))
+        public Visibility WebPageVisibility => !string.IsNullOrEmpty(WebPageUrl)
+            && (!string.IsNullOrEmpty(WebPageTitle) || !string.IsNullOrEmpty(WebPageDescription) || !string.IsNullOrEmpty(WebPageSiteName))
             ? Visibility.Visible : Visibility.Collapsed;
 
         // Poll
@@ -2026,6 +2054,7 @@ namespace TelegramClient.UWP.Models
         public long UserId { get; set; }
         public string FullName { get; set; }
         public string RoleOrStatus { get; set; }
+        public string RawRank { get; set; }
         public string Initials { get; set; }
         public SolidColorBrush AvatarBrush { get; set; }
         public long PhotoId { get; set; }

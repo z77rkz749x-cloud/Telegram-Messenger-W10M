@@ -1,0 +1,2464 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="About" xml:space="preserve">
+    <value>Despre</value>
+  </data>
+  <data name="AboutApp" xml:space="preserve">
+    <value>Despre aplicație</value>
+  </data>
+  <data name="AboutDescriptionFull" xml:space="preserve">
+    <value>Telegram Messenger este un serviciu de mesagerie în cloud rapid, sincronizat și sigur.
+
+Creatorii Telegramului original:
+• Pavel Durov și Nikolai Durov — fondatorii Telegram, 2013.
+• Telegram Messenger LLP și Telegram FZ-LLC — platforma originală și infrastructura globală.
+• Evgeny Nadymov — autorul aplicației Telegram pentru Windows Phone.
+• Ediția Windows 10 Mobile 1.0.1.0 — fotografii clare la rezoluție înaltă, notificări care trezesc ecranul din repaus, toate mesajele oficiale Telegram, dictare vocală, asistent inteligent, avertizare vizuală și vocală pentru rețea slabă 2G sau 3G, reluare adaptivă, recomandări de canale, marcaje în chat, protecția conținutului, etichete membri, mai multe conturi, chat-uri secrete, Windows Hello și 24 de limbi.</value>
+  </data>
+  <data name="AccountDefault" xml:space="preserve">
+    <value>Cont</value>
+  </data>
+  <data name="AccountSlotFmt" xml:space="preserve">
+    <value>Cont {0}</value>
+  </data>
+  <data name="AccountsHeader" xml:space="preserve">
+    <value>Conturi</value>
+  </data>
+  <data name="ActionChoosingSticker" xml:space="preserve">
+    <value>alege un sticker...</value>
+  </data>
+  <data name="ActionGroupFmt" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="ActionRecordingVideo" xml:space="preserve">
+    <value>înregistrează un video...</value>
+  </data>
+  <data name="ActionRecordingVoice" xml:space="preserve">
+    <value>înregistrează un mesaj vocal...</value>
+  </data>
+  <data name="ActionSendingAudio" xml:space="preserve">
+    <value>trimite audio...</value>
+  </data>
+  <data name="ActionSendingFile" xml:space="preserve">
+    <value>trimite un fișier...</value>
+  </data>
+  <data name="ActionSendingPhoto" xml:space="preserve">
+    <value>trimite o fotografie...</value>
+  </data>
+  <data name="ActionSendingVideo" xml:space="preserve">
+    <value>trimite un video...</value>
+  </data>
+  <data name="ActionTyping" xml:space="preserve">
+    <value>scrie...</value>
+  </data>
+  <data name="ActiveSessionsUpper" xml:space="preserve">
+    <value>SESIUNI ACTIVE</value>
+  </data>
+  <data name="AddAccountBtn" xml:space="preserve">
+    <value>Adaugă cont</value>
+  </data>
+  <data name="AddBookmarkAction" xml:space="preserve">
+    <value>Adaugă marcaj</value>
+  </data>
+  <data name="AddContactAction" xml:space="preserve">
+    <value>Adaugă contact</value>
+  </data>
+  <data name="AddContactPlus" xml:space="preserve">
+    <value>+ Adaugă contact</value>
+  </data>
+  <data name="AddItemPlus" xml:space="preserve">
+    <value>+ Adaugă element</value>
+  </data>
+  <data name="AddOptionPlus" xml:space="preserve">
+    <value>+ Adaugă opțiune</value>
+  </data>
+  <data name="AddStickerPackBtn" xml:space="preserve">
+    <value>Adaugă</value>
+  </data>
+  <data name="AddedLabel" xml:space="preserve">
+    <value>Adăugat</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="AiApiKeyLabel" xml:space="preserve">
+    <value>Cheie personală</value>
+  </data>
+  <data name="AiAskAction" xml:space="preserve">
+    <value>Întreabă</value>
+  </data>
+  <data name="AiAssistantTitle" xml:space="preserve">
+    <value>Asistent AI</value>
+  </data>
+  <data name="AiEmptyDraftHint" xml:space="preserve">
+    <value>Scrie mai întâi un mesaj pentru a-l îmbunătăți.</value>
+  </data>
+  <data name="AiImproveDraftAction" xml:space="preserve">
+    <value>Îmbunătățește textul</value>
+  </data>
+  <data name="AiModeOffline" xml:space="preserve">
+    <value>Asistent integrat</value>
+  </data>
+  <data name="AiOutputPlaceholder" xml:space="preserve">
+    <value>Alege mai jos o acțiune pentru rezumat sau editare</value>
+  </data>
+  <data name="AiQuestionPlaceholder" xml:space="preserve">
+    <value>Întreabă despre acest chat...</value>
+  </data>
+  <data name="AiSettingsAction" xml:space="preserve">
+    <value>Setări asistent</value>
+  </data>
+  <data name="AiSettingsHint" xml:space="preserve">
+    <value>Funcționează direct fără configurare. Poți adăuga o cheie personală opțional.</value>
+  </data>
+  <data name="AiSummarizeAction" xml:space="preserve">
+    <value>Rezumat conversație</value>
+  </data>
+  <data name="AiTranslateDraftAction" xml:space="preserve">
+    <value>Tradu înainte de trimitere</value>
+  </data>
+  <data name="AiUseTextAction" xml:space="preserve">
+    <value>Inserează în mesaj</value>
+  </data>
+  <data name="AllTopicsChip" xml:space="preserve">
+    <value>Toate subiectele</value>
+  </data>
+  <data name="AllowOthersAppend" xml:space="preserve">
+    <value>Permite altora să adauge elemente</value>
+  </data>
+  <data name="AllowOthersComplete" xml:space="preserve">
+    <value>Permite altora să bifeze sarcini</value>
+  </data>
+  <data name="AlsoDeleteForOther" xml:space="preserve">
+    <value>Șterge și pentru celălalt utilizator</value>
+  </data>
+  <data name="Answer" xml:space="preserve">
+    <value>Răspunde</value>
+  </data>
+  <data name="AnswerCall" xml:space="preserve">
+    <value>Răspunde</value>
+  </data>
+  <data name="AppFullName" xml:space="preserve">
+    <value>Telegram Messenger</value>
+  </data>
+  <data name="AppName" xml:space="preserve">
+    <value>Telegram</value>
+  </data>
+  <data name="ApplyProxySettings" xml:space="preserve">
+    <value>Aplică setările proxy</value>
+  </data>
+  <data name="ArchiveChat" xml:space="preserve">
+    <value>Arhivează conversația</value>
+  </data>
+  <data name="ArchiveMuteUnknown" xml:space="preserve">
+    <value>Arhivează și dezactivează notificările necunoscute</value>
+  </data>
+  <data name="ArchivedChats" xml:space="preserve">
+    <value>Conversații arhivate</value>
+  </data>
+  <data name="AttachFailedFmt" xml:space="preserve">
+    <value>Nu s-a putut atașa media: {0}</value>
+  </data>
+  <data name="Audio" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="AudioFile" xml:space="preserve">
+    <value>Pistă audio</value>
+  </data>
+  <data name="Auto" xml:space="preserve">
+    <value>Automat</value>
+  </data>
+  <data name="AutoDataSaverCellSetting" xml:space="preserve">
+    <value>Economisește date pe rețea lentă</value>
+  </data>
+  <data name="AutoDelete1Day" xml:space="preserve">
+    <value>24 de ore</value>
+  </data>
+  <data name="AutoDelete1Month" xml:space="preserve">
+    <value>1 lună</value>
+  </data>
+  <data name="AutoDelete1Week" xml:space="preserve">
+    <value>7 zile</value>
+  </data>
+  <data name="AutoDeleteMenu" xml:space="preserve">
+    <value>Ștergere automată mesaje</value>
+  </data>
+  <data name="AutoDeleteOff" xml:space="preserve">
+    <value>Oprit</value>
+  </data>
+  <data name="AutoDeleteOffMsg" xml:space="preserve">
+    <value>Ștergerea automată este oprită</value>
+  </data>
+  <data name="AutoDeleteSetFmt" xml:space="preserve">
+    <value>Ștergere automată setată la {0}</value>
+  </data>
+  <data name="AutoDeleteStatusFmt" xml:space="preserve">
+    <value>Ștergere automată · {0}</value>
+  </data>
+  <data name="AutoDeleteTitle" xml:space="preserve">
+    <value>Ștergere automată mesaje</value>
+  </data>
+  <data name="AutoDownloadPhotos" xml:space="preserve">
+    <value>Descarcă fotografiile automat</value>
+  </data>
+  <data name="AutoDownloadVoice" xml:space="preserve">
+    <value>Descarcă mesajele vocale automat</value>
+  </data>
+  <data name="AutoLock1Hour" xml:space="preserve">
+    <value>Peste 1 oră</value>
+  </data>
+  <data name="AutoLock1Min" xml:space="preserve">
+    <value>Peste 1 minut</value>
+  </data>
+  <data name="AutoLock5Min" xml:space="preserve">
+    <value>Peste 5 minute</value>
+  </data>
+  <data name="AutoPlayGifsLabel" xml:space="preserve">
+    <value>Redare automată GIF</value>
+  </data>
+  <data name="AutolockDisabled" xml:space="preserve">
+    <value>Dezactivat</value>
+  </data>
+  <data name="BackToAllChats" xml:space="preserve">
+    <value>Înapoi la toate conversațiile</value>
+  </data>
+  <data name="Background" xml:space="preserve">
+    <value>Fundal</value>
+  </data>
+  <data name="BasketballGameShot" xml:space="preserve">
+    <value>🏀  Baschet</value>
+  </data>
+  <data name="Bio" xml:space="preserve">
+    <value>Despre mine</value>
+  </data>
+  <data name="BioUpdated" xml:space="preserve">
+    <value>Descriere actualizată.</value>
+  </data>
+  <data name="BirthdayDayLabel" xml:space="preserve">
+    <value>Ziua</value>
+  </data>
+  <data name="BirthdayLabel" xml:space="preserve">
+    <value>Data nașterii</value>
+  </data>
+  <data name="BirthdayMonthLabel" xml:space="preserve">
+    <value>Luna</value>
+  </data>
+  <data name="BirthdayNotSet" xml:space="preserve">
+    <value>Nesetat</value>
+  </data>
+  <data name="BirthdayYearLabel" xml:space="preserve">
+    <value>Anul</value>
+  </data>
+  <data name="BlockUserLabel" xml:space="preserve">
+    <value>Blochează utilizatorul</value>
+  </data>
+  <data name="BlockedUsers" xml:space="preserve">
+    <value>Listă de blocare</value>
+  </data>
+  <data name="Bot" xml:space="preserve">
+    <value>Bot</value>
+  </data>
+  <data name="Bots" xml:space="preserve">
+    <value>Boți</value>
+  </data>
+  <data name="BowlingGameRoll" xml:space="preserve">
+    <value>🎳  Bowling</value>
+  </data>
+  <data name="BroadcastChannelOption" xml:space="preserve">
+    <value>Canal de difuzare</value>
+  </data>
+  <data name="CachedFilesFmt" xml:space="preserve">
+    <value>{0} fișiere în cache · {1}</value>
+  </data>
+  <data name="CalculatingCacheSize" xml:space="preserve">
+    <value>Se calculează memoria cache...</value>
+  </data>
+  <data name="Call" xml:space="preserve">
+    <value>Apel</value>
+  </data>
+  <data name="CallAction" xml:space="preserve">
+    <value>Sună</value>
+  </data>
+  <data name="CallBusy" xml:space="preserve">
+    <value>Linie ocupată</value>
+  </data>
+  <data name="CallCalling" xml:space="preserve">
+    <value>Se apelează...</value>
+  </data>
+  <data name="CallCancelled" xml:space="preserve">
+    <value>Apel anulat</value>
+  </data>
+  <data name="CallConnecting" xml:space="preserve">
+    <value>Se conectează...</value>
+  </data>
+  <data name="CallDeclined" xml:space="preserve">
+    <value>Apel respins</value>
+  </data>
+  <data name="CallEncryptionHint" xml:space="preserve">
+    <value>Dacă cele patru emoji coincid pe ambele telefoane, apelul este complet criptat de la un capăt la altul.</value>
+  </data>
+  <data name="CallEnded" xml:space="preserve">
+    <value>Apel încheiat</value>
+  </data>
+  <data name="CallExchangingKeys" xml:space="preserve">
+    <value>Se schimbă cheile de criptare...</value>
+  </data>
+  <data name="CallFailed" xml:space="preserve">
+    <value>Apel eșuat</value>
+  </data>
+  <data name="CallIncoming" xml:space="preserve">
+    <value>Apel primit</value>
+  </data>
+  <data name="CallMissed" xml:space="preserve">
+    <value>Apel pierdut</value>
+  </data>
+  <data name="CallMute" xml:space="preserve">
+    <value>Mut</value>
+  </data>
+  <data name="CallOutgoing" xml:space="preserve">
+    <value>Apel efectuat</value>
+  </data>
+  <data name="CallPrivacyRestricted" xml:space="preserve">
+    <value>Acest utilizator restricționează apelurile vocale</value>
+  </data>
+  <data name="CallReturnBannerFmt" xml:space="preserve">
+    <value>Înapoi la apel · {0} · {1}</value>
+  </data>
+  <data name="CallRinging" xml:space="preserve">
+    <value>Sună...</value>
+  </data>
+  <data name="CallSpeaker" xml:space="preserve">
+    <value>Difuzor</value>
+  </data>
+  <data name="Calls" xml:space="preserve">
+    <value>Apeluri</value>
+  </data>
+  <data name="CameraCaptionPlaceholder" xml:space="preserve">
+    <value>Adaugă o descriere...</value>
+  </data>
+  <data name="CameraMenu" xml:space="preserve">
+    <value>Cameră</value>
+  </data>
+  <data name="CameraPhotoMode" xml:space="preserve">
+    <value>FOTO</value>
+  </data>
+  <data name="CameraRetakeBtn" xml:space="preserve">
+    <value>Refă</value>
+  </data>
+  <data name="CameraRoundMode" xml:space="preserve">
+    <value>MESAJ VIDEO</value>
+  </data>
+  <data name="CameraSendBtn" xml:space="preserve">
+    <value>Trimite</value>
+  </data>
+  <data name="CameraVideoMode" xml:space="preserve">
+    <value>VIDEO</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Anulează</value>
+  </data>
+  <data name="CannotSendMessages" xml:space="preserve">
+    <value>Nu poți trimite mesaje în această conversație</value>
+  </data>
+  <data name="CaptionOptional" xml:space="preserve">
+    <value>Descriere</value>
+  </data>
+  <data name="CatAvatarsStickers" xml:space="preserve">
+    <value>Avatare și Stickere</value>
+  </data>
+  <data name="CatDocuments" xml:space="preserve">
+    <value>Documente</value>
+  </data>
+  <data name="CatPhotos" xml:space="preserve">
+    <value>Fotografii</value>
+  </data>
+  <data name="CatVideosGifs" xml:space="preserve">
+    <value>Video și GIF</value>
+  </data>
+  <data name="CatVoiceAudio" xml:space="preserve">
+    <value>Voce și Audio</value>
+  </data>
+  <data name="ChangeProfilePhoto" xml:space="preserve">
+    <value>Schimbă fotografia de profil</value>
+  </data>
+  <data name="ChangeProxy" xml:space="preserve">
+    <value>Setează proxy</value>
+  </data>
+  <data name="Channel" xml:space="preserve">
+    <value>Canal</value>
+  </data>
+  <data name="ChannelAboutPlaceholder" xml:space="preserve">
+    <value>Descriere</value>
+  </data>
+  <data name="ChannelInfoUpper" xml:space="preserve">
+    <value>INFORMAȚII CANAL</value>
+  </data>
+  <data name="ChannelLower" xml:space="preserve">
+    <value>canal</value>
+  </data>
+  <data name="ChannelStatsBtn" xml:space="preserve">
+    <value>Statistici</value>
+  </data>
+  <data name="ChannelTitlePlaceholder" xml:space="preserve">
+    <value>Nume canal</value>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>Conversație</value>
+  </data>
+  <data name="ChatBookmarksMenu" xml:space="preserve">
+    <value>Marcaje chat</value>
+  </data>
+  <data name="ChatFoldersCategory" xml:space="preserve">
+    <value>Dosare de conversații</value>
+  </data>
+  <data name="ChatFoldersSub" xml:space="preserve">
+    <value>Creează dosare pentru grupuri diferite de conversații și comută rapid.</value>
+  </data>
+  <data name="ChatSettingsCategory" xml:space="preserve">
+    <value>Setări conversații</value>
+  </data>
+  <data name="ChatSettingsSub" xml:space="preserve">
+    <value>Temă, mărime text, stickere, contacte</value>
+  </data>
+  <data name="ChatTitle" xml:space="preserve">
+    <value>Conversație</value>
+  </data>
+  <data name="ChatUpper" xml:space="preserve">
+    <value>CONVERSAȚIE</value>
+  </data>
+  <data name="Chats" xml:space="preserve">
+    <value>Conversații</value>
+  </data>
+  <data name="ChatsAppearanceUpper" xml:space="preserve">
+    <value>CONVERSAȚII ȘI ASPECT</value>
+  </data>
+  <data name="CheckProxyLatencyBtn" xml:space="preserve">
+    <value>Verifică ping</value>
+  </data>
+  <data name="ChecklistItemPlaceholder" xml:space="preserve">
+    <value>Element sarcină</value>
+  </data>
+  <data name="ChecklistMenu" xml:space="preserve">
+    <value>Listă de verificare</value>
+  </data>
+  <data name="ChecklistTitlePlaceholder" xml:space="preserve">
+    <value>Titlu listă</value>
+  </data>
+  <data name="ChooseYourCountry" xml:space="preserve">
+    <value>Alege țara ta</value>
+  </data>
+  <data name="ClearBirthdayBtn" xml:space="preserve">
+    <value>Șterge data nașterii</value>
+  </data>
+  <data name="ClearEmojiStatus" xml:space="preserve">
+    <value>Șterge starea</value>
+  </data>
+  <data name="ClearHistoryConfirm" xml:space="preserve">
+    <value>Ștergi toate mesajele din această conversație?</value>
+  </data>
+  <data name="ClearHistoryMenu" xml:space="preserve">
+    <value>Șterge istoricul</value>
+  </data>
+  <data name="ClearMediaCache" xml:space="preserve">
+    <value>Golește cache media</value>
+  </data>
+  <data name="ClearSelectedCache" xml:space="preserve">
+    <value>Șterge selecția</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Închide</value>
+  </data>
+  <data name="ClosedPoll" xml:space="preserve">
+    <value>Sondaj închis</value>
+  </data>
+  <data name="CloudBased" xml:space="preserve">
+    <value>Bazat pe cloud</value>
+  </data>
+  <data name="CloudBasedMessage" xml:space="preserve">
+    <value>**Telegram** îți permite să accesezi mesajele
+de pe mai multe dispozitive simultan.</value>
+  </data>
+  <data name="CloudStorageLabel" xml:space="preserve">
+    <value>Stocare în cloud</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Cod</value>
+  </data>
+  <data name="CodeLabel" xml:space="preserve">
+    <value>Cod</value>
+  </data>
+  <data name="ConfirmDeleteContactFmt" xml:space="preserve">
+    <value>Elimini {0} din contactele tale Telegram?</value>
+  </data>
+  <data name="ConfirmMessage" xml:space="preserve">
+    <value>Am trimis un SMS cu codul de activare la telefonul **{0}**</value>
+  </data>
+  <data name="ConfirmStickerBody" xml:space="preserve">
+    <value>Trimiți acest sticker în conversație?</value>
+  </data>
+  <data name="ConfirmStickerSendSetting" xml:space="preserve">
+    <value>Confirmă înainte de a trimite sticker</value>
+  </data>
+  <data name="ConfirmStickerTitle" xml:space="preserve">
+    <value>Trimiți stickerul?</value>
+  </data>
+  <data name="Connected" xml:space="preserve">
+    <value>Conectat</value>
+  </data>
+  <data name="ConnectedCleanStatus" xml:space="preserve">
+    <value>Conectat</value>
+  </data>
+  <data name="ConnectedDeviceOne" xml:space="preserve">
+    <value>1 dispozitiv conectat</value>
+  </data>
+  <data name="ConnectedDevicesFmt" xml:space="preserve">
+    <value>{0} dispozitive conectate</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>Se conectează</value>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>Contact</value>
+  </data>
+  <data name="ContactNotRegistered" xml:space="preserve">
+    <value>Acest număr de telefon nu este înregistrat pe Telegram</value>
+  </data>
+  <data name="Contacts" xml:space="preserve">
+    <value>Contacte</value>
+  </data>
+  <data name="ContactsUpper" xml:space="preserve">
+    <value>CONTACTE</value>
+  </data>
+  <data name="ContentProtectionBtn" xml:space="preserve">
+    <value>Protecție conținut</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Copiat</value>
+  </data>
+  <data name="CopiedLabel" xml:space="preserve">
+    <value>Copiat</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Copiază</value>
+  </data>
+  <data name="CopyInviteLinkBtn" xml:space="preserve">
+    <value>Link de invitație</value>
+  </data>
+  <data name="CopyLink" xml:space="preserve">
+    <value>Copiază linkul</value>
+  </data>
+  <data name="CopyMessageLink" xml:space="preserve">
+    <value>Copiază linkul mesajului</value>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>Țara</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Creează</value>
+  </data>
+  <data name="CreateAction" xml:space="preserve">
+    <value>Creează</value>
+  </data>
+  <data name="CreateBtn" xml:space="preserve">
+    <value>Creează</value>
+  </data>
+  <data name="CreateChecklistTitle" xml:space="preserve">
+    <value>Listă nouă</value>
+  </data>
+  <data name="CreateFolderBtn" xml:space="preserve">
+    <value>Creează dosar nou</value>
+  </data>
+  <data name="CreatePollTitle" xml:space="preserve">
+    <value>Sondaj nou</value>
+  </data>
+  <data name="DarkTheme" xml:space="preserve">
+    <value>Temă întunecată</value>
+  </data>
+  <data name="DartGameThrow" xml:space="preserve">
+    <value>🎯  Darts</value>
+  </data>
+  <data name="DataStorageCategory" xml:space="preserve">
+    <value>Date și Stocare</value>
+  </data>
+  <data name="DataStorageSub" xml:space="preserve">
+    <value>Utilizare spațiu, descărcare automată, proxy</value>
+  </data>
+  <data name="DataStorageUpper" xml:space="preserve">
+    <value>DATE ȘI STOCARE</value>
+  </data>
+  <data name="DaysCountFmt" xml:space="preserve">
+    <value>{0} zile</value>
+  </data>
+  <data name="DeclineCall" xml:space="preserve">
+    <value>Respinge</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Șterge</value>
+  </data>
+  <data name="DeleteChatConfirm" xml:space="preserve">
+    <value>Părăsești sau ștergi această conversație din listă?</value>
+  </data>
+  <data name="DeleteChatMenu" xml:space="preserve">
+    <value>Șterge conversația</value>
+  </data>
+  <data name="DeleteContactAction" xml:space="preserve">
+    <value>Șterge contactul</value>
+  </data>
+  <data name="DeletedOrHiddenUser" xml:space="preserve">
+    <value>Contact</value>
+  </data>
+  <data name="DeletedUser" xml:space="preserve">
+    <value>Cont șters</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Descriere</value>
+  </data>
+  <data name="DeviceFallbackLabel" xml:space="preserve">
+    <value>Dispozitiv Telegram</value>
+  </data>
+  <data name="Devices" xml:space="preserve">
+    <value>Dispozitive</value>
+  </data>
+  <data name="Dialogs" xml:space="preserve">
+    <value>Conversații</value>
+  </data>
+  <data name="DiceGameRoll" xml:space="preserve">
+    <value>🎲  Zaruri</value>
+  </data>
+  <data name="DictationFailed" xml:space="preserve">
+    <value>Nu s-a putut recunoaște vocea.</value>
+  </data>
+  <data name="DictationListening" xml:space="preserve">
+    <value>Ascult... Vorbește clar</value>
+  </data>
+  <data name="DictationPrivacyPrompt" xml:space="preserve">
+    <value>Activează recunoașterea vocală în confidențialitatea Windows.</value>
+  </data>
+  <data name="DictationTitle" xml:space="preserve">
+    <value>Dictare vocală</value>
+  </data>
+  <data name="DictationUnavailable" xml:space="preserve">
+    <value>Dictarea vocală nu este disponibilă pe acest dispozitiv.</value>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>Dezactivat</value>
+  </data>
+  <data name="Document" xml:space="preserve">
+    <value>Fișier</value>
+  </data>
+  <data name="Documents" xml:space="preserve">
+    <value>Documente</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>Gata</value>
+  </data>
+  <data name="DoubleTapReactionLabel" xml:space="preserve">
+    <value>Reacție rapidă la atingere dublă</value>
+  </data>
+  <data name="DraftPrefix" xml:space="preserve">
+    <value>Ciornă:</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Editează</value>
+  </data>
+  <data name="EditAction" xml:space="preserve">
+    <value>Editează</value>
+  </data>
+  <data name="EditContactAction" xml:space="preserve">
+    <value>Editează contactul</value>
+  </data>
+  <data name="EditFolderTitle" xml:space="preserve">
+    <value>Editează dosarul</value>
+  </data>
+  <data name="EditName" xml:space="preserve">
+    <value>Editează numele</value>
+  </data>
+  <data name="EditUsername" xml:space="preserve">
+    <value>Editează numele de utilizator</value>
+  </data>
+  <data name="EditedLabel" xml:space="preserve">
+    <value>editat</value>
+  </data>
+  <data name="EditingMessage" xml:space="preserve">
+    <value>Se editează mesajul</value>
+  </data>
+  <data name="EmojiStatusActive" xml:space="preserve">
+    <value>Stare emoji personalizată activă</value>
+  </data>
+  <data name="EmojiStatusLabel" xml:space="preserve">
+    <value>Stare Emoji</value>
+  </data>
+  <data name="EmojiStatusNone" xml:space="preserve">
+    <value>Fără stare</value>
+  </data>
+  <data name="EmojiUpper" xml:space="preserve">
+    <value>EMOJI</value>
+  </data>
+  <data name="EmptyUser" xml:space="preserve">
+    <value>Cont șters</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Activat</value>
+  </data>
+  <data name="EnterPassword" xml:space="preserve">
+    <value>Introdu parola ta</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Eroare</value>
+  </data>
+  <data name="ErrorTitle" xml:space="preserve">
+    <value>Eroare</value>
+  </data>
+  <data name="Everybody" xml:space="preserve">
+    <value>Toată lumea</value>
+  </data>
+  <data name="ExpiredMediaLabel" xml:space="preserve">
+    <value>Conținut autodistrus</value>
+  </data>
+  <data name="Fast" xml:space="preserve">
+    <value>Rapid</value>
+  </data>
+  <data name="FastMessage" xml:space="preserve">
+    <value>**Telegram** livrează mesaje mai rapid decât
+orice altă aplicație.</value>
+  </data>
+  <data name="FeaturedStickersLabel" xml:space="preserve">
+    <value>Stickere recomandate</value>
+  </data>
+  <data name="FeedAllChannels" xml:space="preserve">
+    <value>Toate canalele</value>
+  </data>
+  <data name="FeedEmpty" xml:space="preserve">
+    <value>Încă nu sunt postări recente de la canalele urmărite.</value>
+  </data>
+  <data name="FeedRecommendedTab" xml:space="preserve">
+    <value>Recomandări</value>
+  </data>
+  <data name="FeedSearchPlaceholder" xml:space="preserve">
+    <value>Filtrează fluxul...</value>
+  </data>
+  <data name="FeedUnmutedOnly" xml:space="preserve">
+    <value>Cu notificări</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>Fișiere</value>
+  </data>
+  <data name="FilterContactsPlaceholder" xml:space="preserve">
+    <value>Filtrează contacte...</value>
+  </data>
+  <data name="FindBtn" xml:space="preserve">
+    <value>Caută</value>
+  </data>
+  <data name="FirstName" xml:space="preserve">
+    <value>Prenume</value>
+  </data>
+  <data name="FirstNameLabel" xml:space="preserve">
+    <value>Prenume</value>
+  </data>
+  <data name="FirstNamePlaceholder" xml:space="preserve">
+    <value>Prenume</value>
+  </data>
+  <data name="FloodWaitString" xml:space="preserve">
+    <value>Prea multe încercări. Te rugăm să încerci mai târziu.</value>
+  </data>
+  <data name="FolderChatsCountFmt" xml:space="preserve">
+    <value>{0} conversații</value>
+  </data>
+  <data name="FolderEmptyRuleError" xml:space="preserve">
+    <value>Selectează cel puțin un tip de conversație pentru acest dosar.</value>
+  </data>
+  <data name="FolderExcludeArchived" xml:space="preserve">
+    <value>Exclude arhivatele</value>
+  </data>
+  <data name="FolderExcludeMuted" xml:space="preserve">
+    <value>Exclude fără sunet</value>
+  </data>
+  <data name="FolderExcludeRead" xml:space="preserve">
+    <value>Exclude cititele</value>
+  </data>
+  <data name="FolderIncludeBots" xml:space="preserve">
+    <value>Boți</value>
+  </data>
+  <data name="FolderIncludeChannels" xml:space="preserve">
+    <value>Canale</value>
+  </data>
+  <data name="FolderIncludeContacts" xml:space="preserve">
+    <value>Contacte</value>
+  </data>
+  <data name="FolderIncludeGroups" xml:space="preserve">
+    <value>Grupuri</value>
+  </data>
+  <data name="FolderIncludeNonContacts" xml:space="preserve">
+    <value>Necontacte</value>
+  </data>
+  <data name="FolderNameLabel" xml:space="preserve">
+    <value>Numele dosarului</value>
+  </data>
+  <data name="FolderNamePlaceholder" xml:space="preserve">
+    <value>Muncă, Știri, Prieteni...</value>
+  </data>
+  <data name="FolderPresetPersonal" xml:space="preserve">
+    <value>Personal</value>
+  </data>
+  <data name="FolderPresetUnread" xml:space="preserve">
+    <value>Necitite</value>
+  </data>
+  <data name="FoldersCountFmt" xml:space="preserve">
+    <value>{0} dosare</value>
+  </data>
+  <data name="FootballGameKick" xml:space="preserve">
+    <value>⚽  Fotbal</value>
+  </data>
+  <data name="Forever" xml:space="preserve">
+    <value>Pentru totdeauna</value>
+  </data>
+  <data name="FormatLinkPrompt" xml:space="preserve">
+    <value>Creează link</value>
+  </data>
+  <data name="FormatLinkTextLabel" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Forward" xml:space="preserve">
+    <value>Redirecționează</value>
+  </data>
+  <data name="ForwardedFromFmt" xml:space="preserve">
+    <value>Redirecționat de la {0}</value>
+  </data>
+  <data name="Free" xml:space="preserve">
+    <value>Gratuit</value>
+  </data>
+  <data name="FreeMessage" xml:space="preserve">
+    <value>**Telegram** este gratuit pentru totdeauna. Fără reclame.
+Fără abonamente.</value>
+  </data>
+  <data name="GIF" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Game" xml:space="preserve">
+    <value>Joc</value>
+  </data>
+  <data name="GamesMenu" xml:space="preserve">
+    <value>Jocuri</value>
+  </data>
+  <data name="GeoPoint" xml:space="preserve">
+    <value>Locație</value>
+  </data>
+  <data name="GifsUpper" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Grup</value>
+  </data>
+  <data name="GroupDefault" xml:space="preserve">
+    <value>grup</value>
+  </data>
+  <data name="GroupInfoUpper" xml:space="preserve">
+    <value>INFORMAȚII GRUP</value>
+  </data>
+  <data name="GroupNoun" xml:space="preserve">
+    <value>Grup</value>
+  </data>
+  <data name="GroupTitlePlaceholder" xml:space="preserve">
+    <value>Nume grup</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Grupuri</value>
+  </data>
+  <data name="HaveNotReceivedCode" xml:space="preserve">
+    <value>Nu ai primit codul?</value>
+  </data>
+  <data name="HaventReceivedCode" xml:space="preserve">
+    <value>Nu ai primit codul?</value>
+  </data>
+  <data name="Hidden" xml:space="preserve">
+    <value>Ascuns</value>
+  </data>
+  <data name="HideReadTimeLabel" xml:space="preserve">
+    <value>Ascunde ora citirii</value>
+  </data>
+  <data name="HideSenderOption" xml:space="preserve">
+    <value>Ascunde numele expeditorului</value>
+  </data>
+  <data name="HideTranslation" xml:space="preserve">
+    <value>Ascunde traducerea</value>
+  </data>
+  <data name="Hint" xml:space="preserve">
+    <value>Indiciu</value>
+  </data>
+  <data name="InAppSoundsLabel" xml:space="preserve">
+    <value>Sunete în aplicație</value>
+  </data>
+  <data name="IncomingCall" xml:space="preserve">
+    <value>Apel Telegram primit</value>
+  </data>
+  <data name="Info" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="InfoMenu" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="InfoUpper" xml:space="preserve">
+    <value>INFO</value>
+  </data>
+  <data name="Intro1Message" xml:space="preserve">
+    <value>Bun venit la **Telegram** ―
+cea mai rapidă aplicație de mesagerie.
+Este gratuită și sigură.</value>
+  </data>
+  <data name="Join" xml:space="preserve">
+    <value>Alătură-te</value>
+  </data>
+  <data name="JoinChannelUpper" xml:space="preserve">
+    <value>ALĂTURĂ-TE CANALULUI</value>
+  </data>
+  <data name="JoinGroupUpper" xml:space="preserve">
+    <value>ALĂTURĂ-TE GRUPULUI</value>
+  </data>
+  <data name="JoinLabel" xml:space="preserve">
+    <value>Alătură-te</value>
+  </data>
+  <data name="JumpBtn" xml:space="preserve">
+    <value>Mergi</value>
+  </data>
+  <data name="JumpToDateMenu" xml:space="preserve">
+    <value>Mergi la dată</value>
+  </data>
+  <data name="JustNowLabel" xml:space="preserve">
+    <value>chiar acum</value>
+  </data>
+  <data name="Keep1Month" xml:space="preserve">
+    <value>1 lună</value>
+  </data>
+  <data name="Keep1Week" xml:space="preserve">
+    <value>1 săptămână</value>
+  </data>
+  <data name="Keep3Days" xml:space="preserve">
+    <value>3 zile</value>
+  </data>
+  <data name="KeepAliveBgSetting" xml:space="preserve">
+    <value>Menține alertele active în repaus</value>
+  </data>
+  <data name="KeepForever" xml:space="preserve">
+    <value>Pentru totdeauna</value>
+  </data>
+  <data name="KeepMediaLabel" xml:space="preserve">
+    <value>Păstrează fișierele</value>
+  </data>
+  <data name="LanguageLabel" xml:space="preserve">
+    <value>Limbă</value>
+  </data>
+  <data name="LastChatFallback" xml:space="preserve">
+    <value>Ultimul chat</value>
+  </data>
+  <data name="LastName" xml:space="preserve">
+    <value>Nume de familie</value>
+  </data>
+  <data name="LastNameLabel" xml:space="preserve">
+    <value>Nume</value>
+  </data>
+  <data name="LastNamePlaceholder" xml:space="preserve">
+    <value>Nume</value>
+  </data>
+  <data name="LastSeenDateTime" xml:space="preserve">
+    <value>văzut ultima dată {0}</value>
+  </data>
+  <data name="LastSeenOnlineSetting" xml:space="preserve">
+    <value>Ultima accesare și online</value>
+  </data>
+  <data name="LastSeenRecently" xml:space="preserve">
+    <value>văzut recent</value>
+  </data>
+  <data name="LastSeenTodayTime" xml:space="preserve">
+    <value>văzut azi la {0}</value>
+  </data>
+  <data name="LastSeenWithinMonth" xml:space="preserve">
+    <value>văzut în ultima lună</value>
+  </data>
+  <data name="LastSeenWithinWeek" xml:space="preserve">
+    <value>văzut în ultima săptămână</value>
+  </data>
+  <data name="LastSeenYesterdayTime" xml:space="preserve">
+    <value>văzut ieri la {0}</value>
+  </data>
+  <data name="LeaveChannel" xml:space="preserve">
+    <value>Părăsește canalul</value>
+  </data>
+  <data name="LeaveGroup" xml:space="preserve">
+    <value>Părăsește grupul</value>
+  </data>
+  <data name="LeaveLabel" xml:space="preserve">
+    <value>Părăsește</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>Temă luminoasă</value>
+  </data>
+  <data name="Link" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="LinkDesktopBtn" xml:space="preserve">
+    <value>Conectează dispozitiv desktop</value>
+  </data>
+  <data name="LiveLocationLabel" xml:space="preserve">
+    <value>Locație în direct</value>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>Locație</value>
+  </data>
+  <data name="LogOut" xml:space="preserve">
+    <value>Deconectare</value>
+  </data>
+  <data name="LogOutConfirmation" xml:space="preserve">
+    <value>Sigur dorești să te deconectezi?
+Poți folosi Telegram fără probleme pe toate dispozitivele tale simultan.
+Reține că deconectarea încheie toate Conversațiile Secrete.</value>
+  </data>
+  <data name="LoginConfirmNo" xml:space="preserve">
+    <value>Nu sunt eu</value>
+  </data>
+  <data name="LoginConfirmYes" xml:space="preserve">
+    <value>Da, eu sunt</value>
+  </data>
+  <data name="ManageConnectedDevices" xml:space="preserve">
+    <value>Gestionează dispozitivele conectate</value>
+  </data>
+  <data name="ManageStickersLabel" xml:space="preserve">
+    <value>Pachete de stickere</value>
+  </data>
+  <data name="MarkAsRead" xml:space="preserve">
+    <value>Marchează ca citit</value>
+  </data>
+  <data name="MarkAsReadAction" xml:space="preserve">
+    <value>Marchează ca citit</value>
+  </data>
+  <data name="MarkAsUnread" xml:space="preserve">
+    <value>Marchează ca necitit</value>
+  </data>
+  <data name="Media" xml:space="preserve">
+    <value>Media</value>
+  </data>
+  <data name="MediaAudio" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="MediaCacheEmpty" xml:space="preserve">
+    <value>Memoria cache media este goală</value>
+  </data>
+  <data name="MediaDocument" xml:space="preserve">
+    <value>Document</value>
+  </data>
+  <data name="MediaItemLabel" xml:space="preserve">
+    <value>Media</value>
+  </data>
+  <data name="MediaPhoto" xml:space="preserve">
+    <value>Fotografie</value>
+  </data>
+  <data name="MediaTabFiles" xml:space="preserve">
+    <value>Fișiere</value>
+  </data>
+  <data name="MediaTabGroups" xml:space="preserve">
+    <value>GRUPURI</value>
+  </data>
+  <data name="MediaTabLinks" xml:space="preserve">
+    <value>Linkuri</value>
+  </data>
+  <data name="MediaTabPhotos" xml:space="preserve">
+    <value>Fotografii</value>
+  </data>
+  <data name="MediaTabSimilar" xml:space="preserve">
+    <value>SIMILARE</value>
+  </data>
+  <data name="MediaTabVideos" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="MediaTabVoice" xml:space="preserve">
+    <value>Voce</value>
+  </data>
+  <data name="MediaVideo" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="MemberRankPlaceholder" xml:space="preserve">
+    <value>Etichetă până la 16 caractere</value>
+  </data>
+  <data name="MemberRankTitle" xml:space="preserve">
+    <value>Etichetă membru</value>
+  </data>
+  <data name="Members" xml:space="preserve">
+    <value>Membri</value>
+  </data>
+  <data name="MembersCountFmt" xml:space="preserve">
+    <value>{0} membri</value>
+  </data>
+  <data name="MembersOnlineCountFmt" xml:space="preserve">
+    <value>{0} membri, {1} online</value>
+  </data>
+  <data name="MembersOnlineFmt" xml:space="preserve">
+    <value>{0} membri, {1} online</value>
+  </data>
+  <data name="MembersUpper" xml:space="preserve">
+    <value>MEMBRI</value>
+  </data>
+  <data name="Message" xml:space="preserve">
+    <value>Mesaj</value>
+  </data>
+  <data name="MessageActionBotAllowed" xml:space="preserve">
+    <value>Ai permis acestui bot să îți scrie când te-ai conectat pe {0}</value>
+  </data>
+  <data name="MessageActionChannelCreate" xml:space="preserve">
+    <value>Canal creat</value>
+  </data>
+  <data name="MessageActionChannelMigrateFrom" xml:space="preserve">
+    <value>Acest grup a devenit supergrup</value>
+  </data>
+  <data name="MessageActionChatAddUser" xml:space="preserve">
+    <value>{0} a invitat pe {1}</value>
+  </data>
+  <data name="MessageActionChatCreate" xml:space="preserve">
+    <value>{0} a creat grupul "{1}"</value>
+  </data>
+  <data name="MessageActionChatDeletePhoto" xml:space="preserve">
+    <value>{0} a șters poza grupului</value>
+  </data>
+  <data name="MessageActionChatDeleteUser" xml:space="preserve">
+    <value>{0} a eliminat pe {1}</value>
+  </data>
+  <data name="MessageActionChatEditPhoto" xml:space="preserve">
+    <value>{0} a actualizat poza grupului</value>
+  </data>
+  <data name="MessageActionChatEditTitle" xml:space="preserve">
+    <value>{0} a schimbat numele grupului în "{1}"</value>
+  </data>
+  <data name="MessageActionChatJoinedByLink" xml:space="preserve">
+    <value>{0} s-a alăturat prin link de invitație</value>
+  </data>
+  <data name="MessageActionChatMigrateTo" xml:space="preserve">
+    <value>Conversația a fost mutată pe canalul "{0}"</value>
+  </data>
+  <data name="MessageActionPaymentSent" xml:space="preserve">
+    <value>Ai transferat cu succes {0} către {1}</value>
+  </data>
+  <data name="MessageActionPinMessage" xml:space="preserve">
+    <value>{0} a fixat un mesaj</value>
+  </data>
+  <data name="MessageActionSecureValuesSent" xml:space="preserve">
+    <value>{0} a primit următoarele documente: {1}</value>
+  </data>
+  <data name="MessageTextPlaceholder" xml:space="preserve">
+    <value>Mesaj...</value>
+  </data>
+  <data name="MessageTextSize" xml:space="preserve">
+    <value>Mărime text mesaj</value>
+  </data>
+  <data name="MessagesLabel" xml:space="preserve">
+    <value>Mesaje</value>
+  </data>
+  <data name="MicPermissionDenied" xml:space="preserve">
+    <value>Accesul la microfon a fost refuzat</value>
+  </data>
+  <data name="Mobile" xml:space="preserve">
+    <value>Mobil</value>
+  </data>
+  <data name="MobileTapToCopy" xml:space="preserve">
+    <value>Mobil • Atinge pentru copiere</value>
+  </data>
+  <data name="MtProxyLinkLabel" xml:space="preserve">
+    <value>Link MTProxy</value>
+  </data>
+  <data name="Mute" xml:space="preserve">
+    <value>Fără sunet</value>
+  </data>
+  <data name="MuteNotificationsLabel" xml:space="preserve">
+    <value>Oprește notificările</value>
+  </data>
+  <data name="MuteUnmuteMenu" xml:space="preserve">
+    <value>Fără sunet / Cu sunet</value>
+  </data>
+  <data name="MuteUpper" xml:space="preserve">
+    <value>MUT</value>
+  </data>
+  <data name="MyProfileCategory" xml:space="preserve">
+    <value>Profilul meu</value>
+  </data>
+  <data name="MyProfileSub" xml:space="preserve">
+    <value>Nume, nume de utilizator, descriere, poză</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Nume</value>
+  </data>
+  <data name="NewChannelMenu" xml:space="preserve">
+    <value>Canal nou</value>
+  </data>
+  <data name="NewChatMenu" xml:space="preserve">
+    <value>Conversație nouă</value>
+  </data>
+  <data name="NewGroupMenu" xml:space="preserve">
+    <value>Grup nou</value>
+  </data>
+  <data name="NewLoginDetected" xml:space="preserve">
+    <value>Autentificare nouă detectată</value>
+  </data>
+  <data name="NewMessage" xml:space="preserve">
+    <value>Mesaj nou</value>
+  </data>
+  <data name="NewsFeedUpper" xml:space="preserve">
+    <value>FLUX</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Înainte</value>
+  </data>
+  <data name="NoBlockedUsers" xml:space="preserve">
+    <value>Niciun utilizator blocat.</value>
+  </data>
+  <data name="NoBookmarksHint" xml:space="preserve">
+    <value>Încă nu există marcaje în acest chat.</value>
+  </data>
+  <data name="NoCameraFoundMsg" xml:space="preserve">
+    <value>Camera nu este disponibilă pe acest dispozitiv.</value>
+  </data>
+  <data name="NoChatsHere" xml:space="preserve">
+    <value>Nicio conversație aici</value>
+  </data>
+  <data name="NoContactsFound" xml:space="preserve">
+    <value>Nu s-au găsit contacte</value>
+  </data>
+  <data name="NoFoldersHint" xml:space="preserve">
+    <value>Încă nu există dosare personalizate.</value>
+  </data>
+  <data name="NoOtherActiveDevices" xml:space="preserve">
+    <value>Nu există alte dispozitive active.</value>
+  </data>
+  <data name="NoSharedMedia" xml:space="preserve">
+    <value>Încă nu există conținut în această categorie</value>
+  </data>
+  <data name="NoStickerPacks" xml:space="preserve">
+    <value>Nu sunt instalate pachete de stickere</value>
+  </data>
+  <data name="Nobody" xml:space="preserve">
+    <value>Nimeni</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Nimic</value>
+  </data>
+  <data name="NotificationSoundLabel" xml:space="preserve">
+    <value>Sunet notificare</value>
+  </data>
+  <data name="NotificationSounds" xml:space="preserve">
+    <value>Sunete notificări</value>
+  </data>
+  <data name="NotificationsMutedSub" xml:space="preserve">
+    <value>Dezactivate</value>
+  </data>
+  <data name="NotificationsQuickReply" xml:space="preserve">
+    <value>Notificări și Răspuns rapid</value>
+  </data>
+  <data name="NotificationsSounds" xml:space="preserve">
+    <value>Notificări și Sunete</value>
+  </data>
+  <data name="NotificationsSub" xml:space="preserve">
+    <value>Sunete, vibrație, previzualizare</value>
+  </data>
+  <data name="NotificationsUpper" xml:space="preserve">
+    <value>NOTIFICĂRI</value>
+  </data>
+  <data name="Off" xml:space="preserve">
+    <value>Oprit</value>
+  </data>
+  <data name="Offline" xml:space="preserve">
+    <value>Offline</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>Ok</value>
+  </data>
+  <data name="On" xml:space="preserve">
+    <value>Pornit</value>
+  </data>
+  <data name="OnLabel" xml:space="preserve">
+    <value>Pornit</value>
+  </data>
+  <data name="Online" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="OnlineLower" xml:space="preserve">
+    <value>online</value>
+  </data>
+  <data name="OpenChat" xml:space="preserve">
+    <value>Deschide conversația</value>
+  </data>
+  <data name="OpenInChannel" xml:space="preserve">
+    <value>Deschide în canal</value>
+  </data>
+  <data name="PaidMediaLabel" xml:space="preserve">
+    <value>Media cu plată</value>
+  </data>
+  <data name="PasscodeActiveStatus" xml:space="preserve">
+    <value>Blocarea cu cod este activată</value>
+  </data>
+  <data name="PasscodeActiveSub" xml:space="preserve">
+    <value>Cod PIN activ</value>
+  </data>
+  <data name="PasscodeAutoLockLabel" xml:space="preserve">
+    <value>Blocare automată</value>
+  </data>
+  <data name="PasscodeChangeBtn" xml:space="preserve">
+    <value>Schimbă codul</value>
+  </data>
+  <data name="PasscodeConfirmPrompt" xml:space="preserve">
+    <value>Reintrodu codul</value>
+  </data>
+  <data name="PasscodeDigitsOnly" xml:space="preserve">
+    <value>Codul trebuie să aibă 4 cifre.</value>
+  </data>
+  <data name="PasscodeEnterPrompt" xml:space="preserve">
+    <value>Introdu codul tău</value>
+  </data>
+  <data name="PasscodeLockTitle" xml:space="preserve">
+    <value>Blocare cu cod</value>
+  </data>
+  <data name="PasscodeMismatch" xml:space="preserve">
+    <value>Codurile nu coincid.</value>
+  </data>
+  <data name="PasscodeNewPrompt" xml:space="preserve">
+    <value>Introdu noul cod din 4 cifre</value>
+  </data>
+  <data name="PasscodeOffStatus" xml:space="preserve">
+    <value>Blocarea cu cod este oprită</value>
+  </data>
+  <data name="PasscodeSetBtn" xml:space="preserve">
+    <value>Setează codul</value>
+  </data>
+  <data name="PasscodeTurnOffBtn" xml:space="preserve">
+    <value>Dezactivează</value>
+  </data>
+  <data name="PasscodeWrong" xml:space="preserve">
+    <value>Cod incorect.</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Parolă</value>
+  </data>
+  <data name="PasswordHint" xml:space="preserve">
+    <value>Indiciu parolă</value>
+  </data>
+  <data name="PasswordInvalidString" xml:space="preserve">
+    <value>Parolă invalidă. Te rugăm să încerci din nou.</value>
+  </data>
+  <data name="PasswordMessage" xml:space="preserve">
+    <value>Ai activat Verificarea în doi pași, deci contul tău este protejat cu o parolă suplimentară.</value>
+  </data>
+  <data name="PasswordOptionalLabel" xml:space="preserve">
+    <value>Parolă</value>
+  </data>
+  <data name="PasteProxyLinkBtn" xml:space="preserve">
+    <value>Lipește linkul din clipboard</value>
+  </data>
+  <data name="PeekChatEmpty" xml:space="preserve">
+    <value>Încă nu există mesaje recente în această conversație.</value>
+  </data>
+  <data name="PeekChatMenu" xml:space="preserve">
+    <value>Previzualizează fără a citi</value>
+  </data>
+  <data name="PendingConfirmationUpper" xml:space="preserve">
+    <value>ÎN AȘTEPTARE CONFIRMARE</value>
+  </data>
+  <data name="PendingLoginsMany" xml:space="preserve">
+    <value>{0} autentificări noi necesită confirmare</value>
+  </data>
+  <data name="PendingLoginsOne" xml:space="preserve">
+    <value>1 autentificare nouă necesită confirmare</value>
+  </data>
+  <data name="PhoneCodeExpiredString" xml:space="preserve">
+    <value>Codul a expirat. Te rugăm să încerci din nou.</value>
+  </data>
+  <data name="PhoneCodeInvalidString" xml:space="preserve">
+    <value>Ai introdus un cod invalid. Te rugăm să încerci din nou.</value>
+  </data>
+  <data name="PhoneNumber" xml:space="preserve">
+    <value>Număr de telefon</value>
+  </data>
+  <data name="PhoneNumberInvalidString" xml:space="preserve">
+    <value>Număr de telefon invalid. Te rugăm să încerci din nou.</value>
+  </data>
+  <data name="Photo" xml:space="preserve">
+    <value>Fotografie</value>
+  </data>
+  <data name="PhotoBrightnessLabel" xml:space="preserve">
+    <value>Luminozitate</value>
+  </data>
+  <data name="PhotoContrastLabel" xml:space="preserve">
+    <value>Contrast</value>
+  </data>
+  <data name="PhotoDrawBtn" xml:space="preserve">
+    <value>Desenează</value>
+  </data>
+  <data name="PhotoEditorTitle" xml:space="preserve">
+    <value>Editează fotografia</value>
+  </data>
+  <data name="PhotoFlipBtn" xml:space="preserve">
+    <value>Oglindește</value>
+  </data>
+  <data name="PhotoRotateBtn" xml:space="preserve">
+    <value>Rotește</value>
+  </data>
+  <data name="PhotoUndoBtn" xml:space="preserve">
+    <value>Anulează</value>
+  </data>
+  <data name="Photos" xml:space="preserve">
+    <value>Fotografii</value>
+  </data>
+  <data name="PinMessageMenu" xml:space="preserve">
+    <value>Fixează</value>
+  </data>
+  <data name="PinToStartMenu" xml:space="preserve">
+    <value>Fixează pe Start</value>
+  </data>
+  <data name="PinToTop" xml:space="preserve">
+    <value>Fixează sus</value>
+  </data>
+  <data name="PinnedPrefix" xml:space="preserve">
+    <value>Fixat: </value>
+  </data>
+  <data name="Poll" xml:space="preserve">
+    <value>Sondaj</value>
+  </data>
+  <data name="PollAnonymous" xml:space="preserve">
+    <value>Vot anonim</value>
+  </data>
+  <data name="PollCorrectAnswer" xml:space="preserve">
+    <value>Răspuns corect</value>
+  </data>
+  <data name="PollExplanationPlaceholder" xml:space="preserve">
+    <value>Explicație · opțional</value>
+  </data>
+  <data name="PollMultipleChoice" xml:space="preserve">
+    <value>Răspunsuri multiple</value>
+  </data>
+  <data name="PollOptionPlaceholder" xml:space="preserve">
+    <value>Opțiune</value>
+  </data>
+  <data name="PollQuestionPlaceholder" xml:space="preserve">
+    <value>Pune o întrebare</value>
+  </data>
+  <data name="PollQuizMode" xml:space="preserve">
+    <value>Mod chestionar</value>
+  </data>
+  <data name="PollVotesFmt" xml:space="preserve">
+    <value>{0} · {1} voturi</value>
+  </data>
+  <data name="PowerSavingAnimSetting" xml:space="preserve">
+    <value>Oprește animațiile pentru baterie</value>
+  </data>
+  <data name="Powerful" xml:space="preserve">
+    <value>Puternic</value>
+  </data>
+  <data name="PowerfulMessage" xml:space="preserve">
+    <value>**Telegram** nu are limite privind dimensiunea
+fișierelor și conversațiilor tale.</value>
+  </data>
+  <data name="PresetIn1Hour" xml:space="preserve">
+    <value>Peste 1 oră</value>
+  </data>
+  <data name="PresetIn30Min" xml:space="preserve">
+    <value>Peste 30 minute</value>
+  </data>
+  <data name="PresetTodayEvening" xml:space="preserve">
+    <value>Astăzi la 20:00</value>
+  </data>
+  <data name="PresetTomorrowEvening" xml:space="preserve">
+    <value>Mâine la 20:00</value>
+  </data>
+  <data name="PresetTomorrowMorning" xml:space="preserve">
+    <value>Mâine la 09:00</value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>Confidențialitate</value>
+  </data>
+  <data name="PrivacyCalls" xml:space="preserve">
+    <value>Apeluri</value>
+  </data>
+  <data name="PrivacyContacts" xml:space="preserve">
+    <value>Contactele mele</value>
+  </data>
+  <data name="PrivacyEverybody" xml:space="preserve">
+    <value>Toată lumea</value>
+  </data>
+  <data name="PrivacyForwards" xml:space="preserve">
+    <value>Mesaje redirecționate</value>
+  </data>
+  <data name="PrivacyInvites" xml:space="preserve">
+    <value>Grupuri și Canale</value>
+  </data>
+  <data name="PrivacyNobody" xml:space="preserve">
+    <value>Nimeni</value>
+  </data>
+  <data name="PrivacyPhoneNumber" xml:space="preserve">
+    <value>Număr de telefon</value>
+  </data>
+  <data name="PrivacyPolicyLabel" xml:space="preserve">
+    <value>Politica de confidențialitate</value>
+  </data>
+  <data name="PrivacySecurityCategory" xml:space="preserve">
+    <value>Confidențialitate și Securitate</value>
+  </data>
+  <data name="PrivacySub" xml:space="preserve">
+    <value>Cod PIN, dispozitive, utilizatori blocați</value>
+  </data>
+  <data name="PrivacyTitle" xml:space="preserve">
+    <value>Confidențialitate</value>
+  </data>
+  <data name="PrivateNoteHeader" xml:space="preserve">
+    <value>NOTĂ PRIVATĂ</value>
+  </data>
+  <data name="PrivateNoteHint" xml:space="preserve">
+    <value>Vizibilă doar pentru tine</value>
+  </data>
+  <data name="ProfilePhotoVisibility" xml:space="preserve">
+    <value>Vizibilitate poză profil</value>
+  </data>
+  <data name="Proxy" xml:space="preserve">
+    <value>Setări Proxy</value>
+  </data>
+  <data name="ProxyApplied" xml:space="preserve">
+    <value>Setări proxy aplicate.</value>
+  </data>
+  <data name="ProxyChecking" xml:space="preserve">
+    <value>Se verifică...</value>
+  </data>
+  <data name="ProxyConnectionUpper" xml:space="preserve">
+    <value>PROXY ȘI CONEXIUNE</value>
+  </data>
+  <data name="ProxyHost" xml:space="preserve">
+    <value>Gazdă</value>
+  </data>
+  <data name="ProxyInvalidHostPort" xml:space="preserve">
+    <value>Introdu serverul și portul</value>
+  </data>
+  <data name="ProxyInvalidLink" xml:space="preserve">
+    <value>Link proxy invalid</value>
+  </data>
+  <data name="ProxyLabel" xml:space="preserve">
+    <value>proxy</value>
+  </data>
+  <data name="ProxyLatencyFail" xml:space="preserve">
+    <value>Serverul nu a răspuns</value>
+  </data>
+  <data name="ProxyLatencyOkFmt" xml:space="preserve">
+    <value>Ping: {0} ms</value>
+  </data>
+  <data name="ProxyLinkParsed" xml:space="preserve">
+    <value>Detalii link aplicate</value>
+  </data>
+  <data name="ProxyModeDirect" xml:space="preserve">
+    <value>Conexiune directă</value>
+  </data>
+  <data name="ProxyModeLabel" xml:space="preserve">
+    <value>Metodă de conectare</value>
+  </data>
+  <data name="ProxyModeMtProto" xml:space="preserve">
+    <value>Proxy Telegram</value>
+  </data>
+  <data name="ProxyModeSocks5" xml:space="preserve">
+    <value>Proxy SOCKS5</value>
+  </data>
+  <data name="ProxyPort" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="ProxyTitle" xml:space="preserve">
+    <value>Proxy</value>
+  </data>
+  <data name="QrCameraUnavailable" xml:space="preserve">
+    <value>Previzualizarea camerei nu este disponibilă. Alege o imagine sau lipește linkul mai jos.</value>
+  </data>
+  <data name="QrCodeBtn" xml:space="preserve">
+    <value>Cod QR</value>
+  </data>
+  <data name="QrLinkedSuccessFmt" xml:space="preserve">
+    <value>Dispozitivul nou {0} a fost autorizat pe contul tău.</value>
+  </data>
+  <data name="QrLinkedSuccessTitle" xml:space="preserve">
+    <value>Dispozitiv conectat</value>
+  </data>
+  <data name="QrNoUsernamePrompt" xml:space="preserve">
+    <value>Setează mai întâi un nume de utilizator pentru a distribui codul QR.</value>
+  </data>
+  <data name="QrNotFoundInImage" xml:space="preserve">
+    <value>Nu s-a găsit un cod valid Telegram în acea imagine sau link.</value>
+  </data>
+  <data name="QrPickPhotoBtn" xml:space="preserve">
+    <value>Alege imagine</value>
+  </data>
+  <data name="QrProtocolPrompt" xml:space="preserve">
+    <value>Confirmi autentificarea pe alt dispozitiv folosind linkul deschis?</value>
+  </data>
+  <data name="QrSaveImageBtn" xml:space="preserve">
+    <value>Salvează imaginea</value>
+  </data>
+  <data name="QuickRepliesHint" xml:space="preserve">
+    <value>Câte un răspuns rapid pe linie</value>
+  </data>
+  <data name="QuickRepliesMenu" xml:space="preserve">
+    <value>Șabloane răspuns rapid</value>
+  </data>
+  <data name="QuickReply1" xml:space="preserve">
+    <value>Bine, am înțeles</value>
+  </data>
+  <data name="QuickReply2" xml:space="preserve">
+    <value>Răspund imediat</value>
+  </data>
+  <data name="QuickReply3" xml:space="preserve">
+    <value>Sunt pe drum, scriu mai târziu</value>
+  </data>
+  <data name="QuickReply4" xml:space="preserve">
+    <value>Mulțumesc</value>
+  </data>
+  <data name="QuizLabel" xml:space="preserve">
+    <value>Chestionar</value>
+  </data>
+  <data name="QuoteReplyMenu" xml:space="preserve">
+    <value>Răspunde cu citat</value>
+  </data>
+  <data name="QuoteSelectHint" xml:space="preserve">
+    <value>Selectează partea din mesaj de citat:</value>
+  </data>
+  <data name="RecentlyLabel" xml:space="preserve">
+    <value>recent</value>
+  </data>
+  <data name="RecommendedChannelBadge" xml:space="preserve">
+    <value>Recomandat</value>
+  </data>
+  <data name="RecommendedFoldersUpper" xml:space="preserve">
+    <value>RECOMANDATE</value>
+  </data>
+  <data name="ReconnectNow" xml:space="preserve">
+    <value>Reconectează</value>
+  </data>
+  <data name="Recording" xml:space="preserve">
+    <value>Se înregistrează...</value>
+  </data>
+  <data name="RecordingPrefix" xml:space="preserve">
+    <value>Înregistrare</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Reîmprospătează</value>
+  </data>
+  <data name="ReminderTextPlaceholder" xml:space="preserve">
+    <value>Text memento...</value>
+  </data>
+  <data name="RemindersCountFmt" xml:space="preserve">
+    <value>{0} mementouri</value>
+  </data>
+  <data name="RemindersTitle" xml:space="preserve">
+    <value>Mementouri</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Elimină</value>
+  </data>
+  <data name="RemoveBookmarkAction" xml:space="preserve">
+    <value>Elimină marcajul</value>
+  </data>
+  <data name="RemovedLabel" xml:space="preserve">
+    <value>Eliminat</value>
+  </data>
+  <data name="RenameTagPlaceholder" xml:space="preserve">
+    <value>Introdu numele etichetei</value>
+  </data>
+  <data name="RenameTagTitle" xml:space="preserve">
+    <value>Nume etichetă</value>
+  </data>
+  <data name="ReplaceMediaMenu" xml:space="preserve">
+    <value>Înlocuiește media</value>
+  </data>
+  <data name="RepliedMessageFallback" xml:space="preserve">
+    <value>Mesaj</value>
+  </data>
+  <data name="Reply" xml:space="preserve">
+    <value>Răspunde</value>
+  </data>
+  <data name="ReplyToFmt" xml:space="preserve">
+    <value>Răspuns către {0}</value>
+  </data>
+  <data name="RequirePremiumMsgLabel" xml:space="preserve">
+    <value>Mesaje doar de la Premium</value>
+  </data>
+  <data name="ResendAvailableIn" xml:space="preserve">
+    <value>Retrimitere disponibilă în {0}:{1:00}</value>
+  </data>
+  <data name="ResetAllNotifications" xml:space="preserve">
+    <value>Resetează toate notificările</value>
+  </data>
+  <data name="ResetNotificationsConfirm" xml:space="preserve">
+    <value>Toate setările de notificare au fost resetate</value>
+  </data>
+  <data name="ResumeChatFmt" xml:space="preserve">
+    <value>Continuă: {0}</value>
+  </data>
+  <data name="ResumeLastChatSetting" xml:space="preserve">
+    <value>Reține locul opririi</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Reîncearcă</value>
+  </data>
+  <data name="RoleAdmin" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="RoleOwner" xml:space="preserve">
+    <value>Proprietar</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Salvează</value>
+  </data>
+  <data name="SaveBtnLabel" xml:space="preserve">
+    <value>Salvează</value>
+  </data>
+  <data name="SaveGifMenu" xml:space="preserve">
+    <value>Salvează la GIF</value>
+  </data>
+  <data name="SaveMediaMenu" xml:space="preserve">
+    <value>Salvează media</value>
+  </data>
+  <data name="SaveToCloudMenu" xml:space="preserve">
+    <value>Salvează în Mesaje salvate</value>
+  </data>
+  <data name="SaveToGalleryLabel" xml:space="preserve">
+    <value>Salvează pozele în galerie</value>
+  </data>
+  <data name="SavedMessages" xml:space="preserve">
+    <value>Mesaje salvate</value>
+  </data>
+  <data name="SavedMessagesDesc" xml:space="preserve">
+    <value>Stocare în cloud și mementouri</value>
+  </data>
+  <data name="SavedMessagesUpper" xml:space="preserve">
+    <value>MESAJE SALVATE</value>
+  </data>
+  <data name="ScanQrHint" xml:space="preserve">
+    <value>Îndreaptă camera spre codul QR Telegram de pe calculator, alege o captură sau lipește linkul.</value>
+  </data>
+  <data name="ScanQrTitle" xml:space="preserve">
+    <value>Scanează cod QR</value>
+  </data>
+  <data name="ScheduleAction" xml:space="preserve">
+    <value>Programează</value>
+  </data>
+  <data name="ScheduleFailed" xml:space="preserve">
+    <value>Nu s-a putut programa mesajul</value>
+  </data>
+  <data name="ScheduleMessageMenu" xml:space="preserve">
+    <value>Programează mesajul</value>
+  </data>
+  <data name="ScheduledCountFmt" xml:space="preserve">
+    <value>{0} programate</value>
+  </data>
+  <data name="ScheduledMessagesTitle" xml:space="preserve">
+    <value>Mesaje programate</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Caută</value>
+  </data>
+  <data name="SearchChatsPlaceholder" xml:space="preserve">
+    <value>Caută conversații...</value>
+  </data>
+  <data name="SearchChipChats" xml:space="preserve">
+    <value>Conversații</value>
+  </data>
+  <data name="SearchChipFiles" xml:space="preserve">
+    <value>Fișiere</value>
+  </data>
+  <data name="SearchChipLinks" xml:space="preserve">
+    <value>Linkuri</value>
+  </data>
+  <data name="SearchChipMessages" xml:space="preserve">
+    <value>Mesaje</value>
+  </data>
+  <data name="SearchChipMusic" xml:space="preserve">
+    <value>Muzică</value>
+  </data>
+  <data name="SearchChipPhotos" xml:space="preserve">
+    <value>Fotografii</value>
+  </data>
+  <data name="SearchChipVideos" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="SearchGifsPlaceholder" xml:space="preserve">
+    <value>Caută GIF...</value>
+  </data>
+  <data name="SearchHeaderHint" xml:space="preserve">
+    <value>Conversații, canale și contacte</value>
+  </data>
+  <data name="SearchInChatPlaceholder" xml:space="preserve">
+    <value>Caută în conversație...</value>
+  </data>
+  <data name="SearchPlaceholderLong" xml:space="preserve">
+    <value>Caută conversații sau @utilizator</value>
+  </data>
+  <data name="SecretChatDiscardedStatus" xml:space="preserve">
+    <value>Conversație secretă închisă</value>
+  </data>
+  <data name="SecretChatEncryptedStatus" xml:space="preserve">
+    <value>Conversație secretă criptată</value>
+  </data>
+  <data name="SecretChatNoun" xml:space="preserve">
+    <value>Conversație secretă</value>
+  </data>
+  <data name="SecretChatUpper" xml:space="preserve">
+    <value>CONVERSAȚIE SECRETĂ</value>
+  </data>
+  <data name="SecretChatWaitingStatus" xml:space="preserve">
+    <value>Se așteaptă acceptul partenerului...</value>
+  </data>
+  <data name="SecretKeyHint" xml:space="preserve">
+    <value>Dacă această imagine coincide cu cea de pe celălalt dispozitiv, conversația este protejată.</value>
+  </data>
+  <data name="SecretKeyTitle" xml:space="preserve">
+    <value>Cheie de criptare</value>
+  </data>
+  <data name="Secure" xml:space="preserve">
+    <value>Sigur</value>
+  </data>
+  <data name="SecureMessage" xml:space="preserve">
+    <value>**Telegram** îți păstrează mesajele în siguranță
+împotriva atacurilor.</value>
+  </data>
+  <data name="SelectChatHint" xml:space="preserve">
+    <value>Selectează o conversație pentru a începe</value>
+  </data>
+  <data name="SelectMessagesMenu" xml:space="preserve">
+    <value>Selectează mesaje</value>
+  </data>
+  <data name="SelectedCountFmt" xml:space="preserve">
+    <value>Selectate: {0}</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Trimite</value>
+  </data>
+  <data name="SendByEnter" xml:space="preserve">
+    <value>Trimite cu tasta Enter</value>
+  </data>
+  <data name="SendNowAction" xml:space="preserve">
+    <value>Trimite acum</value>
+  </data>
+  <data name="SendSilentMenu" xml:space="preserve">
+    <value>Trimite fără sunet</value>
+  </data>
+  <data name="SendWithEffectMenu" xml:space="preserve">
+    <value>Trimite cu efect</value>
+  </data>
+  <data name="ServiceAddedFmt" xml:space="preserve">
+    <value>{0} a adăugat pe {1}</value>
+  </data>
+  <data name="ServiceAdminUpdated" xml:space="preserve">
+    <value>Drept de proprietate actualizat</value>
+  </data>
+  <data name="ServiceAutoDeleteOff" xml:space="preserve">
+    <value>Ștergerea automată a fost oprită</value>
+  </data>
+  <data name="ServiceAutoDeleteSetFmt" xml:space="preserve">
+    <value>Ștergere automată setată la {0}</value>
+  </data>
+  <data name="ServiceBoostedFmt" xml:space="preserve">
+    <value>{0} a stimulat conversația</value>
+  </data>
+  <data name="ServiceBotConnected" xml:space="preserve">
+    <value>Bot actualizat</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunity" xml:space="preserve">
+    <value>Canal adăugat în comunitate</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunityFmt" xml:space="preserve">
+    <value>Canal adăugat în comunitatea «{0}»</value>
+  </data>
+  <data name="ServiceChannelCreate" xml:space="preserve">
+    <value>Canalul "{0}" a fost creat</value>
+  </data>
+  <data name="ServiceChannelRemovedFromCommunity" xml:space="preserve">
+    <value>Canal eliminat din comunitate</value>
+  </data>
+  <data name="ServiceChatAppearanceUpdated" xml:space="preserve">
+    <value>Aspectul conversației a fost actualizat</value>
+  </data>
+  <data name="ServiceChatCreate" xml:space="preserve">
+    <value>{0} a creat "{1}"</value>
+  </data>
+  <data name="ServiceChecklistUpdatedFmt" xml:space="preserve">
+    <value>{0} a actualizat lista</value>
+  </data>
+  <data name="ServiceConferenceCall" xml:space="preserve">
+    <value>Apel conferință</value>
+  </data>
+  <data name="ServiceContactSignUp" xml:space="preserve">
+    <value>{0} a început să folosească Telegram</value>
+  </data>
+  <data name="ServiceDeletePhoto" xml:space="preserve">
+    <value>{0} a eliminat poza conversației</value>
+  </data>
+  <data name="ServiceEditPhoto" xml:space="preserve">
+    <value>{0} a actualizat poza conversației</value>
+  </data>
+  <data name="ServiceEditTitle" xml:space="preserve">
+    <value>{0} a schimbat titlul în "{1}"</value>
+  </data>
+  <data name="ServiceGameScoreFmt" xml:space="preserve">
+    <value>{0} a obținut {1}</value>
+  </data>
+  <data name="ServiceGiveawayResultsFmt" xml:space="preserve">
+    <value>Câștigători desemnați: {0}</value>
+  </data>
+  <data name="ServiceGiveawayStarted" xml:space="preserve">
+    <value>Tombolă începută</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunity" xml:space="preserve">
+    <value>Grup adăugat în comunitate</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunityFmt" xml:space="preserve">
+    <value>Grup adăugat în comunitatea «{0}»</value>
+  </data>
+  <data name="ServiceGroupCall" xml:space="preserve">
+    <value>Apel de grup</value>
+  </data>
+  <data name="ServiceGroupRemovedFromCommunity" xml:space="preserve">
+    <value>Grup eliminat din comunitate</value>
+  </data>
+  <data name="ServiceGroupUpgraded" xml:space="preserve">
+    <value>Grup actualizat la supergrup</value>
+  </data>
+  <data name="ServiceHistoryCleared" xml:space="preserve">
+    <value>Istoric șters</value>
+  </data>
+  <data name="ServiceInvitedToVoiceChatFmt" xml:space="preserve">
+    <value>{0} a invitat pe {1} la chat vocal</value>
+  </data>
+  <data name="ServiceJoinedFmt" xml:space="preserve">
+    <value>{0} s-a alăturat</value>
+  </data>
+  <data name="ServiceJoinedLink" xml:space="preserve">
+    <value>S-a alăturat prin link de invitație</value>
+  </data>
+  <data name="ServiceJoinedViaCommunityFmt" xml:space="preserve">
+    <value>{0} s-a alăturat prin comunitatea «{1}»</value>
+  </data>
+  <data name="ServiceLeftFmt" xml:space="preserve">
+    <value>{0} a părăsit grupul</value>
+  </data>
+  <data name="ServiceNotification" xml:space="preserve">
+    <value>Notificare</value>
+  </data>
+  <data name="ServicePayment" xml:space="preserve">
+    <value>Actualizare plată</value>
+  </data>
+  <data name="ServicePinned" xml:space="preserve">
+    <value>Mesaj fixat</value>
+  </data>
+  <data name="ServiceSavingAllowed" xml:space="preserve">
+    <value>Salvarea conținutului a fost permisă</value>
+  </data>
+  <data name="ServiceSavingRestricted" xml:space="preserve">
+    <value>Salvarea conținutului a fost restricționată</value>
+  </data>
+  <data name="ServiceScreenshotFmt" xml:space="preserve">
+    <value>{0} a făcut o captură de ecran</value>
+  </data>
+  <data name="ServiceSentGiftFmt" xml:space="preserve">
+    <value>{0} a trimis un cadou</value>
+  </data>
+  <data name="ServiceTopicCreatedFmt" xml:space="preserve">
+    <value>Subiectul «{0}» a fost creat</value>
+  </data>
+  <data name="ServiceTopicEditedFmt" xml:space="preserve">
+    <value>Subiect redenumit în «{0}»</value>
+  </data>
+  <data name="ServiceTopicUpdated" xml:space="preserve">
+    <value>Subiect actualizat</value>
+  </data>
+  <data name="ServiceUserJoined" xml:space="preserve">
+    <value>S-a alăturat grupului</value>
+  </data>
+  <data name="ServiceUserJoinedLinkFmt" xml:space="preserve">
+    <value>{0} s-a alăturat prin link de invitație</value>
+  </data>
+  <data name="ServiceUserPinnedFmt" xml:space="preserve">
+    <value>{0} a fixat un mesaj</value>
+  </data>
+  <data name="ServiceVoiceChatEndedFmt" xml:space="preserve">
+    <value>Chat vocal încheiat · {0}</value>
+  </data>
+  <data name="ServiceVoiceChatScheduled" xml:space="preserve">
+    <value>Chat vocal programat</value>
+  </data>
+  <data name="ServiceVoiceChatStarted" xml:space="preserve">
+    <value>Chat vocal început</value>
+  </data>
+  <data name="SetReminderMenu" xml:space="preserve">
+    <value>Setează memento</value>
+  </data>
+  <data name="SetReminderTitle" xml:space="preserve">
+    <value>Setează memento</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Setări</value>
+  </data>
+  <data name="SharedMediaUpper" xml:space="preserve">
+    <value>MEDIA PARTAJATE</value>
+  </data>
+  <data name="ShowMessagePreview" xml:space="preserve">
+    <value>Arată previzualizare mesaj</value>
+  </data>
+  <data name="ShowTranslateOption" xml:space="preserve">
+    <value>Arată butonul de traducere</value>
+  </data>
+  <data name="SignInMessage" xml:space="preserve">
+    <value>Confirmă codul de țară și introdu numărul tău de telefon.</value>
+  </data>
+  <data name="SignUp" xml:space="preserve">
+    <value>Înregistrare</value>
+  </data>
+  <data name="SignUpMessage" xml:space="preserve">
+    <value>Introdu numele tău pentru a finaliza înregistrarea.</value>
+  </data>
+  <data name="SigningInProgress" xml:space="preserve">
+    <value>Se conectează...</value>
+  </data>
+  <data name="SizeLarge" xml:space="preserve">
+    <value>Mare</value>
+  </data>
+  <data name="SizeNormal" xml:space="preserve">
+    <value>Normală</value>
+  </data>
+  <data name="SizeSmall" xml:space="preserve">
+    <value>Mică</value>
+  </data>
+  <data name="SlowModeBtn" xml:space="preserve">
+    <value>Mod lent</value>
+  </data>
+  <data name="SlowModeOff" xml:space="preserve">
+    <value>Oprit</value>
+  </data>
+  <data name="SmartCopyCodeFmt" xml:space="preserve">
+    <value>Copiază codul {0}</value>
+  </data>
+  <data name="SmartReminderAtFmt" xml:space="preserve">
+    <value>Amintește la {0}</value>
+  </data>
+  <data name="SmartRepliesSetting" xml:space="preserve">
+    <value>Răspunsuri inteligente și sugestii</value>
+  </data>
+  <data name="SmartReplyLater" xml:space="preserve">
+    <value>Verific mai târziu</value>
+  </data>
+  <data name="SmartReplyOk" xml:space="preserve">
+    <value>Bine</value>
+  </data>
+  <data name="SmartReplyThanks" xml:space="preserve">
+    <value>Mulțumesc!</value>
+  </data>
+  <data name="SmartReplyYes" xml:space="preserve">
+    <value>Da</value>
+  </data>
+  <data name="SmartSummaryEmpty" xml:space="preserve">
+    <value>Nu există încă mesaje de rezumat aici.</value>
+  </data>
+  <data name="SmartSummaryLinksHdr" xml:space="preserve">
+    <value>Linkuri</value>
+  </data>
+  <data name="SmartSummaryMenu" xml:space="preserve">
+    <value>Rezumat inteligent conversație</value>
+  </data>
+  <data name="SmartSummaryNumbersHdr" xml:space="preserve">
+    <value>Coduri și ore</value>
+  </data>
+  <data name="SmartSummaryQuestionsHdr" xml:space="preserve">
+    <value>Întrebări</value>
+  </data>
+  <data name="SmartSummaryRecentHdr" xml:space="preserve">
+    <value>Mesaje recente</value>
+  </data>
+  <data name="SmartSummaryTitle" xml:space="preserve">
+    <value>Rezumat inteligent</value>
+  </data>
+  <data name="SmartSummaryUnreadHdr" xml:space="preserve">
+    <value>Repere necitite</value>
+  </data>
+  <data name="SortByName" xml:space="preserve">
+    <value>Sortare: Nume</value>
+  </data>
+  <data name="SortByNameShort" xml:space="preserve">
+    <value>După nume</value>
+  </data>
+  <data name="SortByOnline" xml:space="preserve">
+    <value>Sortare: Online</value>
+  </data>
+  <data name="SortByOnlineShort" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="SortContactsLabel" xml:space="preserve">
+    <value>Sortează contactele</value>
+  </data>
+  <data name="Sound" xml:space="preserve">
+    <value>Sunet</value>
+  </data>
+  <data name="SoundDefault" xml:space="preserve">
+    <value>Implicit · Telegram</value>
+  </data>
+  <data name="SoundOptionFmt" xml:space="preserve">
+    <value>Alertă {0}</value>
+  </data>
+  <data name="SoundSystemDefault" xml:space="preserve">
+    <value>Implicit sistem</value>
+  </data>
+  <data name="Speaker" xml:space="preserve">
+    <value>Difuzor</value>
+  </data>
+  <data name="StartMessaging" xml:space="preserve">
+    <value>Începe să scrii</value>
+  </data>
+  <data name="StartSecretChatBtn" xml:space="preserve">
+    <value>Începe conversație secretă</value>
+  </data>
+  <data name="StatsAvgReactionsLabel" xml:space="preserve">
+    <value>Reacții per postare</value>
+  </data>
+  <data name="StatsAvgSharesLabel" xml:space="preserve">
+    <value>Distribuiri per postare</value>
+  </data>
+  <data name="StatsAvgViewsLabel" xml:space="preserve">
+    <value>Vizualizări per postare</value>
+  </data>
+  <data name="StatsFollowersLabel" xml:space="preserve">
+    <value>Abonați</value>
+  </data>
+  <data name="StatsNotificationsLabel" xml:space="preserve">
+    <value>Notificări activate</value>
+  </data>
+  <data name="StatsRecentPostsHeader" xml:space="preserve">
+    <value>Activitate postări recente</value>
+  </data>
+  <data name="Sticker" xml:space="preserve">
+    <value>Sticker</value>
+  </data>
+  <data name="Stickers" xml:space="preserve">
+    <value>Stickere</value>
+  </data>
+  <data name="StickersCountUnit" xml:space="preserve">
+    <value>stickere</value>
+  </data>
+  <data name="StickersUpper" xml:space="preserve">
+    <value>STICKERE</value>
+  </data>
+  <data name="StorageBreakdownUpper" xml:space="preserve">
+    <value>DATE ÎN CACHE</value>
+  </data>
+  <data name="StorageEmptyLabel" xml:space="preserve">
+    <value>Memoria cache este goală</value>
+  </data>
+  <data name="StorageUsageDesc" xml:space="preserve">
+    <value>Fișierele vechi din cache nedescoperite recent vor fi eliminate automat.</value>
+  </data>
+  <data name="StorageUsageTitle" xml:space="preserve">
+    <value>Utilizare stocare</value>
+  </data>
+  <data name="StoryLabel" xml:space="preserve">
+    <value>Poveste</value>
+  </data>
+  <data name="StoryMediaCard" xml:space="preserve">
+    <value>Poveste · atinge pentru vizualizare</value>
+  </data>
+  <data name="StoryUnavailable" xml:space="preserve">
+    <value>Această poveste nu mai este disponibilă</value>
+  </data>
+  <data name="SubscribersCountFmt" xml:space="preserve">
+    <value>{0} abonați</value>
+  </data>
+  <data name="Supergroup" xml:space="preserve">
+    <value>Supergrup</value>
+  </data>
+  <data name="SupergroupNoun" xml:space="preserve">
+    <value>Supergrup</value>
+  </data>
+  <data name="SwitchOff" xml:space="preserve">
+    <value>Oprit</value>
+  </data>
+  <data name="SwitchOn" xml:space="preserve">
+    <value>Pornit</value>
+  </data>
+  <data name="SwitchTheme" xml:space="preserve">
+    <value>Schimbă tema</value>
+  </data>
+  <data name="SystemDefaultLang" xml:space="preserve">
+    <value>Implicit sistem</value>
+  </data>
+  <data name="TapToRetry" xml:space="preserve">
+    <value>Atinge pentru reîncercare</value>
+  </data>
+  <data name="TelegramCallTitle" xml:space="preserve">
+    <value>Apel Telegram</value>
+  </data>
+  <data name="TelegramPremiumUpper" xml:space="preserve">
+    <value>TELEGRAM PREMIUM</value>
+  </data>
+  <data name="Terminate" xml:space="preserve">
+    <value>Încheie</value>
+  </data>
+  <data name="TerminateAllConfirmMsg" xml:space="preserve">
+    <value>Sigur dorești să te deconectezi de pe toate celelalte dispozitive?</value>
+  </data>
+  <data name="TerminateAllSessions" xml:space="preserve">
+    <value>Încheie toate celelalte sesiuni</value>
+  </data>
+  <data name="TestNotificationBody" xml:space="preserve">
+    <value>Notificările, sunetul și vibrația sunt active.</value>
+  </data>
+  <data name="TestNotificationBtn" xml:space="preserve">
+    <value>Testează notificarea</value>
+  </data>
+  <data name="ThemeLabel" xml:space="preserve">
+    <value>Temă</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>Sistem</value>
+  </data>
+  <data name="ThisDeviceLabel" xml:space="preserve">
+    <value>Acest dispozitiv</value>
+  </data>
+  <data name="ThisDeviceUpper" xml:space="preserve">
+    <value>ACEST DISPOZITIV</value>
+  </data>
+  <data name="TileDigestFmt" xml:space="preserve">
+    <value>{0} necitite în {1} conversații</value>
+  </data>
+  <data name="TileNewShort" xml:space="preserve">
+    <value>nou</value>
+  </data>
+  <data name="TileUnreadFmt" xml:space="preserve">
+    <value>{0} necitite</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Titlu</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>Astăzi</value>
+  </data>
+  <data name="TodayAtFmt" xml:space="preserve">
+    <value>azi la {0}</value>
+  </data>
+  <data name="TranscribeFailed" xml:space="preserve">
+    <value>Nu s-a putut transcrie audio</value>
+  </data>
+  <data name="TranscribingLabel" xml:space="preserve">
+    <value>Se transcrie...</value>
+  </data>
+  <data name="Translate" xml:space="preserve">
+    <value>Tradu</value>
+  </data>
+  <data name="TranslateUnavailable" xml:space="preserve">
+    <value>Traducerea nu este disponibilă acum</value>
+  </data>
+  <data name="TranslationFailed" xml:space="preserve">
+    <value>Nu s-a putut traduce acum.</value>
+  </data>
+  <data name="TtlOff" xml:space="preserve">
+    <value>Oprit</value>
+  </data>
+  <data name="TtlViewOnce" xml:space="preserve">
+    <value>1x</value>
+  </data>
+  <data name="TwoStepNotConfigured" xml:space="preserve">
+    <value>Verificarea în doi pași nu este configurată pe acest cont.</value>
+  </data>
+  <data name="TypingStatus" xml:space="preserve">
+    <value>scrie...</value>
+  </data>
+  <data name="UnarchiveChat" xml:space="preserve">
+    <value>Dezarhivează conversația</value>
+  </data>
+  <data name="Unblock" xml:space="preserve">
+    <value>Deblochează</value>
+  </data>
+  <data name="UnblockUserLabel" xml:space="preserve">
+    <value>Deblochează utilizatorul</value>
+  </data>
+  <data name="Unblocked" xml:space="preserve">
+    <value>Deblocat</value>
+  </data>
+  <data name="UnitBytes" xml:space="preserve">
+    <value>B</value>
+  </data>
+  <data name="UnitGB" xml:space="preserve">
+    <value>GB</value>
+  </data>
+  <data name="UnitKB" xml:space="preserve">
+    <value>KB</value>
+  </data>
+  <data name="UnitMB" xml:space="preserve">
+    <value>MB</value>
+  </data>
+  <data name="Unmute" xml:space="preserve">
+    <value>Cu sunet</value>
+  </data>
+  <data name="UnpinFromTop" xml:space="preserve">
+    <value>Anulează fixarea sus</value>
+  </data>
+  <data name="UnpinMessageMenu" xml:space="preserve">
+    <value>Anulează fixarea</value>
+  </data>
+  <data name="Unread" xml:space="preserve">
+    <value>Necitite</value>
+  </data>
+  <data name="Updating" xml:space="preserve">
+    <value>Se actualizează</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>Utilizator</value>
+  </data>
+  <data name="UserDefault" xml:space="preserve">
+    <value>Utilizator</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>Nume de utilizator</value>
+  </data>
+  <data name="UsernameOptionalLabel" xml:space="preserve">
+    <value>Nume de utilizator</value>
+  </data>
+  <data name="VerifyingPassword" xml:space="preserve">
+    <value>Se verifică parola...</value>
+  </data>
+  <data name="VersionFormat" xml:space="preserve">
+    <value>Versiunea {0}</value>
+  </data>
+  <data name="VibrationLabel" xml:space="preserve">
+    <value>Vibrație</value>
+  </data>
+  <data name="Video" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="VideoMessage" xml:space="preserve">
+    <value>Mesaj video</value>
+  </data>
+  <data name="Videos" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="ViewOnceShort" xml:space="preserve">
+    <value>1x</value>
+  </data>
+  <data name="Visible" xml:space="preserve">
+    <value>Vizibil</value>
+  </data>
+  <data name="VoiceEncodeFailed" xml:space="preserve">
+    <value>Eroare la codarea sau trimiterea mesajului vocal.</value>
+  </data>
+  <data name="VoiceMessage" xml:space="preserve">
+    <value>Mesaj vocal</value>
+  </data>
+  <data name="VoiceRecordFailed" xml:space="preserve">
+    <value>Nu s-a putut înregistra mesajul vocal</value>
+  </data>
+  <data name="VoiceTooShort" xml:space="preserve">
+    <value>Mesaj vocal prea scurt.</value>
+  </data>
+  <data name="VoiceWarnWeakNetSetting" xml:space="preserve">
+    <value>Alertă vocală la semnal slab</value>
+  </data>
+  <data name="WaitingForNetwork" xml:space="preserve">
+    <value>Se așteaptă rețeaua</value>
+  </data>
+  <data name="WakeScreenOnPushSetting" xml:space="preserve">
+    <value>Aprinde ecranul la mesaj nou</value>
+  </data>
+  <data name="WarnWeakNetworkSetting" xml:space="preserve">
+    <value>Avertizează la rețea 2G sau 3G slabă</value>
+  </data>
+  <data name="WeakNetBannerFmt" xml:space="preserve">
+    <value>Rețea mobilă slabă {0}: conexiune lentă</value>
+  </data>
+  <data name="WeakNetLowSignal" xml:space="preserve">
+    <value>Semnal mobil slab: rețea lentă</value>
+  </data>
+  <data name="WeakNetVoiceFmt" xml:space="preserve">
+    <value>Atenție. Conexiune mobilă slabă {0}.</value>
+  </data>
+  <data name="WeakNetVoiceLow" xml:space="preserve">
+    <value>Atenție. Semnal mobil slab.</value>
+  </data>
+  <data name="WindowsHelloPrompt" xml:space="preserve">
+    <value>Deblochează Telegram cu Windows Hello</value>
+  </data>
+  <data name="WindowsHelloUnlockLabel" xml:space="preserve">
+    <value>Deblochează cu Windows Hello</value>
+  </data>
+  <data name="Yesterday" xml:space="preserve">
+    <value>Ieri</value>
+  </data>
+  <data name="YesterdayAtFmt" xml:space="preserve">
+    <value>ieri la {0}</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>Tu</value>
+  </data>
+  <data name="YouPrefix" xml:space="preserve">
+    <value>Tu:</value>
+  </data>
+  <data name="YourMessage" xml:space="preserve">
+    <value>Scrie mesajul tău</value>
+  </data>
+  <data name="YourPassword" xml:space="preserve">
+    <value>Parola ta</value>
+  </data>
+  <data name="YourPhone" xml:space="preserve">
+    <value>Telefonul tău</value>
+  </data>
+  <data name="YourPhoneConfirmHint" xml:space="preserve">
+    <value>Confirmă codul de țară și introdu numărul tău de telefon.</value>
+  </data>
+</root>

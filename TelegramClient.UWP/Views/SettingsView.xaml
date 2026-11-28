@@ -394,7 +394,9 @@
                         <ComboBoxItem Tag="Sound6.wav" Content="Alert 6" />
                     </ComboBox>
 
-                    <ToggleSwitch x:Name="PreviewSwitch" Header="Show Message Preview" res:Loc.Header="ShowMessagePreview" Margin="0,0,0,14" Toggled="PreviewSwitch_Toggled" />
+                    <ToggleSwitch x:Name="PreviewSwitch" Header="Show Message Preview" res:Loc.Header="ShowMessagePreview" Margin="0,0,0,8" Toggled="PreviewSwitch_Toggled" />
+                    <ToggleSwitch x:Name="WakeScreenOnPushSwitch" Header="Wake screen on new messages" res:Loc.Header="WakeScreenOnPushSetting" Margin="0,0,0,8" Toggled="WakeScreenOnPushSwitch_Toggled" />
+                    <ToggleSwitch x:Name="KeepAliveBgSwitch" Header="Keep push channel active in sleep" res:Loc.Header="KeepAliveBgSetting" Margin="0,0,0,14" Toggled="KeepAliveBgSwitch_Toggled" />
 
                     <Button x:Name="TestNotificationButton" Content="Test notification" res:Loc.Content="TestNotificationBtn" HorizontalAlignment="Stretch" Style="{StaticResource TelegramMetroOutlineButtonStyle}" Margin="0,0,0,8" Click="TestNotificationButton_Click" />
                     <Button x:Name="ResetNotificationsButton" Content="Reset all notifications" res:Loc.Content="ResetAllNotifications" HorizontalAlignment="Stretch" Style="{StaticResource TelegramMetroOutlineButtonStyle}" Click="ResetNotificationsButton_Click" />
@@ -530,8 +532,23 @@
 
                     <ToggleSwitch x:Name="SendByEnterSwitch" Header="Send by Enter key" res:Loc.Header="SendByEnter" Margin="0,0,0,8" Toggled="SendByEnterSwitch_Toggled" />
                     <ToggleSwitch x:Name="AutoPlayGifsSwitch" Header="Auto-Play GIFs" res:Loc.Header="AutoPlayGifsLabel" Margin="0,0,0,8" Toggled="AutoPlayGifsSwitch_Toggled" />
-                    <ToggleSwitch x:Name="SmartRepliesSwitch" Header="Smart replies and chat hints" res:Loc.Header="SmartRepliesSetting" Margin="0,0,0,12" Toggled="SmartRepliesSwitch_Toggled" />
+                    <ToggleSwitch x:Name="PowerSavingAnimationsSwitch" Header="Pause animations on battery saver" res:Loc.Header="PowerSavingAnimSetting" Margin="0,0,0,8" Toggled="PowerSavingAnimationsSwitch_Toggled" />
+                    <ToggleSwitch x:Name="ResumeWhereLeftOffSwitch" Header="Remember last open chat" res:Loc.Header="ResumeLastChatSetting" Margin="0,0,0,8" Toggled="ResumeWhereLeftOffSwitch_Toggled" />
+                    <ToggleSwitch x:Name="ConfirmStickersSwitch" Header="Confirm before sending sticker" res:Loc.Header="ConfirmStickerSendSetting" Margin="0,0,0,8" Toggled="ConfirmStickersSwitch_Toggled" />
+                    <ToggleSwitch x:Name="SmartRepliesSwitch" Header="Smart replies and chat hints" res:Loc.Header="SmartRepliesSetting" Margin="0,0,0,10" Toggled="SmartRepliesSwitch_Toggled" />
 
+                    <TextBlock Text="Double-tap quick reaction" res:Loc.Text="DoubleTapReactionLabel" FontSize="15" Foreground="{ThemeResource AppForegroundBrush}" Margin="0,0,0,4" />
+                    <ComboBox x:Name="DoubleTapReactionComboBox" HorizontalAlignment="Stretch" Margin="0,0,0,12" SelectionChanged="DoubleTapReactionComboBox_SelectionChanged">
+                        <ComboBoxItem Content="❤️" Tag="❤️" />
+                        <ComboBoxItem Content="👍" Tag="👍" />
+                        <ComboBoxItem Content="🔥" Tag="🔥" />
+                        <ComboBoxItem Content="😂" Tag="😂" />
+                        <ComboBoxItem Content="👏" Tag="👏" />
+                        <ComboBoxItem Content="🎉" Tag="🎉" />
+                    </ComboBox>
+
+                    <Button x:Name="QuickRepliesManageButton" Content="Quick reply templates" res:Loc.Content="QuickRepliesMenu" HorizontalAlignment="Stretch" Style="{StaticResource TelegramMetroOutlineButtonStyle}" Margin="0,0,0,8" Click="QuickRepliesManageButton_Click" />
+                    <Button x:Name="AiSettingsButton" Content="AI Assistant Settings" res:Loc.Content="AiSettingsAction" HorizontalAlignment="Stretch" Style="{StaticResource TelegramMetroOutlineButtonStyle}" Margin="0,0,0,8" Click="AiSettingsButton_Click" />
                     <Button x:Name="StickersManagerButton" Content="Sticker packs" res:Loc.Content="ManageStickersLabel" HorizontalAlignment="Stretch" Style="{StaticResource TelegramMetroOutlineButtonStyle}" Margin="0,0,0,18" Click="StickersManagerButton_Click" />
 
                     <TextBlock Text="CONTACTS" res:Loc.UpperText="ContactsUpper" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,8" />
@@ -571,7 +588,10 @@
 
                     <ToggleSwitch x:Name="AutoDownloadPhotosSwitch" Header="Auto-download photos" res:Loc.Header="AutoDownloadPhotos" Margin="0,0,0,8" Toggled="AutoDownloadPhotosSwitch_Toggled" />
                     <ToggleSwitch x:Name="AutoDownloadVoiceSwitch" Header="Auto-download voice messages" res:Loc.Header="AutoDownloadVoice" Margin="0,0,0,8" Toggled="AutoDownloadVoiceSwitch_Toggled" />
-                    <ToggleSwitch x:Name="SaveToGallerySwitch" Header="Save viewed photos to Pictures" res:Loc.Header="SaveToGalleryLabel" Margin="0,0,0,10" Toggled="SaveToGallerySwitch_Toggled" />
+                    <ToggleSwitch x:Name="SaveToGallerySwitch" Header="Save viewed photos to Pictures" res:Loc.Header="SaveToGalleryLabel" Margin="0,0,0,8" Toggled="SaveToGallerySwitch_Toggled" />
+                    <ToggleSwitch x:Name="WarnWeakNetworkSwitch" Header="Warn on weak 2G / 3G network" res:Loc.Header="WarnWeakNetworkSetting" Margin="0,0,0,8" Toggled="WarnWeakNetworkSwitch_Toggled" />
+                    <ToggleSwitch x:Name="VoiceWarnWeakNetworkSwitch" Header="Voice alert on weak signal" res:Loc.Header="VoiceWarnWeakNetSetting" Margin="0,0,0,8" Toggled="VoiceWarnWeakNetworkSwitch_Toggled" />
+                    <ToggleSwitch x:Name="AutoDataSaverCellularSwitch" Header="Save traffic on slow cellular" res:Loc.Header="AutoDataSaverCellSetting" Margin="0,0,0,10" Toggled="AutoDataSaverCellularSwitch_Toggled" />
                     <Button x:Name="ClearCacheButton" Content="Clear media cache" res:Loc.Content="ClearMediaCache" HorizontalAlignment="Stretch" Style="{StaticResource TelegramMetroOutlineButtonStyle}" Margin="0,0,0,18" Click="ClearCacheButton_Click" />
 
                     <TextBlock Text="PROXY AND CONNECTION" res:Loc.UpperText="ProxyConnectionUpper" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,6" />
@@ -640,6 +660,16 @@
                         <ComboBoxItem Content="Português" Tag="pt-PT" />
                         <ComboBoxItem Content="Türkçe" Tag="tr-TR" />
                         <ComboBoxItem Content="Čeština" Tag="cs-CZ" />
+                        <ComboBoxItem Content="العربية" Tag="ar-SA" />
+                        <ComboBoxItem Content="中文" Tag="zh-CN" />
+                        <ComboBoxItem Content="日本語" Tag="ja-JP" />
+                        <ComboBoxItem Content="한국어" Tag="ko-KR" />
+                        <ComboBoxItem Content="हिन्दी" Tag="hi-IN" />
+                        <ComboBoxItem Content="Bahasa Indonesia" Tag="id-ID" />
+                        <ComboBoxItem Content="Tiếng Việt" Tag="vi-VN" />
+                        <ComboBoxItem Content="Română" Tag="ro-RO" />
+                        <ComboBoxItem Content="Magyar" Tag="hu-HU" />
+                        <ComboBoxItem Content="Ελληνικά" Tag="el-GR" />
                     </ComboBox>
                     <ToggleSwitch x:Name="ShowTranslateOptionSwitch"
                                   Header="Показать кнопку перевода сообщений"

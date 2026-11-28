@@ -1,0 +1,2464 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="About" xml:space="preserve">
+    <value>Névjegy</value>
+  </data>
+  <data name="AboutApp" xml:space="preserve">
+    <value>Az alkalmazásról</value>
+  </data>
+  <data name="AboutDescriptionFull" xml:space="preserve">
+    <value>A Telegram Messenger egy gyors, szinkronizált és biztonságos felhőalapú üzenetküldő.
+
+Az eredeti Telegram készítői:
+• Pavel Durov és Nikolai Durov — a Telegram alapítói, 2013.
+• Telegram Messenger LLP és Telegram FZ-LLC — eredeti platform és globális infrastruktúra.
+• Evgeny Nadymov — a Windows Phone-os Telegram fejlesztője.
+• Windows 10 Mobile 1.0.1.0 kiadás — éles nagy felbontású fotók, alvó módban is képernyőt ébresztő értesítések, hivatalos Telegram üzenetek, hangos diktálás, okos asszisztens, hangos és képernyős figyelmeztetés gyenge 2G vagy 3G hálózaton, adaptív folytatás, csatornajánló, csevegési könyvjelzők, tartalomvédelem, tagcímkék, több fiók, titkos csevegések, Windows Hello és 24 nyelv.</value>
+  </data>
+  <data name="AccountDefault" xml:space="preserve">
+    <value>Fiók</value>
+  </data>
+  <data name="AccountSlotFmt" xml:space="preserve">
+    <value>{0}. fiók</value>
+  </data>
+  <data name="AccountsHeader" xml:space="preserve">
+    <value>Fiókok</value>
+  </data>
+  <data name="ActionChoosingSticker" xml:space="preserve">
+    <value>matricát választ...</value>
+  </data>
+  <data name="ActionGroupFmt" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="ActionRecordingVideo" xml:space="preserve">
+    <value>videót rögzít...</value>
+  </data>
+  <data name="ActionRecordingVoice" xml:space="preserve">
+    <value>hangüzenetet rögzít...</value>
+  </data>
+  <data name="ActionSendingAudio" xml:space="preserve">
+    <value>hangfájlt küld...</value>
+  </data>
+  <data name="ActionSendingFile" xml:space="preserve">
+    <value>fájlt küld...</value>
+  </data>
+  <data name="ActionSendingPhoto" xml:space="preserve">
+    <value>fotót küld...</value>
+  </data>
+  <data name="ActionSendingVideo" xml:space="preserve">
+    <value>videót küld...</value>
+  </data>
+  <data name="ActionTyping" xml:space="preserve">
+    <value>gépel...</value>
+  </data>
+  <data name="ActiveSessionsUpper" xml:space="preserve">
+    <value>AKTÍV MUNKAMENETEK</value>
+  </data>
+  <data name="AddAccountBtn" xml:space="preserve">
+    <value>Fiók hozzáadása</value>
+  </data>
+  <data name="AddBookmarkAction" xml:space="preserve">
+    <value>Könyvjelző hozzáadása</value>
+  </data>
+  <data name="AddContactAction" xml:space="preserve">
+    <value>Névjegy hozzáadása</value>
+  </data>
+  <data name="AddContactPlus" xml:space="preserve">
+    <value>+ Névjegy hozzáadása</value>
+  </data>
+  <data name="AddItemPlus" xml:space="preserve">
+    <value>+ Elem hozzáadása</value>
+  </data>
+  <data name="AddOptionPlus" xml:space="preserve">
+    <value>+ Opció hozzáadása</value>
+  </data>
+  <data name="AddStickerPackBtn" xml:space="preserve">
+    <value>Hozzáadás</value>
+  </data>
+  <data name="AddedLabel" xml:space="preserve">
+    <value>Hozzáadva</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="AiApiKeyLabel" xml:space="preserve">
+    <value>Saját kulcs</value>
+  </data>
+  <data name="AiAskAction" xml:space="preserve">
+    <value>Kérdezés</value>
+  </data>
+  <data name="AiAssistantTitle" xml:space="preserve">
+    <value>Okos asszisztens</value>
+  </data>
+  <data name="AiEmptyDraftHint" xml:space="preserve">
+    <value>Előbb írj be egy üzenetet.</value>
+  </data>
+  <data name="AiImproveDraftAction" xml:space="preserve">
+    <value>Piszkozat javítása</value>
+  </data>
+  <data name="AiModeOffline" xml:space="preserve">
+    <value>Beépített asszisztens</value>
+  </data>
+  <data name="AiOutputPlaceholder" xml:space="preserve">
+    <value>Válassz alább műveletet az összegzéshez vagy javításhoz</value>
+  </data>
+  <data name="AiQuestionPlaceholder" xml:space="preserve">
+    <value>Kérdezz erről a csevegésről...</value>
+  </data>
+  <data name="AiSettingsAction" xml:space="preserve">
+    <value>Asszisztens beállításai</value>
+  </data>
+  <data name="AiSettingsHint" xml:space="preserve">
+    <value>Beállítás nélkül működik. Igény esetén saját kulcs megadható.</value>
+  </data>
+  <data name="AiSummarizeAction" xml:space="preserve">
+    <value>Beszélgetés összegzése</value>
+  </data>
+  <data name="AiTranslateDraftAction" xml:space="preserve">
+    <value>Fordítás küldés előtt</value>
+  </data>
+  <data name="AiUseTextAction" xml:space="preserve">
+    <value>Beszúrás az üzenetbe</value>
+  </data>
+  <data name="AllTopicsChip" xml:space="preserve">
+    <value>Minden téma</value>
+  </data>
+  <data name="AllowOthersAppend" xml:space="preserve">
+    <value>Mások is adhatnak hozzá elemeket</value>
+  </data>
+  <data name="AllowOthersComplete" xml:space="preserve">
+    <value>Mások is kipipálhatják az elemeket</value>
+  </data>
+  <data name="AlsoDeleteForOther" xml:space="preserve">
+    <value>Törlés a másik félnél is</value>
+  </data>
+  <data name="Answer" xml:space="preserve">
+    <value>Válasz</value>
+  </data>
+  <data name="AnswerCall" xml:space="preserve">
+    <value>Fogadás</value>
+  </data>
+  <data name="AppFullName" xml:space="preserve">
+    <value>Telegram Messenger</value>
+  </data>
+  <data name="AppName" xml:space="preserve">
+    <value>Telegram</value>
+  </data>
+  <data name="ApplyProxySettings" xml:space="preserve">
+    <value>Proxybeállítások alkalmazása</value>
+  </data>
+  <data name="ArchiveChat" xml:space="preserve">
+    <value>Csevegés archiválása</value>
+  </data>
+  <data name="ArchiveMuteUnknown" xml:space="preserve">
+    <value>Ismeretlenek archiválása és némítása</value>
+  </data>
+  <data name="ArchivedChats" xml:space="preserve">
+    <value>Archivált csevegések</value>
+  </data>
+  <data name="AttachFailedFmt" xml:space="preserve">
+    <value>Média csatolása sikertelen: {0}</value>
+  </data>
+  <data name="Audio" xml:space="preserve">
+    <value>Hang</value>
+  </data>
+  <data name="AudioFile" xml:space="preserve">
+    <value>Hangsáv</value>
+  </data>
+  <data name="Auto" xml:space="preserve">
+    <value>Automatikus</value>
+  </data>
+  <data name="AutoDataSaverCellSetting" xml:space="preserve">
+    <value>Adattakarékosság lassú hálózaton</value>
+  </data>
+  <data name="AutoDelete1Day" xml:space="preserve">
+    <value>24 óra</value>
+  </data>
+  <data name="AutoDelete1Month" xml:space="preserve">
+    <value>1 hónap</value>
+  </data>
+  <data name="AutoDelete1Week" xml:space="preserve">
+    <value>7 nap</value>
+  </data>
+  <data name="AutoDeleteMenu" xml:space="preserve">
+    <value>Üzenetek automatikus törlése</value>
+  </data>
+  <data name="AutoDeleteOff" xml:space="preserve">
+    <value>Kikapcsolva</value>
+  </data>
+  <data name="AutoDeleteOffMsg" xml:space="preserve">
+    <value>Automatikus törlés kikapcsolva</value>
+  </data>
+  <data name="AutoDeleteSetFmt" xml:space="preserve">
+    <value>Automatikus törlési időzítő: {0}</value>
+  </data>
+  <data name="AutoDeleteStatusFmt" xml:space="preserve">
+    <value>Automatikus törlés · {0}</value>
+  </data>
+  <data name="AutoDeleteTitle" xml:space="preserve">
+    <value>Üzenetek automatikus törlése</value>
+  </data>
+  <data name="AutoDownloadPhotos" xml:space="preserve">
+    <value>Fotók automatikus letöltése</value>
+  </data>
+  <data name="AutoDownloadVoice" xml:space="preserve">
+    <value>Hangüzenetek automatikus letöltése</value>
+  </data>
+  <data name="AutoLock1Hour" xml:space="preserve">
+    <value>1 óra múlva</value>
+  </data>
+  <data name="AutoLock1Min" xml:space="preserve">
+    <value>1 perc múlva</value>
+  </data>
+  <data name="AutoLock5Min" xml:space="preserve">
+    <value>5 perc múlva</value>
+  </data>
+  <data name="AutoPlayGifsLabel" xml:space="preserve">
+    <value>GIF-ek automatikus lejátszása</value>
+  </data>
+  <data name="AutolockDisabled" xml:space="preserve">
+    <value>Kikapcsolva</value>
+  </data>
+  <data name="BackToAllChats" xml:space="preserve">
+    <value>Vissza az összes csevegéshez</value>
+  </data>
+  <data name="Background" xml:space="preserve">
+    <value>Háttér</value>
+  </data>
+  <data name="BasketballGameShot" xml:space="preserve">
+    <value>🏀  Kosárlabda</value>
+  </data>
+  <data name="Bio" xml:space="preserve">
+    <value>Bemutatkozás</value>
+  </data>
+  <data name="BioUpdated" xml:space="preserve">
+    <value>Bemutatkozás frissítve.</value>
+  </data>
+  <data name="BirthdayDayLabel" xml:space="preserve">
+    <value>Nap</value>
+  </data>
+  <data name="BirthdayLabel" xml:space="preserve">
+    <value>Születésnap</value>
+  </data>
+  <data name="BirthdayMonthLabel" xml:space="preserve">
+    <value>Hónap</value>
+  </data>
+  <data name="BirthdayNotSet" xml:space="preserve">
+    <value>Nincs megadva</value>
+  </data>
+  <data name="BirthdayYearLabel" xml:space="preserve">
+    <value>Év</value>
+  </data>
+  <data name="BlockUserLabel" xml:space="preserve">
+    <value>Felhasználó tiltása</value>
+  </data>
+  <data name="BlockedUsers" xml:space="preserve">
+    <value>Tiltólista</value>
+  </data>
+  <data name="Bot" xml:space="preserve">
+    <value>Bot</value>
+  </data>
+  <data name="Bots" xml:space="preserve">
+    <value>Botok</value>
+  </data>
+  <data name="BowlingGameRoll" xml:space="preserve">
+    <value>🎳  Bowling</value>
+  </data>
+  <data name="BroadcastChannelOption" xml:space="preserve">
+    <value>Szórócsatorna</value>
+  </data>
+  <data name="CachedFilesFmt" xml:space="preserve">
+    <value>{0} gyorsítótárazott fájl · {1}</value>
+  </data>
+  <data name="CalculatingCacheSize" xml:space="preserve">
+    <value>Gyorsítótár méretének számítása...</value>
+  </data>
+  <data name="Call" xml:space="preserve">
+    <value>Hívás</value>
+  </data>
+  <data name="CallAction" xml:space="preserve">
+    <value>Hívás</value>
+  </data>
+  <data name="CallBusy" xml:space="preserve">
+    <value>Foglalt vonal</value>
+  </data>
+  <data name="CallCalling" xml:space="preserve">
+    <value>Hívás...</value>
+  </data>
+  <data name="CallCancelled" xml:space="preserve">
+    <value>Hívás megszakítva</value>
+  </data>
+  <data name="CallConnecting" xml:space="preserve">
+    <value>Csatlakozás...</value>
+  </data>
+  <data name="CallDeclined" xml:space="preserve">
+    <value>Elutasított hívás</value>
+  </data>
+  <data name="CallEncryptionHint" xml:space="preserve">
+    <value>Ha a négy emoji egyezik mindkét telefonon, a hívás végpontok között teljesen titkosított.</value>
+  </data>
+  <data name="CallEnded" xml:space="preserve">
+    <value>Hívás véget ért</value>
+  </data>
+  <data name="CallExchangingKeys" xml:space="preserve">
+    <value>Titkosítási kulcsok cseréje...</value>
+  </data>
+  <data name="CallFailed" xml:space="preserve">
+    <value>Sikertelen hívás</value>
+  </data>
+  <data name="CallIncoming" xml:space="preserve">
+    <value>Bejövő hívás</value>
+  </data>
+  <data name="CallMissed" xml:space="preserve">
+    <value>Nem fogadott hívás</value>
+  </data>
+  <data name="CallMute" xml:space="preserve">
+    <value>Némítás</value>
+  </data>
+  <data name="CallOutgoing" xml:space="preserve">
+    <value>Kimenő hívás</value>
+  </data>
+  <data name="CallPrivacyRestricted" xml:space="preserve">
+    <value>Ez a felhasználó korlátozza a hanghívásokat</value>
+  </data>
+  <data name="CallReturnBannerFmt" xml:space="preserve">
+    <value>Vissza a híváshoz · {0} · {1}</value>
+  </data>
+  <data name="CallRinging" xml:space="preserve">
+    <value>Csörög...</value>
+  </data>
+  <data name="CallSpeaker" xml:space="preserve">
+    <value>Hangszóró</value>
+  </data>
+  <data name="Calls" xml:space="preserve">
+    <value>Hívások</value>
+  </data>
+  <data name="CameraCaptionPlaceholder" xml:space="preserve">
+    <value>Képaláírás hozzáadása...</value>
+  </data>
+  <data name="CameraMenu" xml:space="preserve">
+    <value>Kamera</value>
+  </data>
+  <data name="CameraPhotoMode" xml:space="preserve">
+    <value>FOTÓ</value>
+  </data>
+  <data name="CameraRetakeBtn" xml:space="preserve">
+    <value>Újra</value>
+  </data>
+  <data name="CameraRoundMode" xml:space="preserve">
+    <value>VIDEÓÜZENET</value>
+  </data>
+  <data name="CameraSendBtn" xml:space="preserve">
+    <value>Küldés</value>
+  </data>
+  <data name="CameraVideoMode" xml:space="preserve">
+    <value>VIDEÓ</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Mégse</value>
+  </data>
+  <data name="CannotSendMessages" xml:space="preserve">
+    <value>Nem küldhetsz üzenetet ebben a csevegésben</value>
+  </data>
+  <data name="CaptionOptional" xml:space="preserve">
+    <value>Leírás</value>
+  </data>
+  <data name="CatAvatarsStickers" xml:space="preserve">
+    <value>Avatárok és Matricák</value>
+  </data>
+  <data name="CatDocuments" xml:space="preserve">
+    <value>Dokumentumok</value>
+  </data>
+  <data name="CatPhotos" xml:space="preserve">
+    <value>Fotók</value>
+  </data>
+  <data name="CatVideosGifs" xml:space="preserve">
+    <value>Videók és GIF-ek</value>
+  </data>
+  <data name="CatVoiceAudio" xml:space="preserve">
+    <value>Hang és Audió</value>
+  </data>
+  <data name="ChangeProfilePhoto" xml:space="preserve">
+    <value>Profilkép módosítása</value>
+  </data>
+  <data name="ChangeProxy" xml:space="preserve">
+    <value>Proxy beállítása</value>
+  </data>
+  <data name="Channel" xml:space="preserve">
+    <value>Csatorna</value>
+  </data>
+  <data name="ChannelAboutPlaceholder" xml:space="preserve">
+    <value>Leírás</value>
+  </data>
+  <data name="ChannelInfoUpper" xml:space="preserve">
+    <value>CSATORNA ADATAI</value>
+  </data>
+  <data name="ChannelLower" xml:space="preserve">
+    <value>csatorna</value>
+  </data>
+  <data name="ChannelStatsBtn" xml:space="preserve">
+    <value>Statisztika</value>
+  </data>
+  <data name="ChannelTitlePlaceholder" xml:space="preserve">
+    <value>Csatorna neve</value>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>Csevegés</value>
+  </data>
+  <data name="ChatBookmarksMenu" xml:space="preserve">
+    <value>Csevegés könyvjelzői</value>
+  </data>
+  <data name="ChatFoldersCategory" xml:space="preserve">
+    <value>Csevegési mappák</value>
+  </data>
+  <data name="ChatFoldersSub" xml:space="preserve">
+    <value>Hozz létre mappákat a csevegések csoportosításához és válts gyorsan köztük.</value>
+  </data>
+  <data name="ChatSettingsCategory" xml:space="preserve">
+    <value>Csevegési beállítások</value>
+  </data>
+  <data name="ChatSettingsSub" xml:space="preserve">
+    <value>Téma, szövegméret, matricák, névjegyek</value>
+  </data>
+  <data name="ChatTitle" xml:space="preserve">
+    <value>Csevegés</value>
+  </data>
+  <data name="ChatUpper" xml:space="preserve">
+    <value>CSEVEGÉS</value>
+  </data>
+  <data name="Chats" xml:space="preserve">
+    <value>Csevegések</value>
+  </data>
+  <data name="ChatsAppearanceUpper" xml:space="preserve">
+    <value>CSEVEGÉS ÉS MEGJELENÉS</value>
+  </data>
+  <data name="CheckProxyLatencyBtn" xml:space="preserve">
+    <value>Ping ellenőrzése</value>
+  </data>
+  <data name="ChecklistItemPlaceholder" xml:space="preserve">
+    <value>Feladat elem</value>
+  </data>
+  <data name="ChecklistMenu" xml:space="preserve">
+    <value>Ellenőrzőlista</value>
+  </data>
+  <data name="ChecklistTitlePlaceholder" xml:space="preserve">
+    <value>Lista címe</value>
+  </data>
+  <data name="ChooseYourCountry" xml:space="preserve">
+    <value>Válassz országot</value>
+  </data>
+  <data name="ClearBirthdayBtn" xml:space="preserve">
+    <value>Születésnap törlése</value>
+  </data>
+  <data name="ClearEmojiStatus" xml:space="preserve">
+    <value>Állapot törlése</value>
+  </data>
+  <data name="ClearHistoryConfirm" xml:space="preserve">
+    <value>Törlöd az összes üzenetet ebben a csevegésben?</value>
+  </data>
+  <data name="ClearHistoryMenu" xml:space="preserve">
+    <value>Előzmények törlése</value>
+  </data>
+  <data name="ClearMediaCache" xml:space="preserve">
+    <value>Média-gyorsítótár törlése</value>
+  </data>
+  <data name="ClearSelectedCache" xml:space="preserve">
+    <value>Kijelöltek törlése</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Bezárás</value>
+  </data>
+  <data name="ClosedPoll" xml:space="preserve">
+    <value>Lezárt szavazás</value>
+  </data>
+  <data name="CloudBased" xml:space="preserve">
+    <value>Felhőalapú</value>
+  </data>
+  <data name="CloudBasedMessage" xml:space="preserve">
+    <value>A **Telegram** segítségével több eszközről
+egyszerre érheted el üzeneteidet.</value>
+  </data>
+  <data name="CloudStorageLabel" xml:space="preserve">
+    <value>Felhőtárhely</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Kód</value>
+  </data>
+  <data name="CodeLabel" xml:space="preserve">
+    <value>Kód</value>
+  </data>
+  <data name="ConfirmDeleteContactFmt" xml:space="preserve">
+    <value>Eltávolítod {0} névjegyét a Telegramból?</value>
+  </data>
+  <data name="ConfirmMessage" xml:space="preserve">
+    <value>Elküldtük az aktiváló kódot SMS-ben a **{0}** számra</value>
+  </data>
+  <data name="ConfirmStickerBody" xml:space="preserve">
+    <value>Elküldöd ezt a matricát a csevegésbe?</value>
+  </data>
+  <data name="ConfirmStickerSendSetting" xml:space="preserve">
+    <value>Megerősítés matrica küldése előtt</value>
+  </data>
+  <data name="ConfirmStickerTitle" xml:space="preserve">
+    <value>Matrica küldése?</value>
+  </data>
+  <data name="Connected" xml:space="preserve">
+    <value>Csatlakozva</value>
+  </data>
+  <data name="ConnectedCleanStatus" xml:space="preserve">
+    <value>Csatlakozva</value>
+  </data>
+  <data name="ConnectedDeviceOne" xml:space="preserve">
+    <value>1 csatlakoztatott eszköz</value>
+  </data>
+  <data name="ConnectedDevicesFmt" xml:space="preserve">
+    <value>{0} csatlakoztatott eszköz</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>Csatlakozás</value>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>Névjegy</value>
+  </data>
+  <data name="ContactNotRegistered" xml:space="preserve">
+    <value>Ez a telefonszám nincs regisztrálva a Telegramon</value>
+  </data>
+  <data name="Contacts" xml:space="preserve">
+    <value>Névjegyek</value>
+  </data>
+  <data name="ContactsUpper" xml:space="preserve">
+    <value>NÉVJEGYEK</value>
+  </data>
+  <data name="ContentProtectionBtn" xml:space="preserve">
+    <value>Tartalomvédelem</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Másolva</value>
+  </data>
+  <data name="CopiedLabel" xml:space="preserve">
+    <value>Másolva</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Másolás</value>
+  </data>
+  <data name="CopyInviteLinkBtn" xml:space="preserve">
+    <value>Meghívó link</value>
+  </data>
+  <data name="CopyLink" xml:space="preserve">
+    <value>Link másolása</value>
+  </data>
+  <data name="CopyMessageLink" xml:space="preserve">
+    <value>Üzenet linkjének másolása</value>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>Ország</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Létrehozás</value>
+  </data>
+  <data name="CreateAction" xml:space="preserve">
+    <value>Létrehozás</value>
+  </data>
+  <data name="CreateBtn" xml:space="preserve">
+    <value>Létrehozás</value>
+  </data>
+  <data name="CreateChecklistTitle" xml:space="preserve">
+    <value>Új ellenőrzőlista</value>
+  </data>
+  <data name="CreateFolderBtn" xml:space="preserve">
+    <value>Új mappa létrehozása</value>
+  </data>
+  <data name="CreatePollTitle" xml:space="preserve">
+    <value>Új szavazás</value>
+  </data>
+  <data name="DarkTheme" xml:space="preserve">
+    <value>Sötét téma</value>
+  </data>
+  <data name="DartGameThrow" xml:space="preserve">
+    <value>🎯  Darts</value>
+  </data>
+  <data name="DataStorageCategory" xml:space="preserve">
+    <value>Adatok és Tárhely</value>
+  </data>
+  <data name="DataStorageSub" xml:space="preserve">
+    <value>Tárhelyhasználat, automatikus letöltés, proxy</value>
+  </data>
+  <data name="DataStorageUpper" xml:space="preserve">
+    <value>ADATOK ÉS TÁRHELY</value>
+  </data>
+  <data name="DaysCountFmt" xml:space="preserve">
+    <value>{0} nap</value>
+  </data>
+  <data name="DeclineCall" xml:space="preserve">
+    <value>Elutasítás</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Törlés</value>
+  </data>
+  <data name="DeleteChatConfirm" xml:space="preserve">
+    <value>Kilépsz vagy törlöd ezt a csevegést a listából?</value>
+  </data>
+  <data name="DeleteChatMenu" xml:space="preserve">
+    <value>Csevegés törlése</value>
+  </data>
+  <data name="DeleteContactAction" xml:space="preserve">
+    <value>Névjegy törlése</value>
+  </data>
+  <data name="DeletedOrHiddenUser" xml:space="preserve">
+    <value>Névjegy</value>
+  </data>
+  <data name="DeletedUser" xml:space="preserve">
+    <value>Törölt fiók</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Leírás</value>
+  </data>
+  <data name="DeviceFallbackLabel" xml:space="preserve">
+    <value>Telegram-eszköz</value>
+  </data>
+  <data name="Devices" xml:space="preserve">
+    <value>Eszközök</value>
+  </data>
+  <data name="Dialogs" xml:space="preserve">
+    <value>Csevegések</value>
+  </data>
+  <data name="DiceGameRoll" xml:space="preserve">
+    <value>🎲  Kockadobás</value>
+  </data>
+  <data name="DictationFailed" xml:space="preserve">
+    <value>Nem sikerült felismerni a beszédet.</value>
+  </data>
+  <data name="DictationListening" xml:space="preserve">
+    <value>Figyelek... Beszélj tisztán</value>
+  </data>
+  <data name="DictationPrivacyPrompt" xml:space="preserve">
+    <value>Engedélyezd a beszédfelismerést a Windows adatvédelmi beállításaiban.</value>
+  </data>
+  <data name="DictationTitle" xml:space="preserve">
+    <value>Hangos diktálás</value>
+  </data>
+  <data name="DictationUnavailable" xml:space="preserve">
+    <value>A hangdiktálás nem érhető el ezen az eszközön.</value>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>Kikapcsolva</value>
+  </data>
+  <data name="Document" xml:space="preserve">
+    <value>Fájl</value>
+  </data>
+  <data name="Documents" xml:space="preserve">
+    <value>Dokumentumok</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>Kész</value>
+  </data>
+  <data name="DoubleTapReactionLabel" xml:space="preserve">
+    <value>Dupla koppintás gyors reakció</value>
+  </data>
+  <data name="DraftPrefix" xml:space="preserve">
+    <value>Piszkozat:</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Szerkesztés</value>
+  </data>
+  <data name="EditAction" xml:space="preserve">
+    <value>Szerkesztés</value>
+  </data>
+  <data name="EditContactAction" xml:space="preserve">
+    <value>Névjegy szerkesztése</value>
+  </data>
+  <data name="EditFolderTitle" xml:space="preserve">
+    <value>Mappa szerkesztése</value>
+  </data>
+  <data name="EditName" xml:space="preserve">
+    <value>Név szerkesztése</value>
+  </data>
+  <data name="EditUsername" xml:space="preserve">
+    <value>Felhasználónév szerkesztése</value>
+  </data>
+  <data name="EditedLabel" xml:space="preserve">
+    <value>szerkesztve</value>
+  </data>
+  <data name="EditingMessage" xml:space="preserve">
+    <value>Üzenet szerkesztése</value>
+  </data>
+  <data name="EmojiStatusActive" xml:space="preserve">
+    <value>Egyéni emoji állapot aktív</value>
+  </data>
+  <data name="EmojiStatusLabel" xml:space="preserve">
+    <value>Emoji állapot</value>
+  </data>
+  <data name="EmojiStatusNone" xml:space="preserve">
+    <value>Nincs állapot</value>
+  </data>
+  <data name="EmojiUpper" xml:space="preserve">
+    <value>EMOJI</value>
+  </data>
+  <data name="EmptyUser" xml:space="preserve">
+    <value>Törölt fiók</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Engedélyezve</value>
+  </data>
+  <data name="EnterPassword" xml:space="preserve">
+    <value>Add meg a jelszavad</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Hiba</value>
+  </data>
+  <data name="ErrorTitle" xml:space="preserve">
+    <value>Hiba</value>
+  </data>
+  <data name="Everybody" xml:space="preserve">
+    <value>Mindenki</value>
+  </data>
+  <data name="ExpiredMediaLabel" xml:space="preserve">
+    <value>Önmegsemmisült média</value>
+  </data>
+  <data name="Fast" xml:space="preserve">
+    <value>Gyors</value>
+  </data>
+  <data name="FastMessage" xml:space="preserve">
+    <value>A **Telegram** gyorsabban kézbesíti az üzeneteket,
+mint bármely más alkalmazás.</value>
+  </data>
+  <data name="FeaturedStickersLabel" xml:space="preserve">
+    <value>Kiemelt matricák</value>
+  </data>
+  <data name="FeedAllChannels" xml:space="preserve">
+    <value>Összes csatorna</value>
+  </data>
+  <data name="FeedEmpty" xml:space="preserve">
+    <value>Még nincs friss bejegyzés a követett csatornákról.</value>
+  </data>
+  <data name="FeedRecommendedTab" xml:space="preserve">
+    <value>Ajánlott</value>
+  </data>
+  <data name="FeedSearchPlaceholder" xml:space="preserve">
+    <value>Keresés a hírfolyamban...</value>
+  </data>
+  <data name="FeedUnmutedOnly" xml:space="preserve">
+    <value>Értesítésekkel</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>Fájlok</value>
+  </data>
+  <data name="FilterContactsPlaceholder" xml:space="preserve">
+    <value>Névjegyek szűrése...</value>
+  </data>
+  <data name="FindBtn" xml:space="preserve">
+    <value>Keresés</value>
+  </data>
+  <data name="FirstName" xml:space="preserve">
+    <value>Keresztnév</value>
+  </data>
+  <data name="FirstNameLabel" xml:space="preserve">
+    <value>Keresztnév</value>
+  </data>
+  <data name="FirstNamePlaceholder" xml:space="preserve">
+    <value>Keresztnév</value>
+  </data>
+  <data name="FloodWaitString" xml:space="preserve">
+    <value>Túl sok kérés. Próbáld újra később.</value>
+  </data>
+  <data name="FolderChatsCountFmt" xml:space="preserve">
+    <value>{0} csevegés</value>
+  </data>
+  <data name="FolderEmptyRuleError" xml:space="preserve">
+    <value>Válassz ki legalább egy csevegéstípust ehhez a mappához.</value>
+  </data>
+  <data name="FolderExcludeArchived" xml:space="preserve">
+    <value>Archiváltak kihagyása</value>
+  </data>
+  <data name="FolderExcludeMuted" xml:space="preserve">
+    <value>Némítottak kihagyása</value>
+  </data>
+  <data name="FolderExcludeRead" xml:space="preserve">
+    <value>Olvasottak kihagyása</value>
+  </data>
+  <data name="FolderIncludeBots" xml:space="preserve">
+    <value>Botok</value>
+  </data>
+  <data name="FolderIncludeChannels" xml:space="preserve">
+    <value>Csatornák</value>
+  </data>
+  <data name="FolderIncludeContacts" xml:space="preserve">
+    <value>Névjegyek</value>
+  </data>
+  <data name="FolderIncludeGroups" xml:space="preserve">
+    <value>Csoportok</value>
+  </data>
+  <data name="FolderIncludeNonContacts" xml:space="preserve">
+    <value>Nem névjegyek</value>
+  </data>
+  <data name="FolderNameLabel" xml:space="preserve">
+    <value>Mappa neve</value>
+  </data>
+  <data name="FolderNamePlaceholder" xml:space="preserve">
+    <value>Munka, Hírek, Barátok...</value>
+  </data>
+  <data name="FolderPresetPersonal" xml:space="preserve">
+    <value>Személyes</value>
+  </data>
+  <data name="FolderPresetUnread" xml:space="preserve">
+    <value>Olvasatlan</value>
+  </data>
+  <data name="FoldersCountFmt" xml:space="preserve">
+    <value>{0} mappa</value>
+  </data>
+  <data name="FootballGameKick" xml:space="preserve">
+    <value>⚽  Foci</value>
+  </data>
+  <data name="Forever" xml:space="preserve">
+    <value>Örökre</value>
+  </data>
+  <data name="FormatLinkPrompt" xml:space="preserve">
+    <value>Link létrehozása</value>
+  </data>
+  <data name="FormatLinkTextLabel" xml:space="preserve">
+    <value>Szöveg</value>
+  </data>
+  <data name="Forward" xml:space="preserve">
+    <value>Továbbítás</value>
+  </data>
+  <data name="ForwardedFromFmt" xml:space="preserve">
+    <value>Továbbítva innen: {0}</value>
+  </data>
+  <data name="Free" xml:space="preserve">
+    <value>Ingyenes</value>
+  </data>
+  <data name="FreeMessage" xml:space="preserve">
+    <value>A **Telegram** örökre ingyenes. Nincsenek reklámok.
+Nincs előfizetési díj.</value>
+  </data>
+  <data name="GIF" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Game" xml:space="preserve">
+    <value>Játék</value>
+  </data>
+  <data name="GamesMenu" xml:space="preserve">
+    <value>Játékok</value>
+  </data>
+  <data name="GeoPoint" xml:space="preserve">
+    <value>Helyzet</value>
+  </data>
+  <data name="GifsUpper" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Csoport</value>
+  </data>
+  <data name="GroupDefault" xml:space="preserve">
+    <value>csoport</value>
+  </data>
+  <data name="GroupInfoUpper" xml:space="preserve">
+    <value>CSOPORT ADATAI</value>
+  </data>
+  <data name="GroupNoun" xml:space="preserve">
+    <value>Csoport</value>
+  </data>
+  <data name="GroupTitlePlaceholder" xml:space="preserve">
+    <value>Csoport neve</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Csoportok</value>
+  </data>
+  <data name="HaveNotReceivedCode" xml:space="preserve">
+    <value>Nem kaptad meg a kódot?</value>
+  </data>
+  <data name="HaventReceivedCode" xml:space="preserve">
+    <value>Nem kaptad meg a kódot?</value>
+  </data>
+  <data name="Hidden" xml:space="preserve">
+    <value>Rejtett</value>
+  </data>
+  <data name="HideReadTimeLabel" xml:space="preserve">
+    <value>Olvasási idő elrejtése</value>
+  </data>
+  <data name="HideSenderOption" xml:space="preserve">
+    <value>Feladó nevének elrejtése</value>
+  </data>
+  <data name="HideTranslation" xml:space="preserve">
+    <value>Fordítás elrejtése</value>
+  </data>
+  <data name="Hint" xml:space="preserve">
+    <value>Tipp</value>
+  </data>
+  <data name="InAppSoundsLabel" xml:space="preserve">
+    <value>Alkalmazáson belüli hangok</value>
+  </data>
+  <data name="IncomingCall" xml:space="preserve">
+    <value>Bejövő Telegram-hívás</value>
+  </data>
+  <data name="Info" xml:space="preserve">
+    <value>Infó</value>
+  </data>
+  <data name="InfoMenu" xml:space="preserve">
+    <value>Infó</value>
+  </data>
+  <data name="InfoUpper" xml:space="preserve">
+    <value>INFÓ</value>
+  </data>
+  <data name="Intro1Message" xml:space="preserve">
+    <value>Üdvözöl a **Telegram** ―
+a világ leggyorsabb üzenetküldője.
+Ingyenes és biztonságos.</value>
+  </data>
+  <data name="Join" xml:space="preserve">
+    <value>Csatlakozás</value>
+  </data>
+  <data name="JoinChannelUpper" xml:space="preserve">
+    <value>CSATLAKOZÁS A CSATORNÁHOZ</value>
+  </data>
+  <data name="JoinGroupUpper" xml:space="preserve">
+    <value>CSATLAKOZÁS A CSOPORTHOZ</value>
+  </data>
+  <data name="JoinLabel" xml:space="preserve">
+    <value>Csatlakozás</value>
+  </data>
+  <data name="JumpBtn" xml:space="preserve">
+    <value>Ugrás</value>
+  </data>
+  <data name="JumpToDateMenu" xml:space="preserve">
+    <value>Ugrás dátumra</value>
+  </data>
+  <data name="JustNowLabel" xml:space="preserve">
+    <value>épp most</value>
+  </data>
+  <data name="Keep1Month" xml:space="preserve">
+    <value>1 hónap</value>
+  </data>
+  <data name="Keep1Week" xml:space="preserve">
+    <value>1 hét</value>
+  </data>
+  <data name="Keep3Days" xml:space="preserve">
+    <value>3 nap</value>
+  </data>
+  <data name="KeepAliveBgSetting" xml:space="preserve">
+    <value>Értesítések ébren tartása alváskor</value>
+  </data>
+  <data name="KeepForever" xml:space="preserve">
+    <value>Örökre</value>
+  </data>
+  <data name="KeepMediaLabel" xml:space="preserve">
+    <value>Média megőrzése</value>
+  </data>
+  <data name="LanguageLabel" xml:space="preserve">
+    <value>Nyelv</value>
+  </data>
+  <data name="LastChatFallback" xml:space="preserve">
+    <value>Előző csevegés</value>
+  </data>
+  <data name="LastName" xml:space="preserve">
+    <value>Vezetéknév</value>
+  </data>
+  <data name="LastNameLabel" xml:space="preserve">
+    <value>Vezetéknév</value>
+  </data>
+  <data name="LastNamePlaceholder" xml:space="preserve">
+    <value>Vezetéknév</value>
+  </data>
+  <data name="LastSeenDateTime" xml:space="preserve">
+    <value>utoljára látható: {0}</value>
+  </data>
+  <data name="LastSeenOnlineSetting" xml:space="preserve">
+    <value>Utoljára látható és online</value>
+  </data>
+  <data name="LastSeenRecently" xml:space="preserve">
+    <value>utoljára nemrég látható</value>
+  </data>
+  <data name="LastSeenTodayTime" xml:space="preserve">
+    <value>utoljára ma {0}-kor</value>
+  </data>
+  <data name="LastSeenWithinMonth" xml:space="preserve">
+    <value>utoljára egy hónapon belül</value>
+  </data>
+  <data name="LastSeenWithinWeek" xml:space="preserve">
+    <value>utoljára egy héten belül</value>
+  </data>
+  <data name="LastSeenYesterdayTime" xml:space="preserve">
+    <value>utoljára tegnap {0}-kor</value>
+  </data>
+  <data name="LeaveChannel" xml:space="preserve">
+    <value>Csatorna elhagyása</value>
+  </data>
+  <data name="LeaveGroup" xml:space="preserve">
+    <value>Csoport elhagyása</value>
+  </data>
+  <data name="LeaveLabel" xml:space="preserve">
+    <value>Kilépés</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>Világos téma</value>
+  </data>
+  <data name="Link" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="LinkDesktopBtn" xml:space="preserve">
+    <value>Asztali eszköz csatolása</value>
+  </data>
+  <data name="LiveLocationLabel" xml:space="preserve">
+    <value>Élő helymegosztás</value>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>Helyzet</value>
+  </data>
+  <data name="LogOut" xml:space="preserve">
+    <value>Kijelentkezés</value>
+  </data>
+  <data name="LogOutConfirmation" xml:space="preserve">
+    <value>Biztosan kijelentkezel?
+A Telegramot egyszerre több eszközön is használhatod.
+Ne feledd, a kijelentkezés megszünteti az összes titkos csevegést.</value>
+  </data>
+  <data name="LoginConfirmNo" xml:space="preserve">
+    <value>Nem én vagyok</value>
+  </data>
+  <data name="LoginConfirmYes" xml:space="preserve">
+    <value>Igen, én vagyok</value>
+  </data>
+  <data name="ManageConnectedDevices" xml:space="preserve">
+    <value>Csatlakoztatott eszközök kezelése</value>
+  </data>
+  <data name="ManageStickersLabel" xml:space="preserve">
+    <value>Matricacsomagok</value>
+  </data>
+  <data name="MarkAsRead" xml:space="preserve">
+    <value>Megjelölés olvasottként</value>
+  </data>
+  <data name="MarkAsReadAction" xml:space="preserve">
+    <value>Megjelölés olvasottként</value>
+  </data>
+  <data name="MarkAsUnread" xml:space="preserve">
+    <value>Megjelölés olvasatlanként</value>
+  </data>
+  <data name="Media" xml:space="preserve">
+    <value>Média</value>
+  </data>
+  <data name="MediaAudio" xml:space="preserve">
+    <value>Hang</value>
+  </data>
+  <data name="MediaCacheEmpty" xml:space="preserve">
+    <value>A média gyorsítótár üres</value>
+  </data>
+  <data name="MediaDocument" xml:space="preserve">
+    <value>Dokumentum</value>
+  </data>
+  <data name="MediaItemLabel" xml:space="preserve">
+    <value>Média</value>
+  </data>
+  <data name="MediaPhoto" xml:space="preserve">
+    <value>Fotó</value>
+  </data>
+  <data name="MediaTabFiles" xml:space="preserve">
+    <value>Fájlok</value>
+  </data>
+  <data name="MediaTabGroups" xml:space="preserve">
+    <value>CSOPORTOK</value>
+  </data>
+  <data name="MediaTabLinks" xml:space="preserve">
+    <value>Linkek</value>
+  </data>
+  <data name="MediaTabPhotos" xml:space="preserve">
+    <value>Fotók</value>
+  </data>
+  <data name="MediaTabSimilar" xml:space="preserve">
+    <value>HASONLÓ</value>
+  </data>
+  <data name="MediaTabVideos" xml:space="preserve">
+    <value>Videók</value>
+  </data>
+  <data name="MediaTabVoice" xml:space="preserve">
+    <value>Hang</value>
+  </data>
+  <data name="MediaVideo" xml:space="preserve">
+    <value>Videó</value>
+  </data>
+  <data name="MemberRankPlaceholder" xml:space="preserve">
+    <value>Legfeljebb 16 karakteres címke</value>
+  </data>
+  <data name="MemberRankTitle" xml:space="preserve">
+    <value>Tagcímke</value>
+  </data>
+  <data name="Members" xml:space="preserve">
+    <value>Tagok</value>
+  </data>
+  <data name="MembersCountFmt" xml:space="preserve">
+    <value>{0} tag</value>
+  </data>
+  <data name="MembersOnlineCountFmt" xml:space="preserve">
+    <value>{0} tag, {1} online</value>
+  </data>
+  <data name="MembersOnlineFmt" xml:space="preserve">
+    <value>{0} tag, {1} online</value>
+  </data>
+  <data name="MembersUpper" xml:space="preserve">
+    <value>TAGOK</value>
+  </data>
+  <data name="Message" xml:space="preserve">
+    <value>Üzenet</value>
+  </data>
+  <data name="MessageActionBotAllowed" xml:space="preserve">
+    <value>Engedélyezted ennek a botnak, hogy üzenjen neked a {0} bejelentkezéskor</value>
+  </data>
+  <data name="MessageActionChannelCreate" xml:space="preserve">
+    <value>Csatorna létrehozva</value>
+  </data>
+  <data name="MessageActionChannelMigrateFrom" xml:space="preserve">
+    <value>Ez a csoport szupercsoporttá alakult</value>
+  </data>
+  <data name="MessageActionChatAddUser" xml:space="preserve">
+    <value>{0} meghívta: {1}</value>
+  </data>
+  <data name="MessageActionChatCreate" xml:space="preserve">
+    <value>{0} létrehozta a „{1}” csoportot</value>
+  </data>
+  <data name="MessageActionChatDeletePhoto" xml:space="preserve">
+    <value>{0} törölte a csoportképet</value>
+  </data>
+  <data name="MessageActionChatDeleteUser" xml:space="preserve">
+    <value>{0} eltávolította: {1}</value>
+  </data>
+  <data name="MessageActionChatEditPhoto" xml:space="preserve">
+    <value>{0} frissítette a csoportképet</value>
+  </data>
+  <data name="MessageActionChatEditTitle" xml:space="preserve">
+    <value>{0} módosította a csoport nevét: „{1}”</value>
+  </data>
+  <data name="MessageActionChatJoinedByLink" xml:space="preserve">
+    <value>{0} meghívó linken keresztül csatlakozott</value>
+  </data>
+  <data name="MessageActionChatMigrateTo" xml:space="preserve">
+    <value>Csevegés átköltöztetve a „{0}” csatornára</value>
+  </data>
+  <data name="MessageActionPaymentSent" xml:space="preserve">
+    <value>Sikeresen átutaltál {0} összeget neki: {1}</value>
+  </data>
+  <data name="MessageActionPinMessage" xml:space="preserve">
+    <value>{0} kitűzött egy üzenetet</value>
+  </data>
+  <data name="MessageActionSecureValuesSent" xml:space="preserve">
+    <value>{0} megkapta a következő dokumentumokat: {1}</value>
+  </data>
+  <data name="MessageTextPlaceholder" xml:space="preserve">
+    <value>Üzenet...</value>
+  </data>
+  <data name="MessageTextSize" xml:space="preserve">
+    <value>Üzenet szövegmérete</value>
+  </data>
+  <data name="MessagesLabel" xml:space="preserve">
+    <value>Üzenetek</value>
+  </data>
+  <data name="MicPermissionDenied" xml:space="preserve">
+    <value>Mikrofonhozzáférés megtagadva</value>
+  </data>
+  <data name="Mobile" xml:space="preserve">
+    <value>Mobil</value>
+  </data>
+  <data name="MobileTapToCopy" xml:space="preserve">
+    <value>Mobil • Koppints a másoláshoz</value>
+  </data>
+  <data name="MtProxyLinkLabel" xml:space="preserve">
+    <value>MTProxy link</value>
+  </data>
+  <data name="Mute" xml:space="preserve">
+    <value>Némítás</value>
+  </data>
+  <data name="MuteNotificationsLabel" xml:space="preserve">
+    <value>Értesítések némítása</value>
+  </data>
+  <data name="MuteUnmuteMenu" xml:space="preserve">
+    <value>Némítás / Feloldás</value>
+  </data>
+  <data name="MuteUpper" xml:space="preserve">
+    <value>NÉMÍTÁS</value>
+  </data>
+  <data name="MyProfileCategory" xml:space="preserve">
+    <value>Profilom</value>
+  </data>
+  <data name="MyProfileSub" xml:space="preserve">
+    <value>Név, felhasználónév, bemutatkozás, fotó</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Név</value>
+  </data>
+  <data name="NewChannelMenu" xml:space="preserve">
+    <value>Új csatorna</value>
+  </data>
+  <data name="NewChatMenu" xml:space="preserve">
+    <value>Új csevegés</value>
+  </data>
+  <data name="NewGroupMenu" xml:space="preserve">
+    <value>Új csoport</value>
+  </data>
+  <data name="NewLoginDetected" xml:space="preserve">
+    <value>Új bejelentkezés észlelve</value>
+  </data>
+  <data name="NewMessage" xml:space="preserve">
+    <value>Új üzenet</value>
+  </data>
+  <data name="NewsFeedUpper" xml:space="preserve">
+    <value>HÍRFOLYAM</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Következő</value>
+  </data>
+  <data name="NoBlockedUsers" xml:space="preserve">
+    <value>Nincs letiltott felhasználó.</value>
+  </data>
+  <data name="NoBookmarksHint" xml:space="preserve">
+    <value>Ebben a csevegésben még nincs könyvjelző.</value>
+  </data>
+  <data name="NoCameraFoundMsg" xml:space="preserve">
+    <value>A kamera nem érhető el ezen az eszközön.</value>
+  </data>
+  <data name="NoChatsHere" xml:space="preserve">
+    <value>Itt nincs csevegés</value>
+  </data>
+  <data name="NoContactsFound" xml:space="preserve">
+    <value>Nem található névjegy</value>
+  </data>
+  <data name="NoFoldersHint" xml:space="preserve">
+    <value>Még nincsenek egyéni mappák.</value>
+  </data>
+  <data name="NoOtherActiveDevices" xml:space="preserve">
+    <value>Nincs másik aktív eszköz.</value>
+  </data>
+  <data name="NoSharedMedia" xml:space="preserve">
+    <value>Még nincs média ebben a kategóriában</value>
+  </data>
+  <data name="NoStickerPacks" xml:space="preserve">
+    <value>Nincs telepített matricacsomag</value>
+  </data>
+  <data name="Nobody" xml:space="preserve">
+    <value>Senki</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Nincs</value>
+  </data>
+  <data name="NotificationSoundLabel" xml:space="preserve">
+    <value>Értesítési hang</value>
+  </data>
+  <data name="NotificationSounds" xml:space="preserve">
+    <value>Értesítési hangok</value>
+  </data>
+  <data name="NotificationsMutedSub" xml:space="preserve">
+    <value>Kikapcsolva</value>
+  </data>
+  <data name="NotificationsQuickReply" xml:space="preserve">
+    <value>Értesítések és Gyorsválasz</value>
+  </data>
+  <data name="NotificationsSounds" xml:space="preserve">
+    <value>Értesítések és Hangok</value>
+  </data>
+  <data name="NotificationsSub" xml:space="preserve">
+    <value>Hangok, rezgés, előnézet</value>
+  </data>
+  <data name="NotificationsUpper" xml:space="preserve">
+    <value>ÉRTESÍTÉSEK</value>
+  </data>
+  <data name="Off" xml:space="preserve">
+    <value>Ki</value>
+  </data>
+  <data name="Offline" xml:space="preserve">
+    <value>Offline</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>Ok</value>
+  </data>
+  <data name="On" xml:space="preserve">
+    <value>Be</value>
+  </data>
+  <data name="OnLabel" xml:space="preserve">
+    <value>Be</value>
+  </data>
+  <data name="Online" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="OnlineLower" xml:space="preserve">
+    <value>online</value>
+  </data>
+  <data name="OpenChat" xml:space="preserve">
+    <value>Csevegés megnyitása</value>
+  </data>
+  <data name="OpenInChannel" xml:space="preserve">
+    <value>Megnyitás a csatornában</value>
+  </data>
+  <data name="PaidMediaLabel" xml:space="preserve">
+    <value>Fizetős média</value>
+  </data>
+  <data name="PasscodeActiveStatus" xml:space="preserve">
+    <value>Jelkulcsos zár engedélyezve</value>
+  </data>
+  <data name="PasscodeActiveSub" xml:space="preserve">
+    <value>Jelkulcs bekapcsolva</value>
+  </data>
+  <data name="PasscodeAutoLockLabel" xml:space="preserve">
+    <value>Automatikus zárolás</value>
+  </data>
+  <data name="PasscodeChangeBtn" xml:space="preserve">
+    <value>Jelkulcs módosítása</value>
+  </data>
+  <data name="PasscodeConfirmPrompt" xml:space="preserve">
+    <value>Add meg újra a jelkulcsot</value>
+  </data>
+  <data name="PasscodeDigitsOnly" xml:space="preserve">
+    <value>A jelkulcsnak 4 számjegyből kell állnia.</value>
+  </data>
+  <data name="PasscodeEnterPrompt" xml:space="preserve">
+    <value>Add meg a jelkulcsot</value>
+  </data>
+  <data name="PasscodeLockTitle" xml:space="preserve">
+    <value>Jelkulcsos zárolás</value>
+  </data>
+  <data name="PasscodeMismatch" xml:space="preserve">
+    <value>A jelkulcsok nem egyeznek.</value>
+  </data>
+  <data name="PasscodeNewPrompt" xml:space="preserve">
+    <value>Adj meg új 4 jegyű jelkulcsot</value>
+  </data>
+  <data name="PasscodeOffStatus" xml:space="preserve">
+    <value>Jelkulcsos zár kikapcsolva</value>
+  </data>
+  <data name="PasscodeSetBtn" xml:space="preserve">
+    <value>Jelkulcs beállítása</value>
+  </data>
+  <data name="PasscodeTurnOffBtn" xml:space="preserve">
+    <value>Kikapcsolás</value>
+  </data>
+  <data name="PasscodeWrong" xml:space="preserve">
+    <value>Hibás jelkulcs.</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Jelszó</value>
+  </data>
+  <data name="PasswordHint" xml:space="preserve">
+    <value>Jelszóemlékeztető</value>
+  </data>
+  <data name="PasswordInvalidString" xml:space="preserve">
+    <value>Érvénytelen jelszó. Próbáld újra.</value>
+  </data>
+  <data name="PasswordMessage" xml:space="preserve">
+    <value>Engedélyezted a kétlépcsős azonosítást, így fiókodat külön jelszó védi.</value>
+  </data>
+  <data name="PasswordOptionalLabel" xml:space="preserve">
+    <value>Jelszó</value>
+  </data>
+  <data name="PasteProxyLinkBtn" xml:space="preserve">
+    <value>Link beillesztése vágólapról</value>
+  </data>
+  <data name="PeekChatEmpty" xml:space="preserve">
+    <value>Még nincsenek friss üzenetek ebben a csevegésben.</value>
+  </data>
+  <data name="PeekChatMenu" xml:space="preserve">
+    <value>Belekukkantás olvasás nélkül</value>
+  </data>
+  <data name="PendingConfirmationUpper" xml:space="preserve">
+    <value>MEGERŐSÍTÉSRE VÁR</value>
+  </data>
+  <data name="PendingLoginsMany" xml:space="preserve">
+    <value>{0} új bejelentkezés vár megerősítésre</value>
+  </data>
+  <data name="PendingLoginsOne" xml:space="preserve">
+    <value>1 új bejelentkezés vár megerősítésre</value>
+  </data>
+  <data name="PhoneCodeExpiredString" xml:space="preserve">
+    <value>A kód lejárt. Próbáld újra.</value>
+  </data>
+  <data name="PhoneCodeInvalidString" xml:space="preserve">
+    <value>Érvénytelen kódot adtál meg. Próbáld újra.</value>
+  </data>
+  <data name="PhoneNumber" xml:space="preserve">
+    <value>Telefonszám</value>
+  </data>
+  <data name="PhoneNumberInvalidString" xml:space="preserve">
+    <value>Érvénytelen telefonszám. Próbáld újra.</value>
+  </data>
+  <data name="Photo" xml:space="preserve">
+    <value>Fotó</value>
+  </data>
+  <data name="PhotoBrightnessLabel" xml:space="preserve">
+    <value>Fényerő</value>
+  </data>
+  <data name="PhotoContrastLabel" xml:space="preserve">
+    <value>Kontraszt</value>
+  </data>
+  <data name="PhotoDrawBtn" xml:space="preserve">
+    <value>Rajzolás</value>
+  </data>
+  <data name="PhotoEditorTitle" xml:space="preserve">
+    <value>Fotó szerkesztése</value>
+  </data>
+  <data name="PhotoFlipBtn" xml:space="preserve">
+    <value>Tükrözés</value>
+  </data>
+  <data name="PhotoRotateBtn" xml:space="preserve">
+    <value>Forgatás</value>
+  </data>
+  <data name="PhotoUndoBtn" xml:space="preserve">
+    <value>Visszavonás</value>
+  </data>
+  <data name="Photos" xml:space="preserve">
+    <value>Fotók</value>
+  </data>
+  <data name="PinMessageMenu" xml:space="preserve">
+    <value>Kitűzés</value>
+  </data>
+  <data name="PinToStartMenu" xml:space="preserve">
+    <value>Kitűzés a Kezdőképernyőre</value>
+  </data>
+  <data name="PinToTop" xml:space="preserve">
+    <value>Kitűzés felülre</value>
+  </data>
+  <data name="PinnedPrefix" xml:space="preserve">
+    <value>Kitűzve: </value>
+  </data>
+  <data name="Poll" xml:space="preserve">
+    <value>Szavazás</value>
+  </data>
+  <data name="PollAnonymous" xml:space="preserve">
+    <value>Névtelen szavazás</value>
+  </data>
+  <data name="PollCorrectAnswer" xml:space="preserve">
+    <value>Helyes válasz</value>
+  </data>
+  <data name="PollExplanationPlaceholder" xml:space="preserve">
+    <value>Magyarázat · opcionális</value>
+  </data>
+  <data name="PollMultipleChoice" xml:space="preserve">
+    <value>Több válaszlehetőség</value>
+  </data>
+  <data name="PollOptionPlaceholder" xml:space="preserve">
+    <value>Opció</value>
+  </data>
+  <data name="PollQuestionPlaceholder" xml:space="preserve">
+    <value>Tegyél fel egy kérdést</value>
+  </data>
+  <data name="PollQuizMode" xml:space="preserve">
+    <value>Kvíz mód</value>
+  </data>
+  <data name="PollVotesFmt" xml:space="preserve">
+    <value>{0} · {1} szavazat</value>
+  </data>
+  <data name="PowerSavingAnimSetting" xml:space="preserve">
+    <value>Animációk szüneteltetése akkukíméléshez</value>
+  </data>
+  <data name="Powerful" xml:space="preserve">
+    <value>Erőteljes</value>
+  </data>
+  <data name="PowerfulMessage" xml:space="preserve">
+    <value>A **Telegram** nem korlátozza a médiáid
+és csevegéseid méretét.</value>
+  </data>
+  <data name="PresetIn1Hour" xml:space="preserve">
+    <value>1 óra múlva</value>
+  </data>
+  <data name="PresetIn30Min" xml:space="preserve">
+    <value>30 perc múlva</value>
+  </data>
+  <data name="PresetTodayEvening" xml:space="preserve">
+    <value>Ma 20:00-kor</value>
+  </data>
+  <data name="PresetTomorrowEvening" xml:space="preserve">
+    <value>Holnap 20:00-kor</value>
+  </data>
+  <data name="PresetTomorrowMorning" xml:space="preserve">
+    <value>Holnap 09:00-kor</value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>Adatvédelem</value>
+  </data>
+  <data name="PrivacyCalls" xml:space="preserve">
+    <value>Hívások</value>
+  </data>
+  <data name="PrivacyContacts" xml:space="preserve">
+    <value>Névjegyeim</value>
+  </data>
+  <data name="PrivacyEverybody" xml:space="preserve">
+    <value>Mindenki</value>
+  </data>
+  <data name="PrivacyForwards" xml:space="preserve">
+    <value>Továbbított üzenetek</value>
+  </data>
+  <data name="PrivacyInvites" xml:space="preserve">
+    <value>Csoportok és Csatornák</value>
+  </data>
+  <data name="PrivacyNobody" xml:space="preserve">
+    <value>Senki</value>
+  </data>
+  <data name="PrivacyPhoneNumber" xml:space="preserve">
+    <value>Telefonszám</value>
+  </data>
+  <data name="PrivacyPolicyLabel" xml:space="preserve">
+    <value>Adatvédelmi szabályzat</value>
+  </data>
+  <data name="PrivacySecurityCategory" xml:space="preserve">
+    <value>Adatvédelem és Biztonság</value>
+  </data>
+  <data name="PrivacySub" xml:space="preserve">
+    <value>Jelkulcs, eszközök, tiltott felhasználók</value>
+  </data>
+  <data name="PrivacyTitle" xml:space="preserve">
+    <value>Adatvédelem</value>
+  </data>
+  <data name="PrivateNoteHeader" xml:space="preserve">
+    <value>PRIVÁT JEGYZET</value>
+  </data>
+  <data name="PrivateNoteHint" xml:space="preserve">
+    <value>Csak te láthatod</value>
+  </data>
+  <data name="ProfilePhotoVisibility" xml:space="preserve">
+    <value>Profilkép láthatósága</value>
+  </data>
+  <data name="Proxy" xml:space="preserve">
+    <value>Proxybeállítások</value>
+  </data>
+  <data name="ProxyApplied" xml:space="preserve">
+    <value>Proxybeállítások alkalmazva.</value>
+  </data>
+  <data name="ProxyChecking" xml:space="preserve">
+    <value>Ellenőrzés...</value>
+  </data>
+  <data name="ProxyConnectionUpper" xml:space="preserve">
+    <value>PROXY ÉS KAPCSOLAT</value>
+  </data>
+  <data name="ProxyHost" xml:space="preserve">
+    <value>Kiszolgáló</value>
+  </data>
+  <data name="ProxyInvalidHostPort" xml:space="preserve">
+    <value>Add meg a szervert és a portot</value>
+  </data>
+  <data name="ProxyInvalidLink" xml:space="preserve">
+    <value>Érvénytelen proxylink</value>
+  </data>
+  <data name="ProxyLabel" xml:space="preserve">
+    <value>proxy</value>
+  </data>
+  <data name="ProxyLatencyFail" xml:space="preserve">
+    <value>A szerver nem válaszolt</value>
+  </data>
+  <data name="ProxyLatencyOkFmt" xml:space="preserve">
+    <value>Ping: {0} ms</value>
+  </data>
+  <data name="ProxyLinkParsed" xml:space="preserve">
+    <value>Link adatai alkalmazva</value>
+  </data>
+  <data name="ProxyModeDirect" xml:space="preserve">
+    <value>Közvetlen kapcsolat</value>
+  </data>
+  <data name="ProxyModeLabel" xml:space="preserve">
+    <value>Kapcsolódási mód</value>
+  </data>
+  <data name="ProxyModeMtProto" xml:space="preserve">
+    <value>Telegram Proxy</value>
+  </data>
+  <data name="ProxyModeSocks5" xml:space="preserve">
+    <value>SOCKS5 Proxy</value>
+  </data>
+  <data name="ProxyPort" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="ProxyTitle" xml:space="preserve">
+    <value>Proxy</value>
+  </data>
+  <data name="QrCameraUnavailable" xml:space="preserve">
+    <value>A kamera előnézete nem érhető el. Válassz képet vagy illeszd be a linket alább.</value>
+  </data>
+  <data name="QrCodeBtn" xml:space="preserve">
+    <value>QR-kód</value>
+  </data>
+  <data name="QrLinkedSuccessFmt" xml:space="preserve">
+    <value>Új {0} eszköz engedélyezve a fiókodhoz.</value>
+  </data>
+  <data name="QrLinkedSuccessTitle" xml:space="preserve">
+    <value>Eszköz csatlakoztatva</value>
+  </data>
+  <data name="QrNoUsernamePrompt" xml:space="preserve">
+    <value>Először állíts be felhasználónevet a profil QR-kód megosztásához.</value>
+  </data>
+  <data name="QrNotFoundInImage" xml:space="preserve">
+    <value>Nem található érvényes Telegram bejelentkezési kód ebben a képben vagy linkben.</value>
+  </data>
+  <data name="QrPickPhotoBtn" xml:space="preserve">
+    <value>Kép választása</value>
+  </data>
+  <data name="QrProtocolPrompt" xml:space="preserve">
+    <value>Megerősíted a bejelentkezést egy másik eszközön a megnyitott linkkel?</value>
+  </data>
+  <data name="QrSaveImageBtn" xml:space="preserve">
+    <value>Kép mentése</value>
+  </data>
+  <data name="QuickRepliesHint" xml:space="preserve">
+    <value>Soronként egy gyors válasz</value>
+  </data>
+  <data name="QuickRepliesMenu" xml:space="preserve">
+    <value>Gyors válasz sablonok</value>
+  </data>
+  <data name="QuickReply1" xml:space="preserve">
+    <value>Rendben, értettem</value>
+  </data>
+  <data name="QuickReply2" xml:space="preserve">
+    <value>Hamarosan válaszolok</value>
+  </data>
+  <data name="QuickReply3" xml:space="preserve">
+    <value>Úton vagyok, később írok</value>
+  </data>
+  <data name="QuickReply4" xml:space="preserve">
+    <value>Köszönöm</value>
+  </data>
+  <data name="QuizLabel" xml:space="preserve">
+    <value>Kvíz</value>
+  </data>
+  <data name="QuoteReplyMenu" xml:space="preserve">
+    <value>Válasz idézéssel</value>
+  </data>
+  <data name="QuoteSelectHint" xml:space="preserve">
+    <value>Jelöld ki az idézni kívánt üzenetrészt:</value>
+  </data>
+  <data name="RecentlyLabel" xml:space="preserve">
+    <value>nemrég</value>
+  </data>
+  <data name="RecommendedChannelBadge" xml:space="preserve">
+    <value>Ajánlott</value>
+  </data>
+  <data name="RecommendedFoldersUpper" xml:space="preserve">
+    <value>AJÁNLOTT</value>
+  </data>
+  <data name="ReconnectNow" xml:space="preserve">
+    <value>Újracsatlakozás</value>
+  </data>
+  <data name="Recording" xml:space="preserve">
+    <value>Rögzítés...</value>
+  </data>
+  <data name="RecordingPrefix" xml:space="preserve">
+    <value>Rögzítés</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Frissítés</value>
+  </data>
+  <data name="ReminderTextPlaceholder" xml:space="preserve">
+    <value>Emlékeztető szövege...</value>
+  </data>
+  <data name="RemindersCountFmt" xml:space="preserve">
+    <value>{0} emlékeztető</value>
+  </data>
+  <data name="RemindersTitle" xml:space="preserve">
+    <value>Emlékeztetők</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Eltávolítás</value>
+  </data>
+  <data name="RemoveBookmarkAction" xml:space="preserve">
+    <value>Könyvjelző törlése</value>
+  </data>
+  <data name="RemovedLabel" xml:space="preserve">
+    <value>Eltávolítva</value>
+  </data>
+  <data name="RenameTagPlaceholder" xml:space="preserve">
+    <value>Add meg a címke nevét</value>
+  </data>
+  <data name="RenameTagTitle" xml:space="preserve">
+    <value>Címke neve</value>
+  </data>
+  <data name="ReplaceMediaMenu" xml:space="preserve">
+    <value>Média cseréje</value>
+  </data>
+  <data name="RepliedMessageFallback" xml:space="preserve">
+    <value>Üzenet</value>
+  </data>
+  <data name="Reply" xml:space="preserve">
+    <value>Válasz</value>
+  </data>
+  <data name="ReplyToFmt" xml:space="preserve">
+    <value>Válasz neki: {0}</value>
+  </data>
+  <data name="RequirePremiumMsgLabel" xml:space="preserve">
+    <value>Üzenetek csak Premiumtól</value>
+  </data>
+  <data name="ResendAvailableIn" xml:space="preserve">
+    <value>Újraküldés ennyi idő múlva: {0}:{1:00}</value>
+  </data>
+  <data name="ResetAllNotifications" xml:space="preserve">
+    <value>Összes értesítés alaphelyzetbe</value>
+  </data>
+  <data name="ResetNotificationsConfirm" xml:space="preserve">
+    <value>Minden értesítési beállítás alaphelyzetbe állt</value>
+  </data>
+  <data name="ResumeChatFmt" xml:space="preserve">
+    <value>Folytatás: {0}</value>
+  </data>
+  <data name="ResumeLastChatSetting" xml:space="preserve">
+    <value>Utolsó hely megjegyzése</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Újra</value>
+  </data>
+  <data name="RoleAdmin" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="RoleOwner" xml:space="preserve">
+    <value>Tulajdonos</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Mentés</value>
+  </data>
+  <data name="SaveBtnLabel" xml:space="preserve">
+    <value>Mentés</value>
+  </data>
+  <data name="SaveGifMenu" xml:space="preserve">
+    <value>Mentés GIF-ek közé</value>
+  </data>
+  <data name="SaveMediaMenu" xml:space="preserve">
+    <value>Média mentése</value>
+  </data>
+  <data name="SaveToCloudMenu" xml:space="preserve">
+    <value>Mentés a Mentett üzenetekbe</value>
+  </data>
+  <data name="SaveToGalleryLabel" xml:space="preserve">
+    <value>Fotók mentése a galériába</value>
+  </data>
+  <data name="SavedMessages" xml:space="preserve">
+    <value>Mentett üzenetek</value>
+  </data>
+  <data name="SavedMessagesDesc" xml:space="preserve">
+    <value>Felhőtárhely és emlékeztetők</value>
+  </data>
+  <data name="SavedMessagesUpper" xml:space="preserve">
+    <value>MENTETT ÜZENETEK</value>
+  </data>
+  <data name="ScanQrHint" xml:space="preserve">
+    <value>Irányítsd a kamerát a számítógépen látható Telegram QR-kódra, válassz képernyőképet vagy illeszd be a linket.</value>
+  </data>
+  <data name="ScanQrTitle" xml:space="preserve">
+    <value>QR-kód beolvasása</value>
+  </data>
+  <data name="ScheduleAction" xml:space="preserve">
+    <value>Ütemezés</value>
+  </data>
+  <data name="ScheduleFailed" xml:space="preserve">
+    <value>Nem sikerült ütemezni az üzenetet</value>
+  </data>
+  <data name="ScheduleMessageMenu" xml:space="preserve">
+    <value>Üzenet ütemezése</value>
+  </data>
+  <data name="ScheduledCountFmt" xml:space="preserve">
+    <value>{0} ütemezve</value>
+  </data>
+  <data name="ScheduledMessagesTitle" xml:space="preserve">
+    <value>Ütemezett üzenetek</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Keresés</value>
+  </data>
+  <data name="SearchChatsPlaceholder" xml:space="preserve">
+    <value>Csevegések keresése...</value>
+  </data>
+  <data name="SearchChipChats" xml:space="preserve">
+    <value>Csevegések</value>
+  </data>
+  <data name="SearchChipFiles" xml:space="preserve">
+    <value>Fájlok</value>
+  </data>
+  <data name="SearchChipLinks" xml:space="preserve">
+    <value>Linkek</value>
+  </data>
+  <data name="SearchChipMessages" xml:space="preserve">
+    <value>Üzenetek</value>
+  </data>
+  <data name="SearchChipMusic" xml:space="preserve">
+    <value>Zene</value>
+  </data>
+  <data name="SearchChipPhotos" xml:space="preserve">
+    <value>Fotók</value>
+  </data>
+  <data name="SearchChipVideos" xml:space="preserve">
+    <value>Videók</value>
+  </data>
+  <data name="SearchGifsPlaceholder" xml:space="preserve">
+    <value>GIF keresése...</value>
+  </data>
+  <data name="SearchHeaderHint" xml:space="preserve">
+    <value>Csevegések, csatornák és névjegyek</value>
+  </data>
+  <data name="SearchInChatPlaceholder" xml:space="preserve">
+    <value>Keresés a csevegésben...</value>
+  </data>
+  <data name="SearchPlaceholderLong" xml:space="preserve">
+    <value>Keresés csevegésre vagy @felhasználónévre</value>
+  </data>
+  <data name="SecretChatDiscardedStatus" xml:space="preserve">
+    <value>Titkos csevegés lezárva</value>
+  </data>
+  <data name="SecretChatEncryptedStatus" xml:space="preserve">
+    <value>Titkosított privát csevegés</value>
+  </data>
+  <data name="SecretChatNoun" xml:space="preserve">
+    <value>Titkos csevegés</value>
+  </data>
+  <data name="SecretChatUpper" xml:space="preserve">
+    <value>TITKOS CSEVEGÉS</value>
+  </data>
+  <data name="SecretChatWaitingStatus" xml:space="preserve">
+    <value>Várakozás a partner elfogadására...</value>
+  </data>
+  <data name="SecretKeyHint" xml:space="preserve">
+    <value>Ha ez a kép megegyezik a másik eszközön lévővel, a csevegés védett.</value>
+  </data>
+  <data name="SecretKeyTitle" xml:space="preserve">
+    <value>Titkosítási kulcs</value>
+  </data>
+  <data name="Secure" xml:space="preserve">
+    <value>Biztonságos</value>
+  </data>
+  <data name="SecureMessage" xml:space="preserve">
+    <value>A **Telegram** biztonságban tartja üzeneteidet
+a hackertámadásokkal szemben.</value>
+  </data>
+  <data name="SelectChatHint" xml:space="preserve">
+    <value>Válassz egy csevegést az üzenetküldéshez</value>
+  </data>
+  <data name="SelectMessagesMenu" xml:space="preserve">
+    <value>Üzenetek kijelölése</value>
+  </data>
+  <data name="SelectedCountFmt" xml:space="preserve">
+    <value>Kijelölve: {0}</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Küldés</value>
+  </data>
+  <data name="SendByEnter" xml:space="preserve">
+    <value>Küldés Enter billentyűvel</value>
+  </data>
+  <data name="SendNowAction" xml:space="preserve">
+    <value>Küldés most</value>
+  </data>
+  <data name="SendSilentMenu" xml:space="preserve">
+    <value>Küldés hang nélkül</value>
+  </data>
+  <data name="SendWithEffectMenu" xml:space="preserve">
+    <value>Küldés effekttel</value>
+  </data>
+  <data name="ServiceAddedFmt" xml:space="preserve">
+    <value>{0} hozzáadta: {1}</value>
+  </data>
+  <data name="ServiceAdminUpdated" xml:space="preserve">
+    <value>Tulajdonjog frissítve</value>
+  </data>
+  <data name="ServiceAutoDeleteOff" xml:space="preserve">
+    <value>Automatikus törlés kikapcsolva</value>
+  </data>
+  <data name="ServiceAutoDeleteSetFmt" xml:space="preserve">
+    <value>Automatikus törlési időzítő: {0}</value>
+  </data>
+  <data name="ServiceBoostedFmt" xml:space="preserve">
+    <value>{0} támogatta a csevegést</value>
+  </data>
+  <data name="ServiceBotConnected" xml:space="preserve">
+    <value>Bot frissítve</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunity" xml:space="preserve">
+    <value>Csatorna hozzáadva a közösséghez</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunityFmt" xml:space="preserve">
+    <value>Csatorna hozzáadva a «{0}» közösséghez</value>
+  </data>
+  <data name="ServiceChannelCreate" xml:space="preserve">
+    <value>„{0}” csatorna létrehozva</value>
+  </data>
+  <data name="ServiceChannelRemovedFromCommunity" xml:space="preserve">
+    <value>Csatorna eltávolítva a közösségből</value>
+  </data>
+  <data name="ServiceChatAppearanceUpdated" xml:space="preserve">
+    <value>Csevegés megjelenése frissítve</value>
+  </data>
+  <data name="ServiceChatCreate" xml:space="preserve">
+    <value>{0} létrehozta: „{1}”</value>
+  </data>
+  <data name="ServiceChecklistUpdatedFmt" xml:space="preserve">
+    <value>{0} frissítette az ellenőrzőlistát</value>
+  </data>
+  <data name="ServiceConferenceCall" xml:space="preserve">
+    <value>Konferenciahívás</value>
+  </data>
+  <data name="ServiceContactSignUp" xml:space="preserve">
+    <value>{0} csatlakozott a Telegramhoz</value>
+  </data>
+  <data name="ServiceDeletePhoto" xml:space="preserve">
+    <value>{0} eltávolította a csevegés képét</value>
+  </data>
+  <data name="ServiceEditPhoto" xml:space="preserve">
+    <value>{0} frissítette a csevegés képét</value>
+  </data>
+  <data name="ServiceEditTitle" xml:space="preserve">
+    <value>{0} megváltoztatta a címet: „{1}”</value>
+  </data>
+  <data name="ServiceGameScoreFmt" xml:space="preserve">
+    <value>{0} pontszáma: {1}</value>
+  </data>
+  <data name="ServiceGiveawayResultsFmt" xml:space="preserve">
+    <value>Nyereményjáték nyertesei: {0}</value>
+  </data>
+  <data name="ServiceGiveawayStarted" xml:space="preserve">
+    <value>Nyereményjáték elindult</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunity" xml:space="preserve">
+    <value>Csoport hozzáadva a közösséghez</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunityFmt" xml:space="preserve">
+    <value>Csoport hozzáadva a «{0}» közösséghez</value>
+  </data>
+  <data name="ServiceGroupCall" xml:space="preserve">
+    <value>Csoporthívás</value>
+  </data>
+  <data name="ServiceGroupRemovedFromCommunity" xml:space="preserve">
+    <value>Csoport eltávolítva a közösségből</value>
+  </data>
+  <data name="ServiceGroupUpgraded" xml:space="preserve">
+    <value>A csoport szupercsoporttá alakult</value>
+  </data>
+  <data name="ServiceHistoryCleared" xml:space="preserve">
+    <value>Előzmények törölve</value>
+  </data>
+  <data name="ServiceInvitedToVoiceChatFmt" xml:space="preserve">
+    <value>{0} meghívta {1}-t hangcsevegésre</value>
+  </data>
+  <data name="ServiceJoinedFmt" xml:space="preserve">
+    <value>{0} csatlakozott</value>
+  </data>
+  <data name="ServiceJoinedLink" xml:space="preserve">
+    <value>Csatlakozott meghívó linken</value>
+  </data>
+  <data name="ServiceJoinedViaCommunityFmt" xml:space="preserve">
+    <value>{0} csatlakozott a «{1}» közösségen át</value>
+  </data>
+  <data name="ServiceLeftFmt" xml:space="preserve">
+    <value>{0} kilépett a csoportból</value>
+  </data>
+  <data name="ServiceNotification" xml:space="preserve">
+    <value>Értesítés</value>
+  </data>
+  <data name="ServicePayment" xml:space="preserve">
+    <value>Fizetési értesítő</value>
+  </data>
+  <data name="ServicePinned" xml:space="preserve">
+    <value>Üzenet kitűzve</value>
+  </data>
+  <data name="ServiceSavingAllowed" xml:space="preserve">
+    <value>Tartalom mentése engedélyezve</value>
+  </data>
+  <data name="ServiceSavingRestricted" xml:space="preserve">
+    <value>Tartalom mentése korlátozva</value>
+  </data>
+  <data name="ServiceScreenshotFmt" xml:space="preserve">
+    <value>{0} képernyőképet készített</value>
+  </data>
+  <data name="ServiceSentGiftFmt" xml:space="preserve">
+    <value>{0} ajándékot küldött</value>
+  </data>
+  <data name="ServiceTopicCreatedFmt" xml:space="preserve">
+    <value>«{0}» téma létrehozva</value>
+  </data>
+  <data name="ServiceTopicEditedFmt" xml:space="preserve">
+    <value>Téma átnevezve: «{0}»</value>
+  </data>
+  <data name="ServiceTopicUpdated" xml:space="preserve">
+    <value>Téma frissítve</value>
+  </data>
+  <data name="ServiceUserJoined" xml:space="preserve">
+    <value>Csatlakozott a csoporthoz</value>
+  </data>
+  <data name="ServiceUserJoinedLinkFmt" xml:space="preserve">
+    <value>{0} csatlakozott meghívó linken</value>
+  </data>
+  <data name="ServiceUserPinnedFmt" xml:space="preserve">
+    <value>{0} kitűzött egy üzenetet</value>
+  </data>
+  <data name="ServiceVoiceChatEndedFmt" xml:space="preserve">
+    <value>Hangcsevegés véget ért · {0}</value>
+  </data>
+  <data name="ServiceVoiceChatScheduled" xml:space="preserve">
+    <value>Hangcsevegés ütemezve</value>
+  </data>
+  <data name="ServiceVoiceChatStarted" xml:space="preserve">
+    <value>Hangcsevegés elindult</value>
+  </data>
+  <data name="SetReminderMenu" xml:space="preserve">
+    <value>Emlékeztető beállítása</value>
+  </data>
+  <data name="SetReminderTitle" xml:space="preserve">
+    <value>Emlékeztető beállítása</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Beállítások</value>
+  </data>
+  <data name="SharedMediaUpper" xml:space="preserve">
+    <value>MEGOSZTOTT MÉDIA</value>
+  </data>
+  <data name="ShowMessagePreview" xml:space="preserve">
+    <value>Üzenet előnézetének megjelenítése</value>
+  </data>
+  <data name="ShowTranslateOption" xml:space="preserve">
+    <value>Fordítás gomb mutatása</value>
+  </data>
+  <data name="SignInMessage" xml:space="preserve">
+    <value>Erősítsd meg az országkódot és add meg a telefonszámod.</value>
+  </data>
+  <data name="SignUp" xml:space="preserve">
+    <value>Regisztráció</value>
+  </data>
+  <data name="SignUpMessage" xml:space="preserve">
+    <value>Add meg a neved a regisztráció befejezéséhez.</value>
+  </data>
+  <data name="SigningInProgress" xml:space="preserve">
+    <value>Bejelentkezés...</value>
+  </data>
+  <data name="SizeLarge" xml:space="preserve">
+    <value>Nagy</value>
+  </data>
+  <data name="SizeNormal" xml:space="preserve">
+    <value>Normál</value>
+  </data>
+  <data name="SizeSmall" xml:space="preserve">
+    <value>Kicsi</value>
+  </data>
+  <data name="SlowModeBtn" xml:space="preserve">
+    <value>Lassú mód</value>
+  </data>
+  <data name="SlowModeOff" xml:space="preserve">
+    <value>Ki</value>
+  </data>
+  <data name="SmartCopyCodeFmt" xml:space="preserve">
+    <value>Kód másolása: {0}</value>
+  </data>
+  <data name="SmartReminderAtFmt" xml:space="preserve">
+    <value>Emlékeztető ekkor: {0}</value>
+  </data>
+  <data name="SmartRepliesSetting" xml:space="preserve">
+    <value>Okos válaszok és tippek</value>
+  </data>
+  <data name="SmartReplyLater" xml:space="preserve">
+    <value>Később megnézem</value>
+  </data>
+  <data name="SmartReplyOk" xml:space="preserve">
+    <value>Rendben</value>
+  </data>
+  <data name="SmartReplyThanks" xml:space="preserve">
+    <value>Köszönöm!</value>
+  </data>
+  <data name="SmartReplyYes" xml:space="preserve">
+    <value>Igen</value>
+  </data>
+  <data name="SmartSummaryEmpty" xml:space="preserve">
+    <value>Még nincs összefoglalható üzenet ezen a nézeten.</value>
+  </data>
+  <data name="SmartSummaryLinksHdr" xml:space="preserve">
+    <value>Linkek</value>
+  </data>
+  <data name="SmartSummaryMenu" xml:space="preserve">
+    <value>Okos csevegés-összefoglaló</value>
+  </data>
+  <data name="SmartSummaryNumbersHdr" xml:space="preserve">
+    <value>Kódok és időpontok</value>
+  </data>
+  <data name="SmartSummaryQuestionsHdr" xml:space="preserve">
+    <value>Kérdések</value>
+  </data>
+  <data name="SmartSummaryRecentHdr" xml:space="preserve">
+    <value>Legutóbbi üzenetek</value>
+  </data>
+  <data name="SmartSummaryTitle" xml:space="preserve">
+    <value>Okos összefoglaló</value>
+  </data>
+  <data name="SmartSummaryUnreadHdr" xml:space="preserve">
+    <value>Olvasatlan kiemelések</value>
+  </data>
+  <data name="SortByName" xml:space="preserve">
+    <value>Rendezés: Név</value>
+  </data>
+  <data name="SortByNameShort" xml:space="preserve">
+    <value>Név szerint</value>
+  </data>
+  <data name="SortByOnline" xml:space="preserve">
+    <value>Rendezés: Online</value>
+  </data>
+  <data name="SortByOnlineShort" xml:space="preserve">
+    <value>Online szerint</value>
+  </data>
+  <data name="SortContactsLabel" xml:space="preserve">
+    <value>Névjegyek rendezése</value>
+  </data>
+  <data name="Sound" xml:space="preserve">
+    <value>Hang</value>
+  </data>
+  <data name="SoundDefault" xml:space="preserve">
+    <value>Alapértelmezett · Telegram</value>
+  </data>
+  <data name="SoundOptionFmt" xml:space="preserve">
+    <value>Jelzés {0}</value>
+  </data>
+  <data name="SoundSystemDefault" xml:space="preserve">
+    <value>Rendszer alapértelmezése</value>
+  </data>
+  <data name="Speaker" xml:space="preserve">
+    <value>Hangszóró</value>
+  </data>
+  <data name="StartMessaging" xml:space="preserve">
+    <value>Üzenetküldés indítása</value>
+  </data>
+  <data name="StartSecretChatBtn" xml:space="preserve">
+    <value>Titkos csevegés indítása</value>
+  </data>
+  <data name="StatsAvgReactionsLabel" xml:space="preserve">
+    <value>Reakció bejegyzésenként</value>
+  </data>
+  <data name="StatsAvgSharesLabel" xml:space="preserve">
+    <value>Megosztás bejegyzésenként</value>
+  </data>
+  <data name="StatsAvgViewsLabel" xml:space="preserve">
+    <value>Megtekintés bejegyzésenként</value>
+  </data>
+  <data name="StatsFollowersLabel" xml:space="preserve">
+    <value>Feliratkozók</value>
+  </data>
+  <data name="StatsNotificationsLabel" xml:space="preserve">
+    <value>Bekapcsolt értesítések</value>
+  </data>
+  <data name="StatsRecentPostsHeader" xml:space="preserve">
+    <value>Legutóbbi bejegyzések aktivitása</value>
+  </data>
+  <data name="Sticker" xml:space="preserve">
+    <value>Matrica</value>
+  </data>
+  <data name="Stickers" xml:space="preserve">
+    <value>Matricák</value>
+  </data>
+  <data name="StickersCountUnit" xml:space="preserve">
+    <value>matrica</value>
+  </data>
+  <data name="StickersUpper" xml:space="preserve">
+    <value>MATRICÁK</value>
+  </data>
+  <data name="StorageBreakdownUpper" xml:space="preserve">
+    <value>GYORSÍTÓTÁR ADATOK</value>
+  </data>
+  <data name="StorageEmptyLabel" xml:space="preserve">
+    <value>A tárhely gyorsítótára üres</value>
+  </data>
+  <data name="StorageUsageDesc" xml:space="preserve">
+    <value>A régen meg nem nyitott gyorsítótárazott média automatikusan törlődik.</value>
+  </data>
+  <data name="StorageUsageTitle" xml:space="preserve">
+    <value>Tárhelyhasználat</value>
+  </data>
+  <data name="StoryLabel" xml:space="preserve">
+    <value>Történet</value>
+  </data>
+  <data name="StoryMediaCard" xml:space="preserve">
+    <value>Történet · koppints a megnyitáshoz</value>
+  </data>
+  <data name="StoryUnavailable" xml:space="preserve">
+    <value>Ez a történet már nem érhető el</value>
+  </data>
+  <data name="SubscribersCountFmt" xml:space="preserve">
+    <value>{0} feliratkozó</value>
+  </data>
+  <data name="Supergroup" xml:space="preserve">
+    <value>Szupercsoport</value>
+  </data>
+  <data name="SupergroupNoun" xml:space="preserve">
+    <value>Szupercsoport</value>
+  </data>
+  <data name="SwitchOff" xml:space="preserve">
+    <value>Ki</value>
+  </data>
+  <data name="SwitchOn" xml:space="preserve">
+    <value>Be</value>
+  </data>
+  <data name="SwitchTheme" xml:space="preserve">
+    <value>Téma váltása</value>
+  </data>
+  <data name="SystemDefaultLang" xml:space="preserve">
+    <value>Rendszer alapértelmezett</value>
+  </data>
+  <data name="TapToRetry" xml:space="preserve">
+    <value>Koppints az újrapróbáláshoz</value>
+  </data>
+  <data name="TelegramCallTitle" xml:space="preserve">
+    <value>Telegram-hívás</value>
+  </data>
+  <data name="TelegramPremiumUpper" xml:space="preserve">
+    <value>TELEGRAM PREMIUM</value>
+  </data>
+  <data name="Terminate" xml:space="preserve">
+    <value>Leállítás</value>
+  </data>
+  <data name="TerminateAllConfirmMsg" xml:space="preserve">
+    <value>Biztosan kijelentkezel az összes többi eszközről?</value>
+  </data>
+  <data name="TerminateAllSessions" xml:space="preserve">
+    <value>Minden más munkamenet leállítása</value>
+  </data>
+  <data name="TestNotificationBody" xml:space="preserve">
+    <value>Az értesítések, hangok és rezgés aktívak.</value>
+  </data>
+  <data name="TestNotificationBtn" xml:space="preserve">
+    <value>Értesítés tesztelése</value>
+  </data>
+  <data name="ThemeLabel" xml:space="preserve">
+    <value>Téma</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>Rendszer</value>
+  </data>
+  <data name="ThisDeviceLabel" xml:space="preserve">
+    <value>Ez az eszköz</value>
+  </data>
+  <data name="ThisDeviceUpper" xml:space="preserve">
+    <value>EZ AZ ESZKÖZ</value>
+  </data>
+  <data name="TileDigestFmt" xml:space="preserve">
+    <value>{0} olvasatlan {1} csevegésben</value>
+  </data>
+  <data name="TileNewShort" xml:space="preserve">
+    <value>új</value>
+  </data>
+  <data name="TileUnreadFmt" xml:space="preserve">
+    <value>{0} olvasatlan</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Cím</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>Ma</value>
+  </data>
+  <data name="TodayAtFmt" xml:space="preserve">
+    <value>ma {0}-kor</value>
+  </data>
+  <data name="TranscribeFailed" xml:space="preserve">
+    <value>Nem sikerült átírni a hangot</value>
+  </data>
+  <data name="TranscribingLabel" xml:space="preserve">
+    <value>Átírás...</value>
+  </data>
+  <data name="Translate" xml:space="preserve">
+    <value>Fordítás</value>
+  </data>
+  <data name="TranslateUnavailable" xml:space="preserve">
+    <value>A fordítás jelenleg nem érhető el</value>
+  </data>
+  <data name="TranslationFailed" xml:space="preserve">
+    <value>Most nem sikerült a fordítás.</value>
+  </data>
+  <data name="TtlOff" xml:space="preserve">
+    <value>Ki</value>
+  </data>
+  <data name="TtlViewOnce" xml:space="preserve">
+    <value>1x</value>
+  </data>
+  <data name="TwoStepNotConfigured" xml:space="preserve">
+    <value>A kétlépcsős azonosítás nincs beállítva ezen a fiókon.</value>
+  </data>
+  <data name="TypingStatus" xml:space="preserve">
+    <value>gépel...</value>
+  </data>
+  <data name="UnarchiveChat" xml:space="preserve">
+    <value>Kivétel az archívumból</value>
+  </data>
+  <data name="Unblock" xml:space="preserve">
+    <value>Tiltás feloldása</value>
+  </data>
+  <data name="UnblockUserLabel" xml:space="preserve">
+    <value>Felhasználó tiltásának feloldása</value>
+  </data>
+  <data name="Unblocked" xml:space="preserve">
+    <value>Tiltás feloldva</value>
+  </data>
+  <data name="UnitBytes" xml:space="preserve">
+    <value>B</value>
+  </data>
+  <data name="UnitGB" xml:space="preserve">
+    <value>GB</value>
+  </data>
+  <data name="UnitKB" xml:space="preserve">
+    <value>KB</value>
+  </data>
+  <data name="UnitMB" xml:space="preserve">
+    <value>MB</value>
+  </data>
+  <data name="Unmute" xml:space="preserve">
+    <value>Némítás feloldása</value>
+  </data>
+  <data name="UnpinFromTop" xml:space="preserve">
+    <value>Levétel felülről</value>
+  </data>
+  <data name="UnpinMessageMenu" xml:space="preserve">
+    <value>Kitűzés feloldása</value>
+  </data>
+  <data name="Unread" xml:space="preserve">
+    <value>Olvasatlan</value>
+  </data>
+  <data name="Updating" xml:space="preserve">
+    <value>Frissítés</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>Felhasználó</value>
+  </data>
+  <data name="UserDefault" xml:space="preserve">
+    <value>Felhasználó</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>Felhasználónév</value>
+  </data>
+  <data name="UsernameOptionalLabel" xml:space="preserve">
+    <value>Felhasználónév</value>
+  </data>
+  <data name="VerifyingPassword" xml:space="preserve">
+    <value>Jelszó ellenőrzése...</value>
+  </data>
+  <data name="VersionFormat" xml:space="preserve">
+    <value>{0} verzió</value>
+  </data>
+  <data name="VibrationLabel" xml:space="preserve">
+    <value>Rezgés</value>
+  </data>
+  <data name="Video" xml:space="preserve">
+    <value>Videó</value>
+  </data>
+  <data name="VideoMessage" xml:space="preserve">
+    <value>Videóüzenet</value>
+  </data>
+  <data name="Videos" xml:space="preserve">
+    <value>Videók</value>
+  </data>
+  <data name="ViewOnceShort" xml:space="preserve">
+    <value>1x</value>
+  </data>
+  <data name="Visible" xml:space="preserve">
+    <value>Látható</value>
+  </data>
+  <data name="VoiceEncodeFailed" xml:space="preserve">
+    <value>Nem sikerült kódolni vagy elküldeni a hangüzenetet.</value>
+  </data>
+  <data name="VoiceMessage" xml:space="preserve">
+    <value>Hangüzenet</value>
+  </data>
+  <data name="VoiceRecordFailed" xml:space="preserve">
+    <value>Nem sikerült rögzíteni a hangüzenetet</value>
+  </data>
+  <data name="VoiceTooShort" xml:space="preserve">
+    <value>A hangüzenet túl rövid.</value>
+  </data>
+  <data name="VoiceWarnWeakNetSetting" xml:space="preserve">
+    <value>Hangos jelzés gyenge hálózaton</value>
+  </data>
+  <data name="WaitingForNetwork" xml:space="preserve">
+    <value>Várakozás hálózatra</value>
+  </data>
+  <data name="WakeScreenOnPushSetting" xml:space="preserve">
+    <value>Képernyő ébresztése üzenetnél</value>
+  </data>
+  <data name="WarnWeakNetworkSetting" xml:space="preserve">
+    <value>Figyelmeztetés gyenge 2G vagy 3G esetén</value>
+  </data>
+  <data name="WeakNetBannerFmt" xml:space="preserve">
+    <value>Gyenge mobilhálózat {0}: lassú kapcsolat</value>
+  </data>
+  <data name="WeakNetLowSignal" xml:space="preserve">
+    <value>Gyenge mobiljel: lassú hálózat</value>
+  </data>
+  <data name="WeakNetVoiceFmt" xml:space="preserve">
+    <value>Figyelem. Gyenge mobilkapcsolat {0}.</value>
+  </data>
+  <data name="WeakNetVoiceLow" xml:space="preserve">
+    <value>Figyelem. Gyenge mobil térerő.</value>
+  </data>
+  <data name="WindowsHelloPrompt" xml:space="preserve">
+    <value>Telegram feloldása Windows Hellóval</value>
+  </data>
+  <data name="WindowsHelloUnlockLabel" xml:space="preserve">
+    <value>Feloldás Windows Hellóval</value>
+  </data>
+  <data name="Yesterday" xml:space="preserve">
+    <value>Tegnap</value>
+  </data>
+  <data name="YesterdayAtFmt" xml:space="preserve">
+    <value>tegnap {0}-kor</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>Te</value>
+  </data>
+  <data name="YouPrefix" xml:space="preserve">
+    <value>Te:</value>
+  </data>
+  <data name="YourMessage" xml:space="preserve">
+    <value>Írd be az üzeneted</value>
+  </data>
+  <data name="YourPassword" xml:space="preserve">
+    <value>Jelszavad</value>
+  </data>
+  <data name="YourPhone" xml:space="preserve">
+    <value>Telefonszámod</value>
+  </data>
+  <data name="YourPhoneConfirmHint" xml:space="preserve">
+    <value>Erősítsd meg az országkódot és add meg a telefonszámod.</value>
+  </data>
+</root>

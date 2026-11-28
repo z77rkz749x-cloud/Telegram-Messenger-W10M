@@ -103,13 +103,16 @@
     <Compile Include="Utils\AppLog.cs" />
     <Compile Include="Resources\Loc.cs" />
     <Compile Include="Utils\EmojiHelper.cs" />
+    <Compile Include="Utils\AiAssistantHelper.cs" />
     <Compile Include="Utils\MarkdownParser.cs" />
     <Compile Include="Utils\MetroAnimationHelper.cs" />
+    <Compile Include="Utils\NetworkQualityMonitor.cs" />
     <Compile Include="Utils\PhotoEditorDialog.cs" />
     <Compile Include="Utils\ProxyDialogHelper.cs" />
     <Compile Include="Utils\QrCardHelper.cs" />
     <Compile Include="Utils\RichTextHelper.cs" />
     <Compile Include="Utils\SmartChatIntelligence.cs" />
+    <Compile Include="Utils\VoiceDictationHelper.cs" />
     <Compile Include="Views\ConfirmView.xaml.cs">
       <DependentUpon>Views\ConfirmView.xaml</DependentUpon>
     </Compile>
@@ -288,20 +291,30 @@
     </Page>
   </ItemGroup>
   <ItemGroup>
+    <PRIResource Include="Strings\ar-SA\Resources.resw" />
     <PRIResource Include="Strings\be-BY\Resources.resw" />
     <PRIResource Include="Strings\cs-CZ\Resources.resw" />
     <PRIResource Include="Strings\de-DE\Resources.resw" />
+    <PRIResource Include="Strings\el-GR\Resources.resw" />
     <PRIResource Include="Strings\en-US\Resources.resw" />
     <PRIResource Include="Strings\es-ES\Resources.resw" />
     <PRIResource Include="Strings\fr-FR\Resources.resw" />
+    <PRIResource Include="Strings\hi-IN\Resources.resw" />
+    <PRIResource Include="Strings\hu-HU\Resources.resw" />
+    <PRIResource Include="Strings\id-ID\Resources.resw" />
     <PRIResource Include="Strings\it-IT\Resources.resw" />
+    <PRIResource Include="Strings\ja-JP\Resources.resw" />
     <PRIResource Include="Strings\kk-KZ\Resources.resw" />
+    <PRIResource Include="Strings\ko-KR\Resources.resw" />
     <PRIResource Include="Strings\nl-NL\Resources.resw" />
     <PRIResource Include="Strings\pl-PL\Resources.resw" />
     <PRIResource Include="Strings\pt-PT\Resources.resw" />
+    <PRIResource Include="Strings\ro-RO\Resources.resw" />
     <PRIResource Include="Strings\ru-RU\Resources.resw" />
     <PRIResource Include="Strings\tr-TR\Resources.resw" />
     <PRIResource Include="Strings\uk-UA\Resources.resw" />
+    <PRIResource Include="Strings\vi-VN\Resources.resw" />
+    <PRIResource Include="Strings\zh-CN\Resources.resw" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Telegram.MTProto.UWP\Telegram.MTProto.UWP.csproj">

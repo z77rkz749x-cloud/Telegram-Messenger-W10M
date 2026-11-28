@@ -1,0 +1,2464 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="About" xml:space="preserve">
+    <value>アプリについて</value>
+  </data>
+  <data name="AboutApp" xml:space="preserve">
+    <value>アプリについて</value>
+  </data>
+  <data name="AboutDescriptionFull" xml:space="preserve">
+    <value>Telegram Messenger は高速で同期された安全なクラウドメッセージサービスです。
+
+Telegram の開発者：
+• Pavel Durov・Nikolai Durov — 2013年 Telegram 創設者。
+• Telegram Messenger LLP・Telegram FZ-LLC — オリジナルプラットフォームと基盤。
+• Evgeny Nadymov — Windows Phone 版 Telegram 作者。
+• Windows 10 Mobile 1.0.1.0 版 — 高画質写真の鮮明表示、スリープ中も画面を点灯する通知、Telegram 公式通知の受信、音声入力、スマートアシスタント、2G・3G 弱回線の画面と音声警告、前回の位置から再開、おすすめチャンネル、ブックマーク、転送保護、メンバータグ、複数アカウント、シークレットチャット、Windows Hello と 24 言語対応。</value>
+  </data>
+  <data name="AccountDefault" xml:space="preserve">
+    <value>アカウント</value>
+  </data>
+  <data name="AccountSlotFmt" xml:space="preserve">
+    <value>アカウント {0}</value>
+  </data>
+  <data name="AccountsHeader" xml:space="preserve">
+    <value>アカウント</value>
+  </data>
+  <data name="ActionChoosingSticker" xml:space="preserve">
+    <value>スタンプを選択中...</value>
+  </data>
+  <data name="ActionGroupFmt" xml:space="preserve">
+    <value>{0}が{1}</value>
+  </data>
+  <data name="ActionRecordingVideo" xml:space="preserve">
+    <value>動画を録画中...</value>
+  </data>
+  <data name="ActionRecordingVoice" xml:space="preserve">
+    <value>音声を録音中...</value>
+  </data>
+  <data name="ActionSendingAudio" xml:space="preserve">
+    <value>音声を送信中...</value>
+  </data>
+  <data name="ActionSendingFile" xml:space="preserve">
+    <value>ファイルを送信中...</value>
+  </data>
+  <data name="ActionSendingPhoto" xml:space="preserve">
+    <value>写真を送信中...</value>
+  </data>
+  <data name="ActionSendingVideo" xml:space="preserve">
+    <value>動画を送信中...</value>
+  </data>
+  <data name="ActionTyping" xml:space="preserve">
+    <value>入力中...</value>
+  </data>
+  <data name="ActiveSessionsUpper" xml:space="preserve">
+    <value>アクティブなセッション</value>
+  </data>
+  <data name="AddAccountBtn" xml:space="preserve">
+    <value>アカウントを追加</value>
+  </data>
+  <data name="AddBookmarkAction" xml:space="preserve">
+    <value>ブックマークに追加</value>
+  </data>
+  <data name="AddContactAction" xml:space="preserve">
+    <value>連絡先を追加</value>
+  </data>
+  <data name="AddContactPlus" xml:space="preserve">
+    <value>+ 連絡先を追加</value>
+  </data>
+  <data name="AddItemPlus" xml:space="preserve">
+    <value>+ 項目を追加</value>
+  </data>
+  <data name="AddOptionPlus" xml:space="preserve">
+    <value>+ 選択肢を追加</value>
+  </data>
+  <data name="AddStickerPackBtn" xml:space="preserve">
+    <value>追加</value>
+  </data>
+  <data name="AddedLabel" xml:space="preserve">
+    <value>追加済み</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>管理者</value>
+  </data>
+  <data name="AiApiKeyLabel" xml:space="preserve">
+    <value>個人キー</value>
+  </data>
+  <data name="AiAskAction" xml:space="preserve">
+    <value>質問する</value>
+  </data>
+  <data name="AiAssistantTitle" xml:space="preserve">
+    <value>AI アシスタント</value>
+  </data>
+  <data name="AiEmptyDraftHint" xml:space="preserve">
+    <value>先にメッセージを入力してください。</value>
+  </data>
+  <data name="AiImproveDraftAction" xml:space="preserve">
+    <value>下書きを改善</value>
+  </data>
+  <data name="AiModeOffline" xml:space="preserve">
+    <value>内蔵アシスタント</value>
+  </data>
+  <data name="AiOutputPlaceholder" xml:space="preserve">
+    <value>下の操作を選んで要約や文章の改善を行います</value>
+  </data>
+  <data name="AiQuestionPlaceholder" xml:space="preserve">
+    <value>このチャットについて質問...</value>
+  </data>
+  <data name="AiSettingsAction" xml:space="preserve">
+    <value>アシスタント設定</value>
+  </data>
+  <data name="AiSettingsHint" xml:space="preserve">
+    <value>設定不要ですぐ使えます。必要に応じて個人キーを設定できます。</value>
+  </data>
+  <data name="AiSummarizeAction" xml:space="preserve">
+    <value>会話を要約</value>
+  </data>
+  <data name="AiTranslateDraftAction" xml:space="preserve">
+    <value>送信前に翻訳</value>
+  </data>
+  <data name="AiUseTextAction" xml:space="preserve">
+    <value>メッセージに挿入</value>
+  </data>
+  <data name="AllTopicsChip" xml:space="preserve">
+    <value>すべてのトピック</value>
+  </data>
+  <data name="AllowOthersAppend" xml:space="preserve">
+    <value>他の人が項目を追加するのを許可</value>
+  </data>
+  <data name="AllowOthersComplete" xml:space="preserve">
+    <value>他の人が完了にするのを許可</value>
+  </data>
+  <data name="AlsoDeleteForOther" xml:space="preserve">
+    <value>相手の画面からも削除</value>
+  </data>
+  <data name="Answer" xml:space="preserve">
+    <value>応答</value>
+  </data>
+  <data name="AnswerCall" xml:space="preserve">
+    <value>応答</value>
+  </data>
+  <data name="AppFullName" xml:space="preserve">
+    <value>Telegram Messenger</value>
+  </data>
+  <data name="AppName" xml:space="preserve">
+    <value>Telegram</value>
+  </data>
+  <data name="ApplyProxySettings" xml:space="preserve">
+    <value>プロキシ設定を適用</value>
+  </data>
+  <data name="ArchiveChat" xml:space="preserve">
+    <value>アーカイブする</value>
+  </data>
+  <data name="ArchiveMuteUnknown" xml:space="preserve">
+    <value>連絡先以外をアーカイブして消音</value>
+  </data>
+  <data name="ArchivedChats" xml:space="preserve">
+    <value>アーカイブ済みチャット</value>
+  </data>
+  <data name="AttachFailedFmt" xml:space="preserve">
+    <value>メディアを添付できませんでした：{0}</value>
+  </data>
+  <data name="Audio" xml:space="preserve">
+    <value>オーディオ</value>
+  </data>
+  <data name="AudioFile" xml:space="preserve">
+    <value>音楽トラック</value>
+  </data>
+  <data name="Auto" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="AutoDataSaverCellSetting" xml:space="preserve">
+    <value>低速回線時に通信量を節約</value>
+  </data>
+  <data name="AutoDelete1Day" xml:space="preserve">
+    <value>24時間</value>
+  </data>
+  <data name="AutoDelete1Month" xml:space="preserve">
+    <value>1か月</value>
+  </data>
+  <data name="AutoDelete1Week" xml:space="preserve">
+    <value>7日</value>
+  </data>
+  <data name="AutoDeleteMenu" xml:space="preserve">
+    <value>メッセージの自動削除</value>
+  </data>
+  <data name="AutoDeleteOff" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="AutoDeleteOffMsg" xml:space="preserve">
+    <value>自動削除は無効です</value>
+  </data>
+  <data name="AutoDeleteSetFmt" xml:space="preserve">
+    <value>自動削除タイマー：{0}</value>
+  </data>
+  <data name="AutoDeleteStatusFmt" xml:space="preserve">
+    <value>自動削除 · {0}</value>
+  </data>
+  <data name="AutoDeleteTitle" xml:space="preserve">
+    <value>メッセージの自動削除</value>
+  </data>
+  <data name="AutoDownloadPhotos" xml:space="preserve">
+    <value>写真を自動ダウンロード</value>
+  </data>
+  <data name="AutoDownloadVoice" xml:space="preserve">
+    <value>音声メッセージを自動ダウンロード</value>
+  </data>
+  <data name="AutoLock1Hour" xml:space="preserve">
+    <value>1時間後</value>
+  </data>
+  <data name="AutoLock1Min" xml:space="preserve">
+    <value>1分後</value>
+  </data>
+  <data name="AutoLock5Min" xml:space="preserve">
+    <value>5分後</value>
+  </data>
+  <data name="AutoPlayGifsLabel" xml:space="preserve">
+    <value>GIF を自動再生</value>
+  </data>
+  <data name="AutolockDisabled" xml:space="preserve">
+    <value>無効</value>
+  </data>
+  <data name="BackToAllChats" xml:space="preserve">
+    <value>すべてのチャットに戻る</value>
+  </data>
+  <data name="Background" xml:space="preserve">
+    <value>バックグラウンド</value>
+  </data>
+  <data name="BasketballGameShot" xml:space="preserve">
+    <value>🏀  バスケットボール</value>
+  </data>
+  <data name="Bio" xml:space="preserve">
+    <value>自己紹介</value>
+  </data>
+  <data name="BioUpdated" xml:space="preserve">
+    <value>自己紹介を更新しました。</value>
+  </data>
+  <data name="BirthdayDayLabel" xml:space="preserve">
+    <value>日</value>
+  </data>
+  <data name="BirthdayLabel" xml:space="preserve">
+    <value>誕生日</value>
+  </data>
+  <data name="BirthdayMonthLabel" xml:space="preserve">
+    <value>月</value>
+  </data>
+  <data name="BirthdayNotSet" xml:space="preserve">
+    <value>未設定</value>
+  </data>
+  <data name="BirthdayYearLabel" xml:space="preserve">
+    <value>年</value>
+  </data>
+  <data name="BlockUserLabel" xml:space="preserve">
+    <value>ユーザーをブロック</value>
+  </data>
+  <data name="BlockedUsers" xml:space="preserve">
+    <value>ブロックリスト</value>
+  </data>
+  <data name="Bot" xml:space="preserve">
+    <value>ボット</value>
+  </data>
+  <data name="Bots" xml:space="preserve">
+    <value>ボット</value>
+  </data>
+  <data name="BowlingGameRoll" xml:space="preserve">
+    <value>🎳  ボウリング</value>
+  </data>
+  <data name="BroadcastChannelOption" xml:space="preserve">
+    <value>チャンネル</value>
+  </data>
+  <data name="CachedFilesFmt" xml:space="preserve">
+    <value>{0} 件保存 · {1}</value>
+  </data>
+  <data name="CalculatingCacheSize" xml:space="preserve">
+    <value>容量を計算しています...</value>
+  </data>
+  <data name="Call" xml:space="preserve">
+    <value>通話</value>
+  </data>
+  <data name="CallAction" xml:space="preserve">
+    <value>通話</value>
+  </data>
+  <data name="CallBusy" xml:space="preserve">
+    <value>通話中</value>
+  </data>
+  <data name="CallCalling" xml:space="preserve">
+    <value>発信中...</value>
+  </data>
+  <data name="CallCancelled" xml:space="preserve">
+    <value>キャンセルされた通話</value>
+  </data>
+  <data name="CallConnecting" xml:space="preserve">
+    <value>接続中...</value>
+  </data>
+  <data name="CallDeclined" xml:space="preserve">
+    <value>拒否された通話</value>
+  </data>
+  <data name="CallEncryptionHint" xml:space="preserve">
+    <value>4つの絵文字が両方の電話で一致していれば、この通話はエンドツーエンドで暗号化されています。</value>
+  </data>
+  <data name="CallEnded" xml:space="preserve">
+    <value>通話終了</value>
+  </data>
+  <data name="CallExchangingKeys" xml:space="preserve">
+    <value>暗号鍵を交換中...</value>
+  </data>
+  <data name="CallFailed" xml:space="preserve">
+    <value>通話に失敗しました</value>
+  </data>
+  <data name="CallIncoming" xml:space="preserve">
+    <value>着信</value>
+  </data>
+  <data name="CallMissed" xml:space="preserve">
+    <value>不在着信</value>
+  </data>
+  <data name="CallMute" xml:space="preserve">
+    <value>ミュート</value>
+  </data>
+  <data name="CallOutgoing" xml:space="preserve">
+    <value>発信</value>
+  </data>
+  <data name="CallPrivacyRestricted" xml:space="preserve">
+    <value>このユーザーは音声通話を制限しています</value>
+  </data>
+  <data name="CallReturnBannerFmt" xml:space="preserve">
+    <value>通話に戻る · {0} · {1}</value>
+  </data>
+  <data name="CallRinging" xml:space="preserve">
+    <value>呼び出し中...</value>
+  </data>
+  <data name="CallSpeaker" xml:space="preserve">
+    <value>スピーカー</value>
+  </data>
+  <data name="Calls" xml:space="preserve">
+    <value>通話履歴</value>
+  </data>
+  <data name="CameraCaptionPlaceholder" xml:space="preserve">
+    <value>キャプションを追加...</value>
+  </data>
+  <data name="CameraMenu" xml:space="preserve">
+    <value>カメラ</value>
+  </data>
+  <data name="CameraPhotoMode" xml:space="preserve">
+    <value>写真</value>
+  </data>
+  <data name="CameraRetakeBtn" xml:space="preserve">
+    <value>撮り直し</value>
+  </data>
+  <data name="CameraRoundMode" xml:space="preserve">
+    <value>ビデオメッセージ</value>
+  </data>
+  <data name="CameraSendBtn" xml:space="preserve">
+    <value>送信</value>
+  </data>
+  <data name="CameraVideoMode" xml:space="preserve">
+    <value>ビデオ</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="CannotSendMessages" xml:space="preserve">
+    <value>このチャットにはメッセージを送信できません</value>
+  </data>
+  <data name="CaptionOptional" xml:space="preserve">
+    <value>説明</value>
+  </data>
+  <data name="CatAvatarsStickers" xml:space="preserve">
+    <value>アイコンとスタンプ</value>
+  </data>
+  <data name="CatDocuments" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="CatPhotos" xml:space="preserve">
+    <value>写真</value>
+  </data>
+  <data name="CatVideosGifs" xml:space="preserve">
+    <value>動画と GIF</value>
+  </data>
+  <data name="CatVoiceAudio" xml:space="preserve">
+    <value>音声と音楽</value>
+  </data>
+  <data name="ChangeProfilePhoto" xml:space="preserve">
+    <value>プロフィール写真を変更</value>
+  </data>
+  <data name="ChangeProxy" xml:space="preserve">
+    <value>プロキシ設定</value>
+  </data>
+  <data name="Channel" xml:space="preserve">
+    <value>チャンネル</value>
+  </data>
+  <data name="ChannelAboutPlaceholder" xml:space="preserve">
+    <value>説明</value>
+  </data>
+  <data name="ChannelInfoUpper" xml:space="preserve">
+    <value>チャンネル情報</value>
+  </data>
+  <data name="ChannelLower" xml:space="preserve">
+    <value>チャンネル</value>
+  </data>
+  <data name="ChannelStatsBtn" xml:space="preserve">
+    <value>統計</value>
+  </data>
+  <data name="ChannelTitlePlaceholder" xml:space="preserve">
+    <value>チャンネル名</value>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>チャット</value>
+  </data>
+  <data name="ChatBookmarksMenu" xml:space="preserve">
+    <value>チャットのブックマーク</value>
+  </data>
+  <data name="ChatFoldersCategory" xml:space="preserve">
+    <value>チャットフォルダ</value>
+  </data>
+  <data name="ChatFoldersSub" xml:space="preserve">
+    <value>グループ別にフォルダを作って素早く切り替えられます。</value>
+  </data>
+  <data name="ChatSettingsCategory" xml:space="preserve">
+    <value>チャット設定</value>
+  </data>
+  <data name="ChatSettingsSub" xml:space="preserve">
+    <value>テーマ、文字サイズ、スタンプ、連絡先</value>
+  </data>
+  <data name="ChatTitle" xml:space="preserve">
+    <value>チャット</value>
+  </data>
+  <data name="ChatUpper" xml:space="preserve">
+    <value>チャット</value>
+  </data>
+  <data name="Chats" xml:space="preserve">
+    <value>チャット</value>
+  </data>
+  <data name="ChatsAppearanceUpper" xml:space="preserve">
+    <value>チャットと外観</value>
+  </data>
+  <data name="CheckProxyLatencyBtn" xml:space="preserve">
+    <value>速度テスト</value>
+  </data>
+  <data name="ChecklistItemPlaceholder" xml:space="preserve">
+    <value>タスク項目</value>
+  </data>
+  <data name="ChecklistMenu" xml:space="preserve">
+    <value>チェックリスト</value>
+  </data>
+  <data name="ChecklistTitlePlaceholder" xml:space="preserve">
+    <value>リストのタイトル</value>
+  </data>
+  <data name="ChooseYourCountry" xml:space="preserve">
+    <value>国または地域を選択</value>
+  </data>
+  <data name="ClearBirthdayBtn" xml:space="preserve">
+    <value>誕生日を削除</value>
+  </data>
+  <data name="ClearEmojiStatus" xml:space="preserve">
+    <value>ステータスを消去</value>
+  </data>
+  <data name="ClearHistoryConfirm" xml:space="preserve">
+    <value>このチャットの履歴をすべて削除しますか？</value>
+  </data>
+  <data name="ClearHistoryMenu" xml:space="preserve">
+    <value>履歴を消去</value>
+  </data>
+  <data name="ClearMediaCache" xml:space="preserve">
+    <value>保存済みメディアを削除</value>
+  </data>
+  <data name="ClearSelectedCache" xml:space="preserve">
+    <value>選択項目を削除</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="ClosedPoll" xml:space="preserve">
+    <value>終了した投票</value>
+  </data>
+  <data name="CloudBased" xml:space="preserve">
+    <value>クラウド同期</value>
+  </data>
+  <data name="CloudBasedMessage" xml:space="preserve">
+    <value>**Telegram** では複数の端末から
+メッセージをそのまま利用できます。</value>
+  </data>
+  <data name="CloudStorageLabel" xml:space="preserve">
+    <value>クラウド保存</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>コード</value>
+  </data>
+  <data name="CodeLabel" xml:space="preserve">
+    <value>確認コード</value>
+  </data>
+  <data name="ConfirmDeleteContactFmt" xml:space="preserve">
+    <value>{0} を連絡先から削除しますか？</value>
+  </data>
+  <data name="ConfirmMessage" xml:space="preserve">
+    <value>確認コードを **{0}** 宛てに送信しました</value>
+  </data>
+  <data name="ConfirmStickerBody" xml:space="preserve">
+    <value>このスタンプを送信しますか？</value>
+  </data>
+  <data name="ConfirmStickerSendSetting" xml:space="preserve">
+    <value>スタンプ送信前に確認する</value>
+  </data>
+  <data name="ConfirmStickerTitle" xml:space="preserve">
+    <value>スタンプを送信？</value>
+  </data>
+  <data name="Connected" xml:space="preserve">
+    <value>接続済み</value>
+  </data>
+  <data name="ConnectedCleanStatus" xml:space="preserve">
+    <value>接続済み</value>
+  </data>
+  <data name="ConnectedDeviceOne" xml:space="preserve">
+    <value>接続端末 1 台</value>
+  </data>
+  <data name="ConnectedDevicesFmt" xml:space="preserve">
+    <value>接続端末 {0} 台</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>接続中</value>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>連絡先</value>
+  </data>
+  <data name="ContactNotRegistered" xml:space="preserve">
+    <value>この電話番号は Telegram に未登録です</value>
+  </data>
+  <data name="Contacts" xml:space="preserve">
+    <value>連絡先</value>
+  </data>
+  <data name="ContactsUpper" xml:space="preserve">
+    <value>連絡先</value>
+  </data>
+  <data name="ContentProtectionBtn" xml:space="preserve">
+    <value>コンテンツ保護</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>コピーしました</value>
+  </data>
+  <data name="CopiedLabel" xml:space="preserve">
+    <value>コピー完了</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="CopyInviteLinkBtn" xml:space="preserve">
+    <value>招待リンク</value>
+  </data>
+  <data name="CopyLink" xml:space="preserve">
+    <value>リンクをコピー</value>
+  </data>
+  <data name="CopyMessageLink" xml:space="preserve">
+    <value>メッセージリンクをコピー</value>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>国</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>作成</value>
+  </data>
+  <data name="CreateAction" xml:space="preserve">
+    <value>作成</value>
+  </data>
+  <data name="CreateBtn" xml:space="preserve">
+    <value>作成</value>
+  </data>
+  <data name="CreateChecklistTitle" xml:space="preserve">
+    <value>新しいリスト</value>
+  </data>
+  <data name="CreateFolderBtn" xml:space="preserve">
+    <value>新しいフォルダ</value>
+  </data>
+  <data name="CreatePollTitle" xml:space="preserve">
+    <value>新しい投票</value>
+  </data>
+  <data name="DarkTheme" xml:space="preserve">
+    <value>ダークテーマ</value>
+  </data>
+  <data name="DartGameThrow" xml:space="preserve">
+    <value>🎯  ダーツ</value>
+  </data>
+  <data name="DataStorageCategory" xml:space="preserve">
+    <value>データとストレージ</value>
+  </data>
+  <data name="DataStorageSub" xml:space="preserve">
+    <value>保存容量、自動ダウンロード、プロキシ</value>
+  </data>
+  <data name="DataStorageUpper" xml:space="preserve">
+    <value>データとストレージ</value>
+  </data>
+  <data name="DaysCountFmt" xml:space="preserve">
+    <value>{0} 日</value>
+  </data>
+  <data name="DeclineCall" xml:space="preserve">
+    <value>拒否</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="DeleteChatConfirm" xml:space="preserve">
+    <value>一覧からこのチャットを削除または退出しますか？</value>
+  </data>
+  <data name="DeleteChatMenu" xml:space="preserve">
+    <value>チャットを削除</value>
+  </data>
+  <data name="DeleteContactAction" xml:space="preserve">
+    <value>連絡先を削除</value>
+  </data>
+  <data name="DeletedOrHiddenUser" xml:space="preserve">
+    <value>連絡先</value>
+  </data>
+  <data name="DeletedUser" xml:space="preserve">
+    <value>削除されたアカウント</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>説明</value>
+  </data>
+  <data name="DeviceFallbackLabel" xml:space="preserve">
+    <value>Telegram 端末</value>
+  </data>
+  <data name="Devices" xml:space="preserve">
+    <value>端末</value>
+  </data>
+  <data name="Dialogs" xml:space="preserve">
+    <value>チャット</value>
+  </data>
+  <data name="DiceGameRoll" xml:space="preserve">
+    <value>🎲  サイコロ</value>
+  </data>
+  <data name="DictationFailed" xml:space="preserve">
+    <value>音声を認識できませんでした。</value>
+  </data>
+  <data name="DictationListening" xml:space="preserve">
+    <value>聞き取り中... はっきり話してください</value>
+  </data>
+  <data name="DictationPrivacyPrompt" xml:space="preserve">
+    <value>Windows のプライバシー設定で音声認識を有効にしてください。</value>
+  </data>
+  <data name="DictationTitle" xml:space="preserve">
+    <value>音声入力</value>
+  </data>
+  <data name="DictationUnavailable" xml:space="preserve">
+    <value>この端末では音声入力を利用できません。</value>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>無効</value>
+  </data>
+  <data name="Document" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="Documents" xml:space="preserve">
+    <value>ドキュメント</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="DoubleTapReactionLabel" xml:space="preserve">
+    <value>ダブルタップのクイックリアクション</value>
+  </data>
+  <data name="DraftPrefix" xml:space="preserve">
+    <value>下書き：</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>編集</value>
+  </data>
+  <data name="EditAction" xml:space="preserve">
+    <value>編集</value>
+  </data>
+  <data name="EditContactAction" xml:space="preserve">
+    <value>連絡先を編集</value>
+  </data>
+  <data name="EditFolderTitle" xml:space="preserve">
+    <value>フォルダ編集</value>
+  </data>
+  <data name="EditName" xml:space="preserve">
+    <value>名前を変更</value>
+  </data>
+  <data name="EditUsername" xml:space="preserve">
+    <value>ユーザー名を変更</value>
+  </data>
+  <data name="EditedLabel" xml:space="preserve">
+    <value>編集済み</value>
+  </data>
+  <data name="EditingMessage" xml:space="preserve">
+    <value>メッセージを編集中</value>
+  </data>
+  <data name="EmojiStatusActive" xml:space="preserve">
+    <value>絵文字ステータス設定中</value>
+  </data>
+  <data name="EmojiStatusLabel" xml:space="preserve">
+    <value>絵文字ステータス</value>
+  </data>
+  <data name="EmojiStatusNone" xml:space="preserve">
+    <value>設定なし</value>
+  </data>
+  <data name="EmojiUpper" xml:space="preserve">
+    <value>絵文字</value>
+  </data>
+  <data name="EmptyUser" xml:space="preserve">
+    <value>削除されたアカウント</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>有効</value>
+  </data>
+  <data name="EnterPassword" xml:space="preserve">
+    <value>パスワードを入力</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>エラー</value>
+  </data>
+  <data name="ErrorTitle" xml:space="preserve">
+    <value>エラー</value>
+  </data>
+  <data name="Everybody" xml:space="preserve">
+    <value>全員</value>
+  </data>
+  <data name="ExpiredMediaLabel" xml:space="preserve">
+    <value>期限切れのメディア</value>
+  </data>
+  <data name="Fast" xml:space="preserve">
+    <value>高速</value>
+  </data>
+  <data name="FastMessage" xml:space="preserve">
+    <value>**Telegram** はどのアプリよりも高速に
+メッセージを届けます。</value>
+  </data>
+  <data name="FeaturedStickersLabel" xml:space="preserve">
+    <value>注目スタンプ</value>
+  </data>
+  <data name="FeedAllChannels" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="FeedEmpty" xml:space="preserve">
+    <value>登録チャンネルの新着投稿はまだありません。</value>
+  </data>
+  <data name="FeedRecommendedTab" xml:space="preserve">
+    <value>おすすめ</value>
+  </data>
+  <data name="FeedSearchPlaceholder" xml:space="preserve">
+    <value>フィードを検索...</value>
+  </data>
+  <data name="FeedUnmutedOnly" xml:space="preserve">
+    <value>通知オンのみ</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="FilterContactsPlaceholder" xml:space="preserve">
+    <value>連絡先を絞り込み...</value>
+  </data>
+  <data name="FindBtn" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="FirstName" xml:space="preserve">
+    <value>名</value>
+  </data>
+  <data name="FirstNameLabel" xml:space="preserve">
+    <value>名</value>
+  </data>
+  <data name="FirstNamePlaceholder" xml:space="preserve">
+    <value>名</value>
+  </data>
+  <data name="FloodWaitString" xml:space="preserve">
+    <value>操作が多すぎます。しばらくしてお試しください。</value>
+  </data>
+  <data name="FolderChatsCountFmt" xml:space="preserve">
+    <value>{0} 件のチャット</value>
+  </data>
+  <data name="FolderEmptyRuleError" xml:space="preserve">
+    <value>少なくとも1つの種別を選択してください。</value>
+  </data>
+  <data name="FolderExcludeArchived" xml:space="preserve">
+    <value>アーカイブを除外</value>
+  </data>
+  <data name="FolderExcludeMuted" xml:space="preserve">
+    <value>ミュートを除外</value>
+  </data>
+  <data name="FolderExcludeRead" xml:space="preserve">
+    <value>既読を除外</value>
+  </data>
+  <data name="FolderIncludeBots" xml:space="preserve">
+    <value>ボット</value>
+  </data>
+  <data name="FolderIncludeChannels" xml:space="preserve">
+    <value>チャンネル</value>
+  </data>
+  <data name="FolderIncludeContacts" xml:space="preserve">
+    <value>連絡先</value>
+  </data>
+  <data name="FolderIncludeGroups" xml:space="preserve">
+    <value>グループ</value>
+  </data>
+  <data name="FolderIncludeNonContacts" xml:space="preserve">
+    <value>連絡先以外</value>
+  </data>
+  <data name="FolderNameLabel" xml:space="preserve">
+    <value>フォルダ名</value>
+  </data>
+  <data name="FolderNamePlaceholder" xml:space="preserve">
+    <value>仕事、ニュース、友達...</value>
+  </data>
+  <data name="FolderPresetPersonal" xml:space="preserve">
+    <value>個人</value>
+  </data>
+  <data name="FolderPresetUnread" xml:space="preserve">
+    <value>未読</value>
+  </data>
+  <data name="FoldersCountFmt" xml:space="preserve">
+    <value>{0} フォルダ</value>
+  </data>
+  <data name="FootballGameKick" xml:space="preserve">
+    <value>⚽  サッカー</value>
+  </data>
+  <data name="Forever" xml:space="preserve">
+    <value>無制限</value>
+  </data>
+  <data name="FormatLinkPrompt" xml:space="preserve">
+    <value>リンクを作成</value>
+  </data>
+  <data name="FormatLinkTextLabel" xml:space="preserve">
+    <value>テキスト</value>
+  </data>
+  <data name="Forward" xml:space="preserve">
+    <value>転送</value>
+  </data>
+  <data name="ForwardedFromFmt" xml:space="preserve">
+    <value>{0} からの転送</value>
+  </data>
+  <data name="Free" xml:space="preserve">
+    <value>無料</value>
+  </data>
+  <data name="FreeMessage" xml:space="preserve">
+    <value>**Telegram** は広告も課金もなしで
+ずっと無料です。</value>
+  </data>
+  <data name="GIF" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Game" xml:space="preserve">
+    <value>ゲーム</value>
+  </data>
+  <data name="GamesMenu" xml:space="preserve">
+    <value>ゲーム</value>
+  </data>
+  <data name="GeoPoint" xml:space="preserve">
+    <value>位置情報</value>
+  </data>
+  <data name="GifsUpper" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>グループ</value>
+  </data>
+  <data name="GroupDefault" xml:space="preserve">
+    <value>グループ</value>
+  </data>
+  <data name="GroupInfoUpper" xml:space="preserve">
+    <value>グループ情報</value>
+  </data>
+  <data name="GroupNoun" xml:space="preserve">
+    <value>グループ</value>
+  </data>
+  <data name="GroupTitlePlaceholder" xml:space="preserve">
+    <value>グループ名</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>グループ</value>
+  </data>
+  <data name="HaveNotReceivedCode" xml:space="preserve">
+    <value>コードが届きませんか？</value>
+  </data>
+  <data name="HaventReceivedCode" xml:space="preserve">
+    <value>コードが届きませんか？</value>
+  </data>
+  <data name="Hidden" xml:space="preserve">
+    <value>非表示</value>
+  </data>
+  <data name="HideReadTimeLabel" xml:space="preserve">
+    <value>既読時刻を隠す</value>
+  </data>
+  <data name="HideSenderOption" xml:space="preserve">
+    <value>送信者名を隠す</value>
+  </data>
+  <data name="HideTranslation" xml:space="preserve">
+    <value>翻訳を閉じる</value>
+  </data>
+  <data name="Hint" xml:space="preserve">
+    <value>ヒント</value>
+  </data>
+  <data name="InAppSoundsLabel" xml:space="preserve">
+    <value>アプリ内効果音</value>
+  </data>
+  <data name="IncomingCall" xml:space="preserve">
+    <value>Telegram 音声着信</value>
+  </data>
+  <data name="Info" xml:space="preserve">
+    <value>情報</value>
+  </data>
+  <data name="InfoMenu" xml:space="preserve">
+    <value>情報</value>
+  </data>
+  <data name="InfoUpper" xml:space="preserve">
+    <value>情報</value>
+  </data>
+  <data name="Intro1Message" xml:space="preserve">
+    <value>**Telegram** へようこそ —
+世界で最も高速で安全・無料の
+メッセージアプリです。</value>
+  </data>
+  <data name="Join" xml:space="preserve">
+    <value>参加</value>
+  </data>
+  <data name="JoinChannelUpper" xml:space="preserve">
+    <value>チャンネルに参加</value>
+  </data>
+  <data name="JoinGroupUpper" xml:space="preserve">
+    <value>グループに参加</value>
+  </data>
+  <data name="JoinLabel" xml:space="preserve">
+    <value>参加</value>
+  </data>
+  <data name="JumpBtn" xml:space="preserve">
+    <value>移動</value>
+  </data>
+  <data name="JumpToDateMenu" xml:space="preserve">
+    <value>日付へ移動</value>
+  </data>
+  <data name="JustNowLabel" xml:space="preserve">
+    <value>たった今</value>
+  </data>
+  <data name="Keep1Month" xml:space="preserve">
+    <value>1か月</value>
+  </data>
+  <data name="Keep1Week" xml:space="preserve">
+    <value>1週間</value>
+  </data>
+  <data name="Keep3Days" xml:space="preserve">
+    <value>3日</value>
+  </data>
+  <data name="KeepAliveBgSetting" xml:space="preserve">
+    <value>スリープ中も通知待機を維持</value>
+  </data>
+  <data name="KeepForever" xml:space="preserve">
+    <value>ずっと</value>
+  </data>
+  <data name="KeepMediaLabel" xml:space="preserve">
+    <value>メディアの保持</value>
+  </data>
+  <data name="LanguageLabel" xml:space="preserve">
+    <value>言語</value>
+  </data>
+  <data name="LastChatFallback" xml:space="preserve">
+    <value>前回のチャット</value>
+  </data>
+  <data name="LastName" xml:space="preserve">
+    <value>姓</value>
+  </data>
+  <data name="LastNameLabel" xml:space="preserve">
+    <value>姓</value>
+  </data>
+  <data name="LastNamePlaceholder" xml:space="preserve">
+    <value>姓</value>
+  </data>
+  <data name="LastSeenDateTime" xml:space="preserve">
+    <value>最終接続 {0}</value>
+  </data>
+  <data name="LastSeenOnlineSetting" xml:space="preserve">
+    <value>オンラインと最終接続</value>
+  </data>
+  <data name="LastSeenRecently" xml:space="preserve">
+    <value>最近オンライン</value>
+  </data>
+  <data name="LastSeenTodayTime" xml:space="preserve">
+    <value>最終接続 今日 {0}</value>
+  </data>
+  <data name="LastSeenWithinMonth" xml:space="preserve">
+    <value>1か月以内にオンライン</value>
+  </data>
+  <data name="LastSeenWithinWeek" xml:space="preserve">
+    <value>1週間以内にオンライン</value>
+  </data>
+  <data name="LastSeenYesterdayTime" xml:space="preserve">
+    <value>最終接続 昨日 {0}</value>
+  </data>
+  <data name="LeaveChannel" xml:space="preserve">
+    <value>チャンネルを退出</value>
+  </data>
+  <data name="LeaveGroup" xml:space="preserve">
+    <value>グループを退出</value>
+  </data>
+  <data name="LeaveLabel" xml:space="preserve">
+    <value>退出</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>ライトテーマ</value>
+  </data>
+  <data name="Link" xml:space="preserve">
+    <value>リンク</value>
+  </data>
+  <data name="LinkDesktopBtn" xml:space="preserve">
+    <value>PC版と連携</value>
+  </data>
+  <data name="LiveLocationLabel" xml:space="preserve">
+    <value>ライブ位置情報</value>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>場所</value>
+  </data>
+  <data name="LogOut" xml:space="preserve">
+    <value>ログアウト</value>
+  </data>
+  <data name="LogOutConfirmation" xml:space="preserve">
+    <value>本当にログアウトしますか？
+Telegram は複数端末で同時に使えます。
+ログアウトするとシークレットチャットは終了します。</value>
+  </data>
+  <data name="LoginConfirmNo" xml:space="preserve">
+    <value>いいえ</value>
+  </data>
+  <data name="LoginConfirmYes" xml:space="preserve">
+    <value>はい、本人です</value>
+  </data>
+  <data name="ManageConnectedDevices" xml:space="preserve">
+    <value>連携中の端末を管理</value>
+  </data>
+  <data name="ManageStickersLabel" xml:space="preserve">
+    <value>スタンプパック</value>
+  </data>
+  <data name="MarkAsRead" xml:space="preserve">
+    <value>既読にする</value>
+  </data>
+  <data name="MarkAsReadAction" xml:space="preserve">
+    <value>既読にする</value>
+  </data>
+  <data name="MarkAsUnread" xml:space="preserve">
+    <value>未読にする</value>
+  </data>
+  <data name="Media" xml:space="preserve">
+    <value>メディア</value>
+  </data>
+  <data name="MediaAudio" xml:space="preserve">
+    <value>音声</value>
+  </data>
+  <data name="MediaCacheEmpty" xml:space="preserve">
+    <value>保存済みメディアは空です</value>
+  </data>
+  <data name="MediaDocument" xml:space="preserve">
+    <value>ドキュメント</value>
+  </data>
+  <data name="MediaItemLabel" xml:space="preserve">
+    <value>メディア</value>
+  </data>
+  <data name="MediaPhoto" xml:space="preserve">
+    <value>写真</value>
+  </data>
+  <data name="MediaTabFiles" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="MediaTabGroups" xml:space="preserve">
+    <value>共通グループ</value>
+  </data>
+  <data name="MediaTabLinks" xml:space="preserve">
+    <value>リンク</value>
+  </data>
+  <data name="MediaTabPhotos" xml:space="preserve">
+    <value>写真</value>
+  </data>
+  <data name="MediaTabSimilar" xml:space="preserve">
+    <value>類似</value>
+  </data>
+  <data name="MediaTabVideos" xml:space="preserve">
+    <value>動画</value>
+  </data>
+  <data name="MediaTabVoice" xml:space="preserve">
+    <value>ボイス</value>
+  </data>
+  <data name="MediaVideo" xml:space="preserve">
+    <value>動画</value>
+  </data>
+  <data name="MemberRankPlaceholder" xml:space="preserve">
+    <value>16文字以内のタグ</value>
+  </data>
+  <data name="MemberRankTitle" xml:space="preserve">
+    <value>メンバータグ</value>
+  </data>
+  <data name="Members" xml:space="preserve">
+    <value>メンバー</value>
+  </data>
+  <data name="MembersCountFmt" xml:space="preserve">
+    <value>{0} 人のメンバー</value>
+  </data>
+  <data name="MembersOnlineCountFmt" xml:space="preserve">
+    <value>{0} 人 · オンライン {1} 人</value>
+  </data>
+  <data name="MembersOnlineFmt" xml:space="preserve">
+    <value>{0} 人 · オンライン {1} 人</value>
+  </data>
+  <data name="MembersUpper" xml:space="preserve">
+    <value>メンバー</value>
+  </data>
+  <data name="Message" xml:space="preserve">
+    <value>メッセージ</value>
+  </data>
+  <data name="MessageActionBotAllowed" xml:space="preserve">
+    <value>{0} からのメッセージ送信を許可しました</value>
+  </data>
+  <data name="MessageActionChannelCreate" xml:space="preserve">
+    <value>チャンネル作成</value>
+  </data>
+  <data name="MessageActionChannelMigrateFrom" xml:space="preserve">
+    <value>スーパーグループに移行しました</value>
+  </data>
+  <data name="MessageActionChatAddUser" xml:space="preserve">
+    <value>{0} が {1} を追加しました</value>
+  </data>
+  <data name="MessageActionChatCreate" xml:space="preserve">
+    <value>{0} がグループ「{1}」を作成しました</value>
+  </data>
+  <data name="MessageActionChatDeletePhoto" xml:space="preserve">
+    <value>{0} がグループ写真を削除しました</value>
+  </data>
+  <data name="MessageActionChatDeleteUser" xml:space="preserve">
+    <value>{0} が {1} を退会させました</value>
+  </data>
+  <data name="MessageActionChatEditPhoto" xml:space="preserve">
+    <value>{0} がグループ写真を変更しました</value>
+  </data>
+  <data name="MessageActionChatEditTitle" xml:space="preserve">
+    <value>{0} がグループ名を「{1}」に変更しました</value>
+  </data>
+  <data name="MessageActionChatJoinedByLink" xml:space="preserve">
+    <value>{0} がリンクから参加しました</value>
+  </data>
+  <data name="MessageActionChatMigrateTo" xml:space="preserve">
+    <value>チャンネル「{0}」へ移行しました</value>
+  </data>
+  <data name="MessageActionPaymentSent" xml:space="preserve">
+    <value>{1} へ {0} を送金しました</value>
+  </data>
+  <data name="MessageActionPinMessage" xml:space="preserve">
+    <value>{0} がメッセージをピン留めしました</value>
+  </data>
+  <data name="MessageActionSecureValuesSent" xml:space="preserve">
+    <value>{0} が書類を受領しました：{1}</value>
+  </data>
+  <data name="MessageTextPlaceholder" xml:space="preserve">
+    <value>メッセージ...</value>
+  </data>
+  <data name="MessageTextSize" xml:space="preserve">
+    <value>文字サイズ</value>
+  </data>
+  <data name="MessagesLabel" xml:space="preserve">
+    <value>メッセージ</value>
+  </data>
+  <data name="MicPermissionDenied" xml:space="preserve">
+    <value>マイクへのアクセスが拒否されました</value>
+  </data>
+  <data name="Mobile" xml:space="preserve">
+    <value>携帯</value>
+  </data>
+  <data name="MobileTapToCopy" xml:space="preserve">
+    <value>携帯 • タップしてコピー</value>
+  </data>
+  <data name="MtProxyLinkLabel" xml:space="preserve">
+    <value>MTProxy リンク</value>
+  </data>
+  <data name="Mute" xml:space="preserve">
+    <value>消音</value>
+  </data>
+  <data name="MuteNotificationsLabel" xml:space="preserve">
+    <value>通知をオフ</value>
+  </data>
+  <data name="MuteUnmuteMenu" xml:space="preserve">
+    <value>通知を切り替え</value>
+  </data>
+  <data name="MuteUpper" xml:space="preserve">
+    <value>消音</value>
+  </data>
+  <data name="MyProfileCategory" xml:space="preserve">
+    <value>プロフィール</value>
+  </data>
+  <data name="MyProfileSub" xml:space="preserve">
+    <value>名前、ユーザー名、自己紹介、写真</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="NewChannelMenu" xml:space="preserve">
+    <value>新しいチャンネル</value>
+  </data>
+  <data name="NewChatMenu" xml:space="preserve">
+    <value>新しいチャット</value>
+  </data>
+  <data name="NewGroupMenu" xml:space="preserve">
+    <value>新しいグループ</value>
+  </data>
+  <data name="NewLoginDetected" xml:space="preserve">
+    <value>新しいログインを検出</value>
+  </data>
+  <data name="NewMessage" xml:space="preserve">
+    <value>新しいメッセージ</value>
+  </data>
+  <data name="NewsFeedUpper" xml:space="preserve">
+    <value>フィード</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>次へ</value>
+  </data>
+  <data name="NoBlockedUsers" xml:space="preserve">
+    <value>ブロック中のユーザーはいません。</value>
+  </data>
+  <data name="NoBookmarksHint" xml:space="preserve">
+    <value>このチャットにブックマークはありません。</value>
+  </data>
+  <data name="NoCameraFoundMsg" xml:space="preserve">
+    <value>カメラが見つかりませんでした。</value>
+  </data>
+  <data name="NoChatsHere" xml:space="preserve">
+    <value>チャットがありません</value>
+  </data>
+  <data name="NoContactsFound" xml:space="preserve">
+    <value>連絡先が見つかりません</value>
+  </data>
+  <data name="NoFoldersHint" xml:space="preserve">
+    <value>作成されたフォルダはありません。</value>
+  </data>
+  <data name="NoOtherActiveDevices" xml:space="preserve">
+    <value>他のログイン中端末はありません。</value>
+  </data>
+  <data name="NoSharedMedia" xml:space="preserve">
+    <value>このカテゴリのメディアはありません</value>
+  </data>
+  <data name="NoStickerPacks" xml:space="preserve">
+    <value>スタンプは追加されていません</value>
+  </data>
+  <data name="Nobody" xml:space="preserve">
+    <value>誰にも公開しない</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="NotificationSoundLabel" xml:space="preserve">
+    <value>通知サウンド</value>
+  </data>
+  <data name="NotificationSounds" xml:space="preserve">
+    <value>通知音</value>
+  </data>
+  <data name="NotificationsMutedSub" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="NotificationsQuickReply" xml:space="preserve">
+    <value>通知とクイック返信</value>
+  </data>
+  <data name="NotificationsSounds" xml:space="preserve">
+    <value>通知とサウンド</value>
+  </data>
+  <data name="NotificationsSub" xml:space="preserve">
+    <value>通知音、バイブ、プレビュー</value>
+  </data>
+  <data name="NotificationsUpper" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="Off" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="Offline" xml:space="preserve">
+    <value>オフライン</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="On" xml:space="preserve">
+    <value>オン</value>
+  </data>
+  <data name="OnLabel" xml:space="preserve">
+    <value>オン</value>
+  </data>
+  <data name="Online" xml:space="preserve">
+    <value>オンライン</value>
+  </data>
+  <data name="OnlineLower" xml:space="preserve">
+    <value>オンライン</value>
+  </data>
+  <data name="OpenChat" xml:space="preserve">
+    <value>チャットを開く</value>
+  </data>
+  <data name="OpenInChannel" xml:space="preserve">
+    <value>チャンネルを開く</value>
+  </data>
+  <data name="PaidMediaLabel" xml:space="preserve">
+    <value>有料メディア</value>
+  </data>
+  <data name="PasscodeActiveStatus" xml:space="preserve">
+    <value>パスコードロック有効</value>
+  </data>
+  <data name="PasscodeActiveSub" xml:space="preserve">
+    <value>ロック中</value>
+  </data>
+  <data name="PasscodeAutoLockLabel" xml:space="preserve">
+    <value>自動ロック</value>
+  </data>
+  <data name="PasscodeChangeBtn" xml:space="preserve">
+    <value>パスコードを変更</value>
+  </data>
+  <data name="PasscodeConfirmPrompt" xml:space="preserve">
+    <value>パスコードを再入力</value>
+  </data>
+  <data name="PasscodeDigitsOnly" xml:space="preserve">
+    <value>パスコードは数字4桁で入力してください。</value>
+  </data>
+  <data name="PasscodeEnterPrompt" xml:space="preserve">
+    <value>パスコードを入力</value>
+  </data>
+  <data name="PasscodeLockTitle" xml:space="preserve">
+    <value>パスコードロック</value>
+  </data>
+  <data name="PasscodeMismatch" xml:space="preserve">
+    <value>パスコードが一致しません。</value>
+  </data>
+  <data name="PasscodeNewPrompt" xml:space="preserve">
+    <value>新しい4桁のパスコードを入力</value>
+  </data>
+  <data name="PasscodeOffStatus" xml:space="preserve">
+    <value>パスコードロック無効</value>
+  </data>
+  <data name="PasscodeSetBtn" xml:space="preserve">
+    <value>パスコードを設定</value>
+  </data>
+  <data name="PasscodeTurnOffBtn" xml:space="preserve">
+    <value>ロック解除</value>
+  </data>
+  <data name="PasscodeWrong" xml:space="preserve">
+    <value>パスコードが正しくありません。</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>パスワード</value>
+  </data>
+  <data name="PasswordHint" xml:space="preserve">
+    <value>ヒント</value>
+  </data>
+  <data name="PasswordInvalidString" xml:space="preserve">
+    <value>パスワードが正しくありません。</value>
+  </data>
+  <data name="PasswordMessage" xml:space="preserve">
+    <value>2段階認証が有効です。追加のパスワードを入力してください。</value>
+  </data>
+  <data name="PasswordOptionalLabel" xml:space="preserve">
+    <value>パスワード</value>
+  </data>
+  <data name="PasteProxyLinkBtn" xml:space="preserve">
+    <value>クリップボードから貼付</value>
+  </data>
+  <data name="PeekChatEmpty" xml:space="preserve">
+    <value>最近のメッセージはまだありません。</value>
+  </data>
+  <data name="PeekChatMenu" xml:space="preserve">
+    <value>既読をつけずに見る</value>
+  </data>
+  <data name="PendingConfirmationUpper" xml:space="preserve">
+    <value>確認待ち</value>
+  </data>
+  <data name="PendingLoginsMany" xml:space="preserve">
+    <value>{0} 件の新規ログインの確認が必要</value>
+  </data>
+  <data name="PendingLoginsOne" xml:space="preserve">
+    <value>1 件の新規ログインの確認が必要</value>
+  </data>
+  <data name="PhoneCodeExpiredString" xml:space="preserve">
+    <value>コードの有効期限が切れました。</value>
+  </data>
+  <data name="PhoneCodeInvalidString" xml:space="preserve">
+    <value>無効なコードです。もう一度お試しください。</value>
+  </data>
+  <data name="PhoneNumber" xml:space="preserve">
+    <value>電話番号</value>
+  </data>
+  <data name="PhoneNumberInvalidString" xml:space="preserve">
+    <value>正しい電話番号を入力してください。</value>
+  </data>
+  <data name="Photo" xml:space="preserve">
+    <value>写真</value>
+  </data>
+  <data name="PhotoBrightnessLabel" xml:space="preserve">
+    <value>明るさ</value>
+  </data>
+  <data name="PhotoContrastLabel" xml:space="preserve">
+    <value>コントラスト</value>
+  </data>
+  <data name="PhotoDrawBtn" xml:space="preserve">
+    <value>描く</value>
+  </data>
+  <data name="PhotoEditorTitle" xml:space="preserve">
+    <value>写真編集</value>
+  </data>
+  <data name="PhotoFlipBtn" xml:space="preserve">
+    <value>反転</value>
+  </data>
+  <data name="PhotoRotateBtn" xml:space="preserve">
+    <value>回転</value>
+  </data>
+  <data name="PhotoUndoBtn" xml:space="preserve">
+    <value>元に戻す</value>
+  </data>
+  <data name="Photos" xml:space="preserve">
+    <value>写真</value>
+  </data>
+  <data name="PinMessageMenu" xml:space="preserve">
+    <value>ピン留め</value>
+  </data>
+  <data name="PinToStartMenu" xml:space="preserve">
+    <value>スタートに固定</value>
+  </data>
+  <data name="PinToTop" xml:space="preserve">
+    <value>先頭に固定</value>
+  </data>
+  <data name="PinnedPrefix" xml:space="preserve">
+    <value>固定済み：</value>
+  </data>
+  <data name="Poll" xml:space="preserve">
+    <value>投票</value>
+  </data>
+  <data name="PollAnonymous" xml:space="preserve">
+    <value>匿名投票</value>
+  </data>
+  <data name="PollCorrectAnswer" xml:space="preserve">
+    <value>正解</value>
+  </data>
+  <data name="PollExplanationPlaceholder" xml:space="preserve">
+    <value>解説・任意</value>
+  </data>
+  <data name="PollMultipleChoice" xml:space="preserve">
+    <value>複数回答</value>
+  </data>
+  <data name="PollOptionPlaceholder" xml:space="preserve">
+    <value>選択肢</value>
+  </data>
+  <data name="PollQuestionPlaceholder" xml:space="preserve">
+    <value>質問を入力</value>
+  </data>
+  <data name="PollQuizMode" xml:space="preserve">
+    <value>クイズモード</value>
+  </data>
+  <data name="PollVotesFmt" xml:space="preserve">
+    <value>{0} · {1} 票</value>
+  </data>
+  <data name="PowerSavingAnimSetting" xml:space="preserve">
+    <value>節電のためアニメーションを停止</value>
+  </data>
+  <data name="Powerful" xml:space="preserve">
+    <value>パワフル</value>
+  </data>
+  <data name="PowerfulMessage" xml:space="preserve">
+    <value>**Telegram** ではメディアや
+会話サイズに制限がありません。</value>
+  </data>
+  <data name="PresetIn1Hour" xml:space="preserve">
+    <value>1時間後</value>
+  </data>
+  <data name="PresetIn30Min" xml:space="preserve">
+    <value>30分後</value>
+  </data>
+  <data name="PresetTodayEvening" xml:space="preserve">
+    <value>今日の20:00</value>
+  </data>
+  <data name="PresetTomorrowEvening" xml:space="preserve">
+    <value>明日の20:00</value>
+  </data>
+  <data name="PresetTomorrowMorning" xml:space="preserve">
+    <value>明日の09:00</value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>プライバシー</value>
+  </data>
+  <data name="PrivacyCalls" xml:space="preserve">
+    <value>通話</value>
+  </data>
+  <data name="PrivacyContacts" xml:space="preserve">
+    <value>連絡先のみ</value>
+  </data>
+  <data name="PrivacyEverybody" xml:space="preserve">
+    <value>全員</value>
+  </data>
+  <data name="PrivacyForwards" xml:space="preserve">
+    <value>転送メッセージ</value>
+  </data>
+  <data name="PrivacyInvites" xml:space="preserve">
+    <value>グループとチャンネル</value>
+  </data>
+  <data name="PrivacyNobody" xml:space="preserve">
+    <value>公開しない</value>
+  </data>
+  <data name="PrivacyPhoneNumber" xml:space="preserve">
+    <value>電話番号</value>
+  </data>
+  <data name="PrivacyPolicyLabel" xml:space="preserve">
+    <value>プライバシーポリシー</value>
+  </data>
+  <data name="PrivacySecurityCategory" xml:space="preserve">
+    <value>プライバシーとセキュリティ</value>
+  </data>
+  <data name="PrivacySub" xml:space="preserve">
+    <value>パスコード、端末、ブロック管理</value>
+  </data>
+  <data name="PrivacyTitle" xml:space="preserve">
+    <value>プライバシー</value>
+  </data>
+  <data name="PrivateNoteHeader" xml:space="preserve">
+    <value>個人メモ</value>
+  </data>
+  <data name="PrivateNoteHint" xml:space="preserve">
+    <value>あなたにだけ表示されます</value>
+  </data>
+  <data name="ProfilePhotoVisibility" xml:space="preserve">
+    <value>プロフィール写真の公開範囲</value>
+  </data>
+  <data name="Proxy" xml:space="preserve">
+    <value>プロキシ設定</value>
+  </data>
+  <data name="ProxyApplied" xml:space="preserve">
+    <value>プロキシ設定を適用しました。</value>
+  </data>
+  <data name="ProxyChecking" xml:space="preserve">
+    <value>確認中...</value>
+  </data>
+  <data name="ProxyConnectionUpper" xml:space="preserve">
+    <value>プロキシと接続</value>
+  </data>
+  <data name="ProxyHost" xml:space="preserve">
+    <value>ホスト</value>
+  </data>
+  <data name="ProxyInvalidHostPort" xml:space="preserve">
+    <value>サーバーとポートを入力してください</value>
+  </data>
+  <data name="ProxyInvalidLink" xml:space="preserve">
+    <value>無効なプロキシリンクです</value>
+  </data>
+  <data name="ProxyLabel" xml:space="preserve">
+    <value>プロキシ</value>
+  </data>
+  <data name="ProxyLatencyFail" xml:space="preserve">
+    <value>応答がありませんでした</value>
+  </data>
+  <data name="ProxyLatencyOkFmt" xml:space="preserve">
+    <value>応答速度：{0} ms</value>
+  </data>
+  <data name="ProxyLinkParsed" xml:space="preserve">
+    <value>リンク設定を適用しました</value>
+  </data>
+  <data name="ProxyModeDirect" xml:space="preserve">
+    <value>直接接続</value>
+  </data>
+  <data name="ProxyModeLabel" xml:space="preserve">
+    <value>接続方式</value>
+  </data>
+  <data name="ProxyModeMtProto" xml:space="preserve">
+    <value>Telegram プロキシ</value>
+  </data>
+  <data name="ProxyModeSocks5" xml:space="preserve">
+    <value>SOCKS5 プロキシ</value>
+  </data>
+  <data name="ProxyPort" xml:space="preserve">
+    <value>ポート</value>
+  </data>
+  <data name="ProxyTitle" xml:space="preserve">
+    <value>プロキシ</value>
+  </data>
+  <data name="QrCameraUnavailable" xml:space="preserve">
+    <value>カメラを使用できません。画像を選ぶかリンクを貼付してください。</value>
+  </data>
+  <data name="QrCodeBtn" xml:space="preserve">
+    <value>QRコード</value>
+  </data>
+  <data name="QrLinkedSuccessFmt" xml:space="preserve">
+    <value>新しい端末 {0} を認証しました。</value>
+  </data>
+  <data name="QrLinkedSuccessTitle" xml:space="preserve">
+    <value>端末を連携しました</value>
+  </data>
+  <data name="QrNoUsernamePrompt" xml:space="preserve">
+    <value>QRコードを共有するには先にユーザー名を設定してください。</value>
+  </data>
+  <data name="QrNotFoundInImage" xml:space="preserve">
+    <value>有効なログインコードが見つかりませんでした。</value>
+  </data>
+  <data name="QrPickPhotoBtn" xml:space="preserve">
+    <value>画像を選択</value>
+  </data>
+  <data name="QrProtocolPrompt" xml:space="preserve">
+    <value>このリンクを使って別端末のログインを確定しますか？</value>
+  </data>
+  <data name="QrSaveImageBtn" xml:space="preserve">
+    <value>画像を保存</value>
+  </data>
+  <data name="QuickRepliesHint" xml:space="preserve">
+    <value>1行に1つの定型文</value>
+  </data>
+  <data name="QuickRepliesMenu" xml:space="preserve">
+    <value>定型文テンプレート</value>
+  </data>
+  <data name="QuickReply1" xml:space="preserve">
+    <value>了解しました</value>
+  </data>
+  <data name="QuickReply2" xml:space="preserve">
+    <value>すぐ返信します</value>
+  </data>
+  <data name="QuickReply3" xml:space="preserve">
+    <value>移動中なので後で連絡します</value>
+  </data>
+  <data name="QuickReply4" xml:space="preserve">
+    <value>ありがとうございます</value>
+  </data>
+  <data name="QuizLabel" xml:space="preserve">
+    <value>クイズ</value>
+  </data>
+  <data name="QuoteReplyMenu" xml:space="preserve">
+    <value>引用して返信</value>
+  </data>
+  <data name="QuoteSelectHint" xml:space="preserve">
+    <value>引用する範囲を選択：</value>
+  </data>
+  <data name="RecentlyLabel" xml:space="preserve">
+    <value>最近</value>
+  </data>
+  <data name="RecommendedChannelBadge" xml:space="preserve">
+    <value>おすすめ</value>
+  </data>
+  <data name="RecommendedFoldersUpper" xml:space="preserve">
+    <value>おすすめ</value>
+  </data>
+  <data name="ReconnectNow" xml:space="preserve">
+    <value>再接続</value>
+  </data>
+  <data name="Recording" xml:space="preserve">
+    <value>録音中...</value>
+  </data>
+  <data name="RecordingPrefix" xml:space="preserve">
+    <value>録音</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="ReminderTextPlaceholder" xml:space="preserve">
+    <value>リマインダー内容...</value>
+  </data>
+  <data name="RemindersCountFmt" xml:space="preserve">
+    <value>{0} 件のリマインダー</value>
+  </data>
+  <data name="RemindersTitle" xml:space="preserve">
+    <value>リマインダー</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="RemoveBookmarkAction" xml:space="preserve">
+    <value>ブックマーク解除</value>
+  </data>
+  <data name="RemovedLabel" xml:space="preserve">
+    <value>削除しました</value>
+  </data>
+  <data name="RenameTagPlaceholder" xml:space="preserve">
+    <value>タグ名を入力</value>
+  </data>
+  <data name="RenameTagTitle" xml:space="preserve">
+    <value>タグ名</value>
+  </data>
+  <data name="ReplaceMediaMenu" xml:space="preserve">
+    <value>メディアを差し替え</value>
+  </data>
+  <data name="RepliedMessageFallback" xml:space="preserve">
+    <value>メッセージ</value>
+  </data>
+  <data name="Reply" xml:space="preserve">
+    <value>返信</value>
+  </data>
+  <data name="ReplyToFmt" xml:space="preserve">
+    <value>{0} に返信</value>
+  </data>
+  <data name="RequirePremiumMsgLabel" xml:space="preserve">
+    <value>Premium からのみ受信</value>
+  </data>
+  <data name="ResendAvailableIn" xml:space="preserve">
+    <value>再送信まで {0}:{1:00}</value>
+  </data>
+  <data name="ResetAllNotifications" xml:space="preserve">
+    <value>すべての通知設定をリセット</value>
+  </data>
+  <data name="ResetNotificationsConfirm" xml:space="preserve">
+    <value>通知設定をリセットしました</value>
+  </data>
+  <data name="ResumeChatFmt" xml:space="preserve">
+    <value>続きから：{0}</value>
+  </data>
+  <data name="ResumeLastChatSetting" xml:space="preserve">
+    <value>最後に開いた場所を記憶</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>再試行</value>
+  </data>
+  <data name="RoleAdmin" xml:space="preserve">
+    <value>管理者</value>
+  </data>
+  <data name="RoleOwner" xml:space="preserve">
+    <value>オーナー</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="SaveBtnLabel" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="SaveGifMenu" xml:space="preserve">
+    <value>GIF に保存</value>
+  </data>
+  <data name="SaveMediaMenu" xml:space="preserve">
+    <value>メディアを保存</value>
+  </data>
+  <data name="SaveToCloudMenu" xml:space="preserve">
+    <value>保存メッセージに送る</value>
+  </data>
+  <data name="SaveToGalleryLabel" xml:space="preserve">
+    <value>見た写真をアルバムへ保存</value>
+  </data>
+  <data name="SavedMessages" xml:space="preserve">
+    <value>保存メッセージ</value>
+  </data>
+  <data name="SavedMessagesDesc" xml:space="preserve">
+    <value>クラウドメモと保存済みデータ</value>
+  </data>
+  <data name="SavedMessagesUpper" xml:space="preserve">
+    <value>保存メッセージ</value>
+  </data>
+  <data name="ScanQrHint" xml:space="preserve">
+    <value>PC上の Telegram QRコードを読み取るか画像を選択してください。</value>
+  </data>
+  <data name="ScanQrTitle" xml:space="preserve">
+    <value>QRスキャン</value>
+  </data>
+  <data name="ScheduleAction" xml:space="preserve">
+    <value>送信予約</value>
+  </data>
+  <data name="ScheduleFailed" xml:space="preserve">
+    <value>送信予約に失敗しました</value>
+  </data>
+  <data name="ScheduleMessageMenu" xml:space="preserve">
+    <value>送信を予約</value>
+  </data>
+  <data name="ScheduledCountFmt" xml:space="preserve">
+    <value>{0} 件予約中</value>
+  </data>
+  <data name="ScheduledMessagesTitle" xml:space="preserve">
+    <value>予約メッセージ</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="SearchChatsPlaceholder" xml:space="preserve">
+    <value>チャットを検索...</value>
+  </data>
+  <data name="SearchChipChats" xml:space="preserve">
+    <value>チャット</value>
+  </data>
+  <data name="SearchChipFiles" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="SearchChipLinks" xml:space="preserve">
+    <value>リンク</value>
+  </data>
+  <data name="SearchChipMessages" xml:space="preserve">
+    <value>メッセージ</value>
+  </data>
+  <data name="SearchChipMusic" xml:space="preserve">
+    <value>音楽</value>
+  </data>
+  <data name="SearchChipPhotos" xml:space="preserve">
+    <value>写真</value>
+  </data>
+  <data name="SearchChipVideos" xml:space="preserve">
+    <value>動画</value>
+  </data>
+  <data name="SearchGifsPlaceholder" xml:space="preserve">
+    <value>GIF を検索...</value>
+  </data>
+  <data name="SearchHeaderHint" xml:space="preserve">
+    <value>チャット、チャンネル、連絡先</value>
+  </data>
+  <data name="SearchInChatPlaceholder" xml:space="preserve">
+    <value>チャット内を検索...</value>
+  </data>
+  <data name="SearchPlaceholderLong" xml:space="preserve">
+    <value>チャットや @ユーザー名を検索</value>
+  </data>
+  <data name="SecretChatDiscardedStatus" xml:space="preserve">
+    <value>シークレットチャットは終了しました</value>
+  </data>
+  <data name="SecretChatEncryptedStatus" xml:space="preserve">
+    <value>暗号化シークレットチャット</value>
+  </data>
+  <data name="SecretChatNoun" xml:space="preserve">
+    <value>シークレットチャット</value>
+  </data>
+  <data name="SecretChatUpper" xml:space="preserve">
+    <value>シークレットチャット</value>
+  </data>
+  <data name="SecretChatWaitingStatus" xml:space="preserve">
+    <value>相手の承認を待っています...</value>
+  </data>
+  <data name="SecretKeyHint" xml:space="preserve">
+    <value>相手の端末と同じパターンなら安全に暗号化されています。</value>
+  </data>
+  <data name="SecretKeyTitle" xml:space="preserve">
+    <value>暗号キー</value>
+  </data>
+  <data name="Secure" xml:space="preserve">
+    <value>安全</value>
+  </data>
+  <data name="SecureMessage" xml:space="preserve">
+    <value>**Telegram** はあなたの大切な会話を
+安全に守り続けます。</value>
+  </data>
+  <data name="SelectChatHint" xml:space="preserve">
+    <value>チャットを選んで会話を始めましょう</value>
+  </data>
+  <data name="SelectMessagesMenu" xml:space="preserve">
+    <value>メッセージを選択</value>
+  </data>
+  <data name="SelectedCountFmt" xml:space="preserve">
+    <value>選択：{0}</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>送信</value>
+  </data>
+  <data name="SendByEnter" xml:space="preserve">
+    <value>Enter キーで送信</value>
+  </data>
+  <data name="SendNowAction" xml:space="preserve">
+    <value>今すぐ送信</value>
+  </data>
+  <data name="SendSilentMenu" xml:space="preserve">
+    <value>サイレント送信</value>
+  </data>
+  <data name="SendWithEffectMenu" xml:space="preserve">
+    <value>エフェクト付きで送信</value>
+  </data>
+  <data name="ServiceAddedFmt" xml:space="preserve">
+    <value>{0} が {1} を追加しました</value>
+  </data>
+  <data name="ServiceAdminUpdated" xml:space="preserve">
+    <value>オーナー権限が更新されました</value>
+  </data>
+  <data name="ServiceAutoDeleteOff" xml:space="preserve">
+    <value>自動削除がオフになりました</value>
+  </data>
+  <data name="ServiceAutoDeleteSetFmt" xml:space="preserve">
+    <value>自動削除が {0} に設定されました</value>
+  </data>
+  <data name="ServiceBoostedFmt" xml:space="preserve">
+    <value>{0} がブーストしました</value>
+  </data>
+  <data name="ServiceBotConnected" xml:space="preserve">
+    <value>ボットを更新しました</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunity" xml:space="preserve">
+    <value>チャンネルをコミュニティへ追加</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunityFmt" xml:space="preserve">
+    <value>チャンネルをコミュニティ「{0}」へ追加</value>
+  </data>
+  <data name="ServiceChannelCreate" xml:space="preserve">
+    <value>チャンネル「{0}」を作成</value>
+  </data>
+  <data name="ServiceChannelRemovedFromCommunity" xml:space="preserve">
+    <value>コミュニティから削除</value>
+  </data>
+  <data name="ServiceChatAppearanceUpdated" xml:space="preserve">
+    <value>チャット外観を更新</value>
+  </data>
+  <data name="ServiceChatCreate" xml:space="preserve">
+    <value>{0} が「{1}」を作成しました</value>
+  </data>
+  <data name="ServiceChecklistUpdatedFmt" xml:space="preserve">
+    <value>{0} がリストを更新しました</value>
+  </data>
+  <data name="ServiceConferenceCall" xml:space="preserve">
+    <value>グループ通話</value>
+  </data>
+  <data name="ServiceContactSignUp" xml:space="preserve">
+    <value>{0} が Telegram を始めました</value>
+  </data>
+  <data name="ServiceDeletePhoto" xml:space="preserve">
+    <value>{0} が写真を削除しました</value>
+  </data>
+  <data name="ServiceEditPhoto" xml:space="preserve">
+    <value>{0} が写真を更新しました</value>
+  </data>
+  <data name="ServiceEditTitle" xml:space="preserve">
+    <value>{0} がタイトルを「{1}」に変更しました</value>
+  </data>
+  <data name="ServiceGameScoreFmt" xml:space="preserve">
+    <value>{0} が {1} 点を獲得</value>
+  </data>
+  <data name="ServiceGiveawayResultsFmt" xml:space="preserve">
+    <value>当選者が選ばれました：{0}</value>
+  </data>
+  <data name="ServiceGiveawayStarted" xml:space="preserve">
+    <value>プレゼント企画が始まりました</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunity" xml:space="preserve">
+    <value>グループをコミュニティへ追加</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunityFmt" xml:space="preserve">
+    <value>グループをコミュニティ「{0}」へ追加</value>
+  </data>
+  <data name="ServiceGroupCall" xml:space="preserve">
+    <value>グループ通話</value>
+  </data>
+  <data name="ServiceGroupRemovedFromCommunity" xml:space="preserve">
+    <value>コミュニティから削除</value>
+  </data>
+  <data name="ServiceGroupUpgraded" xml:space="preserve">
+    <value>スーパーグループにアップグレードしました</value>
+  </data>
+  <data name="ServiceHistoryCleared" xml:space="preserve">
+    <value>履歴を消去しました</value>
+  </data>
+  <data name="ServiceInvitedToVoiceChatFmt" xml:space="preserve">
+    <value>{0} が {1} をボイスチャットへ招待</value>
+  </data>
+  <data name="ServiceJoinedFmt" xml:space="preserve">
+    <value>{0} が参加しました</value>
+  </data>
+  <data name="ServiceJoinedLink" xml:space="preserve">
+    <value>リンクから参加しました</value>
+  </data>
+  <data name="ServiceJoinedViaCommunityFmt" xml:space="preserve">
+    <value>{0} が「{1}」から参加</value>
+  </data>
+  <data name="ServiceLeftFmt" xml:space="preserve">
+    <value>{0} が退出しました</value>
+  </data>
+  <data name="ServiceNotification" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="ServicePayment" xml:space="preserve">
+    <value>支払い更新</value>
+  </data>
+  <data name="ServicePinned" xml:space="preserve">
+    <value>メッセージを固定</value>
+  </data>
+  <data name="ServiceSavingAllowed" xml:space="preserve">
+    <value>保存を許可しました</value>
+  </data>
+  <data name="ServiceSavingRestricted" xml:space="preserve">
+    <value>保存を禁止しました</value>
+  </data>
+  <data name="ServiceScreenshotFmt" xml:space="preserve">
+    <value>{0} がスクリーンショットを撮影</value>
+  </data>
+  <data name="ServiceSentGiftFmt" xml:space="preserve">
+    <value>{0} がギフトを贈りました</value>
+  </data>
+  <data name="ServiceTopicCreatedFmt" xml:space="preserve">
+    <value>トピック「{0}」を作成</value>
+  </data>
+  <data name="ServiceTopicEditedFmt" xml:space="preserve">
+    <value>トピック名を「{0}」へ変更</value>
+  </data>
+  <data name="ServiceTopicUpdated" xml:space="preserve">
+    <value>トピック更新</value>
+  </data>
+  <data name="ServiceUserJoined" xml:space="preserve">
+    <value>グループに参加</value>
+  </data>
+  <data name="ServiceUserJoinedLinkFmt" xml:space="preserve">
+    <value>{0} がリンク経由で参加</value>
+  </data>
+  <data name="ServiceUserPinnedFmt" xml:space="preserve">
+    <value>{0} がメッセージを固定しました</value>
+  </data>
+  <data name="ServiceVoiceChatEndedFmt" xml:space="preserve">
+    <value>ボイスチャット終了 · {0}</value>
+  </data>
+  <data name="ServiceVoiceChatScheduled" xml:space="preserve">
+    <value>ボイスチャットを予約</value>
+  </data>
+  <data name="ServiceVoiceChatStarted" xml:space="preserve">
+    <value>ボイスチャットを開始</value>
+  </data>
+  <data name="SetReminderMenu" xml:space="preserve">
+    <value>リマインダー設定</value>
+  </data>
+  <data name="SetReminderTitle" xml:space="preserve">
+    <value>リマインダー設定</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="SharedMediaUpper" xml:space="preserve">
+    <value>共有メディア</value>
+  </data>
+  <data name="ShowMessagePreview" xml:space="preserve">
+    <value>メッセージプレビューを表示</value>
+  </data>
+  <data name="ShowTranslateOption" xml:space="preserve">
+    <value>翻訳ボタンを表示</value>
+  </data>
+  <data name="SignInMessage" xml:space="preserve">
+    <value>国番号を確認して電話番号を入力してください。</value>
+  </data>
+  <data name="SignUp" xml:space="preserve">
+    <value>登録</value>
+  </data>
+  <data name="SignUpMessage" xml:space="preserve">
+    <value>お名前を入力して登録を完了してください。</value>
+  </data>
+  <data name="SigningInProgress" xml:space="preserve">
+    <value>サインインしています...</value>
+  </data>
+  <data name="SizeLarge" xml:space="preserve">
+    <value>大</value>
+  </data>
+  <data name="SizeNormal" xml:space="preserve">
+    <value>標準</value>
+  </data>
+  <data name="SizeSmall" xml:space="preserve">
+    <value>小</value>
+  </data>
+  <data name="SlowModeBtn" xml:space="preserve">
+    <value>低速モード</value>
+  </data>
+  <data name="SlowModeOff" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="SmartCopyCodeFmt" xml:space="preserve">
+    <value>コード {0} をコピー</value>
+  </data>
+  <data name="SmartReminderAtFmt" xml:space="preserve">
+    <value>{0} に通知</value>
+  </data>
+  <data name="SmartRepliesSetting" xml:space="preserve">
+    <value>スマート返信とヒント</value>
+  </data>
+  <data name="SmartReplyLater" xml:space="preserve">
+    <value>後で確認します</value>
+  </data>
+  <data name="SmartReplyOk" xml:space="preserve">
+    <value>了解</value>
+  </data>
+  <data name="SmartReplyThanks" xml:space="preserve">
+    <value>ありがとう！</value>
+  </data>
+  <data name="SmartReplyYes" xml:space="preserve">
+    <value>はい</value>
+  </data>
+  <data name="SmartSummaryEmpty" xml:space="preserve">
+    <value>要約できるメッセージはまだありません。</value>
+  </data>
+  <data name="SmartSummaryLinksHdr" xml:space="preserve">
+    <value>リンク</value>
+  </data>
+  <data name="SmartSummaryMenu" xml:space="preserve">
+    <value>スマートチャット要約</value>
+  </data>
+  <data name="SmartSummaryNumbersHdr" xml:space="preserve">
+    <value>番号と日時</value>
+  </data>
+  <data name="SmartSummaryQuestionsHdr" xml:space="preserve">
+    <value>質問</value>
+  </data>
+  <data name="SmartSummaryRecentHdr" xml:space="preserve">
+    <value>最近のメッセージ</value>
+  </data>
+  <data name="SmartSummaryTitle" xml:space="preserve">
+    <value>スマート要約</value>
+  </data>
+  <data name="SmartSummaryUnreadHdr" xml:space="preserve">
+    <value>未読のポイント</value>
+  </data>
+  <data name="SortByName" xml:space="preserve">
+    <value>並び替え：名前</value>
+  </data>
+  <data name="SortByNameShort" xml:space="preserve">
+    <value>名前順</value>
+  </data>
+  <data name="SortByOnline" xml:space="preserve">
+    <value>並び替え：オンライン</value>
+  </data>
+  <data name="SortByOnlineShort" xml:space="preserve">
+    <value>最終接続順</value>
+  </data>
+  <data name="SortContactsLabel" xml:space="preserve">
+    <value>連絡先の並び替え</value>
+  </data>
+  <data name="Sound" xml:space="preserve">
+    <value>サウンド</value>
+  </data>
+  <data name="SoundDefault" xml:space="preserve">
+    <value>デフォルト · Telegram</value>
+  </data>
+  <data name="SoundOptionFmt" xml:space="preserve">
+    <value>アラート {0}</value>
+  </data>
+  <data name="SoundSystemDefault" xml:space="preserve">
+    <value>システム既定</value>
+  </data>
+  <data name="Speaker" xml:space="preserve">
+    <value>スピーカー</value>
+  </data>
+  <data name="StartMessaging" xml:space="preserve">
+    <value>メッセージを始める</value>
+  </data>
+  <data name="StartSecretChatBtn" xml:space="preserve">
+    <value>シークレットチャット開始</value>
+  </data>
+  <data name="StatsAvgReactionsLabel" xml:space="preserve">
+    <value>1投稿あたりのリアクション</value>
+  </data>
+  <data name="StatsAvgSharesLabel" xml:space="preserve">
+    <value>1投稿あたりの共有</value>
+  </data>
+  <data name="StatsAvgViewsLabel" xml:space="preserve">
+    <value>1投稿あたりの閲覧数</value>
+  </data>
+  <data name="StatsFollowersLabel" xml:space="preserve">
+    <value>登録者数</value>
+  </data>
+  <data name="StatsNotificationsLabel" xml:space="preserve">
+    <value>通知有効割合</value>
+  </data>
+  <data name="StatsRecentPostsHeader" xml:space="preserve">
+    <value>最近の投稿アクティビティ</value>
+  </data>
+  <data name="Sticker" xml:space="preserve">
+    <value>スタンプ</value>
+  </data>
+  <data name="Stickers" xml:space="preserve">
+    <value>スタンプ</value>
+  </data>
+  <data name="StickersCountUnit" xml:space="preserve">
+    <value>スタンプ</value>
+  </data>
+  <data name="StickersUpper" xml:space="preserve">
+    <value>スタンプ</value>
+  </data>
+  <data name="StorageBreakdownUpper" xml:space="preserve">
+    <value>保存済みデータ</value>
+  </data>
+  <data name="StorageEmptyLabel" xml:space="preserve">
+    <value>保存メディアは空です</value>
+  </data>
+  <data name="StorageUsageDesc" xml:space="preserve">
+    <value>長期間開かれていない古いメディアは自動削除されます。</value>
+  </data>
+  <data name="StorageUsageTitle" xml:space="preserve">
+    <value>ストレージ使用状況</value>
+  </data>
+  <data name="StoryLabel" xml:space="preserve">
+    <value>ストーリー</value>
+  </data>
+  <data name="StoryMediaCard" xml:space="preserve">
+    <value>ストーリー・タップして表示</value>
+  </data>
+  <data name="StoryUnavailable" xml:space="preserve">
+    <value>このストーリーは表示できません</value>
+  </data>
+  <data name="SubscribersCountFmt" xml:space="preserve">
+    <value>登録者 {0} 人</value>
+  </data>
+  <data name="Supergroup" xml:space="preserve">
+    <value>スーパーグループ</value>
+  </data>
+  <data name="SupergroupNoun" xml:space="preserve">
+    <value>スーパーグループ</value>
+  </data>
+  <data name="SwitchOff" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="SwitchOn" xml:space="preserve">
+    <value>オン</value>
+  </data>
+  <data name="SwitchTheme" xml:space="preserve">
+    <value>テーマ切り替え</value>
+  </data>
+  <data name="SystemDefaultLang" xml:space="preserve">
+    <value>システム既定</value>
+  </data>
+  <data name="TapToRetry" xml:space="preserve">
+    <value>タップして再試行</value>
+  </data>
+  <data name="TelegramCallTitle" xml:space="preserve">
+    <value>Telegram 通話</value>
+  </data>
+  <data name="TelegramPremiumUpper" xml:space="preserve">
+    <value>TELEGRAM PREMIUM</value>
+  </data>
+  <data name="Terminate" xml:space="preserve">
+    <value>終了</value>
+  </data>
+  <data name="TerminateAllConfirmMsg" xml:space="preserve">
+    <value>他のすべての端末からログアウトしますか？</value>
+  </data>
+  <data name="TerminateAllSessions" xml:space="preserve">
+    <value>他のすべてのセッションを終了</value>
+  </data>
+  <data name="TestNotificationBody" xml:space="preserve">
+    <value>通知、サウンド、バイブは有効です。</value>
+  </data>
+  <data name="TestNotificationBtn" xml:space="preserve">
+    <value>テスト通知</value>
+  </data>
+  <data name="ThemeLabel" xml:space="preserve">
+    <value>テーマ</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>システム設定</value>
+  </data>
+  <data name="ThisDeviceLabel" xml:space="preserve">
+    <value>この端末</value>
+  </data>
+  <data name="ThisDeviceUpper" xml:space="preserve">
+    <value>この端末</value>
+  </data>
+  <data name="TileDigestFmt" xml:space="preserve">
+    <value>{1} 件のチャットに未読 {0} 件</value>
+  </data>
+  <data name="TileNewShort" xml:space="preserve">
+    <value>新着</value>
+  </data>
+  <data name="TileUnreadFmt" xml:space="preserve">
+    <value>未読 {0} 件</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>タイトル</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>今日</value>
+  </data>
+  <data name="TodayAtFmt" xml:space="preserve">
+    <value>今日 {0}</value>
+  </data>
+  <data name="TranscribeFailed" xml:space="preserve">
+    <value>文字起こしできませんでした</value>
+  </data>
+  <data name="TranscribingLabel" xml:space="preserve">
+    <value>文字起こし中...</value>
+  </data>
+  <data name="Translate" xml:space="preserve">
+    <value>翻訳</value>
+  </data>
+  <data name="TranslateUnavailable" xml:space="preserve">
+    <value>現在翻訳を利用できません</value>
+  </data>
+  <data name="TranslationFailed" xml:space="preserve">
+    <value>現在翻訳できません。</value>
+  </data>
+  <data name="TtlOff" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="TtlViewOnce" xml:space="preserve">
+    <value>1x</value>
+  </data>
+  <data name="TwoStepNotConfigured" xml:space="preserve">
+    <value>このアカウントで2段階認証は未設定です。</value>
+  </data>
+  <data name="TypingStatus" xml:space="preserve">
+    <value>入力中...</value>
+  </data>
+  <data name="UnarchiveChat" xml:space="preserve">
+    <value>アーカイブ解除</value>
+  </data>
+  <data name="Unblock" xml:space="preserve">
+    <value>ブロック解除</value>
+  </data>
+  <data name="UnblockUserLabel" xml:space="preserve">
+    <value>ブロック解除</value>
+  </data>
+  <data name="Unblocked" xml:space="preserve">
+    <value>解除しました</value>
+  </data>
+  <data name="UnitBytes" xml:space="preserve">
+    <value>B</value>
+  </data>
+  <data name="UnitGB" xml:space="preserve">
+    <value>GB</value>
+  </data>
+  <data name="UnitKB" xml:space="preserve">
+    <value>KB</value>
+  </data>
+  <data name="UnitMB" xml:space="preserve">
+    <value>MB</value>
+  </data>
+  <data name="Unmute" xml:space="preserve">
+    <value>消音解除</value>
+  </data>
+  <data name="UnpinFromTop" xml:space="preserve">
+    <value>固定解除</value>
+  </data>
+  <data name="UnpinMessageMenu" xml:space="preserve">
+    <value>ピン留め解除</value>
+  </data>
+  <data name="Unread" xml:space="preserve">
+    <value>未読</value>
+  </data>
+  <data name="Updating" xml:space="preserve">
+    <value>更新中</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>ユーザー</value>
+  </data>
+  <data name="UserDefault" xml:space="preserve">
+    <value>ユーザー</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>ユーザー名</value>
+  </data>
+  <data name="UsernameOptionalLabel" xml:space="preserve">
+    <value>ユーザー名</value>
+  </data>
+  <data name="VerifyingPassword" xml:space="preserve">
+    <value>パスワードを確認中...</value>
+  </data>
+  <data name="VersionFormat" xml:space="preserve">
+    <value>バージョン {0}</value>
+  </data>
+  <data name="VibrationLabel" xml:space="preserve">
+    <value>バイブレーション</value>
+  </data>
+  <data name="Video" xml:space="preserve">
+    <value>動画</value>
+  </data>
+  <data name="VideoMessage" xml:space="preserve">
+    <value>ビデオメッセージ</value>
+  </data>
+  <data name="Videos" xml:space="preserve">
+    <value>動画</value>
+  </data>
+  <data name="ViewOnceShort" xml:space="preserve">
+    <value>1x</value>
+  </data>
+  <data name="Visible" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="VoiceEncodeFailed" xml:space="preserve">
+    <value>ボイス送信に失敗しました。</value>
+  </data>
+  <data name="VoiceMessage" xml:space="preserve">
+    <value>ボイスメッセージ</value>
+  </data>
+  <data name="VoiceRecordFailed" xml:space="preserve">
+    <value>録音に失敗しました</value>
+  </data>
+  <data name="VoiceTooShort" xml:space="preserve">
+    <value>録音が短すぎます。</value>
+  </data>
+  <data name="VoiceWarnWeakNetSetting" xml:space="preserve">
+    <value>電波が弱い時に音声で知らせる</value>
+  </data>
+  <data name="WaitingForNetwork" xml:space="preserve">
+    <value>ネットワーク待機中</value>
+  </data>
+  <data name="WakeScreenOnPushSetting" xml:space="preserve">
+    <value>通知時に画面を点灯</value>
+  </data>
+  <data name="WarnWeakNetworkSetting" xml:space="preserve">
+    <value>2G・3G 弱回線を警告</value>
+  </data>
+  <data name="WeakNetBannerFmt" xml:space="preserve">
+    <value>モバイル回線が不安定 {0}：低速接続</value>
+  </data>
+  <data name="WeakNetLowSignal" xml:space="preserve">
+    <value>電波が弱いです：低速な接続</value>
+  </data>
+  <data name="WeakNetVoiceFmt" xml:space="preserve">
+    <value>注意。モバイル回線が弱くなっています {0}。</value>
+  </data>
+  <data name="WeakNetVoiceLow" xml:space="preserve">
+    <value>注意。モバイル電波が弱くなっています。</value>
+  </data>
+  <data name="WindowsHelloPrompt" xml:space="preserve">
+    <value>Windows Hello でロック解除</value>
+  </data>
+  <data name="WindowsHelloUnlockLabel" xml:space="preserve">
+    <value>Windows Hello ロック解除</value>
+  </data>
+  <data name="Yesterday" xml:space="preserve">
+    <value>昨日</value>
+  </data>
+  <data name="YesterdayAtFmt" xml:space="preserve">
+    <value>昨日 {0}</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>あなた</value>
+  </data>
+  <data name="YouPrefix" xml:space="preserve">
+    <value>自分：</value>
+  </data>
+  <data name="YourMessage" xml:space="preserve">
+    <value>メッセージを入力</value>
+  </data>
+  <data name="YourPassword" xml:space="preserve">
+    <value>パスワード</value>
+  </data>
+  <data name="YourPhone" xml:space="preserve">
+    <value>電話番号</value>
+  </data>
+  <data name="YourPhoneConfirmHint" xml:space="preserve">
+    <value>国番号を確認し電話番号を入力してください。</value>
+  </data>
+</root>

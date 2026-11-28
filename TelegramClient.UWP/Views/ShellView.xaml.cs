@@ -47,6 +47,9 @@ namespace TelegramClient.UWP.Views
         private bool _newsFeedLoadedOnce;
         private bool _loadingFeed;
         private bool _feedUnmutedOnly;
+        private int _feedMode; // 0 = All, 1 = Unmuted, 2 = Recommended
+        private string _feedSearchQuery = string.Empty;
+        private bool _resumeDismissed;
         private bool _newsFeedHasMore = true;
         private bool _suppressPivotSync;
         private ScrollViewer _dialogsScrollViewer;
@@ -159,8 +162,21 @@ namespace TelegramClient.UWP.Views
             svc.NewsFeedUpdated += OnNewsFeedUpdated;
             svc.PasscodeStateChanged += OnPasscodeStateChanged;
             svc.AccountSwitched += OnAccountSwitched;
+            NetworkQualityMonitor.Instance.StateChanged += RefreshNetworkBanner;
+            NetworkQualityMonitor.Instance.Start();
+            RefreshNetworkBanner();
+            RefreshResumeLastChatStrip();
+            if (svc.PowerSavingAnimations)
+                Controls.AnimatedStickerControl.PauseAll();
+            else
+                Controls.AnimatedStickerControl.ResumeAll();
             try
             {
+                if (Window.Current != null)
+                {
+                    Window.Current.VisibilityChanged -= OnShellWindowVisibilityChanged;
+                    Window.Current.VisibilityChanged += OnShellWindowVisibilityChanged;
+                }
                 if (Window.Current?.CoreWindow != null)
                     Window.Current.CoreWindow.KeyDown += OnShellCoreWindowKeyDown;
             }
@@ -203,14 +219,88 @@ namespace TelegramClient.UWP.Views
             svc.NewsFeedUpdated -= OnNewsFeedUpdated;
             svc.PasscodeStateChanged -= OnPasscodeStateChanged;
             svc.AccountSwitched -= OnAccountSwitched;
+            NetworkQualityMonitor.Instance.StateChanged -= RefreshNetworkBanner;
             try
             {
+                if (Window.Current != null)
+                    Window.Current.VisibilityChanged -= OnShellWindowVisibilityChanged;
                 if (Window.Current?.CoreWindow != null)
                     Window.Current.CoreWindow.KeyDown -= OnShellCoreWindowKeyDown;
             }
             catch { }
+            Controls.AnimatedStickerControl.PauseAll();
             FeedPhotoOverlay.Visibility = Visibility.Collapsed;
             _dialogsDebounceTimer?.Stop();
+        }
+
+        private void OnShellWindowVisibilityChanged(object sender, Windows.UI.Core.VisibilityChangedEventArgs e)
+        {
+            if (e != null && !e.Visible)
+                Controls.AnimatedStickerControl.PauseAll();
+            else if (!TelegramAppService.Instance.PowerSavingAnimations)
+                Controls.AnimatedStickerControl.ResumeAll();
+        }
+
+        private void RefreshNetworkBanner()
+        {
+            if (NetworkQualityBanner == null) return;
+            var mon = NetworkQualityMonitor.Instance;
+            if (mon.IsBannerVisible)
+            {
+                NetworkQualityBadgeText.Text = string.IsNullOrEmpty(mon.BadgeText) ? "NET" : mon.BadgeText;
+                NetworkQualityMessageText.Text = mon.MessageText;
+                NetworkQualityBanner.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                NetworkQualityBanner.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void DismissNetworkWarningButton_Click(object sender, RoutedEventArgs e)
+        {
+            NetworkQualityMonitor.Instance.DismissCurrentWarning();
+        }
+
+        private void RefreshResumeLastChatStrip()
+        {
+            if (ResumeLastChatStrip == null) return;
+            var svc = TelegramAppService.Instance;
+            if (_resumeDismissed || _isWideLayout || !svc.ResumeWhereLeftOff || string.IsNullOrEmpty(svc.LastOpenPeerKey))
+            {
+                ResumeLastChatStrip.Visibility = Visibility.Collapsed;
+                return;
+            }
+            var peer = svc.ParsePeerKey(svc.LastOpenPeerKey);
+            if (peer == null)
+            {
+                ResumeLastChatStrip.Visibility = Visibility.Collapsed;
+                return;
+            }
+            var obj = svc.GetPeerObject(peer);
+            string title = obj != null ? PeerUiHelper.GetTitle(obj, svc.CurrentUserId) : AppResources.Get("LastChatFallback", "Last chat");
+            ResumeLastChatText.Text = AppResources.Format("ResumeChatFmt", "Resume: {0}", title);
+            ResumeLastChatStrip.Visibility = Visibility.Visible;
+        }
+
+        private void ResumeLastChatStrip_Tapped(object sender, TappedRoutedEventArgs e)
+        {
+            var svc = TelegramAppService.Instance;
+            if (string.IsNullOrEmpty(svc.LastOpenPeerKey)) return;
+            var peer = svc.ParsePeerKey(svc.LastOpenPeerKey);
+            if (peer == null) return;
+            svc.SelectedPeer = peer;
+            svc.SelectedWith = svc.GetPeerObject(peer);
+            ResumeLastChatStrip.Visibility = Visibility.Collapsed;
+            OpenSelectedDialog();
+        }
+
+        private void DismissResumeStripButton_Click(object sender, RoutedEventArgs e)
+        {
+            _resumeDismissed = true;
+            TelegramAppService.Instance.LastOpenPeerKey = string.Empty;
+            if (ResumeLastChatStrip != null)
+                ResumeLastChatStrip.Visibility = Visibility.Collapsed;
         }
 
         private void MainPivot_Loaded(object sender, RoutedEventArgs e)
@@ -1825,9 +1915,11 @@ namespace TelegramClient.UWP.Views
 
         // --- News Feed (Channels Aggregated Stream) ---
 
+        private IList<Message> _lastFeedPosts;
+
         private void OnNewsFeedUpdated(object sender, EventArgs e)
         {
-            if (_showingNewsFeed)
+            if (_showingNewsFeed && _feedMode != 2)
                 PopulateNewsFeed(TelegramAppService.Instance.CollectCachedNewsFeed(_feedUnmutedOnly));
         }
 
@@ -1841,7 +1933,7 @@ namespace TelegramClient.UWP.Views
 
         private void NewsFeedScrollViewer_ViewChanged(object sender, ScrollViewerViewChangedEventArgs e)
         {
-            if (_newsFeedScrollViewer == null || _loadingFeed || !_newsFeedHasMore) return;
+            if (_newsFeedScrollViewer == null || _loadingFeed || !_newsFeedHasMore || _feedMode == 2) return;
             if (_newsFeedScrollViewer.ScrollableHeight > 0 &&
                 _newsFeedScrollViewer.VerticalOffset >= _newsFeedScrollViewer.ScrollableHeight - 260)
             {
@@ -1858,19 +1950,25 @@ namespace TelegramClient.UWP.Views
 
             if (FeedFilterAllButton != null)
             {
-                FeedFilterAllButton.Background = !_feedUnmutedOnly ? accent : idleBg;
-                FeedFilterAllButton.Foreground = !_feedUnmutedOnly ? white : idleFg;
+                FeedFilterAllButton.Background = _feedMode == 0 ? accent : idleBg;
+                FeedFilterAllButton.Foreground = _feedMode == 0 ? white : idleFg;
             }
             if (FeedFilterUnmutedButton != null)
             {
-                FeedFilterUnmutedButton.Background = _feedUnmutedOnly ? accent : idleBg;
-                FeedFilterUnmutedButton.Foreground = _feedUnmutedOnly ? white : idleFg;
+                FeedFilterUnmutedButton.Background = _feedMode == 1 ? accent : idleBg;
+                FeedFilterUnmutedButton.Foreground = _feedMode == 1 ? white : idleFg;
+            }
+            if (FeedFilterRecommendedButton != null)
+            {
+                FeedFilterRecommendedButton.Background = _feedMode == 2 ? accent : idleBg;
+                FeedFilterRecommendedButton.Foreground = _feedMode == 2 ? white : idleFg;
             }
         }
 
         private void FeedFilterAllButton_Click(object sender, RoutedEventArgs e)
         {
-            if (!_feedUnmutedOnly) return;
+            if (_feedMode == 0) return;
+            _feedMode = 0;
             _feedUnmutedOnly = false;
             _newsFeedHasMore = true;
             UpdateFeedFilterButtons();
@@ -1879,11 +1977,102 @@ namespace TelegramClient.UWP.Views
 
         private void FeedFilterUnmutedButton_Click(object sender, RoutedEventArgs e)
         {
-            if (_feedUnmutedOnly) return;
+            if (_feedMode == 1) return;
+            _feedMode = 1;
             _feedUnmutedOnly = true;
             _newsFeedHasMore = true;
             UpdateFeedFilterButtons();
             LoadNewsFeedAsync(forceNetwork: false);
+        }
+
+        private async void FeedFilterRecommendedButton_Click(object sender, RoutedEventArgs e)
+        {
+            _feedMode = 2;
+            _newsFeedHasMore = false;
+            UpdateFeedFilterButtons();
+            if (_loadingFeed) return;
+            _loadingFeed = true;
+            if (FeedLoadingBar != null) FeedLoadingBar.Visibility = Visibility.Visible;
+            try
+            {
+                var recs = await TelegramAppService.Instance.GetRecommendedChannelsAsync();
+                PopulateRecommendedChannelsFeed(recs);
+            }
+            catch (Exception ex)
+            {
+                Log.Write("FeedFilterRecommended error: " + ex.Message);
+                PopulateRecommendedChannelsFeed(null);
+            }
+            finally
+            {
+                _loadingFeed = false;
+                if (FeedLoadingBar != null) FeedLoadingBar.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void FeedSearchBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            _feedSearchQuery = (FeedSearchBox?.Text ?? string.Empty).Trim();
+            if (_feedMode == 2)
+                PopulateRecommendedChannelsFeed(_lastRecommendedChannels);
+            else
+                PopulateNewsFeed(_lastFeedPosts ?? TelegramAppService.Instance.CollectCachedNewsFeed(_feedUnmutedOnly));
+        }
+
+        private IList<Channel> _lastRecommendedChannels;
+
+        private void PopulateRecommendedChannelsFeed(IList<Channel> channels)
+        {
+            _lastRecommendedChannels = channels;
+            _newsFeed.Clear();
+            if (channels == null || channels.Count == 0)
+            {
+                if (EmptyFeedText != null) EmptyFeedText.Visibility = Visibility.Visible;
+                return;
+            }
+
+            string q = _feedSearchQuery ?? string.Empty;
+            var svc = TelegramAppService.Instance;
+            int added = 0;
+            foreach (var ch in channels)
+            {
+                if (ch == null) continue;
+                string title = PeerUiHelper.GetTitle(ch, svc.CurrentUserId);
+                string uname = ch.MainUsername;
+                string info = !string.IsNullOrEmpty(uname) ? ("@" + uname) : string.Empty;
+                if (ch.participants_count > 0)
+                {
+                    string subs = AppResources.Format("SubscribersCountFmt", "{0} subscribers", ch.participants_count);
+                    info = string.IsNullOrEmpty(info) ? subs : (info + " · " + subs);
+                }
+                if (string.IsNullOrEmpty(info))
+                    info = AppResources.Get("RecommendedChannelBadge", "Recommended");
+
+                if (!string.IsNullOrEmpty(q)
+                    && title.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0
+                    && info.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0)
+                {
+                    continue;
+                }
+
+                var item = new NewsFeedItem
+                {
+                    ChannelPeer = new PeerChannel { channel_id = ch.id },
+                    Channel = ch,
+                    MessageId = 0,
+                    ChannelTitle = title,
+                    Initials = PeerUiHelper.GetInitials(title),
+                    AvatarBrush = PeerUiHelper.GetAvatarBrush(ch.id),
+                    ChannelPhotoId = PeerUiHelper.GetPhotoId(ch),
+                    IsVerified = PeerUiHelper.IsVerified(ch),
+                    TimeText = AppResources.Get("RecommendedChannelBadge", "Recommended"),
+                    Text = info
+                };
+                _newsFeed.Add(item);
+                _ = LoadFeedItemMediaAsync(item);
+                added++;
+            }
+            if (EmptyFeedText != null) EmptyFeedText.Visibility = added == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private async void LoadNewsFeedAsync(bool forceNetwork)
@@ -1893,6 +2082,7 @@ namespace TelegramClient.UWP.Views
 
         private async System.Threading.Tasks.Task LoadNewsFeedCoreAsync(bool forceNetwork)
         {
+            if (_feedMode == 2) return;
             if (_loadingFeed) return;
             _loadingFeed = true;
             UpdateFeedFilterButtons();
@@ -1923,7 +2113,7 @@ namespace TelegramClient.UWP.Views
 
         private async void LoadOlderNewsFeedAsync()
         {
-            if (_loadingFeed || !_newsFeedHasMore) return;
+            if (_loadingFeed || !_newsFeedHasMore || _feedMode == 2) return;
             _loadingFeed = true;
             if (FeedLoadingBar != null) FeedLoadingBar.Visibility = Visibility.Visible;
             try
@@ -1945,6 +2135,8 @@ namespace TelegramClient.UWP.Views
 
         private void PopulateNewsFeed(IList<Message> posts)
         {
+            _lastFeedPosts = posts;
+            if (_feedMode == 2) return;
             if (posts == null || posts.Count == 0)
             {
                 _newsFeed.Clear();
@@ -1954,6 +2146,7 @@ namespace TelegramClient.UWP.Views
 
             if (EmptyFeedText != null) EmptyFeedText.Visibility = Visibility.Collapsed;
             var svc = TelegramAppService.Instance;
+            string searchQ = _feedSearchQuery ?? string.Empty;
             var consumed = new HashSet<string>(StringComparer.Ordinal);
             var albumGroups = new Dictionary<string, List<Message>>(StringComparer.Ordinal);
             foreach (var p in posts)
@@ -2024,6 +2217,14 @@ namespace TelegramClient.UWP.Views
                     PeerUiHelper.ComputeChatPhotoBox(feedW, feedH, isChannelPost: true, out postMaxW, out postMaxH);
                 }
 
+                if (!string.IsNullOrEmpty(searchQ)
+                    && title.IndexOf(searchQ, StringComparison.OrdinalIgnoreCase) < 0
+                    && (caption ?? string.Empty).IndexOf(searchQ, StringComparison.OrdinalIgnoreCase) < 0
+                    && (badge ?? string.Empty).IndexOf(searchQ, StringComparison.OrdinalIgnoreCase) < 0)
+                {
+                    continue;
+                }
+
                 desired.Add(new NewsFeedItem
                 {
                     ChannelPeer = p.Peer,
@@ -2049,6 +2250,9 @@ namespace TelegramClient.UWP.Views
                     ViewsText = (p.flags.HasFlag(Message.Flags.has_views) && p.views > 0) ? PeerUiHelper.FormatViews(p.views) : null
                 });
             }
+
+            if (EmptyFeedText != null)
+                EmptyFeedText.Visibility = desired.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
             string FeedKey(NewsFeedItem fi) => (fi.ChannelPeer != null ? TelegramAppService.GetPeerKey(fi.ChannelPeer) : string.Empty) + ":" + fi.MessageId;
             var desiredMap = new HashSet<string>(desired.Select(FeedKey), StringComparer.Ordinal);
@@ -2195,6 +2399,11 @@ namespace TelegramClient.UWP.Views
             PrevFeedPhotoButton.Visibility = index > 0 ? Visibility.Visible : Visibility.Collapsed;
             NextFeedPhotoButton.Visibility = (index + 1) < _feedViewerPhotos.Count ? Visibility.Visible : Visibility.Collapsed;
 
+            string dimSuffix = PeerUiHelper.TryGetPhotoDimensions(entry.photo, out int fpw, out int fph) && fpw > 0 && fph > 0
+                ? string.Format(CultureInfo.InvariantCulture, " · {0}×{1}", fpw, fph)
+                : string.Empty;
+            FeedPhotoCounterText.Text = string.Format(CultureInfo.InvariantCulture, "{0} / {1}{2}", index + 1, _feedViewerPhotos.Count, dimSuffix);
+
             if (entry.preview != null)
             {
                 ApplyFeedPhotoBounds(FeedFullPhotoImage, entry.preview, entry.photo);
@@ -2224,8 +2433,17 @@ namespace TelegramClient.UWP.Views
                 {
                     ApplyFeedPhotoBounds(FeedFullPhotoImage, full, entry.photo);
                     FeedFullPhotoImage.Source = full;
+                    if (full.PixelWidth > 0 && full.PixelHeight > 0)
+                        FeedPhotoCounterText.Text = string.Format(CultureInfo.InvariantCulture, "{0} / {1} · {2}×{3}", index + 1, _feedViewerPhotos.Count, full.PixelWidth, full.PixelHeight);
                 }
             }
+        }
+
+        private void FeedFullPhotoImage_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
+        {
+            if (FeedZoomScrollViewer == null) return;
+            float nextZoom = FeedZoomScrollViewer.ZoomFactor > 1.4f ? 1.0f : 2.5f;
+            try { FeedZoomScrollViewer.ChangeView(null, null, nextZoom, false); } catch { }
         }
 
         private void FeedZoomScrollViewer_SizeChanged(object sender, SizeChangedEventArgs e)

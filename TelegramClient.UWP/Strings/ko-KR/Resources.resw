@@ -1,0 +1,2464 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="About" xml:space="preserve">
+    <value>정보</value>
+  </data>
+  <data name="AboutApp" xml:space="preserve">
+    <value>앱 정보</value>
+  </data>
+  <data name="AboutDescriptionFull" xml:space="preserve">
+    <value>Telegram Messenger는 빠르고 동기화되며 안전한 클라우드 메신저입니다.
+
+오리지널 Telegram 제작자:
+• Pavel Durov &amp; Nikolai Durov — 2013년 Telegram 창립자.
+• Telegram Messenger LLP &amp; Telegram FZ-LLC — 오리지널 플랫폼 및 글로벌 인프라.
+• Evgeny Nadymov — Windows Phone용 오리지널 Telegram 개발자.
+• Windows 10 Mobile 1.0.1.0 에디션 — 선명한 고화질 사진, 절전 모드에서도 화면을 깨우는 알림, 공식 Telegram 알림 수신, 음성 받아쓰기, 스마트 도우미, 2G 또는 3G 약신호 경고, 마지막 위치에서 이어보기, 채널 추천, 채팅 북마크, 콘텐츠 보호, 멤버 태그, 다중 계정, 비밀 대화, Windows Hello 및 24개 언어.</value>
+  </data>
+  <data name="AccountDefault" xml:space="preserve">
+    <value>계정</value>
+  </data>
+  <data name="AccountSlotFmt" xml:space="preserve">
+    <value>계정 {0}</value>
+  </data>
+  <data name="AccountsHeader" xml:space="preserve">
+    <value>계정</value>
+  </data>
+  <data name="ActionChoosingSticker" xml:space="preserve">
+    <value>스티커 고르는 중...</value>
+  </data>
+  <data name="ActionGroupFmt" xml:space="preserve">
+    <value>{0}님이 {1}</value>
+  </data>
+  <data name="ActionRecordingVideo" xml:space="preserve">
+    <value>동영상 녹화 중...</value>
+  </data>
+  <data name="ActionRecordingVoice" xml:space="preserve">
+    <value>음성 녹음 중...</value>
+  </data>
+  <data name="ActionSendingAudio" xml:space="preserve">
+    <value>오디오 보내는 중...</value>
+  </data>
+  <data name="ActionSendingFile" xml:space="preserve">
+    <value>파일 보내는 중...</value>
+  </data>
+  <data name="ActionSendingPhoto" xml:space="preserve">
+    <value>사진 보내는 중...</value>
+  </data>
+  <data name="ActionSendingVideo" xml:space="preserve">
+    <value>동영상 보내는 중...</value>
+  </data>
+  <data name="ActionTyping" xml:space="preserve">
+    <value>입력 중...</value>
+  </data>
+  <data name="ActiveSessionsUpper" xml:space="preserve">
+    <value>활성 세션</value>
+  </data>
+  <data name="AddAccountBtn" xml:space="preserve">
+    <value>계정 추가</value>
+  </data>
+  <data name="AddBookmarkAction" xml:space="preserve">
+    <value>북마크에 추가</value>
+  </data>
+  <data name="AddContactAction" xml:space="preserve">
+    <value>연락처 추가</value>
+  </data>
+  <data name="AddContactPlus" xml:space="preserve">
+    <value>+ 연락처 추가</value>
+  </data>
+  <data name="AddItemPlus" xml:space="preserve">
+    <value>+ 항목 추가</value>
+  </data>
+  <data name="AddOptionPlus" xml:space="preserve">
+    <value>+ 보기 추가</value>
+  </data>
+  <data name="AddStickerPackBtn" xml:space="preserve">
+    <value>추가</value>
+  </data>
+  <data name="AddedLabel" xml:space="preserve">
+    <value>추가됨</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>관리자</value>
+  </data>
+  <data name="AiApiKeyLabel" xml:space="preserve">
+    <value>개인 키</value>
+  </data>
+  <data name="AiAskAction" xml:space="preserve">
+    <value>질문하기</value>
+  </data>
+  <data name="AiAssistantTitle" xml:space="preserve">
+    <value>AI 도우미</value>
+  </data>
+  <data name="AiEmptyDraftHint" xml:space="preserve">
+    <value>먼저 메시지를 입력하세요.</value>
+  </data>
+  <data name="AiImproveDraftAction" xml:space="preserve">
+    <value>초안 다듬기</value>
+  </data>
+  <data name="AiModeOffline" xml:space="preserve">
+    <value>기본 내장 모드</value>
+  </data>
+  <data name="AiOutputPlaceholder" xml:space="preserve">
+    <value>아래 작업을 선택해 대화를 요약하거나 다듬으세요</value>
+  </data>
+  <data name="AiQuestionPlaceholder" xml:space="preserve">
+    <value>이 대화에 대해 질문하기...</value>
+  </data>
+  <data name="AiSettingsAction" xml:space="preserve">
+    <value>도우미 설정</value>
+  </data>
+  <data name="AiSettingsHint" xml:space="preserve">
+    <value>별도 설정 없이 작동합니다. 필요시 개인 키를 추가할 수 있습니다.</value>
+  </data>
+  <data name="AiSummarizeAction" xml:space="preserve">
+    <value>대화 요약하기</value>
+  </data>
+  <data name="AiTranslateDraftAction" xml:space="preserve">
+    <value>보내기 전에 번역</value>
+  </data>
+  <data name="AiUseTextAction" xml:space="preserve">
+    <value>메시지에 넣기</value>
+  </data>
+  <data name="AllTopicsChip" xml:space="preserve">
+    <value>모든 토픽</value>
+  </data>
+  <data name="AllowOthersAppend" xml:space="preserve">
+    <value>다른 사용자가 항목 추가 허용</value>
+  </data>
+  <data name="AllowOthersComplete" xml:space="preserve">
+    <value>다른 사용자가 완료 표시 허용</value>
+  </data>
+  <data name="AlsoDeleteForOther" xml:space="preserve">
+    <value>상대방 채팅에서도 삭제</value>
+  </data>
+  <data name="Answer" xml:space="preserve">
+    <value>응답</value>
+  </data>
+  <data name="AnswerCall" xml:space="preserve">
+    <value>받기</value>
+  </data>
+  <data name="AppFullName" xml:space="preserve">
+    <value>Telegram Messenger</value>
+  </data>
+  <data name="AppName" xml:space="preserve">
+    <value>Telegram</value>
+  </data>
+  <data name="ApplyProxySettings" xml:space="preserve">
+    <value>프록시 설정 적용</value>
+  </data>
+  <data name="ArchiveChat" xml:space="preserve">
+    <value>보관함으로 이동</value>
+  </data>
+  <data name="ArchiveMuteUnknown" xml:space="preserve">
+    <value>비연락처 자동 보관 및 음소거</value>
+  </data>
+  <data name="ArchivedChats" xml:space="preserve">
+    <value>보관된 대화</value>
+  </data>
+  <data name="AttachFailedFmt" xml:space="preserve">
+    <value>미디어를 첨부할 수 없습니다: {0}</value>
+  </data>
+  <data name="Audio" xml:space="preserve">
+    <value>오디오</value>
+  </data>
+  <data name="AudioFile" xml:space="preserve">
+    <value>오디오 트랙</value>
+  </data>
+  <data name="Auto" xml:space="preserve">
+    <value>자동</value>
+  </data>
+  <data name="AutoDataSaverCellSetting" xml:space="preserve">
+    <value>느린 네트워크에서 데이터 절약</value>
+  </data>
+  <data name="AutoDelete1Day" xml:space="preserve">
+    <value>24시간</value>
+  </data>
+  <data name="AutoDelete1Month" xml:space="preserve">
+    <value>1개월</value>
+  </data>
+  <data name="AutoDelete1Week" xml:space="preserve">
+    <value>7일</value>
+  </data>
+  <data name="AutoDeleteMenu" xml:space="preserve">
+    <value>메시지 자동 삭제</value>
+  </data>
+  <data name="AutoDeleteOff" xml:space="preserve">
+    <value>끄기</value>
+  </data>
+  <data name="AutoDeleteOffMsg" xml:space="preserve">
+    <value>자동 삭제 비활성화됨</value>
+  </data>
+  <data name="AutoDeleteSetFmt" xml:space="preserve">
+    <value>자동 삭제 시간: {0}</value>
+  </data>
+  <data name="AutoDeleteStatusFmt" xml:space="preserve">
+    <value>자동 삭제 · {0}</value>
+  </data>
+  <data name="AutoDeleteTitle" xml:space="preserve">
+    <value>메시지 자동 삭제</value>
+  </data>
+  <data name="AutoDownloadPhotos" xml:space="preserve">
+    <value>사진 자동 다운로드</value>
+  </data>
+  <data name="AutoDownloadVoice" xml:space="preserve">
+    <value>음성 메시지 자동 다운로드</value>
+  </data>
+  <data name="AutoLock1Hour" xml:space="preserve">
+    <value>1시간 후</value>
+  </data>
+  <data name="AutoLock1Min" xml:space="preserve">
+    <value>1분 후</value>
+  </data>
+  <data name="AutoLock5Min" xml:space="preserve">
+    <value>5분 후</value>
+  </data>
+  <data name="AutoPlayGifsLabel" xml:space="preserve">
+    <value>GIF 자동 재생</value>
+  </data>
+  <data name="AutolockDisabled" xml:space="preserve">
+    <value>사용 안 함</value>
+  </data>
+  <data name="BackToAllChats" xml:space="preserve">
+    <value>모든 대화로 돌아가기</value>
+  </data>
+  <data name="Background" xml:space="preserve">
+    <value>백그라운드</value>
+  </data>
+  <data name="BasketballGameShot" xml:space="preserve">
+    <value>🏀  농구</value>
+  </data>
+  <data name="Bio" xml:space="preserve">
+    <value>소개</value>
+  </data>
+  <data name="BioUpdated" xml:space="preserve">
+    <value>소개가 업데이트되었습니다.</value>
+  </data>
+  <data name="BirthdayDayLabel" xml:space="preserve">
+    <value>일</value>
+  </data>
+  <data name="BirthdayLabel" xml:space="preserve">
+    <value>생일</value>
+  </data>
+  <data name="BirthdayMonthLabel" xml:space="preserve">
+    <value>월</value>
+  </data>
+  <data name="BirthdayNotSet" xml:space="preserve">
+    <value>설정되지 않음</value>
+  </data>
+  <data name="BirthdayYearLabel" xml:space="preserve">
+    <value>년</value>
+  </data>
+  <data name="BlockUserLabel" xml:space="preserve">
+    <value>사용자 차단</value>
+  </data>
+  <data name="BlockedUsers" xml:space="preserve">
+    <value>차단 목록</value>
+  </data>
+  <data name="Bot" xml:space="preserve">
+    <value>봇</value>
+  </data>
+  <data name="Bots" xml:space="preserve">
+    <value>봇</value>
+  </data>
+  <data name="BowlingGameRoll" xml:space="preserve">
+    <value>🎳  볼링</value>
+  </data>
+  <data name="BroadcastChannelOption" xml:space="preserve">
+    <value>공지 채널</value>
+  </data>
+  <data name="CachedFilesFmt" xml:space="preserve">
+    <value>저장된 파일 {0}개 · {1}</value>
+  </data>
+  <data name="CalculatingCacheSize" xml:space="preserve">
+    <value>저장 용량 계산 중...</value>
+  </data>
+  <data name="Call" xml:space="preserve">
+    <value>통화</value>
+  </data>
+  <data name="CallAction" xml:space="preserve">
+    <value>통화</value>
+  </data>
+  <data name="CallBusy" xml:space="preserve">
+    <value>통화 중</value>
+  </data>
+  <data name="CallCalling" xml:space="preserve">
+    <value>거는 중...</value>
+  </data>
+  <data name="CallCancelled" xml:space="preserve">
+    <value>취소된 통화</value>
+  </data>
+  <data name="CallConnecting" xml:space="preserve">
+    <value>연결 중...</value>
+  </data>
+  <data name="CallDeclined" xml:space="preserve">
+    <value>거절된 통화</value>
+  </data>
+  <data name="CallEncryptionHint" xml:space="preserve">
+    <value>두 기기 화면의 이모지 4개가 동일하면 완벽하게 종단 간 암호화된 통화입니다.</value>
+  </data>
+  <data name="CallEnded" xml:space="preserve">
+    <value>통화 종료</value>
+  </data>
+  <data name="CallExchangingKeys" xml:space="preserve">
+    <value>암호화 키 교환 중...</value>
+  </data>
+  <data name="CallFailed" xml:space="preserve">
+    <value>통화 실패</value>
+  </data>
+  <data name="CallIncoming" xml:space="preserve">
+    <value>수신 전화</value>
+  </data>
+  <data name="CallMissed" xml:space="preserve">
+    <value>부재중 전화</value>
+  </data>
+  <data name="CallMute" xml:space="preserve">
+    <value>음소거</value>
+  </data>
+  <data name="CallOutgoing" xml:space="preserve">
+    <value>발신 전화</value>
+  </data>
+  <data name="CallPrivacyRestricted" xml:space="preserve">
+    <value>상대방이 음성 통화를 제한했습니다</value>
+  </data>
+  <data name="CallReturnBannerFmt" xml:space="preserve">
+    <value>통화로 돌아가기 · {0} · {1}</value>
+  </data>
+  <data name="CallRinging" xml:space="preserve">
+    <value>울리는 중...</value>
+  </data>
+  <data name="CallSpeaker" xml:space="preserve">
+    <value>스피커</value>
+  </data>
+  <data name="Calls" xml:space="preserve">
+    <value>통화 기록</value>
+  </data>
+  <data name="CameraCaptionPlaceholder" xml:space="preserve">
+    <value>설명 추가...</value>
+  </data>
+  <data name="CameraMenu" xml:space="preserve">
+    <value>카메라</value>
+  </data>
+  <data name="CameraPhotoMode" xml:space="preserve">
+    <value>사진</value>
+  </data>
+  <data name="CameraRetakeBtn" xml:space="preserve">
+    <value>다시 찍기</value>
+  </data>
+  <data name="CameraRoundMode" xml:space="preserve">
+    <value>비디오 메시지</value>
+  </data>
+  <data name="CameraSendBtn" xml:space="preserve">
+    <value>보내기</value>
+  </data>
+  <data name="CameraVideoMode" xml:space="preserve">
+    <value>동영상</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="CannotSendMessages" xml:space="preserve">
+    <value>이 대화에는 메시지를 보낼 수 없습니다</value>
+  </data>
+  <data name="CaptionOptional" xml:space="preserve">
+    <value>설명</value>
+  </data>
+  <data name="CatAvatarsStickers" xml:space="preserve">
+    <value>프로필 및 스티커</value>
+  </data>
+  <data name="CatDocuments" xml:space="preserve">
+    <value>문서</value>
+  </data>
+  <data name="CatPhotos" xml:space="preserve">
+    <value>사진</value>
+  </data>
+  <data name="CatVideosGifs" xml:space="preserve">
+    <value>동영상 및 GIF</value>
+  </data>
+  <data name="CatVoiceAudio" xml:space="preserve">
+    <value>음성 및 음악</value>
+  </data>
+  <data name="ChangeProfilePhoto" xml:space="preserve">
+    <value>프로필 사진 변경</value>
+  </data>
+  <data name="ChangeProxy" xml:space="preserve">
+    <value>프록시 설정</value>
+  </data>
+  <data name="Channel" xml:space="preserve">
+    <value>채널</value>
+  </data>
+  <data name="ChannelAboutPlaceholder" xml:space="preserve">
+    <value>설명</value>
+  </data>
+  <data name="ChannelInfoUpper" xml:space="preserve">
+    <value>채널 정보</value>
+  </data>
+  <data name="ChannelLower" xml:space="preserve">
+    <value>채널</value>
+  </data>
+  <data name="ChannelStatsBtn" xml:space="preserve">
+    <value>통계</value>
+  </data>
+  <data name="ChannelTitlePlaceholder" xml:space="preserve">
+    <value>채널 이름</value>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>대화</value>
+  </data>
+  <data name="ChatBookmarksMenu" xml:space="preserve">
+    <value>채팅 북마크</value>
+  </data>
+  <data name="ChatFoldersCategory" xml:space="preserve">
+    <value>대화 폴더</value>
+  </data>
+  <data name="ChatFoldersSub" xml:space="preserve">
+    <value>주제별로 폴더를 만들어 빠르게 전환할 수 있습니다.</value>
+  </data>
+  <data name="ChatSettingsCategory" xml:space="preserve">
+    <value>대화 설정</value>
+  </data>
+  <data name="ChatSettingsSub" xml:space="preserve">
+    <value>테마, 글꼴 크기, 스티커, 연락처</value>
+  </data>
+  <data name="ChatTitle" xml:space="preserve">
+    <value>대화</value>
+  </data>
+  <data name="ChatUpper" xml:space="preserve">
+    <value>대화</value>
+  </data>
+  <data name="Chats" xml:space="preserve">
+    <value>대화</value>
+  </data>
+  <data name="ChatsAppearanceUpper" xml:space="preserve">
+    <value>대화 및 화면</value>
+  </data>
+  <data name="CheckProxyLatencyBtn" xml:space="preserve">
+    <value>응답 확인</value>
+  </data>
+  <data name="ChecklistItemPlaceholder" xml:space="preserve">
+    <value>할 일 항목</value>
+  </data>
+  <data name="ChecklistMenu" xml:space="preserve">
+    <value>체크리스트</value>
+  </data>
+  <data name="ChecklistTitlePlaceholder" xml:space="preserve">
+    <value>목록 제목</value>
+  </data>
+  <data name="ChooseYourCountry" xml:space="preserve">
+    <value>국가 선택</value>
+  </data>
+  <data name="ClearBirthdayBtn" xml:space="preserve">
+    <value>생일 삭제</value>
+  </data>
+  <data name="ClearEmojiStatus" xml:space="preserve">
+    <value>상태 지우기</value>
+  </data>
+  <data name="ClearHistoryConfirm" xml:space="preserve">
+    <value>이 대화의 모든 메시지를 삭제할까요?</value>
+  </data>
+  <data name="ClearHistoryMenu" xml:space="preserve">
+    <value>대화 내역 비우기</value>
+  </data>
+  <data name="ClearMediaCache" xml:space="preserve">
+    <value>저장된 미디어 지우기</value>
+  </data>
+  <data name="ClearSelectedCache" xml:space="preserve">
+    <value>선택 항목 삭제</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>닫기</value>
+  </data>
+  <data name="ClosedPoll" xml:space="preserve">
+    <value>종료된 투표</value>
+  </data>
+  <data name="CloudBased" xml:space="preserve">
+    <value>클라우드 기반</value>
+  </data>
+  <data name="CloudBasedMessage" xml:space="preserve">
+    <value>**Telegram**은 여러 기기에서
+메시지를 안전하게 동기화합니다.</value>
+  </data>
+  <data name="CloudStorageLabel" xml:space="preserve">
+    <value>클라우드 저장소</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>코드</value>
+  </data>
+  <data name="CodeLabel" xml:space="preserve">
+    <value>인증 코드</value>
+  </data>
+  <data name="ConfirmDeleteContactFmt" xml:space="preserve">
+    <value>연락처에서 {0}님을 삭제할까요?</value>
+  </data>
+  <data name="ConfirmMessage" xml:space="preserve">
+    <value>전화번호 **{0}** 번으로 인증 코드를 보냈습니다</value>
+  </data>
+  <data name="ConfirmStickerBody" xml:space="preserve">
+    <value>이 스티커를 채팅에 보낼까요?</value>
+  </data>
+  <data name="ConfirmStickerSendSetting" xml:space="preserve">
+    <value>스티커 보내기 전 확인</value>
+  </data>
+  <data name="ConfirmStickerTitle" xml:space="preserve">
+    <value>스티커를 보낼까요?</value>
+  </data>
+  <data name="Connected" xml:space="preserve">
+    <value>연결됨</value>
+  </data>
+  <data name="ConnectedCleanStatus" xml:space="preserve">
+    <value>연결됨</value>
+  </data>
+  <data name="ConnectedDeviceOne" xml:space="preserve">
+    <value>연결된 기기 1대</value>
+  </data>
+  <data name="ConnectedDevicesFmt" xml:space="preserve">
+    <value>연결된 기기 {0}대</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>연결 중</value>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>연락처</value>
+  </data>
+  <data name="ContactNotRegistered" xml:space="preserve">
+    <value>Telegram에 가입되지 않은 번호입니다</value>
+  </data>
+  <data name="Contacts" xml:space="preserve">
+    <value>연락처</value>
+  </data>
+  <data name="ContactsUpper" xml:space="preserve">
+    <value>연락처</value>
+  </data>
+  <data name="ContentProtectionBtn" xml:space="preserve">
+    <value>콘텐츠 보호</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>복사됨</value>
+  </data>
+  <data name="CopiedLabel" xml:space="preserve">
+    <value>복사됨</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>복사</value>
+  </data>
+  <data name="CopyInviteLinkBtn" xml:space="preserve">
+    <value>초대 링크</value>
+  </data>
+  <data name="CopyLink" xml:space="preserve">
+    <value>링크 복사</value>
+  </data>
+  <data name="CopyMessageLink" xml:space="preserve">
+    <value>메시지 링크 복사</value>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>국가</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>만들기</value>
+  </data>
+  <data name="CreateAction" xml:space="preserve">
+    <value>만들기</value>
+  </data>
+  <data name="CreateBtn" xml:space="preserve">
+    <value>만들기</value>
+  </data>
+  <data name="CreateChecklistTitle" xml:space="preserve">
+    <value>새 체크리스트</value>
+  </data>
+  <data name="CreateFolderBtn" xml:space="preserve">
+    <value>새 폴더 만들기</value>
+  </data>
+  <data name="CreatePollTitle" xml:space="preserve">
+    <value>새 투표</value>
+  </data>
+  <data name="DarkTheme" xml:space="preserve">
+    <value>어두운 테마</value>
+  </data>
+  <data name="DartGameThrow" xml:space="preserve">
+    <value>🎯  다트</value>
+  </data>
+  <data name="DataStorageCategory" xml:space="preserve">
+    <value>데이터 및 저장소</value>
+  </data>
+  <data name="DataStorageSub" xml:space="preserve">
+    <value>저장 공간, 자동 다운로드, 프록시</value>
+  </data>
+  <data name="DataStorageUpper" xml:space="preserve">
+    <value>데이터 및 저장소</value>
+  </data>
+  <data name="DaysCountFmt" xml:space="preserve">
+    <value>{0}일</value>
+  </data>
+  <data name="DeclineCall" xml:space="preserve">
+    <value>거절</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>삭제</value>
+  </data>
+  <data name="DeleteChatConfirm" xml:space="preserve">
+    <value>목록에서 이 대화를 나가거나 삭제할까요?</value>
+  </data>
+  <data name="DeleteChatMenu" xml:space="preserve">
+    <value>대화 삭제</value>
+  </data>
+  <data name="DeleteContactAction" xml:space="preserve">
+    <value>연락처 삭제</value>
+  </data>
+  <data name="DeletedOrHiddenUser" xml:space="preserve">
+    <value>연락처</value>
+  </data>
+  <data name="DeletedUser" xml:space="preserve">
+    <value>탈퇴한 계정</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>설명</value>
+  </data>
+  <data name="DeviceFallbackLabel" xml:space="preserve">
+    <value>Telegram 기기</value>
+  </data>
+  <data name="Devices" xml:space="preserve">
+    <value>기기</value>
+  </data>
+  <data name="Dialogs" xml:space="preserve">
+    <value>대화</value>
+  </data>
+  <data name="DiceGameRoll" xml:space="preserve">
+    <value>🎲  주사위</value>
+  </data>
+  <data name="DictationFailed" xml:space="preserve">
+    <value>음성을 인식하지 못했습니다.</value>
+  </data>
+  <data name="DictationListening" xml:space="preserve">
+    <value>듣고 있습니다... 또렷하게 말하세요</value>
+  </data>
+  <data name="DictationPrivacyPrompt" xml:space="preserve">
+    <value>Windows 개인 정보 설정에서 음성 인식을 켜 주세요.</value>
+  </data>
+  <data name="DictationTitle" xml:space="preserve">
+    <value>음성 받아쓰기</value>
+  </data>
+  <data name="DictationUnavailable" xml:space="preserve">
+    <value>이 기기에서 음성 받아쓰기를 사용할 수 없습니다.</value>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>사용 안 함</value>
+  </data>
+  <data name="Document" xml:space="preserve">
+    <value>파일</value>
+  </data>
+  <data name="Documents" xml:space="preserve">
+    <value>문서</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>완료</value>
+  </data>
+  <data name="DoubleTapReactionLabel" xml:space="preserve">
+    <value>두 번 탭 빠른 반응</value>
+  </data>
+  <data name="DraftPrefix" xml:space="preserve">
+    <value>임시저장:</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>편집</value>
+  </data>
+  <data name="EditAction" xml:space="preserve">
+    <value>편집</value>
+  </data>
+  <data name="EditContactAction" xml:space="preserve">
+    <value>연락처 편집</value>
+  </data>
+  <data name="EditFolderTitle" xml:space="preserve">
+    <value>폴더 편집</value>
+  </data>
+  <data name="EditName" xml:space="preserve">
+    <value>이름 변경</value>
+  </data>
+  <data name="EditUsername" xml:space="preserve">
+    <value>사용자 이름 변경</value>
+  </data>
+  <data name="EditedLabel" xml:space="preserve">
+    <value>수정됨</value>
+  </data>
+  <data name="EditingMessage" xml:space="preserve">
+    <value>메시지 수정 중</value>
+  </data>
+  <data name="EmojiStatusActive" xml:space="preserve">
+    <value>이모지 상태 사용 중</value>
+  </data>
+  <data name="EmojiStatusLabel" xml:space="preserve">
+    <value>이모지 상태</value>
+  </data>
+  <data name="EmojiStatusNone" xml:space="preserve">
+    <value>상태 없음</value>
+  </data>
+  <data name="EmojiUpper" xml:space="preserve">
+    <value>이모지</value>
+  </data>
+  <data name="EmptyUser" xml:space="preserve">
+    <value>탈퇴한 계정</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>사용함</value>
+  </data>
+  <data name="EnterPassword" xml:space="preserve">
+    <value>비밀번호 입력</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>오류</value>
+  </data>
+  <data name="ErrorTitle" xml:space="preserve">
+    <value>오류</value>
+  </data>
+  <data name="Everybody" xml:space="preserve">
+    <value>모두</value>
+  </data>
+  <data name="ExpiredMediaLabel" xml:space="preserve">
+    <value>만료된 미디어</value>
+  </data>
+  <data name="Fast" xml:space="preserve">
+    <value>빠름</value>
+  </data>
+  <data name="FastMessage" xml:space="preserve">
+    <value>**Telegram**은 세상 어떤 앱보다
+빠르게 메시지를 전달합니다.</value>
+  </data>
+  <data name="FeaturedStickersLabel" xml:space="preserve">
+    <value>추천 스티커</value>
+  </data>
+  <data name="FeedAllChannels" xml:space="preserve">
+    <value>전체</value>
+  </data>
+  <data name="FeedEmpty" xml:space="preserve">
+    <value>구독한 채널에 새 글이 없습니다.</value>
+  </data>
+  <data name="FeedRecommendedTab" xml:space="preserve">
+    <value>추천</value>
+  </data>
+  <data name="FeedSearchPlaceholder" xml:space="preserve">
+    <value>피드 필터...</value>
+  </data>
+  <data name="FeedUnmutedOnly" xml:space="preserve">
+    <value>알림 켜짐</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>파일</value>
+  </data>
+  <data name="FilterContactsPlaceholder" xml:space="preserve">
+    <value>연락처 검색...</value>
+  </data>
+  <data name="FindBtn" xml:space="preserve">
+    <value>찾기</value>
+  </data>
+  <data name="FirstName" xml:space="preserve">
+    <value>이름</value>
+  </data>
+  <data name="FirstNameLabel" xml:space="preserve">
+    <value>이름</value>
+  </data>
+  <data name="FirstNamePlaceholder" xml:space="preserve">
+    <value>이름</value>
+  </data>
+  <data name="FloodWaitString" xml:space="preserve">
+    <value>요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.</value>
+  </data>
+  <data name="FolderChatsCountFmt" xml:space="preserve">
+    <value>대화 {0}개</value>
+  </data>
+  <data name="FolderEmptyRuleError" xml:space="preserve">
+    <value>이 폴더에 포함할 대화 종류를 하나 이상 선택하세요.</value>
+  </data>
+  <data name="FolderExcludeArchived" xml:space="preserve">
+    <value>보관함 제외</value>
+  </data>
+  <data name="FolderExcludeMuted" xml:space="preserve">
+    <value>음소거 제외</value>
+  </data>
+  <data name="FolderExcludeRead" xml:space="preserve">
+    <value>읽은 대화 제외</value>
+  </data>
+  <data name="FolderIncludeBots" xml:space="preserve">
+    <value>봇</value>
+  </data>
+  <data name="FolderIncludeChannels" xml:space="preserve">
+    <value>채널</value>
+  </data>
+  <data name="FolderIncludeContacts" xml:space="preserve">
+    <value>연락처</value>
+  </data>
+  <data name="FolderIncludeGroups" xml:space="preserve">
+    <value>그룹</value>
+  </data>
+  <data name="FolderIncludeNonContacts" xml:space="preserve">
+    <value>비연락처</value>
+  </data>
+  <data name="FolderNameLabel" xml:space="preserve">
+    <value>폴더 이름</value>
+  </data>
+  <data name="FolderNamePlaceholder" xml:space="preserve">
+    <value>업무, 뉴스, 친구...</value>
+  </data>
+  <data name="FolderPresetPersonal" xml:space="preserve">
+    <value>개인</value>
+  </data>
+  <data name="FolderPresetUnread" xml:space="preserve">
+    <value>안 읽음</value>
+  </data>
+  <data name="FoldersCountFmt" xml:space="preserve">
+    <value>폴더 {0}개</value>
+  </data>
+  <data name="FootballGameKick" xml:space="preserve">
+    <value>⚽  축구</value>
+  </data>
+  <data name="Forever" xml:space="preserve">
+    <value>영구</value>
+  </data>
+  <data name="FormatLinkPrompt" xml:space="preserve">
+    <value>링크 만들기</value>
+  </data>
+  <data name="FormatLinkTextLabel" xml:space="preserve">
+    <value>표시 텍스트</value>
+  </data>
+  <data name="Forward" xml:space="preserve">
+    <value>전달</value>
+  </data>
+  <data name="ForwardedFromFmt" xml:space="preserve">
+    <value>{0}님으로부터 전달됨</value>
+  </data>
+  <data name="Free" xml:space="preserve">
+    <value>무료</value>
+  </data>
+  <data name="FreeMessage" xml:space="preserve">
+    <value>**Telegram**은 평생 무료입니다.
+광고나 구독료가 없습니다.</value>
+  </data>
+  <data name="GIF" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Game" xml:space="preserve">
+    <value>게임</value>
+  </data>
+  <data name="GamesMenu" xml:space="preserve">
+    <value>게임</value>
+  </data>
+  <data name="GeoPoint" xml:space="preserve">
+    <value>위치</value>
+  </data>
+  <data name="GifsUpper" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>그룹</value>
+  </data>
+  <data name="GroupDefault" xml:space="preserve">
+    <value>그룹</value>
+  </data>
+  <data name="GroupInfoUpper" xml:space="preserve">
+    <value>그룹 정보</value>
+  </data>
+  <data name="GroupNoun" xml:space="preserve">
+    <value>그룹</value>
+  </data>
+  <data name="GroupTitlePlaceholder" xml:space="preserve">
+    <value>그룹 이름</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>그룹</value>
+  </data>
+  <data name="HaveNotReceivedCode" xml:space="preserve">
+    <value>코드를 받지 못하셨나요?</value>
+  </data>
+  <data name="HaventReceivedCode" xml:space="preserve">
+    <value>코드를 받지 못하셨나요?</value>
+  </data>
+  <data name="Hidden" xml:space="preserve">
+    <value>숨김</value>
+  </data>
+  <data name="HideReadTimeLabel" xml:space="preserve">
+    <value>읽은 시간 숨기기</value>
+  </data>
+  <data name="HideSenderOption" xml:space="preserve">
+    <value>보낸 사람 이름 숨기기</value>
+  </data>
+  <data name="HideTranslation" xml:space="preserve">
+    <value>번역 숨기기</value>
+  </data>
+  <data name="Hint" xml:space="preserve">
+    <value>힌트</value>
+  </data>
+  <data name="InAppSoundsLabel" xml:space="preserve">
+    <value>앱 내 소리</value>
+  </data>
+  <data name="IncomingCall" xml:space="preserve">
+    <value>Telegram 음성 통화</value>
+  </data>
+  <data name="Info" xml:space="preserve">
+    <value>정보</value>
+  </data>
+  <data name="InfoMenu" xml:space="preserve">
+    <value>정보</value>
+  </data>
+  <data name="InfoUpper" xml:space="preserve">
+    <value>정보</value>
+  </data>
+  <data name="Intro1Message" xml:space="preserve">
+    <value>**Telegram**에 오신 것을 환영합니다 —
+세계에서 가장 빠르고 안전한
+무료 메신저입니다.</value>
+  </data>
+  <data name="Join" xml:space="preserve">
+    <value>참여</value>
+  </data>
+  <data name="JoinChannelUpper" xml:space="preserve">
+    <value>채널 참여</value>
+  </data>
+  <data name="JoinGroupUpper" xml:space="preserve">
+    <value>그룹 참여</value>
+  </data>
+  <data name="JoinLabel" xml:space="preserve">
+    <value>참여</value>
+  </data>
+  <data name="JumpBtn" xml:space="preserve">
+    <value>이동</value>
+  </data>
+  <data name="JumpToDateMenu" xml:space="preserve">
+    <value>날짜로 이동</value>
+  </data>
+  <data name="JustNowLabel" xml:space="preserve">
+    <value>방금</value>
+  </data>
+  <data name="Keep1Month" xml:space="preserve">
+    <value>1개월</value>
+  </data>
+  <data name="Keep1Week" xml:space="preserve">
+    <value>1주</value>
+  </data>
+  <data name="Keep3Days" xml:space="preserve">
+    <value>3일</value>
+  </data>
+  <data name="KeepAliveBgSetting" xml:space="preserve">
+    <value>절전 중 알림 대기 유지</value>
+  </data>
+  <data name="KeepForever" xml:space="preserve">
+    <value>계속 유지</value>
+  </data>
+  <data name="KeepMediaLabel" xml:space="preserve">
+    <value>미디어 보관</value>
+  </data>
+  <data name="LanguageLabel" xml:space="preserve">
+    <value>언어</value>
+  </data>
+  <data name="LastChatFallback" xml:space="preserve">
+    <value>이전 채팅</value>
+  </data>
+  <data name="LastName" xml:space="preserve">
+    <value>성</value>
+  </data>
+  <data name="LastNameLabel" xml:space="preserve">
+    <value>성</value>
+  </data>
+  <data name="LastNamePlaceholder" xml:space="preserve">
+    <value>성</value>
+  </data>
+  <data name="LastSeenDateTime" xml:space="preserve">
+    <value>마지막 접속 {0}</value>
+  </data>
+  <data name="LastSeenOnlineSetting" xml:space="preserve">
+    <value>접속 시간 및 온라인 상태</value>
+  </data>
+  <data name="LastSeenRecently" xml:space="preserve">
+    <value>최근에 접속함</value>
+  </data>
+  <data name="LastSeenTodayTime" xml:space="preserve">
+    <value>오늘 {0} 접속</value>
+  </data>
+  <data name="LastSeenWithinMonth" xml:space="preserve">
+    <value>한 달 내 접속</value>
+  </data>
+  <data name="LastSeenWithinWeek" xml:space="preserve">
+    <value>일주일 내 접속</value>
+  </data>
+  <data name="LastSeenYesterdayTime" xml:space="preserve">
+    <value>어제 {0} 접속</value>
+  </data>
+  <data name="LeaveChannel" xml:space="preserve">
+    <value>채널 나가기</value>
+  </data>
+  <data name="LeaveGroup" xml:space="preserve">
+    <value>그룹 나가기</value>
+  </data>
+  <data name="LeaveLabel" xml:space="preserve">
+    <value>나가기</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>밝은 테마</value>
+  </data>
+  <data name="Link" xml:space="preserve">
+    <value>링크</value>
+  </data>
+  <data name="LinkDesktopBtn" xml:space="preserve">
+    <value>PC 기기 연결</value>
+  </data>
+  <data name="LiveLocationLabel" xml:space="preserve">
+    <value>실시간 위치</value>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>위치</value>
+  </data>
+  <data name="LogOut" xml:space="preserve">
+    <value>로그아웃</value>
+  </data>
+  <data name="LogOutConfirmation" xml:space="preserve">
+    <value>로그아웃하시겠습니까?
+Telegram은 여러 기기에서 동시에 사용 가능합니다.
+로그아웃하면 비밀 대화가 종료됩니다.</value>
+  </data>
+  <data name="LoginConfirmNo" xml:space="preserve">
+    <value>본인이 아닙니다</value>
+  </data>
+  <data name="LoginConfirmYes" xml:space="preserve">
+    <value>예, 본인입니다</value>
+  </data>
+  <data name="ManageConnectedDevices" xml:space="preserve">
+    <value>연결된 기기 관리</value>
+  </data>
+  <data name="ManageStickersLabel" xml:space="preserve">
+    <value>스티커 팩</value>
+  </data>
+  <data name="MarkAsRead" xml:space="preserve">
+    <value>읽음으로 표시</value>
+  </data>
+  <data name="MarkAsReadAction" xml:space="preserve">
+    <value>읽음 표시</value>
+  </data>
+  <data name="MarkAsUnread" xml:space="preserve">
+    <value>안 읽음으로 표시</value>
+  </data>
+  <data name="Media" xml:space="preserve">
+    <value>미디어</value>
+  </data>
+  <data name="MediaAudio" xml:space="preserve">
+    <value>오디오</value>
+  </data>
+  <data name="MediaCacheEmpty" xml:space="preserve">
+    <value>저장된 미디어가 없습니다</value>
+  </data>
+  <data name="MediaDocument" xml:space="preserve">
+    <value>문서</value>
+  </data>
+  <data name="MediaItemLabel" xml:space="preserve">
+    <value>미디어</value>
+  </data>
+  <data name="MediaPhoto" xml:space="preserve">
+    <value>사진</value>
+  </data>
+  <data name="MediaTabFiles" xml:space="preserve">
+    <value>파일</value>
+  </data>
+  <data name="MediaTabGroups" xml:space="preserve">
+    <value>함께 있는 그룹</value>
+  </data>
+  <data name="MediaTabLinks" xml:space="preserve">
+    <value>링크</value>
+  </data>
+  <data name="MediaTabPhotos" xml:space="preserve">
+    <value>사진</value>
+  </data>
+  <data name="MediaTabSimilar" xml:space="preserve">
+    <value>비슷한 채널</value>
+  </data>
+  <data name="MediaTabVideos" xml:space="preserve">
+    <value>동영상</value>
+  </data>
+  <data name="MediaTabVoice" xml:space="preserve">
+    <value>음성</value>
+  </data>
+  <data name="MediaVideo" xml:space="preserve">
+    <value>동영상</value>
+  </data>
+  <data name="MemberRankPlaceholder" xml:space="preserve">
+    <value>최대 16자 태그</value>
+  </data>
+  <data name="MemberRankTitle" xml:space="preserve">
+    <value>멤버 태그</value>
+  </data>
+  <data name="Members" xml:space="preserve">
+    <value>멤버</value>
+  </data>
+  <data name="MembersCountFmt" xml:space="preserve">
+    <value>멤버 {0}명</value>
+  </data>
+  <data name="MembersOnlineCountFmt" xml:space="preserve">
+    <value>멤버 {0}명, {1}명 온라인</value>
+  </data>
+  <data name="MembersOnlineFmt" xml:space="preserve">
+    <value>멤버 {0}명, {1}명 온라인</value>
+  </data>
+  <data name="MembersUpper" xml:space="preserve">
+    <value>멤버</value>
+  </data>
+  <data name="Message" xml:space="preserve">
+    <value>메시지</value>
+  </data>
+  <data name="MessageActionBotAllowed" xml:space="preserve">
+    <value>{0} 접속 시 이 봇의 메시지를 허용했습니다</value>
+  </data>
+  <data name="MessageActionChannelCreate" xml:space="preserve">
+    <value>채널 생성됨</value>
+  </data>
+  <data name="MessageActionChannelMigrateFrom" xml:space="preserve">
+    <value>이 그룹이 슈퍼그룹으로 전환되었습니다</value>
+  </data>
+  <data name="MessageActionChatAddUser" xml:space="preserve">
+    <value>{0}님이 {1}님을 초대함</value>
+  </data>
+  <data name="MessageActionChatCreate" xml:space="preserve">
+    <value>{0}님이 «{1}» 그룹을 만들었습니다</value>
+  </data>
+  <data name="MessageActionChatDeletePhoto" xml:space="preserve">
+    <value>{0}님이 그룹 사진을 삭제함</value>
+  </data>
+  <data name="MessageActionChatDeleteUser" xml:space="preserve">
+    <value>{0}님이 {1}님을 내보냄</value>
+  </data>
+  <data name="MessageActionChatEditPhoto" xml:space="preserve">
+    <value>{0}님이 그룹 사진을 변경함</value>
+  </data>
+  <data name="MessageActionChatEditTitle" xml:space="preserve">
+    <value>{0}님이 그룹 이름을 «{1}»으로 변경함</value>
+  </data>
+  <data name="MessageActionChatJoinedByLink" xml:space="preserve">
+    <value>{0}님이 초대 링크로 참여함</value>
+  </data>
+  <data name="MessageActionChatMigrateTo" xml:space="preserve">
+    <value>«{0}» 채널로 이전되었습니다</value>
+  </data>
+  <data name="MessageActionPaymentSent" xml:space="preserve">
+    <value>{1}님에게 {0} 결제를 완료했습니다</value>
+  </data>
+  <data name="MessageActionPinMessage" xml:space="preserve">
+    <value>{0}님이 메시지를 고정함</value>
+  </data>
+  <data name="MessageActionSecureValuesSent" xml:space="preserve">
+    <value>{0}님이 문서를 받았습니다: {1}</value>
+  </data>
+  <data name="MessageTextPlaceholder" xml:space="preserve">
+    <value>메시지...</value>
+  </data>
+  <data name="MessageTextSize" xml:space="preserve">
+    <value>메시지 글자 크기</value>
+  </data>
+  <data name="MessagesLabel" xml:space="preserve">
+    <value>메시지</value>
+  </data>
+  <data name="MicPermissionDenied" xml:space="preserve">
+    <value>마이크 권한이 거부되었습니다</value>
+  </data>
+  <data name="Mobile" xml:space="preserve">
+    <value>휴대전화</value>
+  </data>
+  <data name="MobileTapToCopy" xml:space="preserve">
+    <value>휴대전화 • 탭하여 복사</value>
+  </data>
+  <data name="MtProxyLinkLabel" xml:space="preserve">
+    <value>MTProxy 링크</value>
+  </data>
+  <data name="Mute" xml:space="preserve">
+    <value>음소거</value>
+  </data>
+  <data name="MuteNotificationsLabel" xml:space="preserve">
+    <value>알림 끄기</value>
+  </data>
+  <data name="MuteUnmuteMenu" xml:space="preserve">
+    <value>알림 켜기 및 끄기</value>
+  </data>
+  <data name="MuteUpper" xml:space="preserve">
+    <value>음소거</value>
+  </data>
+  <data name="MyProfileCategory" xml:space="preserve">
+    <value>내 프로필</value>
+  </data>
+  <data name="MyProfileSub" xml:space="preserve">
+    <value>이름, 사용자명, 소개, 사진</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>이름</value>
+  </data>
+  <data name="NewChannelMenu" xml:space="preserve">
+    <value>새 채널</value>
+  </data>
+  <data name="NewChatMenu" xml:space="preserve">
+    <value>새 대화</value>
+  </data>
+  <data name="NewGroupMenu" xml:space="preserve">
+    <value>새 그룹</value>
+  </data>
+  <data name="NewLoginDetected" xml:space="preserve">
+    <value>새 기기 로그인 감지됨</value>
+  </data>
+  <data name="NewMessage" xml:space="preserve">
+    <value>새 메시지</value>
+  </data>
+  <data name="NewsFeedUpper" xml:space="preserve">
+    <value>피드</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>다음</value>
+  </data>
+  <data name="NoBlockedUsers" xml:space="preserve">
+    <value>차단된 사용자가 없습니다.</value>
+  </data>
+  <data name="NoBookmarksHint" xml:space="preserve">
+    <value>이 채팅에 북마크가 없습니다.</value>
+  </data>
+  <data name="NoCameraFoundMsg" xml:space="preserve">
+    <value>이 기기에서 카메라를 사용할 수 없습니다.</value>
+  </data>
+  <data name="NoChatsHere" xml:space="preserve">
+    <value>대화가 없습니다</value>
+  </data>
+  <data name="NoContactsFound" xml:space="preserve">
+    <value>연락처를 찾을 수 없습니다</value>
+  </data>
+  <data name="NoFoldersHint" xml:space="preserve">
+    <value>생성된 대화 폴더가 없습니다.</value>
+  </data>
+  <data name="NoOtherActiveDevices" xml:space="preserve">
+    <value>다른 활성 기기가 없습니다.</value>
+  </data>
+  <data name="NoSharedMedia" xml:space="preserve">
+    <value>이 항목에 미디어가 아직 없습니다</value>
+  </data>
+  <data name="NoStickerPacks" xml:space="preserve">
+    <value>설치된 스티커 팩이 없습니다</value>
+  </data>
+  <data name="Nobody" xml:space="preserve">
+    <value>아무도 허용 안 함</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>없음</value>
+  </data>
+  <data name="NotificationSoundLabel" xml:space="preserve">
+    <value>알림음</value>
+  </data>
+  <data name="NotificationSounds" xml:space="preserve">
+    <value>알림음</value>
+  </data>
+  <data name="NotificationsMutedSub" xml:space="preserve">
+    <value>끄기</value>
+  </data>
+  <data name="NotificationsQuickReply" xml:space="preserve">
+    <value>알림 및 빠른 답장</value>
+  </data>
+  <data name="NotificationsSounds" xml:space="preserve">
+    <value>알림 및 소리</value>
+  </data>
+  <data name="NotificationsSub" xml:space="preserve">
+    <value>소리, 진동, 미리보기</value>
+  </data>
+  <data name="NotificationsUpper" xml:space="preserve">
+    <value>알림</value>
+  </data>
+  <data name="Off" xml:space="preserve">
+    <value>끄기</value>
+  </data>
+  <data name="Offline" xml:space="preserve">
+    <value>오프라인</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>확인</value>
+  </data>
+  <data name="On" xml:space="preserve">
+    <value>켜기</value>
+  </data>
+  <data name="OnLabel" xml:space="preserve">
+    <value>켜짐</value>
+  </data>
+  <data name="Online" xml:space="preserve">
+    <value>온라인</value>
+  </data>
+  <data name="OnlineLower" xml:space="preserve">
+    <value>온라인</value>
+  </data>
+  <data name="OpenChat" xml:space="preserve">
+    <value>대화 열기</value>
+  </data>
+  <data name="OpenInChannel" xml:space="preserve">
+    <value>채널에서 열기</value>
+  </data>
+  <data name="PaidMediaLabel" xml:space="preserve">
+    <value>유료 미디어</value>
+  </data>
+  <data name="PasscodeActiveStatus" xml:space="preserve">
+    <value>암호 잠금 켜짐</value>
+  </data>
+  <data name="PasscodeActiveSub" xml:space="preserve">
+    <value>잠금 활성화</value>
+  </data>
+  <data name="PasscodeAutoLockLabel" xml:space="preserve">
+    <value>자동 잠금</value>
+  </data>
+  <data name="PasscodeChangeBtn" xml:space="preserve">
+    <value>암호 변경</value>
+  </data>
+  <data name="PasscodeConfirmPrompt" xml:space="preserve">
+    <value>암호 다시 입력</value>
+  </data>
+  <data name="PasscodeDigitsOnly" xml:space="preserve">
+    <value>암호는 숫자 4자리여야 합니다.</value>
+  </data>
+  <data name="PasscodeEnterPrompt" xml:space="preserve">
+    <value>암호를 입력하세요</value>
+  </data>
+  <data name="PasscodeLockTitle" xml:space="preserve">
+    <value>암호 잠금</value>
+  </data>
+  <data name="PasscodeMismatch" xml:space="preserve">
+    <value>암호가 일치하지 않습니다.</value>
+  </data>
+  <data name="PasscodeNewPrompt" xml:space="preserve">
+    <value>새 4자리 숫자 암호 입력</value>
+  </data>
+  <data name="PasscodeOffStatus" xml:space="preserve">
+    <value>암호 잠금 꺼짐</value>
+  </data>
+  <data name="PasscodeSetBtn" xml:space="preserve">
+    <value>암호 설정</value>
+  </data>
+  <data name="PasscodeTurnOffBtn" xml:space="preserve">
+    <value>끄기</value>
+  </data>
+  <data name="PasscodeWrong" xml:space="preserve">
+    <value>암호가 틀렸습니다.</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>비밀번호</value>
+  </data>
+  <data name="PasswordHint" xml:space="preserve">
+    <value>비밀번호 힌트</value>
+  </data>
+  <data name="PasswordInvalidString" xml:space="preserve">
+    <value>비밀번호가 올바르지 않습니다.</value>
+  </data>
+  <data name="PasswordMessage" xml:space="preserve">
+    <value>2단계 인증이 설정되어 있어 추가 비밀번호가 필요합니다.</value>
+  </data>
+  <data name="PasswordOptionalLabel" xml:space="preserve">
+    <value>비밀번호</value>
+  </data>
+  <data name="PasteProxyLinkBtn" xml:space="preserve">
+    <value>클립보드에서 붙여넣기</value>
+  </data>
+  <data name="PeekChatEmpty" xml:space="preserve">
+    <value>이 대화에 최근 메시지가 없습니다.</value>
+  </data>
+  <data name="PeekChatMenu" xml:space="preserve">
+    <value>읽음 표시 없이 보기</value>
+  </data>
+  <data name="PendingConfirmationUpper" xml:space="preserve">
+    <value>확인 대기 중</value>
+  </data>
+  <data name="PendingLoginsMany" xml:space="preserve">
+    <value>새 로그인 {0}건 확인 필요</value>
+  </data>
+  <data name="PendingLoginsOne" xml:space="preserve">
+    <value>새 로그인 1건 확인 필요</value>
+  </data>
+  <data name="PhoneCodeExpiredString" xml:space="preserve">
+    <value>인증 코드가 만료되었습니다.</value>
+  </data>
+  <data name="PhoneCodeInvalidString" xml:space="preserve">
+    <value>잘못된 코드입니다. 다시 입력해 주세요.</value>
+  </data>
+  <data name="PhoneNumber" xml:space="preserve">
+    <value>전화번호</value>
+  </data>
+  <data name="PhoneNumberInvalidString" xml:space="preserve">
+    <value>올바르지 않은 전화번호입니다.</value>
+  </data>
+  <data name="Photo" xml:space="preserve">
+    <value>사진</value>
+  </data>
+  <data name="PhotoBrightnessLabel" xml:space="preserve">
+    <value>밝기</value>
+  </data>
+  <data name="PhotoContrastLabel" xml:space="preserve">
+    <value>대비</value>
+  </data>
+  <data name="PhotoDrawBtn" xml:space="preserve">
+    <value>그리기</value>
+  </data>
+  <data name="PhotoEditorTitle" xml:space="preserve">
+    <value>사진 편집</value>
+  </data>
+  <data name="PhotoFlipBtn" xml:space="preserve">
+    <value>뒤집기</value>
+  </data>
+  <data name="PhotoRotateBtn" xml:space="preserve">
+    <value>회전</value>
+  </data>
+  <data name="PhotoUndoBtn" xml:space="preserve">
+    <value>실행 취소</value>
+  </data>
+  <data name="Photos" xml:space="preserve">
+    <value>사진</value>
+  </data>
+  <data name="PinMessageMenu" xml:space="preserve">
+    <value>고정</value>
+  </data>
+  <data name="PinToStartMenu" xml:space="preserve">
+    <value>시작 화면에 고정</value>
+  </data>
+  <data name="PinToTop" xml:space="preserve">
+    <value>상단 고정</value>
+  </data>
+  <data name="PinnedPrefix" xml:space="preserve">
+    <value>고정됨: </value>
+  </data>
+  <data name="Poll" xml:space="preserve">
+    <value>투표</value>
+  </data>
+  <data name="PollAnonymous" xml:space="preserve">
+    <value>익명 투표</value>
+  </data>
+  <data name="PollCorrectAnswer" xml:space="preserve">
+    <value>정답</value>
+  </data>
+  <data name="PollExplanationPlaceholder" xml:space="preserve">
+    <value>해설 · 선택사항</value>
+  </data>
+  <data name="PollMultipleChoice" xml:space="preserve">
+    <value>복수 선택</value>
+  </data>
+  <data name="PollOptionPlaceholder" xml:space="preserve">
+    <value>선택지</value>
+  </data>
+  <data name="PollQuestionPlaceholder" xml:space="preserve">
+    <value>질문을 입력하세요</value>
+  </data>
+  <data name="PollQuizMode" xml:space="preserve">
+    <value>퀴즈 모드</value>
+  </data>
+  <data name="PollVotesFmt" xml:space="preserve">
+    <value>{0} · {1}표</value>
+  </data>
+  <data name="PowerSavingAnimSetting" xml:space="preserve">
+    <value>배터리 절약을 위해 애니메이션 일시중지</value>
+  </data>
+  <data name="Powerful" xml:space="preserve">
+    <value>강력함</value>
+  </data>
+  <data name="PowerfulMessage" xml:space="preserve">
+    <value>**Telegram**은 미디어와 대화
+용량에 제한이 없습니다.</value>
+  </data>
+  <data name="PresetIn1Hour" xml:space="preserve">
+    <value>1시간 뒤</value>
+  </data>
+  <data name="PresetIn30Min" xml:space="preserve">
+    <value>30분 뒤</value>
+  </data>
+  <data name="PresetTodayEvening" xml:space="preserve">
+    <value>오늘 20:00</value>
+  </data>
+  <data name="PresetTomorrowEvening" xml:space="preserve">
+    <value>내일 20:00</value>
+  </data>
+  <data name="PresetTomorrowMorning" xml:space="preserve">
+    <value>내일 09:00</value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>개인 정보</value>
+  </data>
+  <data name="PrivacyCalls" xml:space="preserve">
+    <value>통화</value>
+  </data>
+  <data name="PrivacyContacts" xml:space="preserve">
+    <value>내 연락처</value>
+  </data>
+  <data name="PrivacyEverybody" xml:space="preserve">
+    <value>모두</value>
+  </data>
+  <data name="PrivacyForwards" xml:space="preserve">
+    <value>메시지 전달</value>
+  </data>
+  <data name="PrivacyInvites" xml:space="preserve">
+    <value>그룹 및 채널</value>
+  </data>
+  <data name="PrivacyNobody" xml:space="preserve">
+    <value>허용 안 함</value>
+  </data>
+  <data name="PrivacyPhoneNumber" xml:space="preserve">
+    <value>전화번호</value>
+  </data>
+  <data name="PrivacyPolicyLabel" xml:space="preserve">
+    <value>개인정보 처리방침</value>
+  </data>
+  <data name="PrivacySecurityCategory" xml:space="preserve">
+    <value>개인 정보 및 보안</value>
+  </data>
+  <data name="PrivacySub" xml:space="preserve">
+    <value>암호 잠금, 기기, 차단 관리</value>
+  </data>
+  <data name="PrivacyTitle" xml:space="preserve">
+    <value>개인 정보</value>
+  </data>
+  <data name="PrivateNoteHeader" xml:space="preserve">
+    <value>개인 메모</value>
+  </data>
+  <data name="PrivateNoteHint" xml:space="preserve">
+    <value>나에게만 표시됨</value>
+  </data>
+  <data name="ProfilePhotoVisibility" xml:space="preserve">
+    <value>프로필 사진 공개 범위</value>
+  </data>
+  <data name="Proxy" xml:space="preserve">
+    <value>프록시 설정</value>
+  </data>
+  <data name="ProxyApplied" xml:space="preserve">
+    <value>프록시 설정이 적용되었습니다.</value>
+  </data>
+  <data name="ProxyChecking" xml:space="preserve">
+    <value>확인 중...</value>
+  </data>
+  <data name="ProxyConnectionUpper" xml:space="preserve">
+    <value>프록시 및 연결</value>
+  </data>
+  <data name="ProxyHost" xml:space="preserve">
+    <value>서버</value>
+  </data>
+  <data name="ProxyInvalidHostPort" xml:space="preserve">
+    <value>서버와 포트를 입력하세요</value>
+  </data>
+  <data name="ProxyInvalidLink" xml:space="preserve">
+    <value>잘못된 프록시 링크입니다</value>
+  </data>
+  <data name="ProxyLabel" xml:space="preserve">
+    <value>프록시</value>
+  </data>
+  <data name="ProxyLatencyFail" xml:space="preserve">
+    <value>서버 응답 없음</value>
+  </data>
+  <data name="ProxyLatencyOkFmt" xml:space="preserve">
+    <value>응답 속도: {0} ms</value>
+  </data>
+  <data name="ProxyLinkParsed" xml:space="preserve">
+    <value>링크 정보가 적용됨</value>
+  </data>
+  <data name="ProxyModeDirect" xml:space="preserve">
+    <value>직접 연결</value>
+  </data>
+  <data name="ProxyModeLabel" xml:space="preserve">
+    <value>연결 방식</value>
+  </data>
+  <data name="ProxyModeMtProto" xml:space="preserve">
+    <value>Telegram 프록시</value>
+  </data>
+  <data name="ProxyModeSocks5" xml:space="preserve">
+    <value>SOCKS5 프록시</value>
+  </data>
+  <data name="ProxyPort" xml:space="preserve">
+    <value>포트</value>
+  </data>
+  <data name="ProxyTitle" xml:space="preserve">
+    <value>프록시</value>
+  </data>
+  <data name="QrCameraUnavailable" xml:space="preserve">
+    <value>카메라를 쓸 수 없습니다. 이미지를 고르거나 아래에 붙여넣으세요.</value>
+  </data>
+  <data name="QrCodeBtn" xml:space="preserve">
+    <value>QR 코드</value>
+  </data>
+  <data name="QrLinkedSuccessFmt" xml:space="preserve">
+    <value>새 기기 {0} 연결이 승인되었습니다.</value>
+  </data>
+  <data name="QrLinkedSuccessTitle" xml:space="preserve">
+    <value>기기 연결됨</value>
+  </data>
+  <data name="QrNoUsernamePrompt" xml:space="preserve">
+    <value>QR 코드를 공유하려면 먼저 사용자 이름을 설정하세요.</value>
+  </data>
+  <data name="QrNotFoundInImage" xml:space="preserve">
+    <value>유효한 로그인 코드를 찾지 못했습니다.</value>
+  </data>
+  <data name="QrPickPhotoBtn" xml:space="preserve">
+    <value>사진 선택</value>
+  </data>
+  <data name="QrProtocolPrompt" xml:space="preserve">
+    <value>열린 링크로 다른 기기의 로그인을 승인할까요?</value>
+  </data>
+  <data name="QrSaveImageBtn" xml:space="preserve">
+    <value>이미지 저장</value>
+  </data>
+  <data name="QuickRepliesHint" xml:space="preserve">
+    <value>한 줄에 하나의 빠른 답장 문구</value>
+  </data>
+  <data name="QuickRepliesMenu" xml:space="preserve">
+    <value>빠른 답장 템플릿</value>
+  </data>
+  <data name="QuickReply1" xml:space="preserve">
+    <value>네, 알겠습니다</value>
+  </data>
+  <data name="QuickReply2" xml:space="preserve">
+    <value>곧 답장할게요</value>
+  </data>
+  <data name="QuickReply3" xml:space="preserve">
+    <value>이동 중이라 나중에 적을게요</value>
+  </data>
+  <data name="QuickReply4" xml:space="preserve">
+    <value>감사합니다</value>
+  </data>
+  <data name="QuizLabel" xml:space="preserve">
+    <value>퀴즈</value>
+  </data>
+  <data name="QuoteReplyMenu" xml:space="preserve">
+    <value>인용 답장</value>
+  </data>
+  <data name="QuoteSelectHint" xml:space="preserve">
+    <value>인용할 부분 선택:</value>
+  </data>
+  <data name="RecentlyLabel" xml:space="preserve">
+    <value>최근</value>
+  </data>
+  <data name="RecommendedChannelBadge" xml:space="preserve">
+    <value>추천</value>
+  </data>
+  <data name="RecommendedFoldersUpper" xml:space="preserve">
+    <value>추천</value>
+  </data>
+  <data name="ReconnectNow" xml:space="preserve">
+    <value>다시 연결</value>
+  </data>
+  <data name="Recording" xml:space="preserve">
+    <value>녹음 중...</value>
+  </data>
+  <data name="RecordingPrefix" xml:space="preserve">
+    <value>녹음</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>새로 고침</value>
+  </data>
+  <data name="ReminderTextPlaceholder" xml:space="preserve">
+    <value>알림 내용...</value>
+  </data>
+  <data name="RemindersCountFmt" xml:space="preserve">
+    <value>알림 {0}개</value>
+  </data>
+  <data name="RemindersTitle" xml:space="preserve">
+    <value>알림 목록</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>제거</value>
+  </data>
+  <data name="RemoveBookmarkAction" xml:space="preserve">
+    <value>북마크 삭제</value>
+  </data>
+  <data name="RemovedLabel" xml:space="preserve">
+    <value>제거됨</value>
+  </data>
+  <data name="RenameTagPlaceholder" xml:space="preserve">
+    <value>태그 이름 입력</value>
+  </data>
+  <data name="RenameTagTitle" xml:space="preserve">
+    <value>태그 이름</value>
+  </data>
+  <data name="ReplaceMediaMenu" xml:space="preserve">
+    <value>미디어 바꾸기</value>
+  </data>
+  <data name="RepliedMessageFallback" xml:space="preserve">
+    <value>메시지</value>
+  </data>
+  <data name="Reply" xml:space="preserve">
+    <value>답장</value>
+  </data>
+  <data name="ReplyToFmt" xml:space="preserve">
+    <value>{0}님에게 답장</value>
+  </data>
+  <data name="RequirePremiumMsgLabel" xml:space="preserve">
+    <value>Premium 회원만 메시지 허용</value>
+  </data>
+  <data name="ResendAvailableIn" xml:space="preserve">
+    <value>{0}:{1:00} 후 재전송 가능</value>
+  </data>
+  <data name="ResetAllNotifications" xml:space="preserve">
+    <value>모든 알림 재설정</value>
+  </data>
+  <data name="ResetNotificationsConfirm" xml:space="preserve">
+    <value>모든 알림 설정이 초기화되었습니다</value>
+  </data>
+  <data name="ResumeChatFmt" xml:space="preserve">
+    <value>이어보기: {0}</value>
+  </data>
+  <data name="ResumeLastChatSetting" xml:space="preserve">
+    <value>마지막 화면 기억하기</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>다시 시도</value>
+  </data>
+  <data name="RoleAdmin" xml:space="preserve">
+    <value>관리자</value>
+  </data>
+  <data name="RoleOwner" xml:space="preserve">
+    <value>소유자</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>저장</value>
+  </data>
+  <data name="SaveBtnLabel" xml:space="preserve">
+    <value>저장</value>
+  </data>
+  <data name="SaveGifMenu" xml:space="preserve">
+    <value>GIF에 저장</value>
+  </data>
+  <data name="SaveMediaMenu" xml:space="preserve">
+    <value>미디어 저장</value>
+  </data>
+  <data name="SaveToCloudMenu" xml:space="preserve">
+    <value>저장된 메시지로 보내기</value>
+  </data>
+  <data name="SaveToGalleryLabel" xml:space="preserve">
+    <value>본 사진을 갤러리에 저장</value>
+  </data>
+  <data name="SavedMessages" xml:space="preserve">
+    <value>저장된 메시지</value>
+  </data>
+  <data name="SavedMessagesDesc" xml:space="preserve">
+    <value>클라우드 보관함 및 메모</value>
+  </data>
+  <data name="SavedMessagesUpper" xml:space="preserve">
+    <value>저장된 메시지</value>
+  </data>
+  <data name="ScanQrHint" xml:space="preserve">
+    <value>PC 화면의 Telegram QR 코드를 비추거나 스크린샷을 선택하세요.</value>
+  </data>
+  <data name="ScanQrTitle" xml:space="preserve">
+    <value>QR 코드 스캔</value>
+  </data>
+  <data name="ScheduleAction" xml:space="preserve">
+    <value>예약</value>
+  </data>
+  <data name="ScheduleFailed" xml:space="preserve">
+    <value>예약 전송 실패</value>
+  </data>
+  <data name="ScheduleMessageMenu" xml:space="preserve">
+    <value>메시지 예약</value>
+  </data>
+  <data name="ScheduledCountFmt" xml:space="preserve">
+    <value>예약 {0}건</value>
+  </data>
+  <data name="ScheduledMessagesTitle" xml:space="preserve">
+    <value>예약 메시지</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>검색</value>
+  </data>
+  <data name="SearchChatsPlaceholder" xml:space="preserve">
+    <value>대화 검색...</value>
+  </data>
+  <data name="SearchChipChats" xml:space="preserve">
+    <value>대화</value>
+  </data>
+  <data name="SearchChipFiles" xml:space="preserve">
+    <value>파일</value>
+  </data>
+  <data name="SearchChipLinks" xml:space="preserve">
+    <value>링크</value>
+  </data>
+  <data name="SearchChipMessages" xml:space="preserve">
+    <value>메시지</value>
+  </data>
+  <data name="SearchChipMusic" xml:space="preserve">
+    <value>음악</value>
+  </data>
+  <data name="SearchChipPhotos" xml:space="preserve">
+    <value>사진</value>
+  </data>
+  <data name="SearchChipVideos" xml:space="preserve">
+    <value>동영상</value>
+  </data>
+  <data name="SearchGifsPlaceholder" xml:space="preserve">
+    <value>GIF 검색...</value>
+  </data>
+  <data name="SearchHeaderHint" xml:space="preserve">
+    <value>대화, 채널 및 연락처</value>
+  </data>
+  <data name="SearchInChatPlaceholder" xml:space="preserve">
+    <value>대화 내 검색...</value>
+  </data>
+  <data name="SearchPlaceholderLong" xml:space="preserve">
+    <value>대화 또는 @사용자명 검색</value>
+  </data>
+  <data name="SecretChatDiscardedStatus" xml:space="preserve">
+    <value>비밀 대화가 종료됨</value>
+  </data>
+  <data name="SecretChatEncryptedStatus" xml:space="preserve">
+    <value>암호화된 비밀 대화</value>
+  </data>
+  <data name="SecretChatNoun" xml:space="preserve">
+    <value>비밀 대화</value>
+  </data>
+  <data name="SecretChatUpper" xml:space="preserve">
+    <value>비밀 대화</value>
+  </data>
+  <data name="SecretChatWaitingStatus" xml:space="preserve">
+    <value>상대방 수락 대기 중...</value>
+  </data>
+  <data name="SecretKeyHint" xml:space="preserve">
+    <value>상대방 기기와 이 그림이 일치하면 대화가 안전하게 보호됩니다.</value>
+  </data>
+  <data name="SecretKeyTitle" xml:space="preserve">
+    <value>암호화 키</value>
+  </data>
+  <data name="Secure" xml:space="preserve">
+    <value>안전함</value>
+  </data>
+  <data name="SecureMessage" xml:space="preserve">
+    <value>**Telegram**은 해킹 위협으로부터
+메시지를 안전하게 지켜줍니다.</value>
+  </data>
+  <data name="SelectChatHint" xml:space="preserve">
+    <value>대화를 선택하여 메시지를 시작하세요</value>
+  </data>
+  <data name="SelectMessagesMenu" xml:space="preserve">
+    <value>메시지 선택</value>
+  </data>
+  <data name="SelectedCountFmt" xml:space="preserve">
+    <value>선택됨: {0}</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>보내기</value>
+  </data>
+  <data name="SendByEnter" xml:space="preserve">
+    <value>Enter 키로 보내기</value>
+  </data>
+  <data name="SendNowAction" xml:space="preserve">
+    <value>지금 보내기</value>
+  </data>
+  <data name="SendSilentMenu" xml:space="preserve">
+    <value>소리 없이 보내기</value>
+  </data>
+  <data name="SendWithEffectMenu" xml:space="preserve">
+    <value>효과와 함께 보내기</value>
+  </data>
+  <data name="ServiceAddedFmt" xml:space="preserve">
+    <value>{0}님이 {1}님을 추가함</value>
+  </data>
+  <data name="ServiceAdminUpdated" xml:space="preserve">
+    <value>소유권이 이전됨</value>
+  </data>
+  <data name="ServiceAutoDeleteOff" xml:space="preserve">
+    <value>자동 삭제 비활성화됨</value>
+  </data>
+  <data name="ServiceAutoDeleteSetFmt" xml:space="preserve">
+    <value>자동 삭제 타이머가 {0}로 설정됨</value>
+  </data>
+  <data name="ServiceBoostedFmt" xml:space="preserve">
+    <value>{0}님이 대화를 부스트함</value>
+  </data>
+  <data name="ServiceBotConnected" xml:space="preserve">
+    <value>봇 업데이트됨</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunity" xml:space="preserve">
+    <value>채널이 커뮤니티에 추가됨</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunityFmt" xml:space="preserve">
+    <value>채널이 «{0}» 커뮤니티에 추가됨</value>
+  </data>
+  <data name="ServiceChannelCreate" xml:space="preserve">
+    <value>«{0}» 채널이 생성됨</value>
+  </data>
+  <data name="ServiceChannelRemovedFromCommunity" xml:space="preserve">
+    <value>커뮤니티에서 제외됨</value>
+  </data>
+  <data name="ServiceChatAppearanceUpdated" xml:space="preserve">
+    <value>대화 테마 변경됨</value>
+  </data>
+  <data name="ServiceChatCreate" xml:space="preserve">
+    <value>{0}님이 «{1}» 생성함</value>
+  </data>
+  <data name="ServiceChecklistUpdatedFmt" xml:space="preserve">
+    <value>{0}님이 체크리스트 업데이트함</value>
+  </data>
+  <data name="ServiceConferenceCall" xml:space="preserve">
+    <value>그룹 통화</value>
+  </data>
+  <data name="ServiceContactSignUp" xml:space="preserve">
+    <value>{0}님이 Telegram에 가입함</value>
+  </data>
+  <data name="ServiceDeletePhoto" xml:space="preserve">
+    <value>{0}님이 대화 사진 삭제함</value>
+  </data>
+  <data name="ServiceEditPhoto" xml:space="preserve">
+    <value>{0}님이 대화 사진 변경함</value>
+  </data>
+  <data name="ServiceEditTitle" xml:space="preserve">
+    <value>{0}님이 제목을 «{1}»으로 변경함</value>
+  </data>
+  <data name="ServiceGameScoreFmt" xml:space="preserve">
+    <value>{0}님 점수: {1}</value>
+  </data>
+  <data name="ServiceGiveawayResultsFmt" xml:space="preserve">
+    <value>경품 당첨자: {0}</value>
+  </data>
+  <data name="ServiceGiveawayStarted" xml:space="preserve">
+    <value>경품 추첨 시작됨</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunity" xml:space="preserve">
+    <value>그룹이 커뮤니티에 추가됨</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunityFmt" xml:space="preserve">
+    <value>그룹이 «{0}» 커뮤니티에 추가됨</value>
+  </data>
+  <data name="ServiceGroupCall" xml:space="preserve">
+    <value>그룹 통화</value>
+  </data>
+  <data name="ServiceGroupRemovedFromCommunity" xml:space="preserve">
+    <value>커뮤니티에서 제외됨</value>
+  </data>
+  <data name="ServiceGroupUpgraded" xml:space="preserve">
+    <value>슈퍼그룹으로 업그레이드됨</value>
+  </data>
+  <data name="ServiceHistoryCleared" xml:space="preserve">
+    <value>대화 내역 비워짐</value>
+  </data>
+  <data name="ServiceInvitedToVoiceChatFmt" xml:space="preserve">
+    <value>{0}님이 {1}님을 음성 대화에 초대함</value>
+  </data>
+  <data name="ServiceJoinedFmt" xml:space="preserve">
+    <value>{0}님이 참여함</value>
+  </data>
+  <data name="ServiceJoinedLink" xml:space="preserve">
+    <value>초대 링크로 참여함</value>
+  </data>
+  <data name="ServiceJoinedViaCommunityFmt" xml:space="preserve">
+    <value>{0}님이 «{1}»을 통해 참여함</value>
+  </data>
+  <data name="ServiceLeftFmt" xml:space="preserve">
+    <value>{0}님이 나감</value>
+  </data>
+  <data name="ServiceNotification" xml:space="preserve">
+    <value>알림</value>
+  </data>
+  <data name="ServicePayment" xml:space="preserve">
+    <value>결제 알림</value>
+  </data>
+  <data name="ServicePinned" xml:space="preserve">
+    <value>메시지 고정됨</value>
+  </data>
+  <data name="ServiceSavingAllowed" xml:space="preserve">
+    <value>콘텐츠 저장 허용됨</value>
+  </data>
+  <data name="ServiceSavingRestricted" xml:space="preserve">
+    <value>콘텐츠 저장 제한됨</value>
+  </data>
+  <data name="ServiceScreenshotFmt" xml:space="preserve">
+    <value>{0}님이 스크린샷 찍음</value>
+  </data>
+  <data name="ServiceSentGiftFmt" xml:space="preserve">
+    <value>{0}님이 선물 보냄</value>
+  </data>
+  <data name="ServiceTopicCreatedFmt" xml:space="preserve">
+    <value>«{0}» 토픽 생성됨</value>
+  </data>
+  <data name="ServiceTopicEditedFmt" xml:space="preserve">
+    <value>토픽이 «{0}»로 변경됨</value>
+  </data>
+  <data name="ServiceTopicUpdated" xml:space="preserve">
+    <value>토픽 업데이트됨</value>
+  </data>
+  <data name="ServiceUserJoined" xml:space="preserve">
+    <value>그룹에 참여함</value>
+  </data>
+  <data name="ServiceUserJoinedLinkFmt" xml:space="preserve">
+    <value>{0}님이 링크로 참여함</value>
+  </data>
+  <data name="ServiceUserPinnedFmt" xml:space="preserve">
+    <value>{0}님이 메시지를 고정함</value>
+  </data>
+  <data name="ServiceVoiceChatEndedFmt" xml:space="preserve">
+    <value>음성 대화 종료 · {0}</value>
+  </data>
+  <data name="ServiceVoiceChatScheduled" xml:space="preserve">
+    <value>음성 대화 예약됨</value>
+  </data>
+  <data name="ServiceVoiceChatStarted" xml:space="preserve">
+    <value>음성 대화 시작됨</value>
+  </data>
+  <data name="SetReminderMenu" xml:space="preserve">
+    <value>알림 설정</value>
+  </data>
+  <data name="SetReminderTitle" xml:space="preserve">
+    <value>알림 설정</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>설정</value>
+  </data>
+  <data name="SharedMediaUpper" xml:space="preserve">
+    <value>공유 미디어</value>
+  </data>
+  <data name="ShowMessagePreview" xml:space="preserve">
+    <value>메시지 미리보기 표시</value>
+  </data>
+  <data name="ShowTranslateOption" xml:space="preserve">
+    <value>메시지 번역 버튼 표시</value>
+  </data>
+  <data name="SignInMessage" xml:space="preserve">
+    <value>국가 코드를 확인하고 전화번호를 입력해 주세요.</value>
+  </data>
+  <data name="SignUp" xml:space="preserve">
+    <value>가입하기</value>
+  </data>
+  <data name="SignUpMessage" xml:space="preserve">
+    <value>이름을 입력하여 가입을 완료하세요.</value>
+  </data>
+  <data name="SigningInProgress" xml:space="preserve">
+    <value>로그인 중...</value>
+  </data>
+  <data name="SizeLarge" xml:space="preserve">
+    <value>크게</value>
+  </data>
+  <data name="SizeNormal" xml:space="preserve">
+    <value>보통</value>
+  </data>
+  <data name="SizeSmall" xml:space="preserve">
+    <value>작게</value>
+  </data>
+  <data name="SlowModeBtn" xml:space="preserve">
+    <value>슬로우 모드</value>
+  </data>
+  <data name="SlowModeOff" xml:space="preserve">
+    <value>꺼짐</value>
+  </data>
+  <data name="SmartCopyCodeFmt" xml:space="preserve">
+    <value>코드 {0} 복사</value>
+  </data>
+  <data name="SmartReminderAtFmt" xml:space="preserve">
+    <value>{0}에 알림</value>
+  </data>
+  <data name="SmartRepliesSetting" xml:space="preserve">
+    <value>스마트 답장 및 힌트</value>
+  </data>
+  <data name="SmartReplyLater" xml:space="preserve">
+    <value>나중에 확인할게요</value>
+  </data>
+  <data name="SmartReplyOk" xml:space="preserve">
+    <value>좋아요</value>
+  </data>
+  <data name="SmartReplyThanks" xml:space="preserve">
+    <value>감사합니다!</value>
+  </data>
+  <data name="SmartReplyYes" xml:space="preserve">
+    <value>네</value>
+  </data>
+  <data name="SmartSummaryEmpty" xml:space="preserve">
+    <value>요약할 메시지가 아직 없습니다.</value>
+  </data>
+  <data name="SmartSummaryLinksHdr" xml:space="preserve">
+    <value>링크</value>
+  </data>
+  <data name="SmartSummaryMenu" xml:space="preserve">
+    <value>스마트 대화 요약</value>
+  </data>
+  <data name="SmartSummaryNumbersHdr" xml:space="preserve">
+    <value>코드 및 시간</value>
+  </data>
+  <data name="SmartSummaryQuestionsHdr" xml:space="preserve">
+    <value>질문</value>
+  </data>
+  <data name="SmartSummaryRecentHdr" xml:space="preserve">
+    <value>최근 메시지</value>
+  </data>
+  <data name="SmartSummaryTitle" xml:space="preserve">
+    <value>스마트 요약</value>
+  </data>
+  <data name="SmartSummaryUnreadHdr" xml:space="preserve">
+    <value>읽지 않은 핵심</value>
+  </data>
+  <data name="SortByName" xml:space="preserve">
+    <value>정렬: 이름</value>
+  </data>
+  <data name="SortByNameShort" xml:space="preserve">
+    <value>이름순</value>
+  </data>
+  <data name="SortByOnline" xml:space="preserve">
+    <value>정렬: 접속순</value>
+  </data>
+  <data name="SortByOnlineShort" xml:space="preserve">
+    <value>최근 접속순</value>
+  </data>
+  <data name="SortContactsLabel" xml:space="preserve">
+    <value>연락처 정렬 기준</value>
+  </data>
+  <data name="Sound" xml:space="preserve">
+    <value>소리</value>
+  </data>
+  <data name="SoundDefault" xml:space="preserve">
+    <value>기본 · Telegram</value>
+  </data>
+  <data name="SoundOptionFmt" xml:space="preserve">
+    <value>알림음 {0}</value>
+  </data>
+  <data name="SoundSystemDefault" xml:space="preserve">
+    <value>시스템 기본</value>
+  </data>
+  <data name="Speaker" xml:space="preserve">
+    <value>스피커</value>
+  </data>
+  <data name="StartMessaging" xml:space="preserve">
+    <value>대화 시작하기</value>
+  </data>
+  <data name="StartSecretChatBtn" xml:space="preserve">
+    <value>비밀 대화 시작</value>
+  </data>
+  <data name="StatsAvgReactionsLabel" xml:space="preserve">
+    <value>게시물당 반응</value>
+  </data>
+  <data name="StatsAvgSharesLabel" xml:space="preserve">
+    <value>게시물당 공유</value>
+  </data>
+  <data name="StatsAvgViewsLabel" xml:space="preserve">
+    <value>게시물당 조회수</value>
+  </data>
+  <data name="StatsFollowersLabel" xml:space="preserve">
+    <value>구독자</value>
+  </data>
+  <data name="StatsNotificationsLabel" xml:space="preserve">
+    <value>알림 허용</value>
+  </data>
+  <data name="StatsRecentPostsHeader" xml:space="preserve">
+    <value>최근 게시물 활동</value>
+  </data>
+  <data name="Sticker" xml:space="preserve">
+    <value>스티커</value>
+  </data>
+  <data name="Stickers" xml:space="preserve">
+    <value>스티커</value>
+  </data>
+  <data name="StickersCountUnit" xml:space="preserve">
+    <value>개</value>
+  </data>
+  <data name="StickersUpper" xml:space="preserve">
+    <value>스티커</value>
+  </data>
+  <data name="StorageBreakdownUpper" xml:space="preserve">
+    <value>저장된 데이터</value>
+  </data>
+  <data name="StorageEmptyLabel" xml:space="preserve">
+    <value>저장된 미디어가 없습니다</value>
+  </data>
+  <data name="StorageUsageDesc" xml:space="preserve">
+    <value>오래 열어보지 않은 미디어 파일은 자동으로 정리됩니다.</value>
+  </data>
+  <data name="StorageUsageTitle" xml:space="preserve">
+    <value>저장소 사용량</value>
+  </data>
+  <data name="StoryLabel" xml:space="preserve">
+    <value>스토리</value>
+  </data>
+  <data name="StoryMediaCard" xml:space="preserve">
+    <value>스토리 · 탭하여 보기</value>
+  </data>
+  <data name="StoryUnavailable" xml:space="preserve">
+    <value>이 스토리를 더 이상 볼 수 없습니다</value>
+  </data>
+  <data name="SubscribersCountFmt" xml:space="preserve">
+    <value>구독자 {0}명</value>
+  </data>
+  <data name="Supergroup" xml:space="preserve">
+    <value>슈퍼그룹</value>
+  </data>
+  <data name="SupergroupNoun" xml:space="preserve">
+    <value>슈퍼그룹</value>
+  </data>
+  <data name="SwitchOff" xml:space="preserve">
+    <value>꺼짐</value>
+  </data>
+  <data name="SwitchOn" xml:space="preserve">
+    <value>켜짐</value>
+  </data>
+  <data name="SwitchTheme" xml:space="preserve">
+    <value>테마 전환</value>
+  </data>
+  <data name="SystemDefaultLang" xml:space="preserve">
+    <value>시스템 기본값</value>
+  </data>
+  <data name="TapToRetry" xml:space="preserve">
+    <value>탭하여 다시 시도</value>
+  </data>
+  <data name="TelegramCallTitle" xml:space="preserve">
+    <value>Telegram 통화</value>
+  </data>
+  <data name="TelegramPremiumUpper" xml:space="preserve">
+    <value>TELEGRAM PREMIUM</value>
+  </data>
+  <data name="Terminate" xml:space="preserve">
+    <value>종료</value>
+  </data>
+  <data name="TerminateAllConfirmMsg" xml:space="preserve">
+    <value>다른 모든 기기에서 로그아웃할까요?</value>
+  </data>
+  <data name="TerminateAllSessions" xml:space="preserve">
+    <value>다른 모든 세션 종료</value>
+  </data>
+  <data name="TestNotificationBody" xml:space="preserve">
+    <value>알림, 소리 및 진동이 작동 중입니다.</value>
+  </data>
+  <data name="TestNotificationBtn" xml:space="preserve">
+    <value>알림 테스트</value>
+  </data>
+  <data name="ThemeLabel" xml:space="preserve">
+    <value>테마</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>시스템 기본</value>
+  </data>
+  <data name="ThisDeviceLabel" xml:space="preserve">
+    <value>이 기기</value>
+  </data>
+  <data name="ThisDeviceUpper" xml:space="preserve">
+    <value>현재 기기</value>
+  </data>
+  <data name="TileDigestFmt" xml:space="preserve">
+    <value>{1}개 대화에 읽지 않은 메시지 {0}개</value>
+  </data>
+  <data name="TileNewShort" xml:space="preserve">
+    <value>새 글</value>
+  </data>
+  <data name="TileUnreadFmt" xml:space="preserve">
+    <value>미확인 {0}개</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>제목</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>오늘</value>
+  </data>
+  <data name="TodayAtFmt" xml:space="preserve">
+    <value>오늘 {0}</value>
+  </data>
+  <data name="TranscribeFailed" xml:space="preserve">
+    <value>음성 텍스트 변환 실패</value>
+  </data>
+  <data name="TranscribingLabel" xml:space="preserve">
+    <value>음성을 텍스트로 변환 중...</value>
+  </data>
+  <data name="Translate" xml:space="preserve">
+    <value>번역</value>
+  </data>
+  <data name="TranslateUnavailable" xml:space="preserve">
+    <value>지금은 번역할 수 없습니다</value>
+  </data>
+  <data name="TranslationFailed" xml:space="preserve">
+    <value>지금은 번역할 수 없습니다.</value>
+  </data>
+  <data name="TtlOff" xml:space="preserve">
+    <value>꺼짐</value>
+  </data>
+  <data name="TtlViewOnce" xml:space="preserve">
+    <value>1x</value>
+  </data>
+  <data name="TwoStepNotConfigured" xml:space="preserve">
+    <value>이 계정에는 2단계 인증이 설정되어 있지 않습니다.</value>
+  </data>
+  <data name="TypingStatus" xml:space="preserve">
+    <value>입력 중...</value>
+  </data>
+  <data name="UnarchiveChat" xml:space="preserve">
+    <value>보관 해제</value>
+  </data>
+  <data name="Unblock" xml:space="preserve">
+    <value>차단 해제</value>
+  </data>
+  <data name="UnblockUserLabel" xml:space="preserve">
+    <value>차단 해제</value>
+  </data>
+  <data name="Unblocked" xml:space="preserve">
+    <value>차단 해제됨</value>
+  </data>
+  <data name="UnitBytes" xml:space="preserve">
+    <value>B</value>
+  </data>
+  <data name="UnitGB" xml:space="preserve">
+    <value>GB</value>
+  </data>
+  <data name="UnitKB" xml:space="preserve">
+    <value>KB</value>
+  </data>
+  <data name="UnitMB" xml:space="preserve">
+    <value>MB</value>
+  </data>
+  <data name="Unmute" xml:space="preserve">
+    <value>음소거 해제</value>
+  </data>
+  <data name="UnpinFromTop" xml:space="preserve">
+    <value>고정 해제</value>
+  </data>
+  <data name="UnpinMessageMenu" xml:space="preserve">
+    <value>고정 해제</value>
+  </data>
+  <data name="Unread" xml:space="preserve">
+    <value>안 읽음</value>
+  </data>
+  <data name="Updating" xml:space="preserve">
+    <value>업데이트 중</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>사용자</value>
+  </data>
+  <data name="UserDefault" xml:space="preserve">
+    <value>사용자</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>사용자 이름</value>
+  </data>
+  <data name="UsernameOptionalLabel" xml:space="preserve">
+    <value>사용자 이름</value>
+  </data>
+  <data name="VerifyingPassword" xml:space="preserve">
+    <value>비밀번호 확인 중...</value>
+  </data>
+  <data name="VersionFormat" xml:space="preserve">
+    <value>버전 {0}</value>
+  </data>
+  <data name="VibrationLabel" xml:space="preserve">
+    <value>진동</value>
+  </data>
+  <data name="Video" xml:space="preserve">
+    <value>동영상</value>
+  </data>
+  <data name="VideoMessage" xml:space="preserve">
+    <value>비디오 메시지</value>
+  </data>
+  <data name="Videos" xml:space="preserve">
+    <value>동영상</value>
+  </data>
+  <data name="ViewOnceShort" xml:space="preserve">
+    <value>1x</value>
+  </data>
+  <data name="Visible" xml:space="preserve">
+    <value>표시됨</value>
+  </data>
+  <data name="VoiceEncodeFailed" xml:space="preserve">
+    <value>음성 인코딩 및 전송에 실패했습니다.</value>
+  </data>
+  <data name="VoiceMessage" xml:space="preserve">
+    <value>음성 메시지</value>
+  </data>
+  <data name="VoiceRecordFailed" xml:space="preserve">
+    <value>음성 녹음 실패</value>
+  </data>
+  <data name="VoiceTooShort" xml:space="preserve">
+    <value>음성 메시지가 너무 짧습니다.</value>
+  </data>
+  <data name="VoiceWarnWeakNetSetting" xml:space="preserve">
+    <value>약한 신호 시 음성 경고</value>
+  </data>
+  <data name="WaitingForNetwork" xml:space="preserve">
+    <value>네트워크 대기 중</value>
+  </data>
+  <data name="WakeScreenOnPushSetting" xml:space="preserve">
+    <value>메시지 수신 시 화면 켜기</value>
+  </data>
+  <data name="WarnWeakNetworkSetting" xml:space="preserve">
+    <value>2G 또는 3G 약한 신호 경고</value>
+  </data>
+  <data name="WeakNetBannerFmt" xml:space="preserve">
+    <value>모바일 네트워크 약함 {0}: 느린 연결</value>
+  </data>
+  <data name="WeakNetLowSignal" xml:space="preserve">
+    <value>모바일 신호 약함: 느린 네트워크</value>
+  </data>
+  <data name="WeakNetVoiceFmt" xml:space="preserve">
+    <value>주의. 모바일 연결이 약합니다 {0}.</value>
+  </data>
+  <data name="WeakNetVoiceLow" xml:space="preserve">
+    <value>주의. 모바일 신호가 약합니다.</value>
+  </data>
+  <data name="WindowsHelloPrompt" xml:space="preserve">
+    <value>Windows Hello로 잠금 해제</value>
+  </data>
+  <data name="WindowsHelloUnlockLabel" xml:space="preserve">
+    <value>Windows Hello 잠금 해제</value>
+  </data>
+  <data name="Yesterday" xml:space="preserve">
+    <value>어제</value>
+  </data>
+  <data name="YesterdayAtFmt" xml:space="preserve">
+    <value>어제 {0}</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>나</value>
+  </data>
+  <data name="YouPrefix" xml:space="preserve">
+    <value>나:</value>
+  </data>
+  <data name="YourMessage" xml:space="preserve">
+    <value>메시지를 입력하세요</value>
+  </data>
+  <data name="YourPassword" xml:space="preserve">
+    <value>비밀번호</value>
+  </data>
+  <data name="YourPhone" xml:space="preserve">
+    <value>전화번호</value>
+  </data>
+  <data name="YourPhoneConfirmHint" xml:space="preserve">
+    <value>국가 코드를 확인하고 전화번호를 입력해 주세요.</value>
+  </data>
+</root>

@@ -1,0 +1,2464 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="About" xml:space="preserve">
+    <value>Tentang</value>
+  </data>
+  <data name="AboutApp" xml:space="preserve">
+    <value>Tentang Aplikasi</value>
+  </data>
+  <data name="AboutDescriptionFull" xml:space="preserve">
+    <value>Telegram Messenger adalah layanan pesan awan yang cepat, tersinkronisasi, dan aman.
+
+Pembuat Telegram asli:
+• Pavel Durov dan Nikolai Durov — pendiri Telegram, 2013.
+• Telegram Messenger LLP dan Telegram FZ-LLC — platform asli dan infrastruktur global.
+• Evgeny Nadymov — pembuat Telegram untuk Windows Phone.
+• Edisi Windows 10 Mobile 1.0.1.0 — foto HD tajam, notifikasi yang membangunkan layar dari tidur, pesan resmi Telegram, dikte suara, asisten pintar, peringatan sinyal lemah 2G atau 3G lewat layar dan suara, lanjutkan adaptif, rekomendasi saluran, marka obrolan, perlindungan konten, tag anggota, multi akun, obrolan rahasia, Windows Hello dan 24 bahasa.</value>
+  </data>
+  <data name="AccountDefault" xml:space="preserve">
+    <value>Akun</value>
+  </data>
+  <data name="AccountSlotFmt" xml:space="preserve">
+    <value>Akun {0}</value>
+  </data>
+  <data name="AccountsHeader" xml:space="preserve">
+    <value>Akun</value>
+  </data>
+  <data name="ActionChoosingSticker" xml:space="preserve">
+    <value>memilih stiker...</value>
+  </data>
+  <data name="ActionGroupFmt" xml:space="preserve">
+    <value>{0} sedang {1}</value>
+  </data>
+  <data name="ActionRecordingVideo" xml:space="preserve">
+    <value>merekam video...</value>
+  </data>
+  <data name="ActionRecordingVoice" xml:space="preserve">
+    <value>merekam pesan suara...</value>
+  </data>
+  <data name="ActionSendingAudio" xml:space="preserve">
+    <value>mengirim audio...</value>
+  </data>
+  <data name="ActionSendingFile" xml:space="preserve">
+    <value>mengirim berkas...</value>
+  </data>
+  <data name="ActionSendingPhoto" xml:space="preserve">
+    <value>mengirim foto...</value>
+  </data>
+  <data name="ActionSendingVideo" xml:space="preserve">
+    <value>mengirim video...</value>
+  </data>
+  <data name="ActionTyping" xml:space="preserve">
+    <value>mengetik...</value>
+  </data>
+  <data name="ActiveSessionsUpper" xml:space="preserve">
+    <value>SESI AKTIF</value>
+  </data>
+  <data name="AddAccountBtn" xml:space="preserve">
+    <value>Tambah Akun</value>
+  </data>
+  <data name="AddBookmarkAction" xml:space="preserve">
+    <value>Simpan marka obrolan</value>
+  </data>
+  <data name="AddContactAction" xml:space="preserve">
+    <value>Tambah Kontak</value>
+  </data>
+  <data name="AddContactPlus" xml:space="preserve">
+    <value>+ Tambah kontak</value>
+  </data>
+  <data name="AddItemPlus" xml:space="preserve">
+    <value>+ Tambah item</value>
+  </data>
+  <data name="AddOptionPlus" xml:space="preserve">
+    <value>+ Tambah opsi</value>
+  </data>
+  <data name="AddStickerPackBtn" xml:space="preserve">
+    <value>Tambah</value>
+  </data>
+  <data name="AddedLabel" xml:space="preserve">
+    <value>Ditambahkan</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="AiApiKeyLabel" xml:space="preserve">
+    <value>Kunci pribadi</value>
+  </data>
+  <data name="AiAskAction" xml:space="preserve">
+    <value>Tanya</value>
+  </data>
+  <data name="AiAssistantTitle" xml:space="preserve">
+    <value>Asisten AI</value>
+  </data>
+  <data name="AiEmptyDraftHint" xml:space="preserve">
+    <value>Ketik pesan dulu untuk diperbaiki.</value>
+  </data>
+  <data name="AiImproveDraftAction" xml:space="preserve">
+    <value>Perbaiki draf</value>
+  </data>
+  <data name="AiModeOffline" xml:space="preserve">
+    <value>Asisten bawaan</value>
+  </data>
+  <data name="AiOutputPlaceholder" xml:space="preserve">
+    <value>Pilih tindakan di bawah untuk meringkas atau merapikan teks</value>
+  </data>
+  <data name="AiQuestionPlaceholder" xml:space="preserve">
+    <value>Tanya tentang obrolan ini...</value>
+  </data>
+  <data name="AiSettingsAction" xml:space="preserve">
+    <value>Pengaturan asisten</value>
+  </data>
+  <data name="AiSettingsHint" xml:space="preserve">
+    <value>Langsung bekerja tanpa pengaturan. Tambahkan kunci pribadi bila perlu.</value>
+  </data>
+  <data name="AiSummarizeAction" xml:space="preserve">
+    <value>Ringkas obrolan</value>
+  </data>
+  <data name="AiTranslateDraftAction" xml:space="preserve">
+    <value>Terjemahkan sebelum kirim</value>
+  </data>
+  <data name="AiUseTextAction" xml:space="preserve">
+    <value>Masukkan ke pesan</value>
+  </data>
+  <data name="AllTopicsChip" xml:space="preserve">
+    <value>Semua topik</value>
+  </data>
+  <data name="AllowOthersAppend" xml:space="preserve">
+    <value>Izinkan orang lain menambah item</value>
+  </data>
+  <data name="AllowOthersComplete" xml:space="preserve">
+    <value>Izinkan orang lain menandai selesai</value>
+  </data>
+  <data name="AlsoDeleteForOther" xml:space="preserve">
+    <value>Hapus juga untuk penerima</value>
+  </data>
+  <data name="Answer" xml:space="preserve">
+    <value>Jawab</value>
+  </data>
+  <data name="AnswerCall" xml:space="preserve">
+    <value>Angkat</value>
+  </data>
+  <data name="AppFullName" xml:space="preserve">
+    <value>Telegram Messenger</value>
+  </data>
+  <data name="AppName" xml:space="preserve">
+    <value>Telegram</value>
+  </data>
+  <data name="ApplyProxySettings" xml:space="preserve">
+    <value>Terapkan pengaturan proxy</value>
+  </data>
+  <data name="ArchiveChat" xml:space="preserve">
+    <value>Arsipkan obrolan</value>
+  </data>
+  <data name="ArchiveMuteUnknown" xml:space="preserve">
+    <value>Arsipkan dan bisukan non-kontak</value>
+  </data>
+  <data name="ArchivedChats" xml:space="preserve">
+    <value>Obrolan Diarsipkan</value>
+  </data>
+  <data name="AttachFailedFmt" xml:space="preserve">
+    <value>Gagal melampirkan media: {0}</value>
+  </data>
+  <data name="Audio" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="AudioFile" xml:space="preserve">
+    <value>Trek audio</value>
+  </data>
+  <data name="Auto" xml:space="preserve">
+    <value>Otomatis</value>
+  </data>
+  <data name="AutoDataSaverCellSetting" xml:space="preserve">
+    <value>Hemat kuota saat sinyal lambat</value>
+  </data>
+  <data name="AutoDelete1Day" xml:space="preserve">
+    <value>24 jam</value>
+  </data>
+  <data name="AutoDelete1Month" xml:space="preserve">
+    <value>1 bulan</value>
+  </data>
+  <data name="AutoDelete1Week" xml:space="preserve">
+    <value>7 hari</value>
+  </data>
+  <data name="AutoDeleteMenu" xml:space="preserve">
+    <value>Hapus otomatis pesan</value>
+  </data>
+  <data name="AutoDeleteOff" xml:space="preserve">
+    <value>Nonaktif</value>
+  </data>
+  <data name="AutoDeleteOffMsg" xml:space="preserve">
+    <value>Hapus otomatis dinonaktifkan</value>
+  </data>
+  <data name="AutoDeleteSetFmt" xml:space="preserve">
+    <value>Timer hapus otomatis diatur ke {0}</value>
+  </data>
+  <data name="AutoDeleteStatusFmt" xml:space="preserve">
+    <value>Hapus otomatis · {0}</value>
+  </data>
+  <data name="AutoDeleteTitle" xml:space="preserve">
+    <value>Hapus Pesan Otomatis</value>
+  </data>
+  <data name="AutoDownloadPhotos" xml:space="preserve">
+    <value>Unduh foto otomatis</value>
+  </data>
+  <data name="AutoDownloadVoice" xml:space="preserve">
+    <value>Unduh pesan suara otomatis</value>
+  </data>
+  <data name="AutoLock1Hour" xml:space="preserve">
+    <value>Dalam 1 jam</value>
+  </data>
+  <data name="AutoLock1Min" xml:space="preserve">
+    <value>Dalam 1 menit</value>
+  </data>
+  <data name="AutoLock5Min" xml:space="preserve">
+    <value>Dalam 5 menit</value>
+  </data>
+  <data name="AutoPlayGifsLabel" xml:space="preserve">
+    <value>Putar GIF Otomatis</value>
+  </data>
+  <data name="AutolockDisabled" xml:space="preserve">
+    <value>Nonaktif</value>
+  </data>
+  <data name="BackToAllChats" xml:space="preserve">
+    <value>Kembali ke semua obrolan</value>
+  </data>
+  <data name="Background" xml:space="preserve">
+    <value>Latar belakang</value>
+  </data>
+  <data name="BasketballGameShot" xml:space="preserve">
+    <value>🏀  Bola basket</value>
+  </data>
+  <data name="Bio" xml:space="preserve">
+    <value>Bio</value>
+  </data>
+  <data name="BioUpdated" xml:space="preserve">
+    <value>Bio diperbarui.</value>
+  </data>
+  <data name="BirthdayDayLabel" xml:space="preserve">
+    <value>Hari</value>
+  </data>
+  <data name="BirthdayLabel" xml:space="preserve">
+    <value>Tanggal lahir</value>
+  </data>
+  <data name="BirthdayMonthLabel" xml:space="preserve">
+    <value>Bulan</value>
+  </data>
+  <data name="BirthdayNotSet" xml:space="preserve">
+    <value>Belum diatur</value>
+  </data>
+  <data name="BirthdayYearLabel" xml:space="preserve">
+    <value>Tahun</value>
+  </data>
+  <data name="BlockUserLabel" xml:space="preserve">
+    <value>Blokir Pengguna</value>
+  </data>
+  <data name="BlockedUsers" xml:space="preserve">
+    <value>Daftar Blokir</value>
+  </data>
+  <data name="Bot" xml:space="preserve">
+    <value>Bot</value>
+  </data>
+  <data name="Bots" xml:space="preserve">
+    <value>Bot</value>
+  </data>
+  <data name="BowlingGameRoll" xml:space="preserve">
+    <value>🎳  Boling</value>
+  </data>
+  <data name="BroadcastChannelOption" xml:space="preserve">
+    <value>Saluran siaran</value>
+  </data>
+  <data name="CachedFilesFmt" xml:space="preserve">
+    <value>{0} berkas tembolok · {1}</value>
+  </data>
+  <data name="CalculatingCacheSize" xml:space="preserve">
+    <value>Menghitung ukuran tembolok...</value>
+  </data>
+  <data name="Call" xml:space="preserve">
+    <value>Panggilan</value>
+  </data>
+  <data name="CallAction" xml:space="preserve">
+    <value>Telepon</value>
+  </data>
+  <data name="CallBusy" xml:space="preserve">
+    <value>Sibuk</value>
+  </data>
+  <data name="CallCalling" xml:space="preserve">
+    <value>Memanggil...</value>
+  </data>
+  <data name="CallCancelled" xml:space="preserve">
+    <value>Panggilan dibatalkan</value>
+  </data>
+  <data name="CallConnecting" xml:space="preserve">
+    <value>Menyambungkan...</value>
+  </data>
+  <data name="CallDeclined" xml:space="preserve">
+    <value>Panggilan ditolak</value>
+  </data>
+  <data name="CallEncryptionHint" xml:space="preserve">
+    <value>Jika keempat emoji cocok di kedua ponsel, panggilan ini terenkripsi penuh ujung ke ujung.</value>
+  </data>
+  <data name="CallEnded" xml:space="preserve">
+    <value>Panggilan berakhir</value>
+  </data>
+  <data name="CallExchangingKeys" xml:space="preserve">
+    <value>Bertukar kunci enkripsi...</value>
+  </data>
+  <data name="CallFailed" xml:space="preserve">
+    <value>Panggilan gagal</value>
+  </data>
+  <data name="CallIncoming" xml:space="preserve">
+    <value>Panggilan masuk</value>
+  </data>
+  <data name="CallMissed" xml:space="preserve">
+    <value>Panggilan tak terjawab</value>
+  </data>
+  <data name="CallMute" xml:space="preserve">
+    <value>Bisukan</value>
+  </data>
+  <data name="CallOutgoing" xml:space="preserve">
+    <value>Panggilan keluar</value>
+  </data>
+  <data name="CallPrivacyRestricted" xml:space="preserve">
+    <value>Pengguna ini membatasi panggilan suara</value>
+  </data>
+  <data name="CallReturnBannerFmt" xml:space="preserve">
+    <value>Kembali ke panggilan · {0} · {1}</value>
+  </data>
+  <data name="CallRinging" xml:space="preserve">
+    <value>Berdering...</value>
+  </data>
+  <data name="CallSpeaker" xml:space="preserve">
+    <value>Pengeras suara</value>
+  </data>
+  <data name="Calls" xml:space="preserve">
+    <value>Panggilan</value>
+  </data>
+  <data name="CameraCaptionPlaceholder" xml:space="preserve">
+    <value>Tambah keterangan...</value>
+  </data>
+  <data name="CameraMenu" xml:space="preserve">
+    <value>Kamera</value>
+  </data>
+  <data name="CameraPhotoMode" xml:space="preserve">
+    <value>FOTO</value>
+  </data>
+  <data name="CameraRetakeBtn" xml:space="preserve">
+    <value>Ulangi</value>
+  </data>
+  <data name="CameraRoundMode" xml:space="preserve">
+    <value>PESAN VIDEO</value>
+  </data>
+  <data name="CameraSendBtn" xml:space="preserve">
+    <value>Kirim</value>
+  </data>
+  <data name="CameraVideoMode" xml:space="preserve">
+    <value>VIDEO</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Batal</value>
+  </data>
+  <data name="CannotSendMessages" xml:space="preserve">
+    <value>Anda tidak dapat mengirim pesan di obrolan ini</value>
+  </data>
+  <data name="CaptionOptional" xml:space="preserve">
+    <value>Keterangan</value>
+  </data>
+  <data name="CatAvatarsStickers" xml:space="preserve">
+    <value>Avatar &amp; Stiker</value>
+  </data>
+  <data name="CatDocuments" xml:space="preserve">
+    <value>Dokumen</value>
+  </data>
+  <data name="CatPhotos" xml:space="preserve">
+    <value>Foto</value>
+  </data>
+  <data name="CatVideosGifs" xml:space="preserve">
+    <value>Video &amp; GIF</value>
+  </data>
+  <data name="CatVoiceAudio" xml:space="preserve">
+    <value>Suara &amp; Audio</value>
+  </data>
+  <data name="ChangeProfilePhoto" xml:space="preserve">
+    <value>Ubah foto profil</value>
+  </data>
+  <data name="ChangeProxy" xml:space="preserve">
+    <value>Atur proxy</value>
+  </data>
+  <data name="Channel" xml:space="preserve">
+    <value>Saluran</value>
+  </data>
+  <data name="ChannelAboutPlaceholder" xml:space="preserve">
+    <value>Deskripsi</value>
+  </data>
+  <data name="ChannelInfoUpper" xml:space="preserve">
+    <value>INFO SALURAN</value>
+  </data>
+  <data name="ChannelLower" xml:space="preserve">
+    <value>saluran</value>
+  </data>
+  <data name="ChannelStatsBtn" xml:space="preserve">
+    <value>Statistik</value>
+  </data>
+  <data name="ChannelTitlePlaceholder" xml:space="preserve">
+    <value>Nama saluran</value>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>Obrolan</value>
+  </data>
+  <data name="ChatBookmarksMenu" xml:space="preserve">
+    <value>Marka Obrolan</value>
+  </data>
+  <data name="ChatFoldersCategory" xml:space="preserve">
+    <value>Folder Obrolan</value>
+  </data>
+  <data name="ChatFoldersSub" xml:space="preserve">
+    <value>Buat folder untuk kelompok obrolan berbeda dan beralih dengan cepat.</value>
+  </data>
+  <data name="ChatSettingsCategory" xml:space="preserve">
+    <value>Pengaturan Obrolan</value>
+  </data>
+  <data name="ChatSettingsSub" xml:space="preserve">
+    <value>Tema, ukuran teks, stiker, kontak</value>
+  </data>
+  <data name="ChatTitle" xml:space="preserve">
+    <value>Obrolan</value>
+  </data>
+  <data name="ChatUpper" xml:space="preserve">
+    <value>OBROLAN</value>
+  </data>
+  <data name="Chats" xml:space="preserve">
+    <value>Obrolan</value>
+  </data>
+  <data name="ChatsAppearanceUpper" xml:space="preserve">
+    <value>OBROLAN &amp; TAMPILAN</value>
+  </data>
+  <data name="CheckProxyLatencyBtn" xml:space="preserve">
+    <value>Cek ping</value>
+  </data>
+  <data name="ChecklistItemPlaceholder" xml:space="preserve">
+    <value>Item tugas</value>
+  </data>
+  <data name="ChecklistMenu" xml:space="preserve">
+    <value>Daftar periksa</value>
+  </data>
+  <data name="ChecklistTitlePlaceholder" xml:space="preserve">
+    <value>Judul daftar periksa</value>
+  </data>
+  <data name="ChooseYourCountry" xml:space="preserve">
+    <value>Pilih negara Anda</value>
+  </data>
+  <data name="ClearBirthdayBtn" xml:space="preserve">
+    <value>Hapus tanggal lahir</value>
+  </data>
+  <data name="ClearEmojiStatus" xml:space="preserve">
+    <value>Hapus status</value>
+  </data>
+  <data name="ClearHistoryConfirm" xml:space="preserve">
+    <value>Hapus semua pesan di obrolan ini?</value>
+  </data>
+  <data name="ClearHistoryMenu" xml:space="preserve">
+    <value>Bersihkan riwayat</value>
+  </data>
+  <data name="ClearMediaCache" xml:space="preserve">
+    <value>Bersihkan tembolok media</value>
+  </data>
+  <data name="ClearSelectedCache" xml:space="preserve">
+    <value>Bersihkan Pilihan</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Tutup</value>
+  </data>
+  <data name="ClosedPoll" xml:space="preserve">
+    <value>Jajak pendapat ditutup</value>
+  </data>
+  <data name="CloudBased" xml:space="preserve">
+    <value>Berbasis Cloud</value>
+  </data>
+  <data name="CloudBasedMessage" xml:space="preserve">
+    <value>**Telegram** memungkinkan Anda mengakses pesan
+dari berbagai perangkat sekaligus.</value>
+  </data>
+  <data name="CloudStorageLabel" xml:space="preserve">
+    <value>Penyimpanan cloud</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Kode</value>
+  </data>
+  <data name="CodeLabel" xml:space="preserve">
+    <value>Kode</value>
+  </data>
+  <data name="ConfirmDeleteContactFmt" xml:space="preserve">
+    <value>Hapus {0} dari kontak Telegram Anda?</value>
+  </data>
+  <data name="ConfirmMessage" xml:space="preserve">
+    <value>Kami telah mengirim SMS berisi kode aktivasi ke ponsel **{0}**</value>
+  </data>
+  <data name="ConfirmStickerBody" xml:space="preserve">
+    <value>Kirim stiker ini ke obrolan?</value>
+  </data>
+  <data name="ConfirmStickerSendSetting" xml:space="preserve">
+    <value>Konfirmasi sebelum kirim stiker</value>
+  </data>
+  <data name="ConfirmStickerTitle" xml:space="preserve">
+    <value>Kirim stiker?</value>
+  </data>
+  <data name="Connected" xml:space="preserve">
+    <value>Terhubung</value>
+  </data>
+  <data name="ConnectedCleanStatus" xml:space="preserve">
+    <value>Terhubung</value>
+  </data>
+  <data name="ConnectedDeviceOne" xml:space="preserve">
+    <value>1 perangkat terhubung</value>
+  </data>
+  <data name="ConnectedDevicesFmt" xml:space="preserve">
+    <value>{0} perangkat terhubung</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>Menghubungkan</value>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>Kontak</value>
+  </data>
+  <data name="ContactNotRegistered" xml:space="preserve">
+    <value>Nomor telepon ini belum terdaftar di Telegram</value>
+  </data>
+  <data name="Contacts" xml:space="preserve">
+    <value>Kontak</value>
+  </data>
+  <data name="ContactsUpper" xml:space="preserve">
+    <value>KONTAK</value>
+  </data>
+  <data name="ContentProtectionBtn" xml:space="preserve">
+    <value>Perlindungan konten</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Disalin</value>
+  </data>
+  <data name="CopiedLabel" xml:space="preserve">
+    <value>Disalin</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Salin</value>
+  </data>
+  <data name="CopyInviteLinkBtn" xml:space="preserve">
+    <value>Tautan undangan</value>
+  </data>
+  <data name="CopyLink" xml:space="preserve">
+    <value>Salin tautan</value>
+  </data>
+  <data name="CopyMessageLink" xml:space="preserve">
+    <value>Salin tautan pesan</value>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>Negara</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Buat</value>
+  </data>
+  <data name="CreateAction" xml:space="preserve">
+    <value>Buat</value>
+  </data>
+  <data name="CreateBtn" xml:space="preserve">
+    <value>Buat</value>
+  </data>
+  <data name="CreateChecklistTitle" xml:space="preserve">
+    <value>Daftar Periksa Baru</value>
+  </data>
+  <data name="CreateFolderBtn" xml:space="preserve">
+    <value>Buat folder baru</value>
+  </data>
+  <data name="CreatePollTitle" xml:space="preserve">
+    <value>Jajak Pendapat Baru</value>
+  </data>
+  <data name="DarkTheme" xml:space="preserve">
+    <value>Tema Gelap</value>
+  </data>
+  <data name="DartGameThrow" xml:space="preserve">
+    <value>🎯  Dart</value>
+  </data>
+  <data name="DataStorageCategory" xml:space="preserve">
+    <value>Data dan Penyimpanan</value>
+  </data>
+  <data name="DataStorageSub" xml:space="preserve">
+    <value>Penggunaan ruang, unduh otomatis, proxy</value>
+  </data>
+  <data name="DataStorageUpper" xml:space="preserve">
+    <value>DATA &amp; PENYIMPANAN</value>
+  </data>
+  <data name="DaysCountFmt" xml:space="preserve">
+    <value>{0} hari</value>
+  </data>
+  <data name="DeclineCall" xml:space="preserve">
+    <value>Tolak</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Hapus</value>
+  </data>
+  <data name="DeleteChatConfirm" xml:space="preserve">
+    <value>Keluar atau hapus obrolan ini dari daftar Anda?</value>
+  </data>
+  <data name="DeleteChatMenu" xml:space="preserve">
+    <value>Hapus obrolan</value>
+  </data>
+  <data name="DeleteContactAction" xml:space="preserve">
+    <value>Hapus Kontak</value>
+  </data>
+  <data name="DeletedOrHiddenUser" xml:space="preserve">
+    <value>Kontak</value>
+  </data>
+  <data name="DeletedUser" xml:space="preserve">
+    <value>Akun terhapus</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Deskripsi</value>
+  </data>
+  <data name="DeviceFallbackLabel" xml:space="preserve">
+    <value>Perangkat Telegram</value>
+  </data>
+  <data name="Devices" xml:space="preserve">
+    <value>Perangkat</value>
+  </data>
+  <data name="Dialogs" xml:space="preserve">
+    <value>Obrolan</value>
+  </data>
+  <data name="DiceGameRoll" xml:space="preserve">
+    <value>🎲  Dadu</value>
+  </data>
+  <data name="DictationFailed" xml:space="preserve">
+    <value>Tidak dapat mengenali suara.</value>
+  </data>
+  <data name="DictationListening" xml:space="preserve">
+    <value>Mendengarkan... Bicara dengan jelas</value>
+  </data>
+  <data name="DictationPrivacyPrompt" xml:space="preserve">
+    <value>Aktifkan pengenalan ucapan di privasi Windows.</value>
+  </data>
+  <data name="DictationTitle" xml:space="preserve">
+    <value>Dikte Suara</value>
+  </data>
+  <data name="DictationUnavailable" xml:space="preserve">
+    <value>Dikte suara tidak tersedia di perangkat ini.</value>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>Nonaktif</value>
+  </data>
+  <data name="Document" xml:space="preserve">
+    <value>Berkas</value>
+  </data>
+  <data name="Documents" xml:space="preserve">
+    <value>Dokumen</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>Selesai</value>
+  </data>
+  <data name="DoubleTapReactionLabel" xml:space="preserve">
+    <value>Reaksi cepat ketuk ganda</value>
+  </data>
+  <data name="DraftPrefix" xml:space="preserve">
+    <value>Draf:</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="EditAction" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="EditContactAction" xml:space="preserve">
+    <value>Edit Kontak</value>
+  </data>
+  <data name="EditFolderTitle" xml:space="preserve">
+    <value>Edit folder</value>
+  </data>
+  <data name="EditName" xml:space="preserve">
+    <value>Edit nama</value>
+  </data>
+  <data name="EditUsername" xml:space="preserve">
+    <value>Edit nama pengguna</value>
+  </data>
+  <data name="EditedLabel" xml:space="preserve">
+    <value>diedit</value>
+  </data>
+  <data name="EditingMessage" xml:space="preserve">
+    <value>Mengedit pesan</value>
+  </data>
+  <data name="EmojiStatusActive" xml:space="preserve">
+    <value>Status emoji khusus aktif</value>
+  </data>
+  <data name="EmojiStatusLabel" xml:space="preserve">
+    <value>Status Emoji</value>
+  </data>
+  <data name="EmojiStatusNone" xml:space="preserve">
+    <value>Tanpa status</value>
+  </data>
+  <data name="EmojiUpper" xml:space="preserve">
+    <value>EMOJI</value>
+  </data>
+  <data name="EmptyUser" xml:space="preserve">
+    <value>Akun terhapus</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Aktif</value>
+  </data>
+  <data name="EnterPassword" xml:space="preserve">
+    <value>Masukkan kata sandi Anda</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Kesalahan</value>
+  </data>
+  <data name="ErrorTitle" xml:space="preserve">
+    <value>Kesalahan</value>
+  </data>
+  <data name="Everybody" xml:space="preserve">
+    <value>Semua Orang</value>
+  </data>
+  <data name="ExpiredMediaLabel" xml:space="preserve">
+    <value>Media kedaluwarsa otomatis</value>
+  </data>
+  <data name="Fast" xml:space="preserve">
+    <value>Cepat</value>
+  </data>
+  <data name="FastMessage" xml:space="preserve">
+    <value>**Telegram** mengirim pesan lebih cepat dari
+aplikasi lain mana pun.</value>
+  </data>
+  <data name="FeaturedStickersLabel" xml:space="preserve">
+    <value>Stiker unggulan</value>
+  </data>
+  <data name="FeedAllChannels" xml:space="preserve">
+    <value>Semua saluran</value>
+  </data>
+  <data name="FeedEmpty" xml:space="preserve">
+    <value>Belum ada postingan terbaru dari saluran langganan.</value>
+  </data>
+  <data name="FeedRecommendedTab" xml:space="preserve">
+    <value>Rekomendasi</value>
+  </data>
+  <data name="FeedSearchPlaceholder" xml:space="preserve">
+    <value>Cari di kabar...</value>
+  </data>
+  <data name="FeedUnmutedOnly" xml:space="preserve">
+    <value>Dengan notifikasi</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>Berkas</value>
+  </data>
+  <data name="FilterContactsPlaceholder" xml:space="preserve">
+    <value>Saring kontak...</value>
+  </data>
+  <data name="FindBtn" xml:space="preserve">
+    <value>Cari</value>
+  </data>
+  <data name="FirstName" xml:space="preserve">
+    <value>Nama Depan</value>
+  </data>
+  <data name="FirstNameLabel" xml:space="preserve">
+    <value>Nama depan</value>
+  </data>
+  <data name="FirstNamePlaceholder" xml:space="preserve">
+    <value>Nama Depan</value>
+  </data>
+  <data name="FloodWaitString" xml:space="preserve">
+    <value>Terlalu banyak permintaan. Silakan coba lagi nanti.</value>
+  </data>
+  <data name="FolderChatsCountFmt" xml:space="preserve">
+    <value>{0} obrolan</value>
+  </data>
+  <data name="FolderEmptyRuleError" xml:space="preserve">
+    <value>Pilih setidaknya satu jenis obrolan untuk folder ini.</value>
+  </data>
+  <data name="FolderExcludeArchived" xml:space="preserve">
+    <value>Kecualikan diarsipkan</value>
+  </data>
+  <data name="FolderExcludeMuted" xml:space="preserve">
+    <value>Kecualikan dibisukan</value>
+  </data>
+  <data name="FolderExcludeRead" xml:space="preserve">
+    <value>Kecualikan sudah dibaca</value>
+  </data>
+  <data name="FolderIncludeBots" xml:space="preserve">
+    <value>Bot</value>
+  </data>
+  <data name="FolderIncludeChannels" xml:space="preserve">
+    <value>Saluran</value>
+  </data>
+  <data name="FolderIncludeContacts" xml:space="preserve">
+    <value>Kontak</value>
+  </data>
+  <data name="FolderIncludeGroups" xml:space="preserve">
+    <value>Grup</value>
+  </data>
+  <data name="FolderIncludeNonContacts" xml:space="preserve">
+    <value>Bukan kontak</value>
+  </data>
+  <data name="FolderNameLabel" xml:space="preserve">
+    <value>Nama folder</value>
+  </data>
+  <data name="FolderNamePlaceholder" xml:space="preserve">
+    <value>Kerja, Berita, Teman...</value>
+  </data>
+  <data name="FolderPresetPersonal" xml:space="preserve">
+    <value>Pribadi</value>
+  </data>
+  <data name="FolderPresetUnread" xml:space="preserve">
+    <value>Belum dibaca</value>
+  </data>
+  <data name="FoldersCountFmt" xml:space="preserve">
+    <value>{0} folder</value>
+  </data>
+  <data name="FootballGameKick" xml:space="preserve">
+    <value>⚽  Sepak bola</value>
+  </data>
+  <data name="Forever" xml:space="preserve">
+    <value>Selamanya</value>
+  </data>
+  <data name="FormatLinkPrompt" xml:space="preserve">
+    <value>Buat Tautan</value>
+  </data>
+  <data name="FormatLinkTextLabel" xml:space="preserve">
+    <value>Teks</value>
+  </data>
+  <data name="Forward" xml:space="preserve">
+    <value>Teruskan</value>
+  </data>
+  <data name="ForwardedFromFmt" xml:space="preserve">
+    <value>Diteruskan dari {0}</value>
+  </data>
+  <data name="Free" xml:space="preserve">
+    <value>Gratis</value>
+  </data>
+  <data name="FreeMessage" xml:space="preserve">
+    <value>**Telegram** gratis selamanya. Tanpa iklan.
+Tanpa biaya langganan.</value>
+  </data>
+  <data name="GIF" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Game" xml:space="preserve">
+    <value>Permainan</value>
+  </data>
+  <data name="GamesMenu" xml:space="preserve">
+    <value>Permainan</value>
+  </data>
+  <data name="GeoPoint" xml:space="preserve">
+    <value>Lokasi</value>
+  </data>
+  <data name="GifsUpper" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Grup</value>
+  </data>
+  <data name="GroupDefault" xml:space="preserve">
+    <value>grup</value>
+  </data>
+  <data name="GroupInfoUpper" xml:space="preserve">
+    <value>INFO GRUP</value>
+  </data>
+  <data name="GroupNoun" xml:space="preserve">
+    <value>Grup</value>
+  </data>
+  <data name="GroupTitlePlaceholder" xml:space="preserve">
+    <value>Nama grup</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Grup</value>
+  </data>
+  <data name="HaveNotReceivedCode" xml:space="preserve">
+    <value>Belum menerima kode?</value>
+  </data>
+  <data name="HaventReceivedCode" xml:space="preserve">
+    <value>Belum menerima kode?</value>
+  </data>
+  <data name="Hidden" xml:space="preserve">
+    <value>Tersembunyi</value>
+  </data>
+  <data name="HideReadTimeLabel" xml:space="preserve">
+    <value>Sembunyikan Waktu Baca</value>
+  </data>
+  <data name="HideSenderOption" xml:space="preserve">
+    <value>Sembunyikan nama pengirim</value>
+  </data>
+  <data name="HideTranslation" xml:space="preserve">
+    <value>Sembunyikan terjemahan</value>
+  </data>
+  <data name="Hint" xml:space="preserve">
+    <value>Petunjuk</value>
+  </data>
+  <data name="InAppSoundsLabel" xml:space="preserve">
+    <value>Suara Dalam Aplikasi</value>
+  </data>
+  <data name="IncomingCall" xml:space="preserve">
+    <value>Panggilan masuk Telegram</value>
+  </data>
+  <data name="Info" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="InfoMenu" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="InfoUpper" xml:space="preserve">
+    <value>INFO</value>
+  </data>
+  <data name="Intro1Message" xml:space="preserve">
+    <value>Selamat datang di **Telegram** ―
+aplikasi pesan tercepat di dunia.
+Gratis dan aman.</value>
+  </data>
+  <data name="Join" xml:space="preserve">
+    <value>Gabung</value>
+  </data>
+  <data name="JoinChannelUpper" xml:space="preserve">
+    <value>GABUNG SALURAN</value>
+  </data>
+  <data name="JoinGroupUpper" xml:space="preserve">
+    <value>GABUNG GRUP</value>
+  </data>
+  <data name="JoinLabel" xml:space="preserve">
+    <value>Gabung</value>
+  </data>
+  <data name="JumpBtn" xml:space="preserve">
+    <value>Buka</value>
+  </data>
+  <data name="JumpToDateMenu" xml:space="preserve">
+    <value>Lompat ke tanggal</value>
+  </data>
+  <data name="JustNowLabel" xml:space="preserve">
+    <value>baru saja</value>
+  </data>
+  <data name="Keep1Month" xml:space="preserve">
+    <value>1 bulan</value>
+  </data>
+  <data name="Keep1Week" xml:space="preserve">
+    <value>1 minggu</value>
+  </data>
+  <data name="Keep3Days" xml:space="preserve">
+    <value>3 hari</value>
+  </data>
+  <data name="KeepAliveBgSetting" xml:space="preserve">
+    <value>Jaga notifikasi aktif saat tidur</value>
+  </data>
+  <data name="KeepForever" xml:space="preserve">
+    <value>Selamanya</value>
+  </data>
+  <data name="KeepMediaLabel" xml:space="preserve">
+    <value>Simpan Media</value>
+  </data>
+  <data name="LanguageLabel" xml:space="preserve">
+    <value>Bahasa</value>
+  </data>
+  <data name="LastChatFallback" xml:space="preserve">
+    <value>Obrolan terakhir</value>
+  </data>
+  <data name="LastName" xml:space="preserve">
+    <value>Nama Belakang</value>
+  </data>
+  <data name="LastNameLabel" xml:space="preserve">
+    <value>Nama belakang</value>
+  </data>
+  <data name="LastNamePlaceholder" xml:space="preserve">
+    <value>Nama Belakang</value>
+  </data>
+  <data name="LastSeenDateTime" xml:space="preserve">
+    <value>terakhir dilihat {0}</value>
+  </data>
+  <data name="LastSeenOnlineSetting" xml:space="preserve">
+    <value>Terakhir dilihat &amp; daring</value>
+  </data>
+  <data name="LastSeenRecently" xml:space="preserve">
+    <value>terakhir dilihat baru-baru ini</value>
+  </data>
+  <data name="LastSeenTodayTime" xml:space="preserve">
+    <value>terakhir dilihat hari ini pukul {0}</value>
+  </data>
+  <data name="LastSeenWithinMonth" xml:space="preserve">
+    <value>terakhir dilihat sebulan terakhir</value>
+  </data>
+  <data name="LastSeenWithinWeek" xml:space="preserve">
+    <value>terakhir dilihat seminggu terakhir</value>
+  </data>
+  <data name="LastSeenYesterdayTime" xml:space="preserve">
+    <value>terakhir dilihat kemarin pukul {0}</value>
+  </data>
+  <data name="LeaveChannel" xml:space="preserve">
+    <value>Keluar dari saluran</value>
+  </data>
+  <data name="LeaveGroup" xml:space="preserve">
+    <value>Keluar dari grup</value>
+  </data>
+  <data name="LeaveLabel" xml:space="preserve">
+    <value>Keluar</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>Tema terang</value>
+  </data>
+  <data name="Link" xml:space="preserve">
+    <value>Tautan</value>
+  </data>
+  <data name="LinkDesktopBtn" xml:space="preserve">
+    <value>Hubungkan Perangkat Desktop</value>
+  </data>
+  <data name="LiveLocationLabel" xml:space="preserve">
+    <value>Lokasi langsung</value>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>Lokasi</value>
+  </data>
+  <data name="LogOut" xml:space="preserve">
+    <value>Keluar</value>
+  </data>
+  <data name="LogOutConfirmation" xml:space="preserve">
+    <value>Apakah Anda yakin ingin keluar?
+Anda dapat memakai Telegram dengan lancar di semua perangkat sekaligus.
+Ingat, keluar akan menghentikan semua Obrolan Rahasia Anda.</value>
+  </data>
+  <data name="LoginConfirmNo" xml:space="preserve">
+    <value>Bukan saya</value>
+  </data>
+  <data name="LoginConfirmYes" xml:space="preserve">
+    <value>Ya, itu saya</value>
+  </data>
+  <data name="ManageConnectedDevices" xml:space="preserve">
+    <value>Kelola perangkat terhubung</value>
+  </data>
+  <data name="ManageStickersLabel" xml:space="preserve">
+    <value>Paket Stiker</value>
+  </data>
+  <data name="MarkAsRead" xml:space="preserve">
+    <value>Tandai dibaca</value>
+  </data>
+  <data name="MarkAsReadAction" xml:space="preserve">
+    <value>Tandai sudah dibaca</value>
+  </data>
+  <data name="MarkAsUnread" xml:space="preserve">
+    <value>Tandai belum dibaca</value>
+  </data>
+  <data name="Media" xml:space="preserve">
+    <value>Media</value>
+  </data>
+  <data name="MediaAudio" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="MediaCacheEmpty" xml:space="preserve">
+    <value>Tembolok media kosong</value>
+  </data>
+  <data name="MediaDocument" xml:space="preserve">
+    <value>Dokumen</value>
+  </data>
+  <data name="MediaItemLabel" xml:space="preserve">
+    <value>Media</value>
+  </data>
+  <data name="MediaPhoto" xml:space="preserve">
+    <value>Foto</value>
+  </data>
+  <data name="MediaTabFiles" xml:space="preserve">
+    <value>Berkas</value>
+  </data>
+  <data name="MediaTabGroups" xml:space="preserve">
+    <value>GRUP</value>
+  </data>
+  <data name="MediaTabLinks" xml:space="preserve">
+    <value>Tautan</value>
+  </data>
+  <data name="MediaTabPhotos" xml:space="preserve">
+    <value>Foto</value>
+  </data>
+  <data name="MediaTabSimilar" xml:space="preserve">
+    <value>SERUPA</value>
+  </data>
+  <data name="MediaTabVideos" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="MediaTabVoice" xml:space="preserve">
+    <value>Suara</value>
+  </data>
+  <data name="MediaVideo" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="MemberRankPlaceholder" xml:space="preserve">
+    <value>Tag hingga 16 huruf</value>
+  </data>
+  <data name="MemberRankTitle" xml:space="preserve">
+    <value>Tag anggota</value>
+  </data>
+  <data name="Members" xml:space="preserve">
+    <value>Anggota</value>
+  </data>
+  <data name="MembersCountFmt" xml:space="preserve">
+    <value>{0} anggota</value>
+  </data>
+  <data name="MembersOnlineCountFmt" xml:space="preserve">
+    <value>{0} anggota, {1} daring</value>
+  </data>
+  <data name="MembersOnlineFmt" xml:space="preserve">
+    <value>{0} anggota, {1} daring</value>
+  </data>
+  <data name="MembersUpper" xml:space="preserve">
+    <value>ANGGOTA</value>
+  </data>
+  <data name="Message" xml:space="preserve">
+    <value>Pesan</value>
+  </data>
+  <data name="MessageActionBotAllowed" xml:space="preserve">
+    <value>Anda mengizinkan bot ini mengirimi pesan saat masuk di {0}</value>
+  </data>
+  <data name="MessageActionChannelCreate" xml:space="preserve">
+    <value>Saluran dibuat</value>
+  </data>
+  <data name="MessageActionChannelMigrateFrom" xml:space="preserve">
+    <value>Grup ini ditingkatkan ke supergrup</value>
+  </data>
+  <data name="MessageActionChatAddUser" xml:space="preserve">
+    <value>{0} mengundang {1}</value>
+  </data>
+  <data name="MessageActionChatCreate" xml:space="preserve">
+    <value>{0} membuat grup "{1}"</value>
+  </data>
+  <data name="MessageActionChatDeletePhoto" xml:space="preserve">
+    <value>{0} menghapus foto grup</value>
+  </data>
+  <data name="MessageActionChatDeleteUser" xml:space="preserve">
+    <value>{0} mengeluarkan {1}</value>
+  </data>
+  <data name="MessageActionChatEditPhoto" xml:space="preserve">
+    <value>{0} memperbarui foto grup</value>
+  </data>
+  <data name="MessageActionChatEditTitle" xml:space="preserve">
+    <value>{0} mengubah nama grup menjadi "{1}"</value>
+  </data>
+  <data name="MessageActionChatJoinedByLink" xml:space="preserve">
+    <value>{0} bergabung melalui tautan undangan</value>
+  </data>
+  <data name="MessageActionChatMigrateTo" xml:space="preserve">
+    <value>Obrolan dipindah ke saluran "{0}"</value>
+  </data>
+  <data name="MessageActionPaymentSent" xml:space="preserve">
+    <value>Anda berhasil mentransfer {0} ke {1}</value>
+  </data>
+  <data name="MessageActionPinMessage" xml:space="preserve">
+    <value>{0} menyematkan pesan</value>
+  </data>
+  <data name="MessageActionSecureValuesSent" xml:space="preserve">
+    <value>{0} menerima dokumen berikut: {1}</value>
+  </data>
+  <data name="MessageTextPlaceholder" xml:space="preserve">
+    <value>Pesan...</value>
+  </data>
+  <data name="MessageTextSize" xml:space="preserve">
+    <value>Ukuran teks pesan</value>
+  </data>
+  <data name="MessagesLabel" xml:space="preserve">
+    <value>Pesan</value>
+  </data>
+  <data name="MicPermissionDenied" xml:space="preserve">
+    <value>Akses mikrofon ditolak</value>
+  </data>
+  <data name="Mobile" xml:space="preserve">
+    <value>Ponsel</value>
+  </data>
+  <data name="MobileTapToCopy" xml:space="preserve">
+    <value>Ponsel • Ketuk untuk menyalin</value>
+  </data>
+  <data name="MtProxyLinkLabel" xml:space="preserve">
+    <value>Tautan MTProxy</value>
+  </data>
+  <data name="Mute" xml:space="preserve">
+    <value>Bisukan</value>
+  </data>
+  <data name="MuteNotificationsLabel" xml:space="preserve">
+    <value>Bisukan notifikasi</value>
+  </data>
+  <data name="MuteUnmuteMenu" xml:space="preserve">
+    <value>Bisukan / Suarakan</value>
+  </data>
+  <data name="MuteUpper" xml:space="preserve">
+    <value>BISUKAN</value>
+  </data>
+  <data name="MyProfileCategory" xml:space="preserve">
+    <value>Profil Saya</value>
+  </data>
+  <data name="MyProfileSub" xml:space="preserve">
+    <value>Nama, nama pengguna, bio, foto</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Nama</value>
+  </data>
+  <data name="NewChannelMenu" xml:space="preserve">
+    <value>Saluran baru</value>
+  </data>
+  <data name="NewChatMenu" xml:space="preserve">
+    <value>Obrolan baru</value>
+  </data>
+  <data name="NewGroupMenu" xml:space="preserve">
+    <value>Grup baru</value>
+  </data>
+  <data name="NewLoginDetected" xml:space="preserve">
+    <value>Login baru terdeteksi</value>
+  </data>
+  <data name="NewMessage" xml:space="preserve">
+    <value>Pesan baru</value>
+  </data>
+  <data name="NewsFeedUpper" xml:space="preserve">
+    <value>BERITA</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Berikutnya</value>
+  </data>
+  <data name="NoBlockedUsers" xml:space="preserve">
+    <value>Tidak ada pengguna diblokir.</value>
+  </data>
+  <data name="NoBookmarksHint" xml:space="preserve">
+    <value>Belum ada pesan bermarka di obrolan ini.</value>
+  </data>
+  <data name="NoCameraFoundMsg" xml:space="preserve">
+    <value>Kamera tidak tersedia di perangkat ini.</value>
+  </data>
+  <data name="NoChatsHere" xml:space="preserve">
+    <value>Belum ada obrolan</value>
+  </data>
+  <data name="NoContactsFound" xml:space="preserve">
+    <value>Kontak tidak ditemukan</value>
+  </data>
+  <data name="NoFoldersHint" xml:space="preserve">
+    <value>Belum ada folder obrolan khusus.</value>
+  </data>
+  <data name="NoOtherActiveDevices" xml:space="preserve">
+    <value>Tidak ada perangkat aktif lain.</value>
+  </data>
+  <data name="NoSharedMedia" xml:space="preserve">
+    <value>Belum ada media di kategori ini</value>
+  </data>
+  <data name="NoStickerPacks" xml:space="preserve">
+    <value>Belum ada paket stiker terpasang</value>
+  </data>
+  <data name="Nobody" xml:space="preserve">
+    <value>Tidak Ada</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Tidak ada</value>
+  </data>
+  <data name="NotificationSoundLabel" xml:space="preserve">
+    <value>Nada Notifikasi</value>
+  </data>
+  <data name="NotificationSounds" xml:space="preserve">
+    <value>Suara Notifikasi</value>
+  </data>
+  <data name="NotificationsMutedSub" xml:space="preserve">
+    <value>Nonaktif</value>
+  </data>
+  <data name="NotificationsQuickReply" xml:space="preserve">
+    <value>Notifikasi &amp; Balas Cepat</value>
+  </data>
+  <data name="NotificationsSounds" xml:space="preserve">
+    <value>Notifikasi dan Suara</value>
+  </data>
+  <data name="NotificationsSub" xml:space="preserve">
+    <value>Suara, getaran, pratinjau</value>
+  </data>
+  <data name="NotificationsUpper" xml:space="preserve">
+    <value>NOTIFIKASI</value>
+  </data>
+  <data name="Off" xml:space="preserve">
+    <value>Nonaktif</value>
+  </data>
+  <data name="Offline" xml:space="preserve">
+    <value>Luring</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>Oke</value>
+  </data>
+  <data name="On" xml:space="preserve">
+    <value>Aktif</value>
+  </data>
+  <data name="OnLabel" xml:space="preserve">
+    <value>Aktif</value>
+  </data>
+  <data name="Online" xml:space="preserve">
+    <value>Daring</value>
+  </data>
+  <data name="OnlineLower" xml:space="preserve">
+    <value>daring</value>
+  </data>
+  <data name="OpenChat" xml:space="preserve">
+    <value>Buka obrolan</value>
+  </data>
+  <data name="OpenInChannel" xml:space="preserve">
+    <value>Buka di saluran</value>
+  </data>
+  <data name="PaidMediaLabel" xml:space="preserve">
+    <value>Media berbayar</value>
+  </data>
+  <data name="PasscodeActiveStatus" xml:space="preserve">
+    <value>Kunci sandi diaktifkan</value>
+  </data>
+  <data name="PasscodeActiveSub" xml:space="preserve">
+    <value>Kunci sandi aktif</value>
+  </data>
+  <data name="PasscodeAutoLockLabel" xml:space="preserve">
+    <value>Kunci otomatis</value>
+  </data>
+  <data name="PasscodeChangeBtn" xml:space="preserve">
+    <value>Ubah Kode Sandi</value>
+  </data>
+  <data name="PasscodeConfirmPrompt" xml:space="preserve">
+    <value>Masukkan ulang kode sandi</value>
+  </data>
+  <data name="PasscodeDigitsOnly" xml:space="preserve">
+    <value>Kode sandi harus 4 digit.</value>
+  </data>
+  <data name="PasscodeEnterPrompt" xml:space="preserve">
+    <value>Masukkan kode sandi Anda</value>
+  </data>
+  <data name="PasscodeLockTitle" xml:space="preserve">
+    <value>Kunci Kode Sandi</value>
+  </data>
+  <data name="PasscodeMismatch" xml:space="preserve">
+    <value>Kode sandi tidak cocok.</value>
+  </data>
+  <data name="PasscodeNewPrompt" xml:space="preserve">
+    <value>Masukkan 4 digit kode sandi baru</value>
+  </data>
+  <data name="PasscodeOffStatus" xml:space="preserve">
+    <value>Kunci sandi nonaktif</value>
+  </data>
+  <data name="PasscodeSetBtn" xml:space="preserve">
+    <value>Atur Kode Sandi</value>
+  </data>
+  <data name="PasscodeTurnOffBtn" xml:space="preserve">
+    <value>Matikan</value>
+  </data>
+  <data name="PasscodeWrong" xml:space="preserve">
+    <value>Kode sandi salah.</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Kata Sandi</value>
+  </data>
+  <data name="PasswordHint" xml:space="preserve">
+    <value>Petunjuk kata sandi</value>
+  </data>
+  <data name="PasswordInvalidString" xml:space="preserve">
+    <value>Kata sandi salah. Silakan coba lagi.</value>
+  </data>
+  <data name="PasswordMessage" xml:space="preserve">
+    <value>Anda telah mengaktifkan Verifikasi Dua Langkah, sehingga akun Anda dilindungi kata sandi tambahan.</value>
+  </data>
+  <data name="PasswordOptionalLabel" xml:space="preserve">
+    <value>Kata sandi</value>
+  </data>
+  <data name="PasteProxyLinkBtn" xml:space="preserve">
+    <value>Tempel tautan dari papan klip</value>
+  </data>
+  <data name="PeekChatEmpty" xml:space="preserve">
+    <value>Belum ada pesan terbaru di obrolan ini.</value>
+  </data>
+  <data name="PeekChatMenu" xml:space="preserve">
+    <value>Intip tanpa membaca</value>
+  </data>
+  <data name="PendingConfirmationUpper" xml:space="preserve">
+    <value>MENUNGGU KONFIRMASI</value>
+  </data>
+  <data name="PendingLoginsMany" xml:space="preserve">
+    <value>{0} login baru perlu dikonfirmasi</value>
+  </data>
+  <data name="PendingLoginsOne" xml:space="preserve">
+    <value>1 login baru perlu dikonfirmasi</value>
+  </data>
+  <data name="PhoneCodeExpiredString" xml:space="preserve">
+    <value>Kode kedaluwarsa. Silakan coba lagi.</value>
+  </data>
+  <data name="PhoneCodeInvalidString" xml:space="preserve">
+    <value>Kode yang Anda masukkan tidak valid. Silakan coba lagi.</value>
+  </data>
+  <data name="PhoneNumber" xml:space="preserve">
+    <value>Nomor telepon</value>
+  </data>
+  <data name="PhoneNumberInvalidString" xml:space="preserve">
+    <value>Nomor telepon tidak valid. Silakan coba lagi.</value>
+  </data>
+  <data name="Photo" xml:space="preserve">
+    <value>Foto</value>
+  </data>
+  <data name="PhotoBrightnessLabel" xml:space="preserve">
+    <value>Kecerahan</value>
+  </data>
+  <data name="PhotoContrastLabel" xml:space="preserve">
+    <value>Kontras</value>
+  </data>
+  <data name="PhotoDrawBtn" xml:space="preserve">
+    <value>Gambar</value>
+  </data>
+  <data name="PhotoEditorTitle" xml:space="preserve">
+    <value>Edit Foto</value>
+  </data>
+  <data name="PhotoFlipBtn" xml:space="preserve">
+    <value>Balik</value>
+  </data>
+  <data name="PhotoRotateBtn" xml:space="preserve">
+    <value>Putar</value>
+  </data>
+  <data name="PhotoUndoBtn" xml:space="preserve">
+    <value>Urungkan</value>
+  </data>
+  <data name="Photos" xml:space="preserve">
+    <value>Foto</value>
+  </data>
+  <data name="PinMessageMenu" xml:space="preserve">
+    <value>Sematkan</value>
+  </data>
+  <data name="PinToStartMenu" xml:space="preserve">
+    <value>Sematkan ke Mulai</value>
+  </data>
+  <data name="PinToTop" xml:space="preserve">
+    <value>Sematkan ke atas</value>
+  </data>
+  <data name="PinnedPrefix" xml:space="preserve">
+    <value>Disematkan: </value>
+  </data>
+  <data name="Poll" xml:space="preserve">
+    <value>Jajak Pendapat</value>
+  </data>
+  <data name="PollAnonymous" xml:space="preserve">
+    <value>Pemilihan anonim</value>
+  </data>
+  <data name="PollCorrectAnswer" xml:space="preserve">
+    <value>Jawaban benar</value>
+  </data>
+  <data name="PollExplanationPlaceholder" xml:space="preserve">
+    <value>Penjelasan · opsional</value>
+  </data>
+  <data name="PollMultipleChoice" xml:space="preserve">
+    <value>Banyak jawaban</value>
+  </data>
+  <data name="PollOptionPlaceholder" xml:space="preserve">
+    <value>Opsi</value>
+  </data>
+  <data name="PollQuestionPlaceholder" xml:space="preserve">
+    <value>Ajukan pertanyaan</value>
+  </data>
+  <data name="PollQuizMode" xml:space="preserve">
+    <value>Mode kuis</value>
+  </data>
+  <data name="PollVotesFmt" xml:space="preserve">
+    <value>{0} · {1} suara</value>
+  </data>
+  <data name="PowerSavingAnimSetting" xml:space="preserve">
+    <value>Jeda animasi untuk hemat baterai</value>
+  </data>
+  <data name="Powerful" xml:space="preserve">
+    <value>Bertenaga</value>
+  </data>
+  <data name="PowerfulMessage" xml:space="preserve">
+    <value>**Telegram** tidak membatasi ukuran
+media dan obrolan Anda.</value>
+  </data>
+  <data name="PresetIn1Hour" xml:space="preserve">
+    <value>Dalam 1 jam</value>
+  </data>
+  <data name="PresetIn30Min" xml:space="preserve">
+    <value>Dalam 30 menit</value>
+  </data>
+  <data name="PresetTodayEvening" xml:space="preserve">
+    <value>Hari ini pukul 20.00</value>
+  </data>
+  <data name="PresetTomorrowEvening" xml:space="preserve">
+    <value>Besok pukul 20.00</value>
+  </data>
+  <data name="PresetTomorrowMorning" xml:space="preserve">
+    <value>Besok pukul 09.00</value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>Privasi</value>
+  </data>
+  <data name="PrivacyCalls" xml:space="preserve">
+    <value>Panggilan</value>
+  </data>
+  <data name="PrivacyContacts" xml:space="preserve">
+    <value>Kontak Saya</value>
+  </data>
+  <data name="PrivacyEverybody" xml:space="preserve">
+    <value>Semua Orang</value>
+  </data>
+  <data name="PrivacyForwards" xml:space="preserve">
+    <value>Pesan Diteruskan</value>
+  </data>
+  <data name="PrivacyInvites" xml:space="preserve">
+    <value>Grup &amp; Saluran</value>
+  </data>
+  <data name="PrivacyNobody" xml:space="preserve">
+    <value>Tidak Ada</value>
+  </data>
+  <data name="PrivacyPhoneNumber" xml:space="preserve">
+    <value>Nomor Telepon</value>
+  </data>
+  <data name="PrivacyPolicyLabel" xml:space="preserve">
+    <value>Kebijakan Privasi</value>
+  </data>
+  <data name="PrivacySecurityCategory" xml:space="preserve">
+    <value>Privasi dan Keamanan</value>
+  </data>
+  <data name="PrivacySub" xml:space="preserve">
+    <value>Kunci sandi, perangkat, pengguna diblokir</value>
+  </data>
+  <data name="PrivacyTitle" xml:space="preserve">
+    <value>Privasi</value>
+  </data>
+  <data name="PrivateNoteHeader" xml:space="preserve">
+    <value>CATATAN PRIBADI</value>
+  </data>
+  <data name="PrivateNoteHint" xml:space="preserve">
+    <value>Hanya terlihat oleh Anda</value>
+  </data>
+  <data name="ProfilePhotoVisibility" xml:space="preserve">
+    <value>Visibilitas foto profil</value>
+  </data>
+  <data name="Proxy" xml:space="preserve">
+    <value>Pengaturan Proxy</value>
+  </data>
+  <data name="ProxyApplied" xml:space="preserve">
+    <value>Pengaturan proxy diterapkan.</value>
+  </data>
+  <data name="ProxyChecking" xml:space="preserve">
+    <value>Memeriksa...</value>
+  </data>
+  <data name="ProxyConnectionUpper" xml:space="preserve">
+    <value>PROXY &amp; KONEKSI</value>
+  </data>
+  <data name="ProxyHost" xml:space="preserve">
+    <value>Host</value>
+  </data>
+  <data name="ProxyInvalidHostPort" xml:space="preserve">
+    <value>Masukkan server dan port</value>
+  </data>
+  <data name="ProxyInvalidLink" xml:space="preserve">
+    <value>Tautan proxy tidak valid</value>
+  </data>
+  <data name="ProxyLabel" xml:space="preserve">
+    <value>proxy</value>
+  </data>
+  <data name="ProxyLatencyFail" xml:space="preserve">
+    <value>Server tidak merespons</value>
+  </data>
+  <data name="ProxyLatencyOkFmt" xml:space="preserve">
+    <value>Ping: {0} ms</value>
+  </data>
+  <data name="ProxyLinkParsed" xml:space="preserve">
+    <value>Detail tautan diterapkan</value>
+  </data>
+  <data name="ProxyModeDirect" xml:space="preserve">
+    <value>Koneksi langsung</value>
+  </data>
+  <data name="ProxyModeLabel" xml:space="preserve">
+    <value>Metode koneksi</value>
+  </data>
+  <data name="ProxyModeMtProto" xml:space="preserve">
+    <value>Proxy Telegram</value>
+  </data>
+  <data name="ProxyModeSocks5" xml:space="preserve">
+    <value>Proxy SOCKS5</value>
+  </data>
+  <data name="ProxyPort" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="ProxyTitle" xml:space="preserve">
+    <value>Proxy</value>
+  </data>
+  <data name="QrCameraUnavailable" xml:space="preserve">
+    <value>Pratinjau kamera tidak tersedia. Pilih gambar atau tempel tautan masuk di bawah.</value>
+  </data>
+  <data name="QrCodeBtn" xml:space="preserve">
+    <value>Kode QR</value>
+  </data>
+  <data name="QrLinkedSuccessFmt" xml:space="preserve">
+    <value>Perangkat baru {0} disahkan pada akun Anda.</value>
+  </data>
+  <data name="QrLinkedSuccessTitle" xml:space="preserve">
+    <value>Perangkat terhubung</value>
+  </data>
+  <data name="QrNoUsernamePrompt" xml:space="preserve">
+    <value>Atur nama pengguna terlebih dahulu untuk membagikan kode QR profil.</value>
+  </data>
+  <data name="QrNotFoundInImage" xml:space="preserve">
+    <value>Kode masuk Telegram tidak ditemukan pada gambar atau tautan itu.</value>
+  </data>
+  <data name="QrPickPhotoBtn" xml:space="preserve">
+    <value>Pilih Gambar</value>
+  </data>
+  <data name="QrProtocolPrompt" xml:space="preserve">
+    <value>Konfirmasi masuk di perangkat lain lewat tautan yang dibuka?</value>
+  </data>
+  <data name="QrSaveImageBtn" xml:space="preserve">
+    <value>Simpan gambar</value>
+  </data>
+  <data name="QuickRepliesHint" xml:space="preserve">
+    <value>Satu kalimat cepat per baris</value>
+  </data>
+  <data name="QuickRepliesMenu" xml:space="preserve">
+    <value>Templat balas cepat</value>
+  </data>
+  <data name="QuickReply1" xml:space="preserve">
+    <value>Baik, mengerti</value>
+  </data>
+  <data name="QuickReply2" xml:space="preserve">
+    <value>Segera saya balas</value>
+  </data>
+  <data name="QuickReply3" xml:space="preserve">
+    <value>Di jalan, nanti saya tulis</value>
+  </data>
+  <data name="QuickReply4" xml:space="preserve">
+    <value>Terima kasih</value>
+  </data>
+  <data name="QuizLabel" xml:space="preserve">
+    <value>Kuis</value>
+  </data>
+  <data name="QuoteReplyMenu" xml:space="preserve">
+    <value>Balas dengan kutipan</value>
+  </data>
+  <data name="QuoteSelectHint" xml:space="preserve">
+    <value>Pilih bagian pesan yang ingin dikutip:</value>
+  </data>
+  <data name="RecentlyLabel" xml:space="preserve">
+    <value>baru-baru ini</value>
+  </data>
+  <data name="RecommendedChannelBadge" xml:space="preserve">
+    <value>Disarankan</value>
+  </data>
+  <data name="RecommendedFoldersUpper" xml:space="preserve">
+    <value>DIREKOMENDASIKAN</value>
+  </data>
+  <data name="ReconnectNow" xml:space="preserve">
+    <value>Hubungkan ulang</value>
+  </data>
+  <data name="Recording" xml:space="preserve">
+    <value>Merekam...</value>
+  </data>
+  <data name="RecordingPrefix" xml:space="preserve">
+    <value>Merekam</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Segarkan</value>
+  </data>
+  <data name="ReminderTextPlaceholder" xml:space="preserve">
+    <value>Teks pengingat...</value>
+  </data>
+  <data name="RemindersCountFmt" xml:space="preserve">
+    <value>{0} pengingat</value>
+  </data>
+  <data name="RemindersTitle" xml:space="preserve">
+    <value>Pengingat</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Hapus</value>
+  </data>
+  <data name="RemoveBookmarkAction" xml:space="preserve">
+    <value>Hapus marka</value>
+  </data>
+  <data name="RemovedLabel" xml:space="preserve">
+    <value>Dihapus</value>
+  </data>
+  <data name="RenameTagPlaceholder" xml:space="preserve">
+    <value>Masukkan nama tag</value>
+  </data>
+  <data name="RenameTagTitle" xml:space="preserve">
+    <value>Nama tag</value>
+  </data>
+  <data name="ReplaceMediaMenu" xml:space="preserve">
+    <value>Ganti media</value>
+  </data>
+  <data name="RepliedMessageFallback" xml:space="preserve">
+    <value>Pesan</value>
+  </data>
+  <data name="Reply" xml:space="preserve">
+    <value>Balas</value>
+  </data>
+  <data name="ReplyToFmt" xml:space="preserve">
+    <value>Balas ke {0}</value>
+  </data>
+  <data name="RequirePremiumMsgLabel" xml:space="preserve">
+    <value>Pesan hanya dari Premium</value>
+  </data>
+  <data name="ResendAvailableIn" xml:space="preserve">
+    <value>Kirim ulang tersedia dalam {0}:{1:00}</value>
+  </data>
+  <data name="ResetAllNotifications" xml:space="preserve">
+    <value>Atur ulang semua notifikasi</value>
+  </data>
+  <data name="ResetNotificationsConfirm" xml:space="preserve">
+    <value>Semua pengaturan notifikasi telah diatur ulang</value>
+  </data>
+  <data name="ResumeChatFmt" xml:space="preserve">
+    <value>Lanjutkan: {0}</value>
+  </data>
+  <data name="ResumeLastChatSetting" xml:space="preserve">
+    <value>Ingat posisi terakhir</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Coba lagi</value>
+  </data>
+  <data name="RoleAdmin" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="RoleOwner" xml:space="preserve">
+    <value>Pemilik</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Simpan</value>
+  </data>
+  <data name="SaveBtnLabel" xml:space="preserve">
+    <value>Simpan</value>
+  </data>
+  <data name="SaveGifMenu" xml:space="preserve">
+    <value>Simpan ke GIF</value>
+  </data>
+  <data name="SaveMediaMenu" xml:space="preserve">
+    <value>Simpan media</value>
+  </data>
+  <data name="SaveToCloudMenu" xml:space="preserve">
+    <value>Simpan ke Pesan Tersimpan</value>
+  </data>
+  <data name="SaveToGalleryLabel" xml:space="preserve">
+    <value>Simpan foto ke galeri</value>
+  </data>
+  <data name="SavedMessages" xml:space="preserve">
+    <value>Pesan Tersimpan</value>
+  </data>
+  <data name="SavedMessagesDesc" xml:space="preserve">
+    <value>Penyimpanan cloud dan pengingat</value>
+  </data>
+  <data name="SavedMessagesUpper" xml:space="preserve">
+    <value>PESAN TERSIMPAN</value>
+  </data>
+  <data name="ScanQrHint" xml:space="preserve">
+    <value>Arahkan kamera ke kode QR Telegram di komputer, pilih tangkapan layar, atau tempel tautan masuk.</value>
+  </data>
+  <data name="ScanQrTitle" xml:space="preserve">
+    <value>Pindai Kode QR</value>
+  </data>
+  <data name="ScheduleAction" xml:space="preserve">
+    <value>Jadwalkan</value>
+  </data>
+  <data name="ScheduleFailed" xml:space="preserve">
+    <value>Gagal menjadwalkan pesan</value>
+  </data>
+  <data name="ScheduleMessageMenu" xml:space="preserve">
+    <value>Jadwalkan pesan</value>
+  </data>
+  <data name="ScheduledCountFmt" xml:space="preserve">
+    <value>{0} terjadwal</value>
+  </data>
+  <data name="ScheduledMessagesTitle" xml:space="preserve">
+    <value>Pesan terjadwal</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Cari</value>
+  </data>
+  <data name="SearchChatsPlaceholder" xml:space="preserve">
+    <value>Cari obrolan...</value>
+  </data>
+  <data name="SearchChipChats" xml:space="preserve">
+    <value>Obrolan</value>
+  </data>
+  <data name="SearchChipFiles" xml:space="preserve">
+    <value>Berkas</value>
+  </data>
+  <data name="SearchChipLinks" xml:space="preserve">
+    <value>Tautan</value>
+  </data>
+  <data name="SearchChipMessages" xml:space="preserve">
+    <value>Pesan</value>
+  </data>
+  <data name="SearchChipMusic" xml:space="preserve">
+    <value>Musik</value>
+  </data>
+  <data name="SearchChipPhotos" xml:space="preserve">
+    <value>Foto</value>
+  </data>
+  <data name="SearchChipVideos" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="SearchGifsPlaceholder" xml:space="preserve">
+    <value>Cari GIF...</value>
+  </data>
+  <data name="SearchHeaderHint" xml:space="preserve">
+    <value>Obrolan, saluran, dan kontak</value>
+  </data>
+  <data name="SearchInChatPlaceholder" xml:space="preserve">
+    <value>Cari di obrolan...</value>
+  </data>
+  <data name="SearchPlaceholderLong" xml:space="preserve">
+    <value>Cari obrolan atau @namapengguna</value>
+  </data>
+  <data name="SecretChatDiscardedStatus" xml:space="preserve">
+    <value>Obrolan rahasia ditutup</value>
+  </data>
+  <data name="SecretChatEncryptedStatus" xml:space="preserve">
+    <value>Obrolan rahasia terenkripsi</value>
+  </data>
+  <data name="SecretChatNoun" xml:space="preserve">
+    <value>Obrolan Rahasia</value>
+  </data>
+  <data name="SecretChatUpper" xml:space="preserve">
+    <value>OBROLAN RAHASIA</value>
+  </data>
+  <data name="SecretChatWaitingStatus" xml:space="preserve">
+    <value>Menunggu lawan bicara menerima...</value>
+  </data>
+  <data name="SecretKeyHint" xml:space="preserve">
+    <value>Jika gambar ini cocok dengan yang ada di perangkat lain, obrolan aman terlindungi.</value>
+  </data>
+  <data name="SecretKeyTitle" xml:space="preserve">
+    <value>Kunci Enkripsi</value>
+  </data>
+  <data name="Secure" xml:space="preserve">
+    <value>Aman</value>
+  </data>
+  <data name="SecureMessage" xml:space="preserve">
+    <value>**Telegram** menjaga pesan Anda aman
+dari serangan peretas.</value>
+  </data>
+  <data name="SelectChatHint" xml:space="preserve">
+    <value>Pilih obrolan untuk mulai mengirim pesan</value>
+  </data>
+  <data name="SelectMessagesMenu" xml:space="preserve">
+    <value>Pilih pesan</value>
+  </data>
+  <data name="SelectedCountFmt" xml:space="preserve">
+    <value>Dipilih: {0}</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Kirim</value>
+  </data>
+  <data name="SendByEnter" xml:space="preserve">
+    <value>Kirim dengan tombol Enter</value>
+  </data>
+  <data name="SendNowAction" xml:space="preserve">
+    <value>Kirim sekarang</value>
+  </data>
+  <data name="SendSilentMenu" xml:space="preserve">
+    <value>Kirim tanpa suara</value>
+  </data>
+  <data name="SendWithEffectMenu" xml:space="preserve">
+    <value>Kirim dengan efek</value>
+  </data>
+  <data name="ServiceAddedFmt" xml:space="preserve">
+    <value>{0} menambahkan {1}</value>
+  </data>
+  <data name="ServiceAdminUpdated" xml:space="preserve">
+    <value>Kepemilikan diperbarui</value>
+  </data>
+  <data name="ServiceAutoDeleteOff" xml:space="preserve">
+    <value>Timer hapus otomatis dinonaktifkan</value>
+  </data>
+  <data name="ServiceAutoDeleteSetFmt" xml:space="preserve">
+    <value>Timer hapus otomatis diatur ke {0}</value>
+  </data>
+  <data name="ServiceBoostedFmt" xml:space="preserve">
+    <value>{0} meningkatkan obrolan</value>
+  </data>
+  <data name="ServiceBotConnected" xml:space="preserve">
+    <value>Bot diperbarui</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunity" xml:space="preserve">
+    <value>Saluran ditambahkan ke komunitas</value>
+  </data>
+  <data name="ServiceChannelAddedToCommunityFmt" xml:space="preserve">
+    <value>Saluran ditambahkan ke komunitas «{0}»</value>
+  </data>
+  <data name="ServiceChannelCreate" xml:space="preserve">
+    <value>Saluran "{0}" dibuat</value>
+  </data>
+  <data name="ServiceChannelRemovedFromCommunity" xml:space="preserve">
+    <value>Saluran dihapus dari komunitas</value>
+  </data>
+  <data name="ServiceChatAppearanceUpdated" xml:space="preserve">
+    <value>Tampilan obrolan diperbarui</value>
+  </data>
+  <data name="ServiceChatCreate" xml:space="preserve">
+    <value>{0} membuat "{1}"</value>
+  </data>
+  <data name="ServiceChecklistUpdatedFmt" xml:space="preserve">
+    <value>{0} memperbarui daftar periksa</value>
+  </data>
+  <data name="ServiceConferenceCall" xml:space="preserve">
+    <value>Panggilan konferensi</value>
+  </data>
+  <data name="ServiceContactSignUp" xml:space="preserve">
+    <value>{0} bergabung dengan Telegram</value>
+  </data>
+  <data name="ServiceDeletePhoto" xml:space="preserve">
+    <value>{0} menghapus foto obrolan</value>
+  </data>
+  <data name="ServiceEditPhoto" xml:space="preserve">
+    <value>{0} memperbarui foto obrolan</value>
+  </data>
+  <data name="ServiceEditTitle" xml:space="preserve">
+    <value>{0} mengubah judul menjadi "{1}"</value>
+  </data>
+  <data name="ServiceGameScoreFmt" xml:space="preserve">
+    <value>{0} mencetak skor {1}</value>
+  </data>
+  <data name="ServiceGiveawayResultsFmt" xml:space="preserve">
+    <value>Pemenang undian dipilih: {0}</value>
+  </data>
+  <data name="ServiceGiveawayStarted" xml:space="preserve">
+    <value>Undian dimulai</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunity" xml:space="preserve">
+    <value>Grup ditambahkan ke komunitas</value>
+  </data>
+  <data name="ServiceGroupAddedToCommunityFmt" xml:space="preserve">
+    <value>Grup ditambahkan ke komunitas «{0}»</value>
+  </data>
+  <data name="ServiceGroupCall" xml:space="preserve">
+    <value>Panggilan grup</value>
+  </data>
+  <data name="ServiceGroupRemovedFromCommunity" xml:space="preserve">
+    <value>Grup dihapus dari komunitas</value>
+  </data>
+  <data name="ServiceGroupUpgraded" xml:space="preserve">
+    <value>Grup ditingkatkan ke supergrup</value>
+  </data>
+  <data name="ServiceHistoryCleared" xml:space="preserve">
+    <value>Riwayat dibersihkan</value>
+  </data>
+  <data name="ServiceInvitedToVoiceChatFmt" xml:space="preserve">
+    <value>{0} mengundang {1} ke obrolan suara</value>
+  </data>
+  <data name="ServiceJoinedFmt" xml:space="preserve">
+    <value>{0} bergabung</value>
+  </data>
+  <data name="ServiceJoinedLink" xml:space="preserve">
+    <value>Bergabung lewat tautan undangan</value>
+  </data>
+  <data name="ServiceJoinedViaCommunityFmt" xml:space="preserve">
+    <value>{0} bergabung lewat komunitas «{1}»</value>
+  </data>
+  <data name="ServiceLeftFmt" xml:space="preserve">
+    <value>{0} keluar dari grup</value>
+  </data>
+  <data name="ServiceNotification" xml:space="preserve">
+    <value>Notifikasi</value>
+  </data>
+  <data name="ServicePayment" xml:space="preserve">
+    <value>Pembaruan pembayaran</value>
+  </data>
+  <data name="ServicePinned" xml:space="preserve">
+    <value>Pesan disematkan</value>
+  </data>
+  <data name="ServiceSavingAllowed" xml:space="preserve">
+    <value>Penyimpanan konten diaktifkan</value>
+  </data>
+  <data name="ServiceSavingRestricted" xml:space="preserve">
+    <value>Penyimpanan konten dibatasi</value>
+  </data>
+  <data name="ServiceScreenshotFmt" xml:space="preserve">
+    <value>{0} mengambil tangkapan layar</value>
+  </data>
+  <data name="ServiceSentGiftFmt" xml:space="preserve">
+    <value>{0} mengirim hadiah</value>
+  </data>
+  <data name="ServiceTopicCreatedFmt" xml:space="preserve">
+    <value>Topik «{0}» dibuat</value>
+  </data>
+  <data name="ServiceTopicEditedFmt" xml:space="preserve">
+    <value>Topik diubah nama menjadi «{0}»</value>
+  </data>
+  <data name="ServiceTopicUpdated" xml:space="preserve">
+    <value>Topik diperbarui</value>
+  </data>
+  <data name="ServiceUserJoined" xml:space="preserve">
+    <value>Bergabung ke grup</value>
+  </data>
+  <data name="ServiceUserJoinedLinkFmt" xml:space="preserve">
+    <value>{0} bergabung lewat tautan undangan</value>
+  </data>
+  <data name="ServiceUserPinnedFmt" xml:space="preserve">
+    <value>{0} menyematkan pesan</value>
+  </data>
+  <data name="ServiceVoiceChatEndedFmt" xml:space="preserve">
+    <value>Obrolan suara berakhir · {0}</value>
+  </data>
+  <data name="ServiceVoiceChatScheduled" xml:space="preserve">
+    <value>Obrolan suara dijadwalkan</value>
+  </data>
+  <data name="ServiceVoiceChatStarted" xml:space="preserve">
+    <value>Obrolan suara dimulai</value>
+  </data>
+  <data name="SetReminderMenu" xml:space="preserve">
+    <value>Atur pengingat</value>
+  </data>
+  <data name="SetReminderTitle" xml:space="preserve">
+    <value>Atur pengingat</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Pengaturan</value>
+  </data>
+  <data name="SharedMediaUpper" xml:space="preserve">
+    <value>MEDIA BERSAMA</value>
+  </data>
+  <data name="ShowMessagePreview" xml:space="preserve">
+    <value>Tampilkan Pratinjau Pesan</value>
+  </data>
+  <data name="ShowTranslateOption" xml:space="preserve">
+    <value>Tampilkan tombol terjemahan pesan</value>
+  </data>
+  <data name="SignInMessage" xml:space="preserve">
+    <value>Harap konfirmasi kode negara dan masukkan nomor telepon Anda.</value>
+  </data>
+  <data name="SignUp" xml:space="preserve">
+    <value>Daftar</value>
+  </data>
+  <data name="SignUpMessage" xml:space="preserve">
+    <value>Masukkan nama Anda untuk menyelesaikan pendaftaran.</value>
+  </data>
+  <data name="SigningInProgress" xml:space="preserve">
+    <value>Sedang masuk...</value>
+  </data>
+  <data name="SizeLarge" xml:space="preserve">
+    <value>Besar</value>
+  </data>
+  <data name="SizeNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="SizeSmall" xml:space="preserve">
+    <value>Kecil</value>
+  </data>
+  <data name="SlowModeBtn" xml:space="preserve">
+    <value>Mode lambat</value>
+  </data>
+  <data name="SlowModeOff" xml:space="preserve">
+    <value>Nonaktif</value>
+  </data>
+  <data name="SmartCopyCodeFmt" xml:space="preserve">
+    <value>Salin kode {0}</value>
+  </data>
+  <data name="SmartReminderAtFmt" xml:space="preserve">
+    <value>Ingatkan pukul {0}</value>
+  </data>
+  <data name="SmartRepliesSetting" xml:space="preserve">
+    <value>Balasan cerdas dan petunjuk obrolan</value>
+  </data>
+  <data name="SmartReplyLater" xml:space="preserve">
+    <value>Nanti saya cek</value>
+  </data>
+  <data name="SmartReplyOk" xml:space="preserve">
+    <value>Oke</value>
+  </data>
+  <data name="SmartReplyThanks" xml:space="preserve">
+    <value>Terima kasih!</value>
+  </data>
+  <data name="SmartReplyYes" xml:space="preserve">
+    <value>Ya</value>
+  </data>
+  <data name="SmartSummaryEmpty" xml:space="preserve">
+    <value>Belum ada pesan untuk dirangkum di tampilan ini.</value>
+  </data>
+  <data name="SmartSummaryLinksHdr" xml:space="preserve">
+    <value>Tautan</value>
+  </data>
+  <data name="SmartSummaryMenu" xml:space="preserve">
+    <value>Ringkasan obrolan cerdas</value>
+  </data>
+  <data name="SmartSummaryNumbersHdr" xml:space="preserve">
+    <value>Kode dan waktu</value>
+  </data>
+  <data name="SmartSummaryQuestionsHdr" xml:space="preserve">
+    <value>Pertanyaan</value>
+  </data>
+  <data name="SmartSummaryRecentHdr" xml:space="preserve">
+    <value>Pesan terbaru</value>
+  </data>
+  <data name="SmartSummaryTitle" xml:space="preserve">
+    <value>Ringkasan Cerdas</value>
+  </data>
+  <data name="SmartSummaryUnreadHdr" xml:space="preserve">
+    <value>Sorotan belum dibaca</value>
+  </data>
+  <data name="SortByName" xml:space="preserve">
+    <value>Urutkan: Nama</value>
+  </data>
+  <data name="SortByNameShort" xml:space="preserve">
+    <value>Nama</value>
+  </data>
+  <data name="SortByOnline" xml:space="preserve">
+    <value>Urutkan: Daring</value>
+  </data>
+  <data name="SortByOnlineShort" xml:space="preserve">
+    <value>Daring</value>
+  </data>
+  <data name="SortContactsLabel" xml:space="preserve">
+    <value>Urutkan kontak</value>
+  </data>
+  <data name="Sound" xml:space="preserve">
+    <value>Suara</value>
+  </data>
+  <data name="SoundDefault" xml:space="preserve">
+    <value>Bawaan · Telegram</value>
+  </data>
+  <data name="SoundOptionFmt" xml:space="preserve">
+    <value>Nada {0}</value>
+  </data>
+  <data name="SoundSystemDefault" xml:space="preserve">
+    <value>Bawaan sistem</value>
+  </data>
+  <data name="Speaker" xml:space="preserve">
+    <value>Pengeras suara</value>
+  </data>
+  <data name="StartMessaging" xml:space="preserve">
+    <value>Mulai mengirim pesan</value>
+  </data>
+  <data name="StartSecretChatBtn" xml:space="preserve">
+    <value>Mulai Obrolan Rahasia</value>
+  </data>
+  <data name="StatsAvgReactionsLabel" xml:space="preserve">
+    <value>Reaksi per postingan</value>
+  </data>
+  <data name="StatsAvgSharesLabel" xml:space="preserve">
+    <value>Dibagikan per postingan</value>
+  </data>
+  <data name="StatsAvgViewsLabel" xml:space="preserve">
+    <value>Tayangan per postingan</value>
+  </data>
+  <data name="StatsFollowersLabel" xml:space="preserve">
+    <value>Pelanggan</value>
+  </data>
+  <data name="StatsNotificationsLabel" xml:space="preserve">
+    <value>Notifikasi aktif</value>
+  </data>
+  <data name="StatsRecentPostsHeader" xml:space="preserve">
+    <value>Aktivitas postingan terbaru</value>
+  </data>
+  <data name="Sticker" xml:space="preserve">
+    <value>Stiker</value>
+  </data>
+  <data name="Stickers" xml:space="preserve">
+    <value>Stiker</value>
+  </data>
+  <data name="StickersCountUnit" xml:space="preserve">
+    <value>stiker</value>
+  </data>
+  <data name="StickersUpper" xml:space="preserve">
+    <value>STIKER</value>
+  </data>
+  <data name="StorageBreakdownUpper" xml:space="preserve">
+    <value>DATA TEMBOLOK</value>
+  </data>
+  <data name="StorageEmptyLabel" xml:space="preserve">
+    <value>Tembolok penyimpanan kosong</value>
+  </data>
+  <data name="StorageUsageDesc" xml:space="preserve">
+    <value>Media lama di tembolok yang jarang dibuka akan dihapus secara otomatis.</value>
+  </data>
+  <data name="StorageUsageTitle" xml:space="preserve">
+    <value>Penggunaan Penyimpanan</value>
+  </data>
+  <data name="StoryLabel" xml:space="preserve">
+    <value>Cerita</value>
+  </data>
+  <data name="StoryMediaCard" xml:space="preserve">
+    <value>Cerita · ketuk untuk lihat</value>
+  </data>
+  <data name="StoryUnavailable" xml:space="preserve">
+    <value>Cerita ini tidak lagi tersedia</value>
+  </data>
+  <data name="SubscribersCountFmt" xml:space="preserve">
+    <value>{0} pelanggan</value>
+  </data>
+  <data name="Supergroup" xml:space="preserve">
+    <value>Supergrup</value>
+  </data>
+  <data name="SupergroupNoun" xml:space="preserve">
+    <value>Supergrup</value>
+  </data>
+  <data name="SwitchOff" xml:space="preserve">
+    <value>Nonaktif</value>
+  </data>
+  <data name="SwitchOn" xml:space="preserve">
+    <value>Aktif</value>
+  </data>
+  <data name="SwitchTheme" xml:space="preserve">
+    <value>Ganti tema</value>
+  </data>
+  <data name="SystemDefaultLang" xml:space="preserve">
+    <value>Bawaan Sistem</value>
+  </data>
+  <data name="TapToRetry" xml:space="preserve">
+    <value>Ketuk untuk coba lagi</value>
+  </data>
+  <data name="TelegramCallTitle" xml:space="preserve">
+    <value>Panggilan Telegram</value>
+  </data>
+  <data name="TelegramPremiumUpper" xml:space="preserve">
+    <value>TELEGRAM PREMIUM</value>
+  </data>
+  <data name="Terminate" xml:space="preserve">
+    <value>Akhiri</value>
+  </data>
+  <data name="TerminateAllConfirmMsg" xml:space="preserve">
+    <value>Apakah Anda yakin ingin keluar dari semua perangkat lain?</value>
+  </data>
+  <data name="TerminateAllSessions" xml:space="preserve">
+    <value>Akhiri Semua Sesi Lain</value>
+  </data>
+  <data name="TestNotificationBody" xml:space="preserve">
+    <value>Notifikasi, suara, dan getaran aktif.</value>
+  </data>
+  <data name="TestNotificationBtn" xml:space="preserve">
+    <value>Uji notifikasi</value>
+  </data>
+  <data name="ThemeLabel" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>Sistem</value>
+  </data>
+  <data name="ThisDeviceLabel" xml:space="preserve">
+    <value>Perangkat ini</value>
+  </data>
+  <data name="ThisDeviceUpper" xml:space="preserve">
+    <value>PERANGKAT INI</value>
+  </data>
+  <data name="TileDigestFmt" xml:space="preserve">
+    <value>{0} belum dibaca di {1} obrolan</value>
+  </data>
+  <data name="TileNewShort" xml:space="preserve">
+    <value>baru</value>
+  </data>
+  <data name="TileUnreadFmt" xml:space="preserve">
+    <value>{0} belum dibaca</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Judul</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>Hari ini</value>
+  </data>
+  <data name="TodayAtFmt" xml:space="preserve">
+    <value>hari ini pukul {0}</value>
+  </data>
+  <data name="TranscribeFailed" xml:space="preserve">
+    <value>Tidak dapat mentranskripsikan audio</value>
+  </data>
+  <data name="TranscribingLabel" xml:space="preserve">
+    <value>Mentranskripsi...</value>
+  </data>
+  <data name="Translate" xml:space="preserve">
+    <value>Terjemahkan</value>
+  </data>
+  <data name="TranslateUnavailable" xml:space="preserve">
+    <value>Terjemahan tidak tersedia saat ini</value>
+  </data>
+  <data name="TranslationFailed" xml:space="preserve">
+    <value>Tidak dapat menerjemahkan saat ini.</value>
+  </data>
+  <data name="TtlOff" xml:space="preserve">
+    <value>Nonaktif</value>
+  </data>
+  <data name="TtlViewOnce" xml:space="preserve">
+    <value>1x</value>
+  </data>
+  <data name="TwoStepNotConfigured" xml:space="preserve">
+    <value>Verifikasi dua langkah belum dikonfigurasi di akun ini.</value>
+  </data>
+  <data name="TypingStatus" xml:space="preserve">
+    <value>mengetik...</value>
+  </data>
+  <data name="UnarchiveChat" xml:space="preserve">
+    <value>Batalkan arsip obrolan</value>
+  </data>
+  <data name="Unblock" xml:space="preserve">
+    <value>Buka blokir</value>
+  </data>
+  <data name="UnblockUserLabel" xml:space="preserve">
+    <value>Buka Blokir Pengguna</value>
+  </data>
+  <data name="Unblocked" xml:space="preserve">
+    <value>Blokir dibuka</value>
+  </data>
+  <data name="UnitBytes" xml:space="preserve">
+    <value>B</value>
+  </data>
+  <data name="UnitGB" xml:space="preserve">
+    <value>GB</value>
+  </data>
+  <data name="UnitKB" xml:space="preserve">
+    <value>KB</value>
+  </data>
+  <data name="UnitMB" xml:space="preserve">
+    <value>MB</value>
+  </data>
+  <data name="Unmute" xml:space="preserve">
+    <value>Suarakan</value>
+  </data>
+  <data name="UnpinFromTop" xml:space="preserve">
+    <value>Lepas sematan atas</value>
+  </data>
+  <data name="UnpinMessageMenu" xml:space="preserve">
+    <value>Lepas sematan</value>
+  </data>
+  <data name="Unread" xml:space="preserve">
+    <value>Belum dibaca</value>
+  </data>
+  <data name="Updating" xml:space="preserve">
+    <value>Memperbarui</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>Pengguna</value>
+  </data>
+  <data name="UserDefault" xml:space="preserve">
+    <value>Pengguna</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>Nama Pengguna</value>
+  </data>
+  <data name="UsernameOptionalLabel" xml:space="preserve">
+    <value>Nama pengguna</value>
+  </data>
+  <data name="VerifyingPassword" xml:space="preserve">
+    <value>Memverifikasi kata sandi...</value>
+  </data>
+  <data name="VersionFormat" xml:space="preserve">
+    <value>Versi {0}</value>
+  </data>
+  <data name="VibrationLabel" xml:space="preserve">
+    <value>Getaran</value>
+  </data>
+  <data name="Video" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="VideoMessage" xml:space="preserve">
+    <value>Pesan video</value>
+  </data>
+  <data name="Videos" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="ViewOnceShort" xml:space="preserve">
+    <value>1x</value>
+  </data>
+  <data name="Visible" xml:space="preserve">
+    <value>Terlihat</value>
+  </data>
+  <data name="VoiceEncodeFailed" xml:space="preserve">
+    <value>Gagal mengodekan atau mengirim pesan suara.</value>
+  </data>
+  <data name="VoiceMessage" xml:space="preserve">
+    <value>Pesan suara</value>
+  </data>
+  <data name="VoiceRecordFailed" xml:space="preserve">
+    <value>Gagal merekam pesan suara</value>
+  </data>
+  <data name="VoiceTooShort" xml:space="preserve">
+    <value>Pesan suara terlalu singkat.</value>
+  </data>
+  <data name="VoiceWarnWeakNetSetting" xml:space="preserve">
+    <value>Peringatan suara saat sinyal lemah</value>
+  </data>
+  <data name="WaitingForNetwork" xml:space="preserve">
+    <value>Menunggu jaringan</value>
+  </data>
+  <data name="WakeScreenOnPushSetting" xml:space="preserve">
+    <value>Bangunkan layar saat pesan masuk</value>
+  </data>
+  <data name="WarnWeakNetworkSetting" xml:space="preserve">
+    <value>Peringatkan saat jaringan 2G atau 3G</value>
+  </data>
+  <data name="WeakNetBannerFmt" xml:space="preserve">
+    <value>Jaringan seluler lemah {0}: koneksi lambat</value>
+  </data>
+  <data name="WeakNetLowSignal" xml:space="preserve">
+    <value>Sinyal seluler lemah: jaringan lambat</value>
+  </data>
+  <data name="WeakNetVoiceFmt" xml:space="preserve">
+    <value>Perhatian. Koneksi seluler lemah {0}.</value>
+  </data>
+  <data name="WeakNetVoiceLow" xml:space="preserve">
+    <value>Perhatian. Sinyal seluler lemah.</value>
+  </data>
+  <data name="WindowsHelloPrompt" xml:space="preserve">
+    <value>Buka kunci Telegram dengan Windows Hello</value>
+  </data>
+  <data name="WindowsHelloUnlockLabel" xml:space="preserve">
+    <value>Buka kunci dengan Windows Hello</value>
+  </data>
+  <data name="Yesterday" xml:space="preserve">
+    <value>Kemarin</value>
+  </data>
+  <data name="YesterdayAtFmt" xml:space="preserve">
+    <value>kemarin pukul {0}</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>Anda</value>
+  </data>
+  <data name="YouPrefix" xml:space="preserve">
+    <value>Anda:</value>
+  </data>
+  <data name="YourMessage" xml:space="preserve">
+    <value>Ketik pesan Anda</value>
+  </data>
+  <data name="YourPassword" xml:space="preserve">
+    <value>Kata sandi Anda</value>
+  </data>
+  <data name="YourPhone" xml:space="preserve">
+    <value>Ponsel Anda</value>
+  </data>
+  <data name="YourPhoneConfirmHint" xml:space="preserve">
+    <value>Harap konfirmasi kode negara dan masukkan nomor telepon Anda.</value>
+  </data>
+</root>
