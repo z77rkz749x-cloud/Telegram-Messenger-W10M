@@ -83,6 +83,7 @@ namespace TelegramClient.UWP.Views
         private string _defaultSubtitleText = string.Empty;
         private DispatcherTimer _typingSubtitleTimer;
         private ScrollViewer _messagesScrollViewer;
+        private int _lastLocEpoch = -1;
 
         private MessageItem _playingAudioItem;
         private IRandomAccessStream _activeAudioStream;
@@ -118,6 +119,7 @@ namespace TelegramClient.UWP.Views
             GifGridView.ItemsSource = _pickerGifs;
             MessageBoxInput.PlaceholderText = AppResources.Get("YourMessage", "message...");
             Loc.MarkTreeUpToDate(this);
+            _lastLocEpoch = Loc.CurrentCultureEpoch;
         }
 
         private void EnsureEmojiPickerInitialized()
@@ -150,11 +152,21 @@ namespace TelegramClient.UWP.Views
             if (!isEmbedded)
                 App.UpdateBackButtonVisibility(Frame);
             App.ActivePageBackHandler = HandleHardwareBack;
-            Loc.RefreshTree(this);
+            if (_lastLocEpoch != Loc.CurrentCultureEpoch)
+            {
+                _lastLocEpoch = Loc.CurrentCultureEpoch;
+                Loc.RefreshTree(this);
+            }
             PinnedLabelRun.Text = AppResources.Get("PinnedPrefix", "Pinned: ");
             MessageBoxInput.PlaceholderText = AppResources.Get("YourMessage", "message...");
 
             var svc = TelegramAppService.Instance;
+            if (AiToolsButton != null)
+                AiToolsButton.Visibility = svc.AiAssistantEnabled ? Visibility.Visible : Visibility.Collapsed;
+            if (MenuAiAssistantItem != null)
+                MenuAiAssistantItem.Visibility = svc.AiAssistantEnabled ? Visibility.Visible : Visibility.Collapsed;
+            if (DictateButton != null)
+                DictateButton.Visibility = svc.VoiceDictationEnabled ? Visibility.Visible : Visibility.Collapsed;
             _peer = svc.SelectedPeer;
             _with = svc.SelectedWith ?? svc.GetPeerObject(_peer);
             svc.CachePeerObject(_with);
@@ -239,7 +251,11 @@ namespace TelegramClient.UWP.Views
 
             BindHeader();
             UpdateBottomBarMode();
-            LoadCachedHistory();
+            _ = Dispatcher.RunAsync(Windows.UI.Core.CoreDispatcherPriority.Low, () =>
+            {
+                if (loadToken == _navLoadSeq && _peer != null)
+                    LoadCachedHistory();
+            });
             _gifsLoaded = false;
             _activeForumTopicId = 0;
             _replyQuoteText = null;
@@ -408,7 +424,7 @@ namespace TelegramClient.UWP.Views
             }
             if (Frame != App.RootFrame && Frame.CanGoBack)
             {
-                Frame.GoBack();
+                MetroAnimationHelper.GoBackTurnstile(Frame);
                 return true;
             }
             return false;
@@ -3235,7 +3251,7 @@ namespace TelegramClient.UWP.Views
                 var contactPeer = new PeerUser { user_id = item.ContactUserId };
                 svc.SelectedPeer = contactPeer;
                 svc.SelectedWith = svc.GetPeerObject(contactPeer);
-                Frame.Navigate(typeof(DialogDetailsView));
+                MetroAnimationHelper.NavigateTurnstile(Frame, typeof(DialogDetailsView));
             }
         }
 
@@ -3463,7 +3479,7 @@ namespace TelegramClient.UWP.Views
             try { InputPane.GetForCurrentView().TryHide(); } catch { }
             KeyboardSpacer.Height = 0;
             StickerEmojiPanel.Visibility = Visibility.Visible;
-            MetroAnimationHelper.PlayContinuumEnter(StickerEmojiPanel, offsetX: 0, offsetY: 24, durationMs: 180);
+            MetroAnimationHelper.PlaySwivelPopup(StickerEmojiPanel);
             EmojiToggleIcon.Source = new BitmapImage(new Uri("ms-appx:///Assets/Images/W10M/ic_keyboard_2x.png"));
             ShowEmojiTab();
 
@@ -4186,7 +4202,7 @@ namespace TelegramClient.UWP.Views
         private async void TranscribeVoiceButton_Click(object sender, RoutedEventArgs e)
         {
             var svc = TelegramAppService.Instance;
-            if (!svc.IsCurrentUserPremium || _peer == null) return;
+            if (_peer == null) return;
             var item = (sender as FrameworkElement)?.DataContext as MessageItem;
             if (item == null || item.MessageId <= 0) return;
 
@@ -5694,7 +5710,7 @@ namespace TelegramClient.UWP.Views
                 var targetObj = svc.GetPeerObject(item.ServiceTargetPeer) ?? await svc.ResolveChannelByIdAsync(item.ServiceCommunityId);
                 svc.SelectedPeer = item.ServiceTargetPeer;
                 svc.SelectedWith = targetObj;
-                Frame.Navigate(typeof(DialogDetailsView));
+                MetroAnimationHelper.NavigateTurnstile(Frame, typeof(DialogDetailsView));
             }
             else if (item.PhotoMedia != null)
             {
@@ -5773,7 +5789,7 @@ namespace TelegramClient.UWP.Views
 
         private void MenuInfoItem_Click(object sender, RoutedEventArgs e)
         {
-            Frame.Navigate(typeof(PeerDetailsView));
+            MetroAnimationHelper.NavigateTurnstile(Frame, typeof(PeerDetailsView));
         }
 
         private void MsgActBookmarkBtn_Click(object sender, RoutedEventArgs e)
@@ -6406,7 +6422,7 @@ namespace TelegramClient.UWP.Views
 
         private void HeaderPeer_Tapped(object sender, TappedRoutedEventArgs e)
         {
-            Frame.Navigate(typeof(PeerDetailsView));
+            MetroAnimationHelper.NavigateTurnstile(Frame, typeof(PeerDetailsView));
         }
 
         private async void CallPeerButton_Click(object sender, RoutedEventArgs e)
@@ -6417,7 +6433,7 @@ namespace TelegramClient.UWP.Views
 
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {
-            if (Frame.CanGoBack) Frame.GoBack();
+            MetroAnimationHelper.GoBackTurnstile(Frame);
         }
 
         private async void RefreshChatButton_Click(object sender, RoutedEventArgs e)

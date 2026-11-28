@@ -1417,10 +1417,10 @@
 
                     <Button x:Name="AiToolsButton"
                             Grid.Column="2"
-                            Content="✦"
-                            Width="28" Height="40"
-                            FontSize="15"
-                            FontWeight="SemiBold"
+                            Content="AI"
+                            Width="30" Height="40"
+                            FontSize="12"
+                            FontWeight="Bold"
                             Foreground="{StaticResource TelegramBlueBrush}"
                             Background="Transparent"
                             BorderThickness="0"
@@ -1466,9 +1466,9 @@
                             Background="Transparent"
                             BorderThickness="0"
                             Padding="2"
-                            Foreground="{ThemeResource AppSubtleBrush}"
+                            Foreground="{StaticResource TelegramBlueBrush}"
                             Click="DictateButton_Click">
-                        <TextBlock Text="&#xEC71;" FontFamily="Segoe MDL2 Assets" FontSize="17" />
+                        <TextBlock Text="&#xE720;" FontFamily="Segoe MDL2 Assets" FontSize="16" />
                     </Button>
 
                     <Button x:Name="CameraQuickButton"

@@ -95,9 +95,7 @@ namespace TelegramClient.UWP.Views
                     {
                         var auth = await svc.CheckPasswordAsync(pw, pwdText);
                         svc.CompleteSignIn(auth);
-                        Frame.Navigate(typeof(ShellView));
-                        Frame.BackStack.Clear();
-                        App.UpdateBackButtonVisibility(Frame);
+                        MetroAnimationHelper.NavigateTurnstile(Frame, typeof(ShellView), clearBackStack: true);
                         return;
                     }
                     catch (RpcException rpcEx) when (rpcEx.Message.Contains("SRP_ID_INVALID") && attempt == 0)
@@ -115,7 +113,7 @@ namespace TelegramClient.UWP.Views
                 }
                 else if (msg.Contains("FLOOD_WAIT"))
                 {
-                    msg = AppResources.Get("FloodWaitString", msg) + " (" + msg + ")";
+                    msg = AppResources.Get("FloodWaitString", msg) + " - " + msg;
                 }
                 ErrorText.Text = msg;
                 ErrorText.Visibility = Visibility.Visible;

@@ -145,6 +145,9 @@ Telegram の開発者：
   <data name="AiAskAction" xml:space="preserve">
     <value>質問する</value>
   </data>
+  <data name="AiAssistantEnableSetting" xml:space="preserve">
+    <value>チャットのAIアシスタント</value>
+  </data>
   <data name="AiAssistantTitle" xml:space="preserve">
     <value>AI アシスタント</value>
   </data>
@@ -153,6 +156,9 @@ Telegram の開発者：
   </data>
   <data name="AiImproveDraftAction" xml:space="preserve">
     <value>下書きを改善</value>
+  </data>
+  <data name="AiModeCloudDefault" xml:space="preserve">
+    <value>クラウドAI</value>
   </data>
   <data name="AiModeOffline" xml:space="preserve">
     <value>内蔵アシスタント</value>
@@ -167,7 +173,7 @@ Telegram の開発者：
     <value>アシスタント設定</value>
   </data>
   <data name="AiSettingsHint" xml:space="preserve">
-    <value>設定不要ですぐ使えます。必要に応じて個人キーを設定できます。</value>
+    <value>クラウドAIは設定不要ですぐ使えます。必要なら個人キーも追加できます。</value>
   </data>
   <data name="AiSummarizeAction" xml:space="preserve">
     <value>会話を要約</value>
@@ -2394,6 +2400,12 @@ Telegram は複数端末で同時に使えます。
   </data>
   <data name="Visible" xml:space="preserve">
     <value>表示</value>
+  </data>
+  <data name="VoiceDictationEnableSetting" xml:space="preserve">
+    <value>音声入力ボタン</value>
+  </data>
+  <data name="VoiceDictationLangLabel" xml:space="preserve">
+    <value>音声入力の言語</value>
   </data>
   <data name="VoiceEncodeFailed" xml:space="preserve">
     <value>ボイス送信に失敗しました。</value>

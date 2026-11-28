@@ -145,6 +145,9 @@ Twórcy oryginalnego Telegrama:
   <data name="AiAskAction" xml:space="preserve">
     <value>Zapytaj</value>
   </data>
+  <data name="AiAssistantEnableSetting" xml:space="preserve">
+    <value>Asystent SI na czatach</value>
+  </data>
   <data name="AiAssistantTitle" xml:space="preserve">
     <value>Asystent AI</value>
   </data>
@@ -153,6 +156,9 @@ Twórcy oryginalnego Telegrama:
   </data>
   <data name="AiImproveDraftAction" xml:space="preserve">
     <value>Popraw szkic</value>
+  </data>
+  <data name="AiModeCloudDefault" xml:space="preserve">
+    <value>SI w chmurze</value>
   </data>
   <data name="AiModeOffline" xml:space="preserve">
     <value>Wbudowany asystent</value>
@@ -167,7 +173,7 @@ Twórcy oryginalnego Telegrama:
     <value>Ustawienia asystenta</value>
   </data>
   <data name="AiSettingsHint" xml:space="preserve">
-    <value>Działa bez konfiguracji. Opcjonalnie dodaj własny klucz.</value>
+    <value>SI w chmurze działa od razu bez konfiguracji. Opcjonalnie dodaj własny klucz.</value>
   </data>
   <data name="AiSummarizeAction" xml:space="preserve">
     <value>Streść rozmowę</value>
@@ -2394,6 +2400,12 @@ przed atakami hakerów.</value>
   </data>
   <data name="Visible" xml:space="preserve">
     <value>Widoczna</value>
+  </data>
+  <data name="VoiceDictationEnableSetting" xml:space="preserve">
+    <value>Przycisk wprowadzania głosowego</value>
+  </data>
+  <data name="VoiceDictationLangLabel" xml:space="preserve">
+    <value>Język wprowadzania głosowego</value>
   </data>
   <data name="VoiceEncodeFailed" xml:space="preserve">
     <value>Nie udało się wysłać wiadomości głosowej.</value>

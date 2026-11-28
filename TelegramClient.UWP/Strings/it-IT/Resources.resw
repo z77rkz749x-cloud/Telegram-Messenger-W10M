@@ -145,6 +145,9 @@ Creatori di Telegram:
   <data name="AiAskAction" xml:space="preserve">
     <value>Chiedi</value>
   </data>
+  <data name="AiAssistantEnableSetting" xml:space="preserve">
+    <value>Assistente IA nelle chat</value>
+  </data>
   <data name="AiAssistantTitle" xml:space="preserve">
     <value>Assistente IA</value>
   </data>
@@ -153,6 +156,9 @@ Creatori di Telegram:
   </data>
   <data name="AiImproveDraftAction" xml:space="preserve">
     <value>Migliora bozza</value>
+  </data>
+  <data name="AiModeCloudDefault" xml:space="preserve">
+    <value>IA cloud</value>
   </data>
   <data name="AiModeOffline" xml:space="preserve">
     <value>Assistente integrato</value>
@@ -167,7 +173,7 @@ Creatori di Telegram:
     <value>Impostazioni assistente</value>
   </data>
   <data name="AiSettingsHint" xml:space="preserve">
-    <value>Funziona subito senza configurazione. Aggiungi una chiave personale se vuoi.</value>
+    <value>L’IA cloud funziona subito senza configurazione. Aggiungi una chiave personale se vuoi.</value>
   </data>
   <data name="AiSummarizeAction" xml:space="preserve">
     <value>Riassumi la chat</value>
@@ -2394,6 +2400,12 @@ dagli attacchi degli hacker.</value>
   </data>
   <data name="Visible" xml:space="preserve">
     <value>Visibile</value>
+  </data>
+  <data name="VoiceDictationEnableSetting" xml:space="preserve">
+    <value>Pulsante input vocale</value>
+  </data>
+  <data name="VoiceDictationLangLabel" xml:space="preserve">
+    <value>Lingua input vocale</value>
   </data>
   <data name="VoiceEncodeFailed" xml:space="preserve">
     <value>Invio messaggio vocale non riuscito.</value>

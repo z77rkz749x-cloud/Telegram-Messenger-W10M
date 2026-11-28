@@ -145,6 +145,9 @@ Pembuat Telegram asli:
   <data name="AiAskAction" xml:space="preserve">
     <value>Tanya</value>
   </data>
+  <data name="AiAssistantEnableSetting" xml:space="preserve">
+    <value>Asisten AI di chat</value>
+  </data>
   <data name="AiAssistantTitle" xml:space="preserve">
     <value>Asisten AI</value>
   </data>
@@ -153,6 +156,9 @@ Pembuat Telegram asli:
   </data>
   <data name="AiImproveDraftAction" xml:space="preserve">
     <value>Perbaiki draf</value>
+  </data>
+  <data name="AiModeCloudDefault" xml:space="preserve">
+    <value>AI Cloud</value>
   </data>
   <data name="AiModeOffline" xml:space="preserve">
     <value>Asisten bawaan</value>
@@ -167,7 +173,7 @@ Pembuat Telegram asli:
     <value>Pengaturan asisten</value>
   </data>
   <data name="AiSettingsHint" xml:space="preserve">
-    <value>Langsung bekerja tanpa pengaturan. Tambahkan kunci pribadi bila perlu.</value>
+    <value>AI Cloud langsung bekerja tanpa pengaturan. Tambahkan kunci pribadi jika diinginkan.</value>
   </data>
   <data name="AiSummarizeAction" xml:space="preserve">
     <value>Ringkas obrolan</value>
@@ -2394,6 +2400,12 @@ dari serangan peretas.</value>
   </data>
   <data name="Visible" xml:space="preserve">
     <value>Terlihat</value>
+  </data>
+  <data name="VoiceDictationEnableSetting" xml:space="preserve">
+    <value>Tombol input suara</value>
+  </data>
+  <data name="VoiceDictationLangLabel" xml:space="preserve">
+    <value>Bahasa input suara</value>
   </data>
   <data name="VoiceEncodeFailed" xml:space="preserve">
     <value>Gagal mengodekan atau mengirim pesan suara.</value>

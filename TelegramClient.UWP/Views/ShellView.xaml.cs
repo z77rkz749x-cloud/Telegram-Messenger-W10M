@@ -929,7 +929,7 @@ namespace TelegramClient.UWP.Views
 
         private void OpenDevicesButton_Click(object sender, RoutedEventArgs e)
         {
-            Frame.Navigate(typeof(DevicesView));
+            MetroAnimationHelper.NavigateTurnstile(Frame, typeof(DevicesView));
         }
 
         // --- Archived Strip ---
@@ -1363,7 +1363,7 @@ namespace TelegramClient.UWP.Views
             {
                 TelegramAppService.Instance.SelectedPeer = new PeerUser { user_id = item.User.ID };
                 TelegramAppService.Instance.SelectedWith = item.User;
-                Frame.Navigate(typeof(DialogDetailsView));
+                MetroAnimationHelper.NavigateTurnstile(Frame, typeof(DialogDetailsView));
             };
             menu.Items.Add(chatItem);
 
@@ -1372,7 +1372,7 @@ namespace TelegramClient.UWP.Views
             {
                 TelegramAppService.Instance.SelectedPeer = new PeerUser { user_id = item.User.ID };
                 TelegramAppService.Instance.SelectedWith = item.User;
-                Frame.Navigate(typeof(PeerDetailsView));
+                MetroAnimationHelper.NavigateTurnstile(Frame, typeof(PeerDetailsView));
             };
             menu.Items.Add(infoItem);
 
@@ -1542,7 +1542,7 @@ namespace TelegramClient.UWP.Views
             {
                 TelegramAppService.Instance.SelectedPeer = item.Peer;
                 TelegramAppService.Instance.SelectedWith = item.With;
-                Frame.Navigate(typeof(PeerDetailsView));
+                MetroAnimationHelper.NavigateTurnstile(Frame, typeof(PeerDetailsView));
             };
             menu.Items.Add(infoItem);
 
@@ -1722,7 +1722,7 @@ namespace TelegramClient.UWP.Views
             {
                 svc.SelectedPeer = item.Peer;
                 svc.SelectedWith = item.With;
-                Frame.Navigate(typeof(DialogDetailsView));
+                MetroAnimationHelper.NavigateTurnstile(Frame, typeof(DialogDetailsView));
             }
         }
 
@@ -1873,7 +1873,7 @@ namespace TelegramClient.UWP.Views
 
         private void SearchAppBarButton_Click(object sender, RoutedEventArgs e)
         {
-            Frame.Navigate(typeof(SearchView));
+            MetroAnimationHelper.NavigateTurnstile(Frame, typeof(SearchView));
         }
 
         private async void RefreshAppBarButton_Click(object sender, RoutedEventArgs e)
@@ -2549,7 +2549,7 @@ namespace TelegramClient.UWP.Views
 
         private void SettingsAppBarButton_Click(object sender, RoutedEventArgs e)
         {
-            Frame.Navigate(typeof(SettingsView));
+            MetroAnimationHelper.NavigateTurnstile(Frame, typeof(SettingsView));
         }
 
         private void SavedMessagesButton_Click(object sender, RoutedEventArgs e)
@@ -2583,7 +2583,7 @@ namespace TelegramClient.UWP.Views
                     if (SelectChatPromptText != null)
                         SelectChatPromptText.Visibility = Visibility.Collapsed;
                     DetailFrame.Visibility = Visibility.Visible;
-                    DetailFrame.Navigate(typeof(DialogDetailsView), DateTime.UtcNow.Ticks);
+                    DetailFrame.Navigate(typeof(DialogDetailsView), DateTime.UtcNow.Ticks, new Windows.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo());
                 }
             }
             else
@@ -2623,7 +2623,7 @@ namespace TelegramClient.UWP.Views
             if (e.VirtualKey == Windows.System.VirtualKey.K)
             {
                 e.Handled = true;
-                Frame.Navigate(typeof(SearchView));
+                MetroAnimationHelper.NavigateTurnstile(Frame, typeof(SearchView));
             }
             else if (e.VirtualKey == Windows.System.VirtualKey.F)
             {
@@ -2631,7 +2631,7 @@ namespace TelegramClient.UWP.Views
                 if (DetailPaneHost != null && DetailPaneHost.Visibility == Visibility.Visible && IsDescendantOf(focused, DetailPaneHost))
                     return;
                 e.Handled = true;
-                Frame.Navigate(typeof(SearchView));
+                MetroAnimationHelper.NavigateTurnstile(Frame, typeof(SearchView));
             }
             else if (e.VirtualKey == Windows.System.VirtualKey.N)
             {
@@ -2662,10 +2662,10 @@ namespace TelegramClient.UWP.Views
                 DetailPaneHost.Visibility = Visibility.Visible;
                 SelectChatPromptText.Visibility = Visibility.Collapsed;
                 DetailFrame.Visibility = Visibility.Visible;
-                DetailFrame.Navigate(typeof(DialogDetailsView), DateTime.UtcNow.Ticks);
+                DetailFrame.Navigate(typeof(DialogDetailsView), DateTime.UtcNow.Ticks, new Windows.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo());
                 return;
             }
-            Frame.Navigate(typeof(DialogDetailsView));
+            MetroAnimationHelper.NavigateTurnstile(Frame, typeof(DialogDetailsView));
         }
 
         private void OnPasscodeStateChanged(object sender, EventArgs e)
@@ -2791,7 +2791,7 @@ namespace TelegramClient.UWP.Views
                     try { dlg?.Hide(); } catch { }
                     svc.PendingReturnAccountSlot = svc.ActiveAccountSlot;
                     await svc.SwitchAccountAsync(freeSlot, allowBlankForNewLogin: true);
-                    Frame.Navigate(typeof(SignInView));
+                    MetroAnimationHelper.NavigateTurnstile(Frame, typeof(SignInView));
                 };
                 stack.Children.Add(addBtn);
             }
@@ -2807,7 +2807,7 @@ namespace TelegramClient.UWP.Views
 
         private void AboutMenuButton_Click(object sender, RoutedEventArgs e)
         {
-            Frame.Navigate(typeof(SettingsView), "about");
+            MetroAnimationHelper.NavigateTurnstile(Frame, typeof(SettingsView), "about");
         }
     }
 }

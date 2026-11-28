@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using TelegramClient.UWP.Models;
 using TelegramClient.UWP.Resources;
@@ -22,9 +23,12 @@ namespace TelegramClient.UWP.Utils
         public static async Task<string> ShowChatAiMenuAsync(IList<MessageItem> messages, int readWatermarkId, string currentDraft, string peerTitle)
         {
             var svc = TelegramAppService.Instance;
-            string modeLabel = string.IsNullOrWhiteSpace(svc.CustomAiApiKey)
-                ? AppResources.Get("AiModeOffline", "Smart Local Mode")
-                : (svc.CustomAiProvider == "openai" ? "OpenAI" : "Gemini");
+            bool useCloud = svc.CustomAiProvider != "offline";
+            string modeLabel = !string.IsNullOrWhiteSpace(svc.CustomAiApiKey) && (svc.CustomAiProvider == "openai" || svc.CustomAiProvider == "gemini")
+                ? (svc.CustomAiProvider == "openai" ? "OpenAI" : "Gemini")
+                : (useCloud
+                    ? AppResources.Get("AiModeCloudDefault", "Cloud AI")
+                    : AppResources.Get("AiModeOffline", "Smart Local Mode"));
 
             var statusTb = new TextBlock
             {
@@ -108,7 +112,7 @@ namespace TelegramClient.UWP.Utils
                 {
                     string localSummary = SmartChatIntelligence.BuildSmartSummary(messages, readWatermarkId);
                     string ctx = BuildTranscriptContext();
-                    if (!string.IsNullOrWhiteSpace(svc.CustomAiApiKey) && !string.IsNullOrWhiteSpace(ctx))
+                    if (svc.CustomAiProvider != "offline" && !string.IsNullOrWhiteSpace(ctx))
                     {
                         string prompt = "Provide a clear, brief bullet-point summary of these Telegram messages in the user's language, keeping names and key facts:\n" + ctx;
                         string aiRes = await TryAskCloudAiAsync(prompt).ConfigureAwait(true);
@@ -141,7 +145,7 @@ namespace TelegramClient.UWP.Utils
                 try
                 {
                     string improved = null;
-                    if (!string.IsNullOrWhiteSpace(svc.CustomAiApiKey))
+                    if (svc.CustomAiProvider != "offline")
                     {
                         improved = await TryAskCloudAiAsync("Fix spelling, punctuation, and make this message clear and natural without changing its language or adding extra commentary:\n" + draft).ConfigureAwait(true);
                     }
@@ -169,7 +173,7 @@ namespace TelegramClient.UWP.Utils
                 {
                     string target = (langCombo.SelectedItem as ComboBoxItem)?.Tag as string ?? "en";
                     string translated = await svc.TranslateDraftTextAsync(draft, target).ConfigureAwait(true);
-                    if (string.IsNullOrWhiteSpace(translated) && !string.IsNullOrWhiteSpace(svc.CustomAiApiKey))
+                    if (string.IsNullOrWhiteSpace(translated) && svc.CustomAiProvider != "offline")
                         translated = await TryAskCloudAiAsync("Translate to language code " + target + " only, no notes:\n" + draft).ConfigureAwait(true);
                     if (!string.IsNullOrWhiteSpace(translated))
                     {
@@ -200,7 +204,7 @@ namespace TelegramClient.UWP.Utils
                 {
                     string ctx = BuildTranscriptContext();
                     string ans = null;
-                    if (!string.IsNullOrWhiteSpace(svc.CustomAiApiKey))
+                    if (svc.CustomAiProvider != "offline")
                         ans = await TryAskCloudAiAsync("Answer clearly in the user's language.\nChat context:\n" + ctx + "\nQuestion: " + q).ConfigureAwait(true);
                     if (string.IsNullOrWhiteSpace(ans))
                         ans = AnswerOfflineQuestion(messages, q);
@@ -252,7 +256,7 @@ namespace TelegramClient.UWP.Utils
                 try { dlg.Hide(); } catch { }
             };
 
-            var res = await dlg.ShowAsync();
+            var res = await UiDialogHelper.ShowSafeAsync(dlg);
             if (openSettings)
             {
                 await ShowAiSettingsDialogAsync();
@@ -272,12 +276,13 @@ namespace TelegramClient.UWP.Utils
         {
             var svc = TelegramAppService.Instance;
             var providerBox = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 0, 0, 8) };
+            providerBox.Items.Add(new ComboBoxItem { Content = AppResources.Get("AiModeCloudDefault", "Cloud AI"), Tag = "cloud" });
             providerBox.Items.Add(new ComboBoxItem { Content = AppResources.Get("AiModeOffline", "Smart Local Mode"), Tag = "offline" });
             providerBox.Items.Add(new ComboBoxItem { Content = "Google Gemini", Tag = "gemini" });
             providerBox.Items.Add(new ComboBoxItem { Content = "OpenAI", Tag = "openai" });
 
             string cur = svc.CustomAiProvider;
-            providerBox.SelectedIndex = cur == "gemini" ? 1 : (cur == "openai" ? 2 : 0);
+            providerBox.SelectedIndex = cur == "offline" ? 1 : (cur == "gemini" ? 2 : (cur == "openai" ? 3 : 0));
 
             var keyBox = new TextBox
             {
@@ -289,7 +294,7 @@ namespace TelegramClient.UWP.Utils
             var panel = new StackPanel { MinWidth = 260 };
             panel.Children.Add(new TextBlock
             {
-                Text = AppResources.Get("AiSettingsHint", "Works offline automatically. Add a personal key for cloud answers."),
+                Text = AppResources.Get("AiSettingsHint", "Cloud AI works automatically without setup. Add a personal key if desired."),
                 TextWrapping = TextWrapping.Wrap,
                 FontSize = 12,
                 Opacity = 0.8,
@@ -306,9 +311,9 @@ namespace TelegramClient.UWP.Utils
                 SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
             };
 
-            if (await dlg.ShowAsync() == ContentDialogResult.Primary)
+            if (await UiDialogHelper.ShowSafeAsync(dlg) == ContentDialogResult.Primary)
             {
-                string tag = (providerBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "offline";
+                string tag = (providerBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "cloud";
                 svc.CustomAiProvider = tag;
                 svc.CustomAiApiKey = (keyBox.Text ?? string.Empty).Trim();
             }
@@ -360,58 +365,107 @@ namespace TelegramClient.UWP.Utils
         private static async Task<string> TryAskCloudAiAsync(string prompt)
         {
             var svc = TelegramAppService.Instance;
-            string key = (svc.CustomAiApiKey ?? string.Empty).Trim();
-            if (string.IsNullOrWhiteSpace(key)) return null;
             string provider = svc.CustomAiProvider;
+            if (provider == "offline") return null;
 
-            try
+            string key = (svc.CustomAiApiKey ?? string.Empty).Trim();
+
+            using (var http = new HttpClient())
             {
-                using (var http = new HttpClient())
+                if ((provider == "openai" || provider == "gemini") && !string.IsNullOrWhiteSpace(key))
                 {
-                    if (provider == "openai")
+                    try
+                    {
+                        using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15)))
+                        {
+                            if (provider == "openai")
+                            {
+                                var body = new JsonObject();
+                                body["model"] = JsonValue.CreateStringValue("gpt-4o-mini");
+                                var msgObj = new JsonObject();
+                                msgObj["role"] = JsonValue.CreateStringValue("user");
+                                msgObj["content"] = JsonValue.CreateStringValue(prompt);
+                                body["messages"] = new JsonArray { msgObj };
+
+                                var req = new HttpRequestMessage(HttpMethod.Post, new Uri("https://api.openai.com/v1/chat/completions"));
+                                req.Headers.Add("Authorization", "Bearer " + key);
+                                req.Content = new HttpStringContent(body.Stringify(), Windows.Storage.Streams.UnicodeEncoding.Utf8, "application/json");
+                                var resp = await http.SendRequestAsync(req).AsTask(cts.Token);
+                                if (resp.IsSuccessStatusCode)
+                                {
+                                    string raw = await resp.Content.ReadAsStringAsync();
+                                    var json = JsonObject.Parse(raw);
+                                    string ans = json.GetNamedArray("choices")[0].GetObject().GetNamedObject("message").GetNamedString("content");
+                                    if (!string.IsNullOrWhiteSpace(ans)) return ans.Trim();
+                                }
+                            }
+                            else
+                            {
+                                var textPart = new JsonObject();
+                                textPart["text"] = JsonValue.CreateStringValue(prompt);
+                                var contentObj = new JsonObject();
+                                contentObj["parts"] = new JsonArray { textPart };
+                                var body = new JsonObject();
+                                body["contents"] = new JsonArray { contentObj };
+
+                                string url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + Uri.EscapeDataString(key);
+                                var req = new HttpRequestMessage(HttpMethod.Post, new Uri(url));
+                                req.Content = new HttpStringContent(body.Stringify(), Windows.Storage.Streams.UnicodeEncoding.Utf8, "application/json");
+                                var resp = await http.SendRequestAsync(req).AsTask(cts.Token);
+                                if (resp.IsSuccessStatusCode)
+                                {
+                                    string raw = await resp.Content.ReadAsStringAsync();
+                                    var json = JsonObject.Parse(raw);
+                                    string ans = json.GetNamedArray("candidates")[0].GetObject().GetNamedObject("content").GetNamedArray("parts")[0].GetObject().GetNamedString("text");
+                                    if (!string.IsNullOrWhiteSpace(ans)) return ans.Trim();
+                                }
+                            }
+                        }
+                    }
+                    catch { }
+                }
+
+                // Keyless built-in cloud AI fallback (works out of the box with zero setup)
+                try
+                {
+                    using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(14)))
                     {
                         var body = new JsonObject();
-                        body["model"] = JsonValue.CreateStringValue("gpt-4o-mini");
+                        body["model"] = JsonValue.CreateStringValue("openai");
                         var msgObj = new JsonObject();
                         msgObj["role"] = JsonValue.CreateStringValue("user");
                         msgObj["content"] = JsonValue.CreateStringValue(prompt);
-                        var arr = new JsonArray { msgObj };
-                        body["messages"] = arr;
+                        body["messages"] = new JsonArray { msgObj };
 
-                        var req = new HttpRequestMessage(HttpMethod.Post, new Uri("https://api.openai.com/v1/chat/completions"));
-                        req.Headers.Add("Authorization", "Bearer " + key);
+                        var req = new HttpRequestMessage(HttpMethod.Post, new Uri("https://text.pollinations.ai/openai"));
                         req.Content = new HttpStringContent(body.Stringify(), Windows.Storage.Streams.UnicodeEncoding.Utf8, "application/json");
-                        var resp = await http.SendRequestAsync(req);
+                        var resp = await http.SendRequestAsync(req).AsTask(cts.Token);
                         if (!resp.IsSuccessStatusCode) return null;
-                        string raw = await resp.Content.ReadAsStringAsync();
-                        var json = JsonObject.Parse(raw);
-                        return json.GetNamedArray("choices")[0].GetObject().GetNamedObject("message").GetNamedString("content");
-                    }
-                    else
-                    {
-                        var textPart = new JsonObject();
-                        textPart["text"] = JsonValue.CreateStringValue(prompt);
-                        var parts = new JsonArray { textPart };
-                        var contentObj = new JsonObject();
-                        contentObj["parts"] = parts;
-                        var contents = new JsonArray { contentObj };
-                        var body = new JsonObject();
-                        body["contents"] = contents;
 
-                        string url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + Uri.EscapeDataString(key);
-                        var content = new HttpStringContent(body.Stringify(), Windows.Storage.Streams.UnicodeEncoding.Utf8, "application/json");
-                        var resp = await http.PostAsync(new Uri(url), content);
-                        if (!resp.IsSuccessStatusCode) return null;
                         string raw = await resp.Content.ReadAsStringAsync();
-                        var json = JsonObject.Parse(raw);
-                        return json.GetNamedArray("candidates")[0].GetObject().GetNamedObject("content").GetNamedArray("parts")[0].GetObject().GetNamedString("text");
+                        if (string.IsNullOrWhiteSpace(raw)) return null;
+                        raw = raw.Trim();
+                        if (raw.StartsWith("{"))
+                        {
+                            var json = JsonObject.Parse(raw);
+                            if (json.ContainsKey("choices"))
+                            {
+                                var choices = json.GetNamedArray("choices");
+                                if (choices != null && choices.Count > 0)
+                                {
+                                    string ans = choices[0].GetObject().GetNamedObject("message").GetNamedString("content");
+                                    if (!string.IsNullOrWhiteSpace(ans)) return ans.Trim();
+                                }
+                            }
+                            return null;
+                        }
+                        if (!raw.StartsWith("<"))
+                            return raw;
                     }
                 }
+                catch { }
             }
-            catch
-            {
-                return null;
-            }
+            return null;
         }
     }
 }

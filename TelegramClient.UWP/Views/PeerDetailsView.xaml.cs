@@ -43,6 +43,7 @@ namespace TelegramClient.UWP.Views
         private int _viewerPhotoIndex = -1;
         private Photo _viewerPhoto;
         private IRandomAccessStream _activeMediaStream;
+        private int _lastLocEpoch = -1;
 
         public PeerDetailsView()
         {
@@ -51,6 +52,7 @@ namespace TelegramClient.UWP.Views
             SharedMediaList.ItemsSource = _sharedMediaList;
             MembersList.ItemsSource = _members;
             Loc.MarkTreeUpToDate(this);
+            _lastLocEpoch = Loc.CurrentCultureEpoch;
         }
 
         protected override async void OnNavigatedTo(NavigationEventArgs e)
@@ -59,7 +61,11 @@ namespace TelegramClient.UWP.Views
             MetroAnimationHelper.PlayTurnstileEnter(this, e.NavigationMode == NavigationMode.Back);
             if (Frame == App.RootFrame)
                 App.UpdateBackButtonVisibility(Frame);
-            Loc.RefreshTree(this);
+            if (_lastLocEpoch != Loc.CurrentCultureEpoch)
+            {
+                _lastLocEpoch = Loc.CurrentCultureEpoch;
+                Loc.RefreshTree(this);
+            }
             App.ActivePageBackHandler = () =>
             {
                 if (VideoViewerOverlay.Visibility == Visibility.Visible)
@@ -849,7 +855,7 @@ namespace TelegramClient.UWP.Views
                 var svc = TelegramAppService.Instance;
                 svc.SelectedPeer = item.Peer;
                 svc.SelectedWith = item.Chat;
-                Frame.Navigate(typeof(DialogDetailsView));
+                MetroAnimationHelper.NavigateTurnstile(Frame, typeof(DialogDetailsView));
                 return;
             }
 
@@ -1122,7 +1128,7 @@ namespace TelegramClient.UWP.Views
             if (m?.User == null) return;
             TelegramAppService.Instance.SelectedPeer = new PeerUser { user_id = m.User.ID };
             TelegramAppService.Instance.SelectedWith = m.User;
-            Frame.Navigate(typeof(DialogDetailsView));
+            MetroAnimationHelper.NavigateTurnstile(Frame, typeof(DialogDetailsView));
         }
 
         private async void MemberRow_RightTapped(object sender, RightTappedRoutedEventArgs e)
@@ -1226,7 +1232,7 @@ namespace TelegramClient.UWP.Views
                 else
                 {
                     await TelegramAppService.Instance.LeavePeerAsync(_with);
-                    if (Frame.CanGoBack) Frame.GoBack();
+                    MetroAnimationHelper.GoBackTurnstile(Frame);
                 }
             }
             catch (Exception ex)
@@ -1366,7 +1372,7 @@ namespace TelegramClient.UWP.Views
                 {
                     TelegramAppService.Instance.SelectedPeer = scPeer;
                     TelegramAppService.Instance.SelectedWith = TelegramAppService.Instance.GetPeerObject(scPeer);
-                    Frame.Navigate(typeof(DialogDetailsView));
+                    MetroAnimationHelper.NavigateTurnstile(Frame, typeof(DialogDetailsView));
                 }
             }
             catch (Exception ex)
@@ -1465,12 +1471,12 @@ namespace TelegramClient.UWP.Views
         {
             if (Frame.CanGoBack && Frame.BackStack.LastOrDefault()?.SourcePageType == typeof(DialogDetailsView))
             {
-                Frame.GoBack();
+                MetroAnimationHelper.GoBackTurnstile(Frame);
                 return;
             }
             TelegramAppService.Instance.SelectedPeer = _peer;
             TelegramAppService.Instance.SelectedWith = _with;
-            Frame.Navigate(typeof(DialogDetailsView));
+            MetroAnimationHelper.NavigateTurnstile(Frame, typeof(DialogDetailsView));
         }
 
         private async void InviteLinkButton_Click(object sender, RoutedEventArgs e)
@@ -1792,7 +1798,7 @@ namespace TelegramClient.UWP.Views
 
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {
-            if (Frame.CanGoBack) Frame.GoBack();
+            MetroAnimationHelper.GoBackTurnstile(Frame);
         }
     }
 }

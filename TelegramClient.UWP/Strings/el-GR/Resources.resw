@@ -145,6 +145,9 @@
   <data name="AiAskAction" xml:space="preserve">
     <value>Ερώτηση</value>
   </data>
+  <data name="AiAssistantEnableSetting" xml:space="preserve">
+    <value>Βοηθός AI στις συνομιλίες</value>
+  </data>
   <data name="AiAssistantTitle" xml:space="preserve">
     <value>Έξυπνος βοηθός</value>
   </data>
@@ -153,6 +156,9 @@
   </data>
   <data name="AiImproveDraftAction" xml:space="preserve">
     <value>Βελτίωση προχείρου</value>
+  </data>
+  <data name="AiModeCloudDefault" xml:space="preserve">
+    <value>AI στο νέφος</value>
   </data>
   <data name="AiModeOffline" xml:space="preserve">
     <value>Ενσωματωμένος βοηθός</value>
@@ -167,7 +173,7 @@
     <value>Ρυθμίσεις βοηθού</value>
   </data>
   <data name="AiSettingsHint" xml:space="preserve">
-    <value>Λειτουργεί άμεσα χωρίς ρύθμιση. Προαιρετικά προσθέστε προσωπικό κλειδί.</value>
+    <value>Το AI στο νέφος λειτουργεί αμέσως χωρίς ρύθμιση. Προαιρετικά πρόσθεσε δικό σου κλειδί.</value>
   </data>
   <data name="AiSummarizeAction" xml:space="preserve">
     <value>Σύνοψη συνομιλίας</value>
@@ -2394,6 +2400,12 @@
   </data>
   <data name="Visible" xml:space="preserve">
     <value>Ορατό</value>
+  </data>
+  <data name="VoiceDictationEnableSetting" xml:space="preserve">
+    <value>Κουμπί φωνητικής εισαγωγής</value>
+  </data>
+  <data name="VoiceDictationLangLabel" xml:space="preserve">
+    <value>Γλώσσα φωνητικής εισαγωγής</value>
   </data>
   <data name="VoiceEncodeFailed" xml:space="preserve">
     <value>Αποτυχία κωδικοποίησης ή αποστολής φωνητικού μηνύματος.</value>

@@ -37,13 +37,16 @@ namespace TelegramClient.UWP.Views
         private bool _qrTokenBusy;
         private int _qrCaptureWidth = 640;
         private int _qrCaptureHeight = 480;
+        private int _lastLocEpoch = -1;
 
         public DevicesView()
         {
             InitializeComponent();
+            NavigationCacheMode = NavigationCacheMode.Enabled;
             PendingSessionsList.ItemsSource = _pending;
             OtherSessionsList.ItemsSource = _others;
             Loc.MarkTreeUpToDate(this);
+            _lastLocEpoch = Loc.CurrentCultureEpoch;
         }
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -60,7 +63,11 @@ namespace TelegramClient.UWP.Views
                 return false;
             };
             App.UpdateBackButtonVisibility(Frame);
-            Loc.RefreshTree(this);
+            if (_lastLocEpoch != Loc.CurrentCultureEpoch)
+            {
+                _lastLocEpoch = Loc.CurrentCultureEpoch;
+                Loc.RefreshTree(this);
+            }
             TelegramAppService.Instance.AuthorizationsUpdated += OnAuthorizationsUpdated;
             PopulateFromCache();
             LoadAsync();
@@ -270,7 +277,7 @@ namespace TelegramClient.UWP.Views
 
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {
-            if (Frame.CanGoBack) Frame.GoBack();
+            MetroAnimationHelper.GoBackTurnstile(Frame);
         }
 
         private void RefreshButton_Click(object sender, RoutedEventArgs e)

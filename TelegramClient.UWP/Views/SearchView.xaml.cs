@@ -54,6 +54,7 @@ namespace TelegramClient.UWP.Views
         private readonly ObservableCollection<SearchResultEntry> _results = new ObservableCollection<SearchResultEntry>();
         private string _activeFilter = "chats";
         private int _searchSeq;
+        private int _lastLocEpoch = -1;
 
         public SearchView()
         {
@@ -62,6 +63,7 @@ namespace TelegramClient.UWP.Views
             ResultsListView.ItemsSource = _results;
             QueryBox.PlaceholderText = AppResources.Get("SearchPlaceholderLong", "Search chats or @username");
             Loc.MarkTreeUpToDate(this);
+            _lastLocEpoch = Loc.CurrentCultureEpoch;
             UpdateFilterChipStyles();
         }
 
@@ -71,7 +73,13 @@ namespace TelegramClient.UWP.Views
             MetroAnimationHelper.PlayTurnstileEnter(this, e.NavigationMode == NavigationMode.Back);
             App.ActivePageBackHandler = null;
             App.UpdateBackButtonVisibility(Frame);
-            Loc.RefreshTree(this);
+            if (SearchDictateButton != null)
+                SearchDictateButton.Visibility = TelegramAppService.Instance.VoiceDictationEnabled ? Visibility.Visible : Visibility.Collapsed;
+            if (_lastLocEpoch != Loc.CurrentCultureEpoch)
+            {
+                _lastLocEpoch = Loc.CurrentCultureEpoch;
+                Loc.RefreshTree(this);
+            }
             if (e.NavigationMode != NavigationMode.Back)
             {
                 string saved = SettingsHelper.GetValue<string>("SearchLastFilter", "chats");
@@ -366,12 +374,12 @@ namespace TelegramClient.UWP.Views
             svc.SelectedWith = entry.With ?? svc.GetPeerObject(entry.Peer);
             if (entry.MessageId > 0)
                 svc.SetSavedScrollAnchor(entry.Peer, entry.MessageId);
-            Frame.Navigate(typeof(DialogDetailsView));
+            MetroAnimationHelper.NavigateTurnstile(Frame, typeof(DialogDetailsView));
         }
 
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {
-            if (Frame.CanGoBack) Frame.GoBack();
+            MetroAnimationHelper.GoBackTurnstile(Frame);
         }
     }
 }

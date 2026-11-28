@@ -1,28 +1,23 @@
 using System;
-using System.Numerics;
-using Windows.Foundation.Metadata;
-using Windows.UI.Composition;
+using TelegramClient.UWP.Services;
 using Windows.UI.Xaml;
-using Windows.UI.Xaml.Hosting;
+using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Media;
 using Windows.UI.Xaml.Media.Animation;
 
 namespace TelegramClient.UWP.Utils
 {
     /// <summary>
-    /// Authentic Windows Phone 8.0 / 8.1 Metro transitions rendered directly by the off-thread
-    /// Windows.UI.Composition hardware compositor (with a UAP 10240 PlaneProjection fallback),
-    /// eliminating frame-0 stutters, black flickers, and layout stalls.
+    /// Authentic Windows Phone 8.0 / 8.1 TurnstileFeather and Swivel transitions
+    /// using hardware-accelerated 3D PlaneProjection (without Windows 10 vertical slides).
     /// </summary>
     public static class MetroAnimationHelper
     {
-        private static readonly bool HasComposition =
-            ApiInformation.IsMethodPresent("Windows.UI.Xaml.Hosting.ElementCompositionPreview", "GetElementVisual");
-
         private static readonly DependencyProperty ActiveStoryboardProperty =
             DependencyProperty.RegisterAttached("ActiveStoryboard", typeof(Storyboard), typeof(MetroAnimationHelper), new PropertyMetadata(null));
 
         private static DispatcherTimer _resumeStickersTimer;
+        private static bool _isNavigating;
 
         private static void PauseStickersBriefly(int durationMs)
         {
@@ -35,11 +30,16 @@ namespace TelegramClient.UWP.Utils
                     _resumeStickersTimer.Tick += (s, e) =>
                     {
                         _resumeStickersTimer.Stop();
-                        try { Controls.AnimatedStickerControl.ResumeAll(); } catch { }
+                        try
+                        {
+                            if (!TelegramAppService.Instance.PowerSavingAnimations)
+                                Controls.AnimatedStickerControl.ResumeAll();
+                        }
+                        catch { }
                     };
                 }
                 _resumeStickersTimer.Stop();
-                _resumeStickersTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(180, durationMs + 25));
+                _resumeStickersTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(180, durationMs + 30));
                 _resumeStickersTimer.Start();
             }
             catch { }
@@ -55,94 +55,213 @@ namespace TelegramClient.UWP.Utils
             }
         }
 
-        private static void EnsureParentPerspective(UIElement element, out float width, out float height)
-        {
-            var bounds = Window.Current != null ? Window.Current.Bounds : new Windows.Foundation.Rect(0, 0, 360, 640);
-            float winW = bounds.Width > 1 ? (float)bounds.Width : 360f;
-            float winH = bounds.Height > 1 ? (float)bounds.Height : 640f;
-
-            var fe = element as FrameworkElement;
-            width = fe != null && fe.ActualWidth > 1 ? (float)fe.ActualWidth : winW;
-            height = fe != null && fe.ActualHeight > 1 ? (float)fe.ActualHeight : winH;
-
-            var parent = VisualTreeHelper.GetParent(element) as UIElement;
-            if (parent == null) return;
-
-            var pFe = parent as FrameworkElement;
-            float pw = pFe != null && pFe.ActualWidth > 1 ? (float)pFe.ActualWidth : winW;
-            float ph = pFe != null && pFe.ActualHeight > 1 ? (float)pFe.ActualHeight : winH;
-
-            var parentVisual = ElementCompositionPreview.GetElementVisual(parent);
-            Matrix4x4 persp =
-                Matrix4x4.CreateTranslation(-pw * 0.5f, -ph * 0.5f, 0f) *
-                new Matrix4x4(
-                    1f, 0f, 0f, 0f,
-                    0f, 1f, 0f, 0f,
-                    0f, 0f, 1f, -1f / 1000f,
-                    0f, 0f, 0f, 1f) *
-                Matrix4x4.CreateTranslation(pw * 0.5f, ph * 0.5f, 0f);
-            parentVisual.TransformMatrix = persp;
-        }
-
-        public static void PlayTurnstileEnter(UIElement element, bool isBack = false)
+        private static void ResetTurnstileState(UIElement element)
         {
             if (element == null) return;
             StopPreviousStoryboard(element);
-            int durMs = isBack ? 230 : 250;
-            PauseStickersBriefly(durMs);
-
-            if (HasComposition)
+            element.Opacity = 1.0;
+            if (element.Projection is PlaneProjection proj)
             {
-                try
+                proj.RotationX = 0.0;
+                proj.RotationY = 0.0;
+                proj.LocalOffsetX = 0.0;
+                proj.GlobalOffsetX = 0.0;
+            }
+        }
+
+        public static void NavigateTurnstile(Frame frame, Type pageType, object parameter = null, bool clearBackStack = false)
+        {
+            if (frame == null || pageType == null) return;
+
+            if (frame.Content == null || TelegramAppService.Instance.PowerSavingAnimations)
+            {
+                frame.Navigate(pageType, parameter, new SuppressNavigationTransitionInfo());
+                if (clearBackStack)
                 {
-                    EnsureParentPerspective(element, out _, out float h);
-                    Visual visual = ElementCompositionPreview.GetElementVisual(element);
-                    Compositor compositor = visual.Compositor;
-
-                    visual.StopAnimation("RotationAngleInDegrees");
-                    visual.StopAnimation("Opacity");
-                    visual.StopAnimation("Offset");
-
-                    visual.Offset = Vector3.Zero;
-                    visual.CenterPoint = new Vector3(0f, h * 0.5f, 0f);
-                    visual.RotationAxis = new Vector3(0f, 1f, 0f);
-
-                    var ease = compositor.CreateCubicBezierEasingFunction(new Vector2(0.1f, 0.9f), new Vector2(0.2f, 1.0f));
-
-                    var rot = compositor.CreateScalarKeyFrameAnimation();
-                    rot.Duration = TimeSpan.FromMilliseconds(durMs);
-                    rot.InsertKeyFrame(0f, isBack ? -48f : 72f);
-                    rot.InsertKeyFrame(1f, 0f, ease);
-                    visual.StartAnimation("RotationAngleInDegrees", rot);
-
-                    var op = compositor.CreateScalarKeyFrameAnimation();
-                    op.Duration = TimeSpan.FromMilliseconds(isBack ? 28 : 35);
-                    op.InsertKeyFrame(0f, isBack ? 0.25f : 0.0f);
-                    op.InsertKeyFrame(1f, 1.0f);
-                    visual.StartAnimation("Opacity", op);
-                    return;
+                    frame.BackStack.Clear();
+                    App.UpdateBackButtonVisibility(frame);
                 }
-                catch { }
+                return;
             }
 
-            // UAP 10240 PlaneProjection fallback (zero offset shift, keeps Projection attached)
+            if (_isNavigating) return;
+            _isNavigating = true;
+
+            PlayTurnstileExit(frame.Content as UIElement, isBack: false, () =>
+            {
+                _isNavigating = false;
+                try
+                {
+                    frame.Navigate(pageType, parameter, new SuppressNavigationTransitionInfo());
+                    if (clearBackStack)
+                    {
+                        frame.BackStack.Clear();
+                        App.UpdateBackButtonVisibility(frame);
+                    }
+                }
+                catch { }
+            });
+        }
+
+        public static bool GoBackTurnstile(Frame frame)
+        {
+            if (frame == null || !frame.CanGoBack) return false;
+
+            if (TelegramAppService.Instance.PowerSavingAnimations || frame.Content == null)
+            {
+                frame.GoBack(new SuppressNavigationTransitionInfo());
+                App.UpdateBackButtonVisibility(frame);
+                return true;
+            }
+
+            if (_isNavigating) return true;
+            _isNavigating = true;
+
+            PlayTurnstileExit(frame.Content as UIElement, isBack: true, () =>
+            {
+                _isNavigating = false;
+                try
+                {
+                    if (frame.CanGoBack)
+                        frame.GoBack(new SuppressNavigationTransitionInfo());
+                    App.UpdateBackButtonVisibility(frame);
+                }
+                catch { }
+            });
+            return true;
+        }
+
+        public static void PlayTurnstileExit(UIElement element, bool isBack, Action onComplete, int durationMs = 105)
+        {
+            if (element == null || TelegramAppService.Instance.PowerSavingAnimations)
+            {
+                ResetTurnstileState(element);
+                onComplete?.Invoke();
+                return;
+            }
+
+            StopPreviousStoryboard(element);
+
             var proj = element.Projection as PlaneProjection ?? new PlaneProjection();
             proj.CenterOfRotationX = 0.0;
             proj.CenterOfRotationY = 0.5;
             proj.LocalOffsetX = 0.0;
             proj.GlobalOffsetX = 0.0;
             proj.RotationX = 0.0;
-            proj.RotationY = isBack ? 48.0 : -72.0;
+            proj.RotationY = 0.0;
             element.Projection = proj;
-            element.Opacity = isBack ? 0.25 : 0.0;
+            element.Opacity = 1.0;
+
+            bool finished = false;
+            DispatcherTimer guardTimer = null;
+
+            void FinishOnce()
+            {
+                if (finished) return;
+                finished = true;
+                if (guardTimer != null)
+                {
+                    try { guardTimer.Stop(); } catch { }
+                }
+                ResetTurnstileState(element);
+                onComplete?.Invoke();
+            }
 
             var sb = new Storyboard();
             var rotAnim = new DoubleAnimation
             {
-                From = isBack ? 48.0 : -72.0,
+                From = 0.0,
+                To = isBack ? -80.0 : 50.0,
+                Duration = TimeSpan.FromMilliseconds(durationMs),
+                EasingFunction = new ExponentialEase { EasingMode = EasingMode.EaseIn, Exponent = 4.5 }
+            };
+            Storyboard.SetTarget(rotAnim, proj);
+            Storyboard.SetTargetProperty(rotAnim, "RotationY");
+            sb.Children.Add(rotAnim);
+
+            int fadeDelay = Math.Max(0, durationMs - 50);
+            var opAnim = new DoubleAnimation
+            {
+                From = 1.0,
                 To = 0.0,
+                BeginTime = TimeSpan.FromMilliseconds(fadeDelay),
+                Duration = TimeSpan.FromMilliseconds(Math.Min(50, durationMs))
+            };
+            Storyboard.SetTarget(opAnim, element);
+            Storyboard.SetTargetProperty(opAnim, "Opacity");
+            sb.Children.Add(opAnim);
+
+            sb.Completed += (s, e) => FinishOnce();
+            guardTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(durationMs + 20) };
+            guardTimer.Tick += (s, e) => FinishOnce();
+
+            element.SetValue(ActiveStoryboardProperty, sb);
+            guardTimer.Start();
+            sb.Begin();
+        }
+
+        public static void PlayTurnstileEnter(UIElement element, bool isBack = false)
+        {
+            if (element == null) return;
+            ResetTurnstileState(element);
+
+            if (TelegramAppService.Instance.PowerSavingAnimations)
+            {
+                if (element is Page pPage && pPage.Content is Panel pRoot)
+                {
+                    foreach (var child in pRoot.Children)
+                        ResetTurnstileState(child);
+                }
+                return;
+            }
+
+            int durMs = isBack ? 235 : 245;
+            PauseStickersBriefly(durMs);
+
+            if (element is Page page && page.Content is Panel rootPanel && rootPanel.Children.Count > 1 && rootPanel.Children.Count <= 6)
+            {
+                int staggerIdx = 0;
+                for (int i = 0; i < rootPanel.Children.Count; i++)
+                {
+                    var child = rootPanel.Children[i];
+                    if (child == null || child.Visibility != Visibility.Visible)
+                    {
+                        ResetTurnstileState(child);
+                        continue;
+                    }
+                    PlaySingleTurnstileIn(child, isBack, durMs, staggerIdx * 22);
+                    staggerIdx++;
+                }
+                if (staggerIdx > 0) return;
+            }
+
+            PlaySingleTurnstileIn(element, isBack, durMs, delayMs: 0);
+        }
+
+        private static void PlaySingleTurnstileIn(UIElement element, bool isBack, int durMs, int delayMs)
+        {
+            if (element == null) return;
+            StopPreviousStoryboard(element);
+
+            double fromAngle = isBack ? 50.0 : -80.0;
+            var proj = element.Projection as PlaneProjection ?? new PlaneProjection();
+            proj.CenterOfRotationX = 0.0;
+            proj.CenterOfRotationY = 0.5;
+            proj.LocalOffsetX = 0.0;
+            proj.GlobalOffsetX = 0.0;
+            proj.RotationX = 0.0;
+            proj.RotationY = fromAngle;
+            element.Projection = proj;
+            element.Opacity = 0.0;
+
+            var sb = new Storyboard();
+            var rotAnim = new DoubleAnimation
+            {
+                From = fromAngle,
+                To = 0.0,
+                BeginTime = TimeSpan.FromMilliseconds(delayMs),
                 Duration = TimeSpan.FromMilliseconds(durMs),
-                EasingFunction = new ExponentialEase { EasingMode = EasingMode.EaseOut, Exponent = 6.0 }
+                EasingFunction = new ExponentialEase { EasingMode = EasingMode.EaseOut, Exponent = 5.5 }
             };
             Storyboard.SetTarget(rotAnim, proj);
             Storyboard.SetTargetProperty(rotAnim, "RotationY");
@@ -150,9 +269,10 @@ namespace TelegramClient.UWP.Utils
 
             var opAnim = new DoubleAnimation
             {
-                From = isBack ? 0.25 : 0.0,
+                From = 0.0,
                 To = 1.0,
-                Duration = TimeSpan.FromMilliseconds(isBack ? 28 : 35)
+                BeginTime = TimeSpan.FromMilliseconds(delayMs),
+                Duration = TimeSpan.FromMilliseconds(35)
             };
             Storyboard.SetTarget(opAnim, element);
             Storyboard.SetTargetProperty(opAnim, "Opacity");
@@ -173,59 +293,27 @@ namespace TelegramClient.UWP.Utils
         public static void PlaySwivelPopup(UIElement element)
         {
             if (element == null) return;
-            StopPreviousStoryboard(element);
-            if (element is FrameworkElement fe && (fe.ActualWidth < 1 || fe.ActualHeight < 1))
-            {
-                try { fe.UpdateLayout(); } catch { }
-            }
-
-            if (HasComposition)
-            {
-                try
-                {
-                    EnsureParentPerspective(element, out float w, out float h);
-                    Visual visual = ElementCompositionPreview.GetElementVisual(element);
-                    Compositor compositor = visual.Compositor;
-
-                    visual.StopAnimation("RotationAngleInDegrees");
-                    visual.StopAnimation("Opacity");
-
-                    visual.CenterPoint = new Vector3(w * 0.5f, h * 0.5f, 0f);
-                    visual.RotationAxis = new Vector3(1f, 0f, 0f);
-
-                    var ease = compositor.CreateCubicBezierEasingFunction(new Vector2(0.1f, 0.9f), new Vector2(0.2f, 1.0f));
-
-                    var rot = compositor.CreateScalarKeyFrameAnimation();
-                    rot.Duration = TimeSpan.FromMilliseconds(175);
-                    rot.InsertKeyFrame(0f, 50f);
-                    rot.InsertKeyFrame(1f, 0f, ease);
-                    visual.StartAnimation("RotationAngleInDegrees", rot);
-
-                    var compOp = compositor.CreateScalarKeyFrameAnimation();
-                    compOp.Duration = TimeSpan.FromMilliseconds(25);
-                    compOp.InsertKeyFrame(0f, 0f);
-                    compOp.InsertKeyFrame(1f, 1f);
-                    visual.StartAnimation("Opacity", compOp);
-                    return;
-                }
-                catch { }
-            }
+            ResetTurnstileState(element);
+            if (TelegramAppService.Instance.PowerSavingAnimations)
+                return;
 
             var proj = element.Projection as PlaneProjection ?? new PlaneProjection();
             proj.CenterOfRotationX = 0.5;
             proj.CenterOfRotationY = 0.5;
+            proj.LocalOffsetX = 0.0;
+            proj.GlobalOffsetX = 0.0;
             proj.RotationY = 0.0;
-            proj.RotationX = -50.0;
+            proj.RotationX = -65.0;
             element.Projection = proj;
             element.Opacity = 0.0;
 
             var sb = new Storyboard();
             var rotX = new DoubleAnimation
             {
-                From = -50.0,
+                From = -65.0,
                 To = 0.0,
-                Duration = TimeSpan.FromMilliseconds(175),
-                EasingFunction = new ExponentialEase { EasingMode = EasingMode.EaseOut, Exponent = 3.0 }
+                Duration = TimeSpan.FromMilliseconds(185),
+                EasingFunction = new ExponentialEase { EasingMode = EasingMode.EaseOut, Exponent = 4.5 }
             };
             Storyboard.SetTarget(rotX, proj);
             Storyboard.SetTargetProperty(rotX, "RotationX");
@@ -235,7 +323,7 @@ namespace TelegramClient.UWP.Utils
             {
                 From = 0.0,
                 To = 1.0,
-                Duration = TimeSpan.FromMilliseconds(25)
+                Duration = TimeSpan.FromMilliseconds(30)
             };
             Storyboard.SetTarget(op, element);
             Storyboard.SetTargetProperty(op, "Opacity");
@@ -255,97 +343,7 @@ namespace TelegramClient.UWP.Utils
 
         public static void PlayContinuumEnter(UIElement element, double offsetX = 0, double offsetY = 90, int durationMs = 200)
         {
-            if (element == null) return;
-            StopPreviousStoryboard(element);
-
-            if (HasComposition)
-            {
-                try
-                {
-                    Visual visual = ElementCompositionPreview.GetElementVisual(element);
-                    Compositor compositor = visual.Compositor;
-
-                    visual.StopAnimation("Offset");
-                    visual.StopAnimation("Opacity");
-
-                    var ease = compositor.CreateCubicBezierEasingFunction(new Vector2(0.1f, 0.9f), new Vector2(0.2f, 1.0f));
-
-                    var offsetAnim = compositor.CreateVector3KeyFrameAnimation();
-                    offsetAnim.Duration = TimeSpan.FromMilliseconds(durationMs);
-                    offsetAnim.InsertKeyFrame(0f, new Vector3((float)offsetX, (float)offsetY, 0f));
-                    offsetAnim.InsertKeyFrame(1f, Vector3.Zero, ease);
-                    visual.StartAnimation("Offset", offsetAnim);
-
-                    var opAnim = compositor.CreateScalarKeyFrameAnimation();
-                    opAnim.Duration = TimeSpan.FromMilliseconds(Math.Max(60, durationMs / 2));
-                    opAnim.InsertKeyFrame(0f, 0f);
-                    opAnim.InsertKeyFrame(1f, 1f, ease);
-                    visual.StartAnimation("Opacity", opAnim);
-                    return;
-                }
-                catch { }
-            }
-
-            var tt = element.RenderTransform as TranslateTransform ?? new TranslateTransform();
-            tt.X = offsetX;
-            tt.Y = offsetY;
-            element.RenderTransform = tt;
-            element.Opacity = 0.0;
-
-            var sb = new Storyboard();
-            var moveEase = new ExponentialEase { EasingMode = EasingMode.EaseOut, Exponent = 3.0 };
-            var fadeEase = new ExponentialEase { EasingMode = EasingMode.EaseOut, Exponent = 6.0 };
-
-            if (Math.Abs(offsetX) > 0.1)
-            {
-                var ax = new DoubleAnimation
-                {
-                    From = offsetX,
-                    To = 0.0,
-                    Duration = TimeSpan.FromMilliseconds(durationMs),
-                    EasingFunction = moveEase
-                };
-                Storyboard.SetTarget(ax, tt);
-                Storyboard.SetTargetProperty(ax, "X");
-                sb.Children.Add(ax);
-            }
-
-            if (Math.Abs(offsetY) > 0.1)
-            {
-                var ay = new DoubleAnimation
-                {
-                    From = offsetY,
-                    To = 0.0,
-                    Duration = TimeSpan.FromMilliseconds(durationMs),
-                    EasingFunction = moveEase
-                };
-                Storyboard.SetTarget(ay, tt);
-                Storyboard.SetTargetProperty(ay, "Y");
-                sb.Children.Add(ay);
-            }
-
-            var op = new DoubleAnimation
-            {
-                From = 0.0,
-                To = 1.0,
-                Duration = TimeSpan.FromMilliseconds(durationMs),
-                EasingFunction = fadeEase
-            };
-            Storyboard.SetTarget(op, element);
-            Storyboard.SetTargetProperty(op, "Opacity");
-            sb.Children.Add(op);
-
-            sb.Completed += (s, e) =>
-            {
-                if (ReferenceEquals(element.GetValue(ActiveStoryboardProperty), sb))
-                    element.ClearValue(ActiveStoryboardProperty);
-                element.Opacity = 1.0;
-                tt.X = 0.0;
-                tt.Y = 0.0;
-            };
-
-            element.SetValue(ActiveStoryboardProperty, sb);
-            sb.Begin();
+            PlaySwivelPopup(element);
         }
     }
 }

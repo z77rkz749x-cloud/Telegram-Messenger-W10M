@@ -145,6 +145,9 @@
   <data name="AiAskAction" xml:space="preserve">
     <value>Сұрау</value>
   </data>
+  <data name="AiAssistantEnableSetting" xml:space="preserve">
+    <value>Чаттардағы ақылды көмекші</value>
+  </data>
   <data name="AiAssistantTitle" xml:space="preserve">
     <value>ЖИ-көмекші</value>
   </data>
@@ -153,6 +156,9 @@
   </data>
   <data name="AiImproveDraftAction" xml:space="preserve">
     <value>Мәтінді жақсарту</value>
+  </data>
+  <data name="AiModeCloudDefault" xml:space="preserve">
+    <value>Бұлтты ЖИ</value>
   </data>
   <data name="AiModeOffline" xml:space="preserve">
     <value>Кіріктірілген көмекші</value>
@@ -167,7 +173,7 @@
     <value>Көмекші баптаулары</value>
   </data>
   <data name="AiSettingsHint" xml:space="preserve">
-    <value>Баптаусыз жұмыс істейді. Қаласаңыз жеке кілтті енгізіңіз.</value>
+    <value>Бұлтты ЖИ баптаусыз бірден жұмыс істейді. Қаласаңыз жеке кілтті қосыңыз.</value>
   </data>
   <data name="AiSummarizeAction" xml:space="preserve">
     <value>Чатты қысқаша мазмұндау</value>
@@ -2394,6 +2400,12 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   </data>
   <data name="Visible" xml:space="preserve">
     <value>Көрінеді</value>
+  </data>
+  <data name="VoiceDictationEnableSetting" xml:space="preserve">
+    <value>Дауыспен енгізу батырмасы</value>
+  </data>
+  <data name="VoiceDictationLangLabel" xml:space="preserve">
+    <value>Дауыспен енгізу тілі</value>
   </data>
   <data name="VoiceEncodeFailed" xml:space="preserve">
     <value>Дауыстық хабарламаны жіберу сәтсіз.</value>

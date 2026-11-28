@@ -99,6 +99,20 @@
         </StackPanel>
 
         <StackPanel Grid.Row="2">
+            <Button x:Name="LanguageButton"
+                    HorizontalAlignment="Center"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Foreground="#FF2CA5E0"
+                    FontSize="15"
+                    Padding="14,6"
+                    Margin="0,0,0,8"
+                    Click="LanguageButton_Click">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock x:Name="LanguageButtonText" Text="Language" FontSize="15" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
             <Border Background="#FF2CA5E0">
                 <Button x:Name="StartMessagingButton"
                         HorizontalAlignment="Stretch"

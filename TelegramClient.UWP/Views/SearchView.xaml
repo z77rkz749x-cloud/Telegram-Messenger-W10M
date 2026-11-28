@@ -52,10 +52,10 @@
                         Width="44" Height="40"
                         Margin="6,0,0,0"
                         Background="{ThemeResource AppChromeBrush}"
-                        Foreground="{ThemeResource AppForegroundBrush}"
+                        Foreground="{StaticResource TelegramBlueBrush}"
                         BorderThickness="0"
                         Click="SearchDictateButton_Click">
-                    <TextBlock Text="&#xEC71;" FontFamily="Segoe MDL2 Assets" FontSize="18" />
+                    <TextBlock Text="&#xE720;" FontFamily="Segoe MDL2 Assets" FontSize="18" />
                 </Button>
             </Grid>
             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,8,0,0">

@@ -199,7 +199,7 @@ namespace WTelegram
 
 		public async Task<bool> TransferMainSocketToBrokerAsync(string socketId = "TgPushSocket", int keepAliveSeconds = 180)
 		{
-			if (!IsMainDC || _tcpClient == null || !_tcpClient.IsConnected || _httpClient != null)
+			if (!IsMainDC || _tcpClient == null || !_tcpClient.CanTransferToBroker || _httpClient != null)
 			{
 				await DisposeAsync().ConfigureAwait(false);
 				return false;

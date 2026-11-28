@@ -145,6 +145,9 @@ Schöpfer von Original-Telegram:
   <data name="AiAskAction" xml:space="preserve">
     <value>Fragen</value>
   </data>
+  <data name="AiAssistantEnableSetting" xml:space="preserve">
+    <value>KI-Assistent in Chats</value>
+  </data>
   <data name="AiAssistantTitle" xml:space="preserve">
     <value>KI-Assistent</value>
   </data>
@@ -153,6 +156,9 @@ Schöpfer von Original-Telegram:
   </data>
   <data name="AiImproveDraftAction" xml:space="preserve">
     <value>Entwurf verbessern</value>
+  </data>
+  <data name="AiModeCloudDefault" xml:space="preserve">
+    <value>Cloud-KI</value>
   </data>
   <data name="AiModeOffline" xml:space="preserve">
     <value>Integrierter Assistent</value>
@@ -167,7 +173,7 @@ Schöpfer von Original-Telegram:
     <value>Assistent-Einstellungen</value>
   </data>
   <data name="AiSettingsHint" xml:space="preserve">
-    <value>Funktioniert sofort ohne Einrichtung. Optional eigenen Schlüssel angeben.</value>
+    <value>Cloud-KI funktioniert sofort ohne Einrichtung. Optional eigenen Schlüssel angeben.</value>
   </data>
   <data name="AiSummarizeAction" xml:space="preserve">
     <value>Chat kurz zusammenfassen</value>
@@ -2394,6 +2400,12 @@ vor Hacker-Angriffen.</value>
   </data>
   <data name="Visible" xml:space="preserve">
     <value>Sichtbar</value>
+  </data>
+  <data name="VoiceDictationEnableSetting" xml:space="preserve">
+    <value>Taste für Spracheingabe</value>
+  </data>
+  <data name="VoiceDictationLangLabel" xml:space="preserve">
+    <value>Sprache der Spracheingabe</value>
   </data>
   <data name="VoiceEncodeFailed" xml:space="preserve">
     <value>Sprachnachricht konnte nicht gesendet werden.</value>

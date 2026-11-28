@@ -145,6 +145,9 @@
   <data name="AiAskAction" xml:space="preserve">
     <value>اسأل</value>
   </data>
+  <data name="AiAssistantEnableSetting" xml:space="preserve">
+    <value>المساعد الذكي في المحادثات</value>
+  </data>
   <data name="AiAssistantTitle" xml:space="preserve">
     <value>المساعد الذكي</value>
   </data>
@@ -153,6 +156,9 @@
   </data>
   <data name="AiImproveDraftAction" xml:space="preserve">
     <value>تحسين المسودة</value>
+  </data>
+  <data name="AiModeCloudDefault" xml:space="preserve">
+    <value>ذكاء سحابي</value>
   </data>
   <data name="AiModeOffline" xml:space="preserve">
     <value>المساعد المدمج</value>
@@ -167,7 +173,7 @@
     <value>إعدادات المساعد</value>
   </data>
   <data name="AiSettingsHint" xml:space="preserve">
-    <value>يعمل مباشرة دون إعداد. يمكنك إضافة مفتاحك الشخصي للردود السحابية.</value>
+    <value>يعمل الذكاء السحابي فوراً دون إعداد. يمكنك إضافة مفتاحك الشخصي عند الرغبة.</value>
   </data>
   <data name="AiSummarizeAction" xml:space="preserve">
     <value>ملخص المحادثة</value>
@@ -2394,6 +2400,12 @@
   </data>
   <data name="Visible" xml:space="preserve">
     <value>مرئي</value>
+  </data>
+  <data name="VoiceDictationEnableSetting" xml:space="preserve">
+    <value>زر الإدخال الصوتي</value>
+  </data>
+  <data name="VoiceDictationLangLabel" xml:space="preserve">
+    <value>لغة الإدخال الصوتي</value>
   </data>
   <data name="VoiceEncodeFailed" xml:space="preserve">
     <value>فشل ترميز أو إرسال الصوت.</value>

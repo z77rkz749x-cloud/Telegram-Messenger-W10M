@@ -208,26 +208,39 @@ namespace WTelegram
 		private volatile bool _transferred;
 
 		public bool IsConnected => _connected && _socket != null;
+		public bool CanTransferToBroker => _connected && _socket != null && _brokerEnabled && !_transferred;
 
 		public async Task ConnectAsync(string host, int port, CancellationToken ct = default)
 		{
+			try
+			{
+				await ConnectInternalAsync(host, port, allowBrokerAndKeepAlive: EnableBrokerTransfer, ct).ConfigureAwait(false);
+			}
+			catch (Exception) when (!ct.IsCancellationRequested && EnableBrokerTransfer)
+			{
+				// Fallback to a plain StreamSocket without KeepAlive or SocketActivity broker if the device rejects them
+				await ConnectInternalAsync(host, port, allowBrokerAndKeepAlive: false, ct).ConfigureAwait(false);
+			}
+		}
+
+		private async Task ConnectInternalAsync(string host, int port, bool allowBrokerAndKeepAlive, CancellationToken ct)
+		{
 			using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-			timeoutCts.CancelAfter(8000);
+			timeoutCts.CancelAfter(12000);
 			var effectiveCt = timeoutCts.Token;
 
 			var socket = new StreamSocket();
 			try
 			{
 				socket.Control.NoDelay = true;
-				socket.Control.KeepAlive = true;
-				if (EnableBrokerTransfer)
-					socket.Control.QualityOfService = SocketQualityOfService.LowLatency;
+				if (allowBrokerAndKeepAlive)
+					socket.Control.KeepAlive = true;
 			}
 			catch { }
 
 			_brokerEnabled = false;
 			_transferred = false;
-			if (EnableBrokerTransfer && BrokerTaskId != Guid.Empty)
+			if (allowBrokerAndKeepAlive && BrokerTaskId != Guid.Empty)
 			{
 				try
 				{

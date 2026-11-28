@@ -101,7 +101,6 @@ namespace TelegramClient.UWP
             catch { }
 
             ConfigureWindowAndChrome();
-            EnsureSocketTaskReady();
             TelegramAppService.Instance.EnsureStarted();
             if (!_soundHooked)
             {
@@ -265,11 +264,11 @@ namespace TelegramClient.UWP
                 {
                     if (TelegramAppService.Instance.IsAuthorized)
                     {
-                        rootFrame.Navigate(typeof(ShellView));
+                        rootFrame.Navigate(typeof(ShellView), null, new Windows.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo());
                     }
                     else
                     {
-                        rootFrame.Navigate(typeof(StartupView));
+                        rootFrame.Navigate(typeof(StartupView), null, new Windows.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo());
                     }
                 }
 
@@ -301,7 +300,7 @@ namespace TelegramClient.UWP
 
             if (rootFrame.Content == null)
             {
-                rootFrame.Navigate(svc.IsAuthorized ? typeof(ShellView) : typeof(StartupView));
+                rootFrame.Navigate(svc.IsAuthorized ? typeof(ShellView) : typeof(StartupView), null, new Windows.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo());
             }
             Window.Current.Activate();
             UpdateBackButtonVisibility(rootFrame);
@@ -392,7 +391,7 @@ namespace TelegramClient.UWP
                     var activeKey = svc.ActiveChatPeerKey;
                     if (!string.Equals(activeKey, TelegramAppService.GetPeerKey(peer), StringComparison.Ordinal))
                     {
-                        rootFrame.Navigate(typeof(DialogDetailsView));
+                        MetroAnimationHelper.NavigateTurnstile(rootFrame, typeof(DialogDetailsView));
                         UpdateBackButtonVisibility(rootFrame);
                     }
                 }
@@ -419,7 +418,7 @@ namespace TelegramClient.UWP
                         {
                             var auth = await svc.AcceptQrLoginUrlAsync(uri);
                             if (auth != null)
-                                rootFrame.Navigate(typeof(DevicesView));
+                                MetroAnimationHelper.NavigateTurnstile(rootFrame, typeof(DevicesView));
                         }
                     }
                     else if (!string.IsNullOrWhiteSpace(uri) && Uri.TryCreate(uri, UriKind.Absolute, out var deepUri))
@@ -454,10 +453,11 @@ namespace TelegramClient.UWP
                     SettingsHelper.SetValue("SocketTaskId", sockReg.TaskId.ToString());
                     return sockReg.TaskId;
                 }
+                SettingsHelper.SetValue("SocketTaskId", string.Empty);
+                return Guid.Empty;
             }
             catch { }
-            if (Guid.TryParse(SettingsHelper.GetValue<string>("SocketTaskId"), out Guid saved))
-                return saved;
+            SettingsHelper.SetValue("SocketTaskId", string.Empty);
             return Guid.Empty;
         }
 
@@ -653,7 +653,7 @@ namespace TelegramClient.UWP
             svc.SelectedWith = svc.GetPeerObject(peer);
             var rootFrame = (Current as App)?._rootFrame ?? (Window.Current?.Content as Frame);
             if (rootFrame == null) return;
-            rootFrame.Navigate(typeof(DialogDetailsView), TelegramAppService.GetPeerKey(peer));
+            MetroAnimationHelper.NavigateTurnstile(rootFrame, typeof(DialogDetailsView), TelegramAppService.GetPeerKey(peer));
         }
 
         public static async Task OpenOrHandleTelegramUriAsync(Uri uri)
@@ -918,8 +918,7 @@ namespace TelegramClient.UWP
             if (rootFrame != null && rootFrame.CanGoBack)
             {
                 e.Handled = true;
-                rootFrame.GoBack();
-                UpdateBackButtonVisibility(rootFrame);
+                MetroAnimationHelper.GoBackTurnstile(rootFrame);
             }
         }
 

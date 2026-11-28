@@ -40,6 +40,17 @@ namespace TelegramClient.UWP.Views
             AppResources.SetFormattedText(Slide6Desc, AppResources.Get("CloudBasedMessage", "**Telegram** lets you access your messages from multiple devices."));
 
             StartMessagingButton.Content = AppResources.Get("StartMessaging", "Start messaging").ToUpper();
+            if (LanguageButtonText != null)
+                LanguageButtonText.Text = AppResources.Get("LanguageLabel", "Language");
+        }
+
+        private async void LanguageButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (await AppResources.ShowLanguagePickerDialogAsync())
+            {
+                Loc.RefreshTree(this);
+                LoadStrings();
+            }
         }
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -66,7 +77,7 @@ namespace TelegramClient.UWP.Views
 
         private void StartMessagingButton_Click(object sender, RoutedEventArgs e)
         {
-            Frame.Navigate(typeof(SignInView));
+            MetroAnimationHelper.NavigateTurnstile(Frame, typeof(SignInView));
         }
     }
 }

@@ -137,9 +137,7 @@ namespace TelegramClient.UWP.Views
                 }
 
                 svc.CompleteSignIn(auth);
-                Frame.Navigate(typeof(ShellView));
-                Frame.BackStack.Clear();
-                App.UpdateBackButtonVisibility(Frame);
+                MetroAnimationHelper.NavigateTurnstile(Frame, typeof(ShellView), clearBackStack: true);
             }
             catch (RpcException rpcEx)
             {
@@ -150,7 +148,7 @@ namespace TelegramClient.UWP.Views
                     {
                         var pw = await svc.GetPasswordAsync();
                         svc.PendingPassword = pw;
-                        Frame.Navigate(typeof(PasswordView));
+                        MetroAnimationHelper.NavigateTurnstile(Frame, typeof(PasswordView));
                         return;
                     }
                     catch (Exception pwEx)
@@ -206,9 +204,7 @@ namespace TelegramClient.UWP.Views
                 if (sentBase is Auth_SentCodeSuccess success)
                 {
                     svc.CompleteSignIn(success.authorization);
-                    Frame.Navigate(typeof(ShellView));
-                    Frame.BackStack.Clear();
-                    App.UpdateBackButtonVisibility(Frame);
+                    MetroAnimationHelper.NavigateTurnstile(Frame, typeof(ShellView), clearBackStack: true);
                     return;
                 }
                 if (sentBase is Auth_SentCode sent)

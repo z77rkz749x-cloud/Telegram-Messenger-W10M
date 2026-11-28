@@ -145,6 +145,9 @@ Những người tạo nên Telegram:
   <data name="AiAskAction" xml:space="preserve">
     <value>Hỏi</value>
   </data>
+  <data name="AiAssistantEnableSetting" xml:space="preserve">
+    <value>Trợ lý AI trong trò chuyện</value>
+  </data>
   <data name="AiAssistantTitle" xml:space="preserve">
     <value>Trợ lý AI</value>
   </data>
@@ -153,6 +156,9 @@ Những người tạo nên Telegram:
   </data>
   <data name="AiImproveDraftAction" xml:space="preserve">
     <value>Cải thiện bản nháp</value>
+  </data>
+  <data name="AiModeCloudDefault" xml:space="preserve">
+    <value>AI Đám mây</value>
   </data>
   <data name="AiModeOffline" xml:space="preserve">
     <value>Trợ lý tích hợp</value>
@@ -167,7 +173,7 @@ Những người tạo nên Telegram:
     <value>Cài đặt trợ lý</value>
   </data>
   <data name="AiSettingsHint" xml:space="preserve">
-    <value>Hoạt động ngay không cần cài đặt. Có thể thêm khóa cá nhân nếu muốn.</value>
+    <value>AI Đám mây hoạt động ngay không cần cài đặt. Có thể thêm khóa riêng nếu muốn.</value>
   </data>
   <data name="AiSummarizeAction" xml:space="preserve">
     <value>Tóm tắt đoạn chat</value>
@@ -2394,6 +2400,12 @@ trước các cuộc tấn công.</value>
   </data>
   <data name="Visible" xml:space="preserve">
     <value>Hiển thị</value>
+  </data>
+  <data name="VoiceDictationEnableSetting" xml:space="preserve">
+    <value>Nút nhập giọng nói</value>
+  </data>
+  <data name="VoiceDictationLangLabel" xml:space="preserve">
+    <value>Ngôn ngữ nhập giọng nói</value>
   </data>
   <data name="VoiceEncodeFailed" xml:space="preserve">
     <value>Không thể mã hóa hoặc gửi tin nhắn thoại.</value>

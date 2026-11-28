@@ -145,6 +145,9 @@ Orijinal Telegram yaratıcıları:
   <data name="AiAskAction" xml:space="preserve">
     <value>Sor</value>
   </data>
+  <data name="AiAssistantEnableSetting" xml:space="preserve">
+    <value>Sohbetlerde yapay zeka asistanı</value>
+  </data>
   <data name="AiAssistantTitle" xml:space="preserve">
     <value>Yapay Zeka Asistanı</value>
   </data>
@@ -153,6 +156,9 @@ Orijinal Telegram yaratıcıları:
   </data>
   <data name="AiImproveDraftAction" xml:space="preserve">
     <value>Taslağı iyileştir</value>
+  </data>
+  <data name="AiModeCloudDefault" xml:space="preserve">
+    <value>Bulut Yapay Zeka</value>
   </data>
   <data name="AiModeOffline" xml:space="preserve">
     <value>Yerleşik asistan</value>
@@ -167,7 +173,7 @@ Orijinal Telegram yaratıcıları:
     <value>Asistan ayarları</value>
   </data>
   <data name="AiSettingsHint" xml:space="preserve">
-    <value>Ayar yapmadan hemen çalışır. İsterseniz kişisel anahtar ekleyin.</value>
+    <value>Bulut yapay zeka ayar gerektirmeden hemen çalışır. İstersen kişisel anahtar ekle.</value>
   </data>
   <data name="AiSummarizeAction" xml:space="preserve">
     <value>Sohbeti özetle</value>
@@ -2394,6 +2400,12 @@ korsanlarından korur.</value>
   </data>
   <data name="Visible" xml:space="preserve">
     <value>Görünür</value>
+  </data>
+  <data name="VoiceDictationEnableSetting" xml:space="preserve">
+    <value>Sesli yazma düğmesi</value>
+  </data>
+  <data name="VoiceDictationLangLabel" xml:space="preserve">
+    <value>Sesli yazma dili</value>
   </data>
   <data name="VoiceEncodeFailed" xml:space="preserve">
     <value>Sesli mesaj gönderilemedi.</value>

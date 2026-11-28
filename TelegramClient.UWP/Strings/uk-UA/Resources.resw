@@ -145,6 +145,9 @@
   <data name="AiAskAction" xml:space="preserve">
     <value>Запитати</value>
   </data>
+  <data name="AiAssistantEnableSetting" xml:space="preserve">
+    <value>Розумний помічник у чатах</value>
+  </data>
   <data name="AiAssistantTitle" xml:space="preserve">
     <value>ШІ-помічник</value>
   </data>
@@ -153,6 +156,9 @@
   </data>
   <data name="AiImproveDraftAction" xml:space="preserve">
     <value>Покращити чернетку</value>
+  </data>
+  <data name="AiModeCloudDefault" xml:space="preserve">
+    <value>Хмарний ШІ</value>
   </data>
   <data name="AiModeOffline" xml:space="preserve">
     <value>Вбудований помічник</value>
@@ -167,7 +173,7 @@
     <value>Налаштування помічника</value>
   </data>
   <data name="AiSettingsHint" xml:space="preserve">
-    <value>Працює одразу без налаштування. За бажанням додай особистий ключ для хмарних відповідей.</value>
+    <value>Хмарний ШІ працює одразу без налаштування. За бажанням додай особистий ключ.</value>
   </data>
   <data name="AiSummarizeAction" xml:space="preserve">
     <value>Короткий переказ чату</value>
@@ -2394,6 +2400,12 @@
   </data>
   <data name="Visible" xml:space="preserve">
     <value>Видна</value>
+  </data>
+  <data name="VoiceDictationEnableSetting" xml:space="preserve">
+    <value>Кнопка голосового вводу</value>
+  </data>
+  <data name="VoiceDictationLangLabel" xml:space="preserve">
+    <value>Мова голосового вводу</value>
   </data>
   <data name="VoiceEncodeFailed" xml:space="preserve">
     <value>Не вдалося надіслати голосове повідомлення.</value>

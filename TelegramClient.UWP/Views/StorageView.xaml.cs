@@ -17,12 +17,15 @@ namespace TelegramClient.UWP.Views
     {
         private bool _initializing;
         private Dictionary<StorageCategory, StorageCategoryStats> _latestStats;
+        private int _lastLocEpoch = -1;
 
         public StorageView()
         {
             _initializing = true;
             InitializeComponent();
+            NavigationCacheMode = NavigationCacheMode.Enabled;
             Loc.MarkTreeUpToDate(this);
+            _lastLocEpoch = Loc.CurrentCultureEpoch;
         }
 
         protected override async void OnNavigatedTo(NavigationEventArgs e)
@@ -33,7 +36,11 @@ namespace TelegramClient.UWP.Views
             App.UpdateBackButtonVisibility(Frame);
 
             _initializing = true;
-            Loc.RefreshTree(this);
+            if (_lastLocEpoch != Loc.CurrentCultureEpoch)
+            {
+                _lastLocEpoch = Loc.CurrentCultureEpoch;
+                Loc.RefreshTree(this);
+            }
 
             var days = TelegramAppService.Instance.KeepMediaDays.ToString(CultureInfo.InvariantCulture);
             foreach (ComboBoxItem item in KeepMediaComboBox.Items)
@@ -213,7 +220,7 @@ namespace TelegramClient.UWP.Views
 
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {
-            if (Frame.CanGoBack) Frame.GoBack();
+            MetroAnimationHelper.GoBackTurnstile(Frame);
         }
     }
 }

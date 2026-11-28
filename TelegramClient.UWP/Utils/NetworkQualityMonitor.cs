@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Threading.Tasks;
 using TelegramClient.UWP.Resources;
 using TelegramClient.UWP.Services;
@@ -15,6 +16,7 @@ namespace TelegramClient.UWP.Utils
 
         private readonly object _sync = new object();
         private bool _started;
+        private int _evaluating;
         private bool _isWeak;
         private bool _isDismissed;
         private string _badgeText = string.Empty;
@@ -38,7 +40,7 @@ namespace TelegramClient.UWP.Utils
                 _started = true;
             }
             try { NetworkInformation.NetworkStatusChanged += OnNetworkStatusChanged; } catch { }
-            Evaluate();
+            ScheduleEvaluate();
         }
 
         public void DismissCurrentWarning()
@@ -49,15 +51,26 @@ namespace TelegramClient.UWP.Utils
 
         public void RefreshNow()
         {
-            Evaluate();
+            ScheduleEvaluate();
         }
 
         private void OnNetworkStatusChanged(object sender)
         {
-            Evaluate();
+            ScheduleEvaluate();
         }
 
-        private void Evaluate()
+        private void ScheduleEvaluate()
+        {
+            if (Interlocked.CompareExchange(ref _evaluating, 1, 0) != 0)
+                return;
+            _ = Task.Run(() =>
+            {
+                try { EvaluateWorker(); }
+                finally { Interlocked.Exchange(ref _evaluating, 0); }
+            });
+        }
+
+        private void EvaluateWorker()
         {
             bool wasWeak = _isWeak;
             bool nowWeak = false;
@@ -94,7 +107,7 @@ namespace TelegramClient.UWP.Utils
                         {
                             nowWeak = true;
                             badge = "CELL";
-                            msg = AppResources.Get("WeakNetLowSignal", "Weak cellular signal: slow network detected");
+                            msg = AppResources.Get("WeakNetLowSignal", "Weak mobile signal: slow network detected");
                         }
                     }
                 }
@@ -130,11 +143,8 @@ namespace TelegramClient.UWP.Utils
                             CultureInfo.CurrentCulture,
                             AppResources.Get("WeakNetVoiceFmt", "Attention. Weak mobile connection {0}."),
                             badge)
-                        : AppResources.Get("WeakNetVoiceLow", "Attention. Weak cellular signal.");
-                    _ = Task.Run(async () =>
-                    {
-                        try { await App.SpeakWarningAsync(tts, pref).ConfigureAwait(false); } catch { }
-                    });
+                        : AppResources.Get("WeakNetVoiceLow", "Attention. Weak mobile signal.");
+                    try { App.SpeakWarningAsync(tts, pref).GetAwaiter().GetResult(); } catch { }
                 }
             }
         }

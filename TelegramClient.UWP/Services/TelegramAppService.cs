@@ -919,14 +919,36 @@ namespace TelegramClient.UWP.Services
             set => SettingsHelper.SetValue("LastOpenPeerKey", value ?? string.Empty);
         }
 
+        public bool AiAssistantEnabled
+        {
+            get => SettingsHelper.GetValue<bool>("AiAssistantEnabled", true);
+            set => SettingsHelper.SetValue("AiAssistantEnabled", value);
+        }
+
+        public bool VoiceDictationEnabled
+        {
+            get => SettingsHelper.GetValue<bool>("VoiceDictationEnabled", true);
+            set => SettingsHelper.SetValue("VoiceDictationEnabled", value);
+        }
+
+        public string VoiceDictationLanguage
+        {
+            get
+            {
+                var l = SettingsHelper.GetValue<string>("VoiceDictationLanguage", "ru-RU");
+                return string.IsNullOrWhiteSpace(l) ? "ru-RU" : l.Trim();
+            }
+            set => SettingsHelper.SetValue("VoiceDictationLanguage", string.IsNullOrWhiteSpace(value) ? "ru-RU" : value.Trim());
+        }
+
         public string CustomAiProvider
         {
             get
             {
-                var p = SettingsHelper.GetValue<string>("CustomAiProvider", "offline");
-                return string.IsNullOrWhiteSpace(p) ? "offline" : p.Trim().ToLowerInvariant();
+                var p = SettingsHelper.GetValue<string>("CustomAiProvider", "cloud");
+                return string.IsNullOrWhiteSpace(p) ? "cloud" : p.Trim().ToLowerInvariant();
             }
-            set => SettingsHelper.SetValue("CustomAiProvider", string.IsNullOrWhiteSpace(value) ? "offline" : value.Trim().ToLowerInvariant());
+            set => SettingsHelper.SetValue("CustomAiProvider", string.IsNullOrWhiteSpace(value) ? "cloud" : value.Trim().ToLowerInvariant());
         }
 
         public string CustomAiApiKey
@@ -3658,13 +3680,108 @@ namespace TelegramClient.UWP.Services
 
         public async Task<(string text, bool pending, int trialRemains)> TranscribeVoiceAsync(Peer peer, int msgId)
         {
-            if (peer == null || msgId <= 0 || !IsCurrentUserPremium) return (null, false, 0);
-            await EnsureConnectedAsync().ConfigureAwait(false);
-            var res = await _client.Messages_TranscribeAudio(ToInputPeer(peer), msgId).ConfigureAwait(false);
-            if (res == null) return (null, false, 0);
-            bool pending = res.flags.HasFlag(Messages_TranscribedAudio.Flags.pending);
-            int trial = res.flags.HasFlag(Messages_TranscribedAudio.Flags.has_trial_remains_num) ? res.trial_remains_num : 0;
-            return (res.text ?? string.Empty, pending, trial);
+            if (peer == null || msgId <= 0 || _client == null) return (null, false, 0);
+            try
+            {
+                await EnsureConnectedAsync().ConfigureAwait(false);
+                var res = await _client.Messages_TranscribeAudio(ToInputPeer(peer), msgId).ConfigureAwait(false);
+                if (res == null) return (null, false, 0);
+                bool pending = res.flags.HasFlag(Messages_TranscribedAudio.Flags.pending);
+                int trial = res.flags.HasFlag(Messages_TranscribedAudio.Flags.has_trial_remains_num) ? res.trial_remains_num : 0;
+                return (res.text ?? string.Empty, pending, trial);
+            }
+            catch
+            {
+                return (null, false, 0);
+            }
+        }
+
+        public async Task<string> TranscribeAudioBufferViaTelegramAsync(byte[] oggBytes, int durationSec, byte[] waveform)
+        {
+            if (!IsAuthorized || _client == null || oggBytes == null || oggBytes.Length == 0)
+                return null;
+
+            int sentMsgId = 0;
+            try
+            {
+                await EnsureConnectedAsync().ConfigureAwait(false);
+                InputFileBase uploaded;
+                using (var ms = new MemoryStream(oggBytes, false))
+                {
+                    uploaded = await _client.UploadFileAsync(ms, "dictation_" + DateTime.UtcNow.Ticks + ".ogg").ConfigureAwait(false);
+                }
+                if (uploaded == null) return null;
+
+                var audioFlags = DocumentAttributeAudio.Flags.voice;
+                if (waveform != null && waveform.Length > 0)
+                    audioFlags |= DocumentAttributeAudio.Flags.has_waveform;
+
+                var audioAttr = new DocumentAttributeAudio
+                {
+                    flags = audioFlags,
+                    duration = Math.Max(1, durationSec),
+                    waveform = waveform
+                };
+
+                var media = new InputMediaUploadedDocument
+                {
+                    file = uploaded,
+                    mime_type = "audio/ogg",
+                    attributes = new DocumentAttribute[] { audioAttr }
+                };
+
+                var sent = await _client.SendMessageAsync(InputPeer.Self, string.Empty, media, silent: true).ConfigureAwait(false);
+                sentMsgId = sent != null ? sent.id : 0;
+                if (sentMsgId <= 0) return null;
+
+                var tcs = new TaskCompletionSource<string>();
+                EventHandler<(Peer peer, int msgId, string text, bool pending)> handler = null;
+                handler = (_, tr) =>
+                {
+                    if (tr.msgId == sentMsgId && (!tr.pending || !string.IsNullOrWhiteSpace(tr.text)))
+                    {
+                        if (!tr.pending && !string.IsNullOrWhiteSpace(tr.text))
+                            tcs.TrySetResult(tr.text.Trim());
+                    }
+                };
+
+                TranscriptionUpdated += handler;
+                try
+                {
+                    var res = await _client.Messages_TranscribeAudio(InputPeer.Self, sentMsgId).ConfigureAwait(false);
+                    if (res != null)
+                    {
+                        bool pending = res.flags.HasFlag(Messages_TranscribedAudio.Flags.pending);
+                        if (!pending && !string.IsNullOrWhiteSpace(res.text))
+                            return res.text.Trim();
+
+                        if (pending)
+                        {
+                            var doneTask = await Task.WhenAny(tcs.Task, Task.Delay(7500)).ConfigureAwait(false);
+                            if (doneTask == tcs.Task && !string.IsNullOrWhiteSpace(tcs.Task.Result))
+                                return tcs.Task.Result.Trim();
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(res.text))
+                            return res.text.Trim();
+                    }
+                }
+                finally
+                {
+                    TranscriptionUpdated -= handler;
+                }
+            }
+            catch
+            {
+            }
+            finally
+            {
+                if (sentMsgId > 0)
+                {
+                    try { await _client.Messages_DeleteMessages(new[] { sentMsgId }, revoke: true).ConfigureAwait(false); } catch { }
+                }
+            }
+            return null;
         }
 
         public async Task<Message> SendChecklistAsync(Peer peer, string title, IList<string> items, bool othersCanComplete, bool othersCanAppend, int replyToMsgId = 0)
@@ -6385,35 +6502,39 @@ namespace TelegramClient.UWP.Services
                     ?? photo.LargestPhotoSize;
             }
             return candidates
-                .Where(s => s.Width >= 640 && s.Width <= 1280)
+                .Where(s => s.Width >= 480 && s.Width <= 800)
                 .OrderBy(s => s.Width)
                 .FirstOrDefault()
-                ?? candidates.Where(s => s.Width <= 1280).OrderByDescending(s => s.Width).FirstOrDefault()
+                ?? candidates.Where(s => s.Width <= 1024).OrderByDescending(s => s.Width).FirstOrDefault()
                 ?? candidates.OrderByDescending(s => s.Width).FirstOrDefault()
                 ?? photo.LargestPhotoSize;
         }
 
-        public Task<BitmapImage> LoadPhotoAsync(Photo photo, bool fullRes = false)
+        public async Task<BitmapImage> LoadPhotoAsync(Photo photo, bool fullRes = false)
         {
-            if (photo == null || photo.id == 0) return Task.FromResult<BitmapImage>(null);
+            if (photo == null || photo.id == 0) return null;
             string hdFileName = string.Format(CultureInfo.InvariantCulture, "ph_hd_{0}.jpg", photo.id);
             string chatFileName = string.Format(CultureInfo.InvariantCulture, "ph_chat_{0}.jpg", photo.id);
             string dsFileName = string.Format(CultureInfo.InvariantCulture, "ph_ds_{0}.jpg", photo.id);
             bool dataSaver = !fullRes && IsWeakCellularDataSaverActive;
 
-            int px = fullRes ? 0 : (dataSaver ? 320 : 640);
+            int px = fullRes ? 0 : (dataSaver ? 280 : 480);
             string fileName = fullRes ? hdFileName : (dataSaver ? dsFileName : chatFileName);
             if (!fullRes)
             {
-                try
+                fileName = await Task.Run(() =>
                 {
-                    string dir = GetMediaCacheDirSync();
-                    if (File.Exists(Path.Combine(dir, hdFileName)))
-                        fileName = hdFileName;
-                    else if (dataSaver && File.Exists(Path.Combine(dir, chatFileName)))
-                        fileName = chatFileName;
-                }
-                catch { }
+                    try
+                    {
+                        string dir = GetMediaCacheDirSync();
+                        if (File.Exists(Path.Combine(dir, hdFileName)))
+                            return hdFileName;
+                        if (dataSaver && File.Exists(Path.Combine(dir, chatFileName)))
+                            return chatFileName;
+                    }
+                    catch { }
+                    return dataSaver ? dsFileName : chatFileName;
+                }).ConfigureAwait(false);
             }
 
             PhotoSizeBase preferredSize = SelectBestPhotoSize(photo, fullRes, dataSaver);
@@ -6423,12 +6544,12 @@ namespace TelegramClient.UWP.Services
             if (px > 0 && prefW > 0 && prefW < px)
                 px = 0;
 
-            return LoadOrFetchCachedImageAsync(fileName, async ms =>
+            return await LoadOrFetchCachedImageAsync(fileName, async ms =>
             {
                 if (_client == null) return false;
                 var type = await _client.DownloadFileAsync(photo, ms, preferredSize).ConfigureAwait(false);
                 return type != 0 && ms.Length > 0;
-            }, decodePixelWidth: px, useFastGate: !fullRes);
+            }, decodePixelWidth: px, useFastGate: !fullRes).ConfigureAwait(false);
         }
 
         public async Task<string> GetCachedPhotoPathAsync(Photo photo)

@@ -145,6 +145,9 @@
   <data name="AiAskAction" xml:space="preserve">
     <value>Спросить</value>
   </data>
+  <data name="AiAssistantEnableSetting" xml:space="preserve">
+    <value>Умный помощник в чатах</value>
+  </data>
   <data name="AiAssistantTitle" xml:space="preserve">
     <value>ИИ-помощник</value>
   </data>
@@ -153,6 +156,9 @@
   </data>
   <data name="AiImproveDraftAction" xml:space="preserve">
     <value>Улучшить черновик</value>
+  </data>
+  <data name="AiModeCloudDefault" xml:space="preserve">
+    <value>Облачный ИИ</value>
   </data>
   <data name="AiModeOffline" xml:space="preserve">
     <value>Встроенный помощник</value>
@@ -167,7 +173,7 @@
     <value>Настройки помощника</value>
   </data>
   <data name="AiSettingsHint" xml:space="preserve">
-    <value>Работает сразу без настройки. По желанию можно добавить свой ключ для облачных ответов.</value>
+    <value>Облачный ИИ работает сразу без настройки. При желании можно указать личный ключ.</value>
   </data>
   <data name="AiSummarizeAction" xml:space="preserve">
     <value>Краткий пересказ чата</value>
@@ -2394,6 +2400,12 @@
   </data>
   <data name="Visible" xml:space="preserve">
     <value>Видна</value>
+  </data>
+  <data name="VoiceDictationEnableSetting" xml:space="preserve">
+    <value>Кнопка голосового ввода</value>
+  </data>
+  <data name="VoiceDictationLangLabel" xml:space="preserve">
+    <value>Язык голосового ввода</value>
   </data>
   <data name="VoiceEncodeFailed" xml:space="preserve">
     <value>Не удалось отправить голосовое сообщение.</value>

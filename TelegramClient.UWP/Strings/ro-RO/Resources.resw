@@ -145,6 +145,9 @@ Creatorii Telegramului original:
   <data name="AiAskAction" xml:space="preserve">
     <value>Întreabă</value>
   </data>
+  <data name="AiAssistantEnableSetting" xml:space="preserve">
+    <value>Asistent AI în conversații</value>
+  </data>
   <data name="AiAssistantTitle" xml:space="preserve">
     <value>Asistent AI</value>
   </data>
@@ -153,6 +156,9 @@ Creatorii Telegramului original:
   </data>
   <data name="AiImproveDraftAction" xml:space="preserve">
     <value>Îmbunătățește textul</value>
+  </data>
+  <data name="AiModeCloudDefault" xml:space="preserve">
+    <value>AI în cloud</value>
   </data>
   <data name="AiModeOffline" xml:space="preserve">
     <value>Asistent integrat</value>
@@ -167,7 +173,7 @@ Creatorii Telegramului original:
     <value>Setări asistent</value>
   </data>
   <data name="AiSettingsHint" xml:space="preserve">
-    <value>Funcționează direct fără configurare. Poți adăuga o cheie personală opțional.</value>
+    <value>AI în cloud funcționează imediat fără configurare. Poți adăuga o cheie personală.</value>
   </data>
   <data name="AiSummarizeAction" xml:space="preserve">
     <value>Rezumat conversație</value>
@@ -2394,6 +2400,12 @@ fișierelor și conversațiilor tale.</value>
   </data>
   <data name="Visible" xml:space="preserve">
     <value>Vizibil</value>
+  </data>
+  <data name="VoiceDictationEnableSetting" xml:space="preserve">
+    <value>Buton dictare vocală</value>
+  </data>
+  <data name="VoiceDictationLangLabel" xml:space="preserve">
+    <value>Limba dictării vocale</value>
   </data>
   <data name="VoiceEncodeFailed" xml:space="preserve">
     <value>Eroare la codarea sau trimiterea mesajului vocal.</value>

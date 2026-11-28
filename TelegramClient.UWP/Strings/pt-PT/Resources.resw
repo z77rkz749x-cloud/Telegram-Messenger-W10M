@@ -145,6 +145,9 @@ Criadores do Telegram original:
   <data name="AiAskAction" xml:space="preserve">
     <value>Perguntar</value>
   </data>
+  <data name="AiAssistantEnableSetting" xml:space="preserve">
+    <value>Assistente IA nos chats</value>
+  </data>
   <data name="AiAssistantTitle" xml:space="preserve">
     <value>Assistente IA</value>
   </data>
@@ -153,6 +156,9 @@ Criadores do Telegram original:
   </data>
   <data name="AiImproveDraftAction" xml:space="preserve">
     <value>Melhorar rascunho</value>
+  </data>
+  <data name="AiModeCloudDefault" xml:space="preserve">
+    <value>IA na nuvem</value>
   </data>
   <data name="AiModeOffline" xml:space="preserve">
     <value>Assistente integrado</value>
@@ -167,7 +173,7 @@ Criadores do Telegram original:
     <value>Definições do assistente</value>
   </data>
   <data name="AiSettingsHint" xml:space="preserve">
-    <value>Funciona logo sem configuração. Podes adicionar chave própria se quiseres.</value>
+    <value>A IA na nuvem funciona logo sem configuração. Podes adicionar chave própria se quiseres.</value>
   </data>
   <data name="AiSummarizeAction" xml:space="preserve">
     <value>Resumir a conversa</value>
@@ -2394,6 +2400,12 @@ seguras contra ataques de hackers</value>
   </data>
   <data name="Visible" xml:space="preserve">
     <value>Visível</value>
+  </data>
+  <data name="VoiceDictationEnableSetting" xml:space="preserve">
+    <value>Botão de entrada por voz</value>
+  </data>
+  <data name="VoiceDictationLangLabel" xml:space="preserve">
+    <value>Idioma da entrada por voz</value>
   </data>
   <data name="VoiceEncodeFailed" xml:space="preserve">
     <value>Falha ao enviar mensagem de voz.</value>

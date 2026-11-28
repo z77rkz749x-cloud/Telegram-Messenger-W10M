@@ -16,6 +16,7 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock x:Name="TitleText"
                            Text="YOUR PHONE"
@@ -24,8 +25,16 @@
                            FontSize="20"
                            FontWeight="SemiBold"
                            VerticalAlignment="Center" />
-                <Button x:Name="ProxyButton"
+                <Button x:Name="LanguageButton"
                         Grid.Column="1"
+                        Foreground="#FFFFFFFF"
+                        Style="{StaticResource TelegramHeaderButtonStyle}"
+                        Padding="10,0"
+                        Click="LanguageButton_Click">
+                    <TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="18" />
+                </Button>
+                <Button x:Name="ProxyButton"
+                        Grid.Column="2"
                         Content="proxy"
                         res:Loc.Content="ProxyLabel"
                         Foreground="#FFFFFFFF"

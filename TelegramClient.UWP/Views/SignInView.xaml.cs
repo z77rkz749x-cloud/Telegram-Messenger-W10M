@@ -34,7 +34,9 @@ namespace TelegramClient.UWP.Views
             NextButton.Content = AppResources.Get("Next", "Next").ToUpper();
             ProxyButton.Content = AppResources.Get("ChangeProxy", "proxy").ToLower();
 
-            var country = Country.FindByIso(TelegramAppService.Instance.DetectedCountryCode) ?? Country.FindByIso("RU") ?? Country.All[0];
+            var country = Country.GetDefaultForLanguage(
+                TelegramAppService.Instance.LanguageOverride,
+                TelegramAppService.Instance.DetectedCountryCode);
             ApplyCountry(country);
         }
 
@@ -49,6 +51,22 @@ namespace TelegramClient.UWP.Views
             _updatingCode = true;
             CountryCodeBox.Text = "+" + country.PhoneCode;
             _updatingCode = false;
+            if (PhoneNumberBox != null)
+            {
+                string iso = country.Code;
+                PhoneNumberBox.PlaceholderText = (iso == "US" || iso == "CA")
+                    ? "201 555 0123"
+                    : ((iso == "RU" || iso == "KZ") ? "999 123 45 67" : (iso == "UA" ? "50 123 45 67" : "123 456 789"));
+            }
+        }
+
+        private async void LanguageButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (await AppResources.ShowLanguagePickerDialogAsync())
+            {
+                Loc.RefreshTree(this);
+                LoadStrings();
+            }
         }
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -57,6 +75,8 @@ namespace TelegramClient.UWP.Views
             MetroAnimationHelper.PlayTurnstileEnter(this, e.NavigationMode == NavigationMode.Back);
             App.ActivePageBackHandler = null;
             App.UpdateBackButtonVisibility(Frame);
+            if (string.IsNullOrWhiteSpace(PhoneNumberBox?.Text))
+                LoadStrings();
             TelegramAppService.Instance.ConnectionStateChanged += OnConnectionStateChanged;
         }
 
@@ -184,9 +204,7 @@ namespace TelegramClient.UWP.Views
                 if (sentBase is Auth_SentCodeSuccess success)
                 {
                     svc.CompleteSignIn(success.authorization);
-                    Frame.Navigate(typeof(ShellView));
-                    Frame.BackStack.Clear();
-                    App.UpdateBackButtonVisibility(Frame);
+                    MetroAnimationHelper.NavigateTurnstile(Frame, typeof(ShellView), clearBackStack: true);
                     return;
                 }
                 if (sentBase is Auth_SentCode sent)
@@ -195,7 +213,7 @@ namespace TelegramClient.UWP.Views
                     svc.PendingPhoneCodeHash = sent.phone_code_hash ?? string.Empty;
                 }
 
-                Frame.Navigate(typeof(ConfirmView));
+                MetroAnimationHelper.NavigateTurnstile(Frame, typeof(ConfirmView));
             }
             catch (RpcException rpcEx)
             {
@@ -206,7 +224,7 @@ namespace TelegramClient.UWP.Views
                 }
                 else if (msg.Contains("FLOOD_WAIT"))
                 {
-                    msg = AppResources.Get("FloodWaitString", msg) + " (" + msg + ")";
+                    msg = AppResources.Get("FloodWaitString", msg) + " - " + msg;
                 }
                 ErrorText.Text = msg;
                 ErrorText.Visibility = Visibility.Visible;

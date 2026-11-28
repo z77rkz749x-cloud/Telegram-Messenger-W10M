@@ -535,7 +535,22 @@
                     <ToggleSwitch x:Name="PowerSavingAnimationsSwitch" Header="Pause animations on battery saver" res:Loc.Header="PowerSavingAnimSetting" Margin="0,0,0,8" Toggled="PowerSavingAnimationsSwitch_Toggled" />
                     <ToggleSwitch x:Name="ResumeWhereLeftOffSwitch" Header="Remember last open chat" res:Loc.Header="ResumeLastChatSetting" Margin="0,0,0,8" Toggled="ResumeWhereLeftOffSwitch_Toggled" />
                     <ToggleSwitch x:Name="ConfirmStickersSwitch" Header="Confirm before sending sticker" res:Loc.Header="ConfirmStickerSendSetting" Margin="0,0,0,8" Toggled="ConfirmStickersSwitch_Toggled" />
-                    <ToggleSwitch x:Name="SmartRepliesSwitch" Header="Smart replies and chat hints" res:Loc.Header="SmartRepliesSetting" Margin="0,0,0,10" Toggled="SmartRepliesSwitch_Toggled" />
+                    <ToggleSwitch x:Name="SmartRepliesSwitch" Header="Smart replies and chat hints" res:Loc.Header="SmartRepliesSetting" Margin="0,0,0,8" Toggled="SmartRepliesSwitch_Toggled" />
+                    <ToggleSwitch x:Name="AiAssistantEnabledSwitch" Header="AI Assistant in chats" res:Loc.Header="AiAssistantEnableSetting" Margin="0,0,0,8" Toggled="AiAssistantEnabledSwitch_Toggled" />
+                    <ToggleSwitch x:Name="VoiceDictationEnabledSwitch" Header="Voice input button" res:Loc.Header="VoiceDictationEnableSetting" Margin="0,0,0,8" Toggled="VoiceDictationEnabledSwitch_Toggled" />
+
+                    <TextBlock Text="Voice input language" res:Loc.Text="VoiceDictationLangLabel" FontSize="15" Foreground="{ThemeResource AppForegroundBrush}" Margin="0,0,0,4" />
+                    <ComboBox x:Name="VoiceDictationLangComboBox" HorizontalAlignment="Stretch" Margin="0,0,0,12" SelectionChanged="VoiceDictationLangComboBox_SelectionChanged">
+                        <ComboBoxItem Content="Русский" Tag="ru-RU" />
+                        <ComboBoxItem Content="Українська" Tag="uk-UA" />
+                        <ComboBoxItem Content="English" Tag="en-US" />
+                        <ComboBoxItem Content="Deutsch" Tag="de-DE" />
+                        <ComboBoxItem Content="Español" Tag="es-ES" />
+                        <ComboBoxItem Content="Français" Tag="fr-FR" />
+                        <ComboBoxItem Content="Türkçe" Tag="tr-TR" />
+                        <ComboBoxItem Content="العربية" Tag="ar-SA" />
+                        <ComboBoxItem Content="中文" Tag="zh-CN" />
+                    </ComboBox>
 
                     <TextBlock Text="Double-tap quick reaction" res:Loc.Text="DoubleTapReactionLabel" FontSize="15" Foreground="{ThemeResource AppForegroundBrush}" Margin="0,0,0,4" />
                     <ComboBox x:Name="DoubleTapReactionComboBox" HorizontalAlignment="Stretch" Margin="0,0,0,12" SelectionChanged="DoubleTapReactionComboBox_SelectionChanged">

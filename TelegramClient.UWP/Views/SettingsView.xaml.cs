@@ -35,6 +35,8 @@ namespace TelegramClient.UWP.Views
         private bool _remoteDataLoaded;
         private int _navSeq;
         private int _lastAccountEpoch = -1;
+        private int _lastLocEpoch = -1;
+        private int _sectionAnimSeq;
         private Birthday _myBirthday;
         private static string _pendingReturnCategory;
 
@@ -44,6 +46,7 @@ namespace TelegramClient.UWP.Views
             InitializeComponent();
             NavigationCacheMode = NavigationCacheMode.Enabled;
             Loc.MarkTreeUpToDate(this);
+            _lastLocEpoch = Loc.CurrentCultureEpoch;
         }
 
         private void EnsureProxyEditorBuilt()
@@ -75,7 +78,11 @@ namespace TelegramClient.UWP.Views
                 _myBirthday = null;
                 BioTextBox.Text = string.Empty;
             }
-            Loc.RefreshTree(this);
+            if (_lastLocEpoch != Loc.CurrentCultureEpoch)
+            {
+                _lastLocEpoch = Loc.CurrentCultureEpoch;
+                Loc.RefreshTree(this);
+            }
             AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "1.0.1.0");
             RefreshProfileHeaderUi(svc);
             RefreshAccountsHubPanel(svc);
@@ -139,6 +146,10 @@ namespace TelegramClient.UWP.Views
                 ResumeWhereLeftOffSwitch.IsOn = svc.ResumeWhereLeftOff;
                 ConfirmStickersSwitch.IsOn = svc.ConfirmStickerSend;
                 SmartRepliesSwitch.IsOn = svc.SmartRepliesEnabled;
+                AiAssistantEnabledSwitch.IsOn = svc.AiAssistantEnabled;
+                VoiceDictationEnabledSwitch.IsOn = svc.VoiceDictationEnabled;
+                SelectComboByTag(VoiceDictationLangComboBox, svc.VoiceDictationLanguage ?? "ru-RU");
+                if (VoiceDictationLangComboBox.SelectedIndex < 0) VoiceDictationLangComboBox.SelectedIndex = 0;
                 SelectComboByTag(DoubleTapReactionComboBox, svc.DoubleTapReactionEmoji ?? "❤️");
                 if (DoubleTapReactionComboBox.SelectedIndex < 0) DoubleTapReactionComboBox.SelectedIndex = 0;
                 AutoDownloadPhotosSwitch.IsOn = svc.AutoDownloadPhotos;
@@ -233,29 +244,67 @@ namespace TelegramClient.UWP.Views
             RefreshHubSummaries(svc);
         }
 
+        private FrameworkElement GetCategoryPanel(string category)
+        {
+            switch (category)
+            {
+                case "profile": return SectionProfile;
+                case "notifications": return SectionNotifications;
+                case "privacy": return SectionPrivacy;
+                case "chats": return SectionChats;
+                case "data": return SectionData;
+                case "folders": return SectionFolders;
+                case "language": return SectionLanguage;
+                case "about": return SectionAbout;
+                default: return SettingsHubPanel;
+            }
+        }
+
+        private void ApplyVisibleSection(string category)
+        {
+            SettingsHubPanel.Visibility = string.IsNullOrEmpty(category) ? Visibility.Visible : Visibility.Collapsed;
+            SectionProfile.Visibility = category == "profile" ? Visibility.Visible : Visibility.Collapsed;
+            SectionNotifications.Visibility = category == "notifications" ? Visibility.Visible : Visibility.Collapsed;
+            SectionPrivacy.Visibility = category == "privacy" ? Visibility.Visible : Visibility.Collapsed;
+            SectionChats.Visibility = category == "chats" ? Visibility.Visible : Visibility.Collapsed;
+            SectionData.Visibility = category == "data" ? Visibility.Visible : Visibility.Collapsed;
+            SectionFolders.Visibility = category == "folders" ? Visibility.Visible : Visibility.Collapsed;
+            SectionLanguage.Visibility = category == "language" ? Visibility.Visible : Visibility.Collapsed;
+            SectionAbout.Visibility = category == "about" ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         private void ShowHub(bool animateBack = true)
         {
-            bool wasInCategory = !string.IsNullOrEmpty(_activeCategory);
+            string prevCategory = _activeCategory;
+            bool wasInCategory = !string.IsNullOrEmpty(prevCategory);
             _activeCategory = null;
             if (wasInCategory && !_openedDirectlyToSection)
                 SettingsHelper.SetValue("SettingsLastCategory", string.Empty);
-            SettingsHubPanel.Visibility = Visibility.Visible;
-            SectionProfile.Visibility = Visibility.Collapsed;
-            SectionNotifications.Visibility = Visibility.Collapsed;
-            SectionPrivacy.Visibility = Visibility.Collapsed;
-            SectionChats.Visibility = Visibility.Collapsed;
-            SectionData.Visibility = Visibility.Collapsed;
-            SectionFolders.Visibility = Visibility.Collapsed;
-            SectionLanguage.Visibility = Visibility.Collapsed;
-            SectionAbout.Visibility = Visibility.Collapsed;
 
-            HeaderTitle.Text = AppResources.Get("Settings", "Settings").ToUpper();
-            App.ActivePageBackHandler = null;
-            App.UpdateBackButtonVisibility(Frame);
-            try { SettingsScrollViewer.ChangeView(null, 0, null, true); } catch { }
-            if (animateBack && wasInCategory)
-                MetroAnimationHelper.PlayTurnstileEnter(SettingsHubPanel, isBack: true);
-            RefreshHubSummaries(TelegramAppService.Instance);
+            int animSeq = ++_sectionAnimSeq;
+            FrameworkElement outgoing = wasInCategory ? GetCategoryPanel(prevCategory) : null;
+
+            void SwapToHub()
+            {
+                if (animSeq != _sectionAnimSeq) return;
+                ApplyVisibleSection(null);
+                HeaderTitle.Text = AppResources.Get("Settings", "Settings").ToUpper();
+                App.ActivePageBackHandler = null;
+                App.UpdateBackButtonVisibility(Frame);
+                try { SettingsScrollViewer.ChangeView(null, 0, null, true); } catch { }
+                if (animateBack && wasInCategory)
+                    MetroAnimationHelper.PlayTurnstileEnter(SettingsHubPanel, isBack: true);
+                RefreshHubSummaries(TelegramAppService.Instance);
+            }
+
+            if (animateBack && wasInCategory && outgoing != null && outgoing.Visibility == Visibility.Visible)
+            {
+                MetroAnimationHelper.PlayTurnstileExit(outgoing, isBack: true, SwapToHub, durationMs: 85);
+            }
+            else
+            {
+                SwapToHub();
+            }
         }
 
         private void ShowCategory(string category, bool animate = true)
@@ -267,49 +316,43 @@ namespace TelegramClient.UWP.Views
             }
 
             EnsureSettingsControlsSynced(TelegramAppService.Instance);
+            string prevCategory = _activeCategory;
             _activeCategory = category;
             if (!_openedDirectlyToSection)
                 SettingsHelper.SetValue("SettingsLastCategory", category);
             if (category == "data")
                 EnsureProxyEditorBuilt();
 
-            SettingsHubPanel.Visibility = Visibility.Collapsed;
-            SectionProfile.Visibility = category == "profile" ? Visibility.Visible : Visibility.Collapsed;
-            SectionNotifications.Visibility = category == "notifications" ? Visibility.Visible : Visibility.Collapsed;
-            SectionPrivacy.Visibility = category == "privacy" ? Visibility.Visible : Visibility.Collapsed;
-            SectionChats.Visibility = category == "chats" ? Visibility.Visible : Visibility.Collapsed;
-            SectionData.Visibility = category == "data" ? Visibility.Visible : Visibility.Collapsed;
-            SectionFolders.Visibility = category == "folders" ? Visibility.Visible : Visibility.Collapsed;
-            SectionLanguage.Visibility = category == "language" ? Visibility.Visible : Visibility.Collapsed;
-            SectionAbout.Visibility = category == "about" ? Visibility.Visible : Visibility.Collapsed;
+            int animSeq = ++_sectionAnimSeq;
+            FrameworkElement outgoing = GetCategoryPanel(prevCategory);
+            FrameworkElement targetSection = GetCategoryPanel(category);
 
-            HeaderTitle.Text = GetCategoryHeaderTitle(category).ToUpper();
-            App.ActivePageBackHandler = HandleHardwareBack;
-            App.UpdateBackButtonVisibility(Frame);
-            try { SettingsScrollViewer.ChangeView(null, 0, null, true); } catch { }
-
-            if (animate)
+            void SwapToCategory()
             {
-                FrameworkElement targetSection = null;
-                switch (category)
-                {
-                    case "profile": targetSection = SectionProfile; break;
-                    case "notifications": targetSection = SectionNotifications; break;
-                    case "privacy": targetSection = SectionPrivacy; break;
-                    case "chats": targetSection = SectionChats; break;
-                    case "data": targetSection = SectionData; break;
-                    case "folders": targetSection = SectionFolders; break;
-                    case "language": targetSection = SectionLanguage; break;
-                    case "about": targetSection = SectionAbout; break;
-                }
-                if (targetSection != null)
+                if (animSeq != _sectionAnimSeq) return;
+                ApplyVisibleSection(category);
+                HeaderTitle.Text = GetCategoryHeaderTitle(category).ToUpper();
+                App.ActivePageBackHandler = HandleHardwareBack;
+                App.UpdateBackButtonVisibility(Frame);
+                try { SettingsScrollViewer.ChangeView(null, 0, null, true); } catch { }
+
+                if (animate && targetSection != null)
                     MetroAnimationHelper.PlayTurnstileEnter(targetSection, isBack: false);
+
+                if (category == "folders")
+                    _ = RefreshFoldersAsync();
+                else if (category == "data")
+                    TransportStatusText.Text = TelegramAppService.Instance.GetTransportInfo();
             }
 
-            if (category == "folders")
-                _ = RefreshFoldersAsync();
-            else if (category == "data")
-                TransportStatusText.Text = TelegramAppService.Instance.GetTransportInfo();
+            if (animate && outgoing != null && !ReferenceEquals(outgoing, targetSection) && outgoing.Visibility == Visibility.Visible)
+            {
+                MetroAnimationHelper.PlayTurnstileExit(outgoing, isBack: false, SwapToCategory, durationMs: 85);
+            }
+            else
+            {
+                SwapToCategory();
+            }
         }
 
         private bool HandleHardwareBack()
@@ -474,7 +517,7 @@ namespace TelegramClient.UWP.Views
 
             svc.PendingReturnAccountSlot = svc.ActiveAccountSlot;
             await svc.SwitchAccountAsync(freeSlot, allowBlankForNewLogin: true);
-            Frame.Navigate(typeof(SignInView));
+            MetroAnimationHelper.NavigateTurnstile(Frame, typeof(SignInView));
         }
 
         private void RefreshHubSummaries(TelegramAppService svc)
@@ -1399,7 +1442,7 @@ namespace TelegramClient.UWP.Views
             if (svc.CurrentUserId == 0) return;
             svc.SelectedPeer = new PeerUser { user_id = svc.CurrentUserId };
             svc.SelectedWith = svc.CurrentUser;
-            Frame.Navigate(typeof(DialogDetailsView));
+            MetroAnimationHelper.NavigateTurnstile(Frame, typeof(DialogDetailsView));
         }
 
         private async void RefreshDevicesSummaryAsync()
@@ -1800,7 +1843,7 @@ namespace TelegramClient.UWP.Views
 
         private void OpenStorageManagerButton_Click(object sender, RoutedEventArgs e)
         {
-            Frame.Navigate(typeof(StorageView));
+            MetroAnimationHelper.NavigateTurnstile(Frame, typeof(StorageView));
         }
 
         private async void HideReadTimeSwitch_Toggled(object sender, RoutedEventArgs e)
@@ -1945,6 +1988,26 @@ namespace TelegramClient.UWP.Views
             TelegramAppService.Instance.SmartRepliesEnabled = SmartRepliesSwitch.IsOn;
         }
 
+        private void AiAssistantEnabledSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing) return;
+            TelegramAppService.Instance.AiAssistantEnabled = AiAssistantEnabledSwitch.IsOn;
+        }
+
+        private void VoiceDictationEnabledSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing) return;
+            TelegramAppService.Instance.VoiceDictationEnabled = VoiceDictationEnabledSwitch.IsOn;
+        }
+
+        private void VoiceDictationLangComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_initializing) return;
+            var tag = (VoiceDictationLangComboBox.SelectedItem as ComboBoxItem)?.Tag as string;
+            if (!string.IsNullOrWhiteSpace(tag))
+                TelegramAppService.Instance.VoiceDictationLanguage = tag;
+        }
+
         private void WakeScreenOnPushSwitch_Toggled(object sender, RoutedEventArgs e)
         {
             if (_initializing) return;
@@ -2080,6 +2143,7 @@ namespace TelegramClient.UWP.Views
             {
                 ApplicationLanguages.PrimaryLanguageOverride = tag;
                 AppResources.Reset();
+                _lastLocEpoch = Loc.CurrentCultureEpoch;
                 Loc.RefreshTree(this);
                 _initializing = true;
                 RefreshSoundOptionLabels();
@@ -2103,7 +2167,7 @@ namespace TelegramClient.UWP.Views
 
         private void DevicesButton_Click(object sender, RoutedEventArgs e)
         {
-            Frame.Navigate(typeof(DevicesView));
+            MetroAnimationHelper.NavigateTurnstile(Frame, typeof(DevicesView));
         }
 
         private async void LogOutButton_Click(object sender, RoutedEventArgs e)
@@ -2120,11 +2184,9 @@ namespace TelegramClient.UWP.Views
             {
                 await TelegramAppService.Instance.LogOutAsync();
                 if (TelegramAppService.Instance.IsAuthorized)
-                    Frame.Navigate(typeof(ShellView));
+                    MetroAnimationHelper.NavigateTurnstile(Frame, typeof(ShellView), clearBackStack: true);
                 else
-                    Frame.Navigate(typeof(StartupView));
-                Frame.BackStack.Clear();
-                App.UpdateBackButtonVisibility(Frame);
+                    MetroAnimationHelper.NavigateTurnstile(Frame, typeof(StartupView), clearBackStack: true);
             }
         }
 
@@ -2135,7 +2197,7 @@ namespace TelegramClient.UWP.Views
                 ShowHub(animateBack: true);
                 return;
             }
-            if (Frame.CanGoBack) Frame.GoBack();
+            MetroAnimationHelper.GoBackTurnstile(Frame);
         }
     }
 }

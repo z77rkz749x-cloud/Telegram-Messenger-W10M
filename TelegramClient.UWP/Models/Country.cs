@@ -44,7 +44,108 @@ namespace TelegramClient.UWP.Models
         {
             if (string.IsNullOrWhiteSpace(phoneCode)) return null;
             var clean = phoneCode.Trim().TrimStart('+');
+            if (clean == "1") return FindByIso("US");
+            if (clean == "7") return FindByIso("RU");
             return All.FirstOrDefault(c => string.Equals(c.PhoneCode, clean, StringComparison.OrdinalIgnoreCase));
+        }
+
+        public static Country GetDefaultForLanguage(string langTag, string detectedIso = null)
+        {
+            string effective = langTag;
+            if (string.IsNullOrWhiteSpace(effective))
+            {
+                try { effective = Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride; } catch { }
+            }
+            if (string.IsNullOrWhiteSpace(effective))
+            {
+                try { effective = Windows.Globalization.ApplicationLanguages.Languages.FirstOrDefault(); } catch { }
+            }
+            if (string.IsNullOrWhiteSpace(effective))
+            {
+                try { effective = System.Globalization.CultureInfo.CurrentUICulture.Name; } catch { }
+            }
+
+            string iso = MapLanguageToCountryIso(effective);
+            if (!string.IsNullOrEmpty(iso))
+            {
+                var byLang = FindByIso(iso);
+                if (byLang != null) return byLang;
+            }
+
+            var detected = FindByIso(detectedIso);
+            if (detected != null) return detected;
+
+            try
+            {
+                var geo = new Windows.Globalization.GeographicRegion();
+                var byGeo = FindByIso(geo.CodeTwoLetter);
+                if (byGeo != null) return byGeo;
+            }
+            catch { }
+
+            return FindByIso("US") ?? All[0];
+        }
+
+        private static string MapLanguageToCountryIso(string lang)
+        {
+            if (string.IsNullOrWhiteSpace(lang)) return null;
+            string l = lang.Trim().Replace('_', '-').ToLowerInvariant();
+
+            if (l.StartsWith("en-gb")) return "GB";
+            if (l.StartsWith("en-ca")) return "CA";
+            if (l.StartsWith("en-au")) return "AU";
+            if (l.StartsWith("en-nz")) return "NZ";
+            if (l.StartsWith("en-ie")) return "IE";
+            if (l == "en" || l.StartsWith("en-")) return "US";
+
+            if (l == "ru" || l.StartsWith("ru-")) return "RU";
+            if (l == "uk" || l.StartsWith("uk-")) return "UA";
+            if (l == "be" || l.StartsWith("be-")) return "BY";
+            if (l == "kk" || l.StartsWith("kk-")) return "KZ";
+
+            if (l.StartsWith("de-at")) return "AT";
+            if (l.StartsWith("de-ch")) return "CH";
+            if (l == "de" || l.StartsWith("de-")) return "DE";
+
+            if (l.StartsWith("es-mx")) return "MX";
+            if (l.StartsWith("es-ar")) return "AR";
+            if (l.StartsWith("es-co")) return "CO";
+            if (l == "es" || l.StartsWith("es-")) return "ES";
+
+            if (l.StartsWith("fr-ca")) return "CA";
+            if (l.StartsWith("fr-be")) return "BE";
+            if (l.StartsWith("fr-ch")) return "CH";
+            if (l == "fr" || l.StartsWith("fr-")) return "FR";
+
+            if (l == "it" || l.StartsWith("it-")) return "IT";
+            if (l.StartsWith("nl-be")) return "BE";
+            if (l == "nl" || l.StartsWith("nl-")) return "NL";
+            if (l == "pl" || l.StartsWith("pl-")) return "PL";
+
+            if (l.StartsWith("pt-br")) return "BR";
+            if (l == "pt" || l.StartsWith("pt-")) return "PT";
+            if (l == "tr" || l.StartsWith("tr-")) return "TR";
+            if (l == "cs" || l.StartsWith("cs-")) return "CZ";
+
+            if (l.StartsWith("ar-eg")) return "EG";
+            if (l.StartsWith("ar-ae")) return "AE";
+            if (l == "ar" || l.StartsWith("ar-")) return "SA";
+
+            if (l.StartsWith("zh-tw") || l.StartsWith("zh-hant")) return "TW";
+            if (l.StartsWith("zh-hk")) return "HK";
+            if (l.StartsWith("zh-mo")) return "MO";
+            if (l == "zh" || l.StartsWith("zh-")) return "CN";
+
+            if (l == "ja" || l.StartsWith("ja-")) return "JP";
+            if (l == "ko" || l.StartsWith("ko-")) return "KR";
+            if (l == "hi" || l.StartsWith("hi-")) return "IN";
+            if (l == "id" || l.StartsWith("id-")) return "ID";
+            if (l == "vi" || l.StartsWith("vi-")) return "VN";
+            if (l == "ro" || l.StartsWith("ro-")) return "RO";
+            if (l == "hu" || l.StartsWith("hu-")) return "HU";
+            if (l == "el" || l.StartsWith("el-")) return "GR";
+
+            return null;
         }
 
         private static List<Country> BuildList()

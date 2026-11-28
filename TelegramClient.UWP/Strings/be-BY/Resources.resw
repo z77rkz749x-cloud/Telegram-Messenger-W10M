@@ -145,6 +145,9 @@
   <data name="AiAskAction" xml:space="preserve">
     <value>Спытаць</value>
   </data>
+  <data name="AiAssistantEnableSetting" xml:space="preserve">
+    <value>Разумны памочнік у чатах</value>
+  </data>
   <data name="AiAssistantTitle" xml:space="preserve">
     <value>ШІ-памочнік</value>
   </data>
@@ -153,6 +156,9 @@
   </data>
   <data name="AiImproveDraftAction" xml:space="preserve">
     <value>Палепшыць чарнавік</value>
+  </data>
+  <data name="AiModeCloudDefault" xml:space="preserve">
+    <value>Воблачны ШІ</value>
   </data>
   <data name="AiModeOffline" xml:space="preserve">
     <value>Убудаваны памочнік</value>
@@ -167,7 +173,7 @@
     <value>Налады памочніка</value>
   </data>
   <data name="AiSettingsHint" xml:space="preserve">
-    <value>Працуе адразу без налады. Пры жаданні дадай свой ключ.</value>
+    <value>Воблачны ШІ працуе адразу без налады. Пры жаданні дадай асабісты ключ.</value>
   </data>
   <data name="AiSummarizeAction" xml:space="preserve">
     <value>Кароткі змест чата</value>
@@ -2394,6 +2400,12 @@
   </data>
   <data name="Visible" xml:space="preserve">
     <value>Бачная</value>
+  </data>
+  <data name="VoiceDictationEnableSetting" xml:space="preserve">
+    <value>Кнопка галасавога ўводу</value>
+  </data>
+  <data name="VoiceDictationLangLabel" xml:space="preserve">
+    <value>Мова галасавога ўводу</value>
   </data>
   <data name="VoiceEncodeFailed" xml:space="preserve">
     <value>Не ўдалося адправіць галасавое паведамленне.</value>

@@ -1,9 +1,12 @@
 using System;
 using System.Globalization;
+using System.Threading.Tasks;
 using TelegramClient.UWP.Services;
+using TelegramClient.UWP.Utils;
 using Windows.ApplicationModel.Resources;
 using Windows.ApplicationModel.Resources.Core;
 using Windows.UI.Text;
+using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Documents;
 
@@ -84,6 +87,76 @@ namespace TelegramClient.UWP.Resources
             }
             catch { }
             Reset();
+        }
+
+        public static async Task<bool> ShowLanguagePickerDialogAsync()
+        {
+            var langs = new[]
+            {
+                ("", Get("SystemDefaultLang", "System Default")),
+                ("ru-RU", "Русский"),
+                ("uk-UA", "Українська"),
+                ("be-BY", "Беларуская"),
+                ("kk-KZ", "Қазақша"),
+                ("en-US", "English"),
+                ("de-DE", "Deutsch"),
+                ("es-ES", "Español"),
+                ("fr-FR", "Français"),
+                ("it-IT", "Italiano"),
+                ("nl-NL", "Nederlands"),
+                ("pl-PL", "Polski"),
+                ("pt-PT", "Português"),
+                ("tr-TR", "Türkçe"),
+                ("cs-CZ", "Čeština"),
+                ("ar-SA", "العربية"),
+                ("zh-CN", "中文"),
+                ("ja-JP", "日本語"),
+                ("ko-KR", "한국어"),
+                ("hi-IN", "हिन्दी"),
+                ("id-ID", "Bahasa Indonesia"),
+                ("vi-VN", "Tiếng Việt"),
+                ("ro-RO", "Română"),
+                ("hu-HU", "Magyar"),
+                ("el-GR", "Ελληνικά")
+            };
+
+            string current = TelegramAppService.Instance.LanguageOverride ?? string.Empty;
+            string chosenTag = null;
+            ContentDialog dlg = null;
+
+            var panel = new StackPanel { MinWidth = 260 };
+            foreach (var entry in langs)
+            {
+                bool active = string.Equals(entry.Item1, current, StringComparison.OrdinalIgnoreCase);
+                var btn = new Button
+                {
+                    Content = active ? ("✓ " + entry.Item2) : entry.Item2,
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    HorizontalContentAlignment = HorizontalAlignment.Left,
+                    FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal,
+                    Margin = new Thickness(0, 0, 0, 4)
+                };
+                string tag = entry.Item1;
+                btn.Click += (_, __) =>
+                {
+                    chosenTag = tag;
+                    try { dlg?.Hide(); } catch { }
+                };
+                panel.Children.Add(btn);
+            }
+
+            dlg = new ContentDialog
+            {
+                Title = Get("LanguageLabel", "Language"),
+                Content = new ScrollViewer { Content = panel, MaxHeight = 380 },
+                SecondaryButtonText = Get("Close", "Close")
+            };
+
+            await UiDialogHelper.ShowSafeAsync(dlg);
+            if (chosenTag == null) return false;
+            TelegramAppService.Instance.LanguageOverride = chosenTag;
+            SetLanguageOverride(chosenTag);
+            return true;
         }
 
         public static CultureInfo GetCurrentCulture()
