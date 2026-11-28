@@ -269,12 +269,10 @@ jobs:
             New-Item -ItemType Directory -Force -Path $bundleMainIn, $bundleBetaIn | Out-Null
 
             Copy-Item $mainArmSrc   (Join-Path $bundleMainIn "TelegramMessenger_1.0.1.0_ARM32.appx") -Force
-            Copy-Item $mainArm64Src (Join-Path $bundleMainIn "TelegramMessenger_1.0.1.0_ARM64.appx") -Force
             Copy-Item $mainX86Src   (Join-Path $bundleMainIn "TelegramMessenger_1.0.1.0_x86.appx")   -Force
             Copy-Item $mainX64Src   (Join-Path $bundleMainIn "TelegramMessenger_1.0.1.0_x64.appx")   -Force
 
             Copy-Item $betaArmSrc   (Join-Path $bundleBetaIn "TelegramBeta_1.0.1.0_ARM32.appx") -Force
-            Copy-Item $betaArm64Src (Join-Path $bundleBetaIn "TelegramBeta_1.0.1.0_ARM64.appx") -Force
             Copy-Item $betaX86Src   (Join-Path $bundleBetaIn "TelegramBeta_1.0.1.0_x86.appx")   -Force
             Copy-Item $betaX64Src   (Join-Path $bundleBetaIn "TelegramBeta_1.0.1.0_x64.appx")   -Force
 
@@ -283,9 +281,9 @@ jobs:
             $mainBundleDst  = Join-Path $artDir "TelegramMessenger_1.0.1.0.appxbundle"
             $betaBundleDst  = Join-Path $artDir "TelegramBeta_1.0.1.0.appxbundle"
 
-            & $makeappx.FullName bundle /nv /d "$bundleMainIn" /p "$mainNeutralDst" /bv 1.0.1.0 /o
+            & $makeappx.FullName bundle /d "$bundleMainIn" /p "$mainNeutralDst" /bv 1.0.1.0 /o
             if ($LASTEXITCODE -ne 0) { throw "makeappx bundle failed on main (exit $LASTEXITCODE)" }
-            & $makeappx.FullName bundle /nv /d "$bundleBetaIn" /p "$betaNeutralDst" /bv 1.0.1.0 /o
+            & $makeappx.FullName bundle /d "$bundleBetaIn" /p "$betaNeutralDst" /bv 1.0.1.0 /o
             if ($LASTEXITCODE -ne 0) { throw "makeappx bundle failed on beta (exit $LASTEXITCODE)" }
 
             $pkgsToSign = @(
