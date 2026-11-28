@@ -3,6 +3,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using TelegramClient.UWP.Media;
+using TelegramClient.UWP.Models;
 using TelegramClient.UWP.Resources;
 using TelegramClient.UWP.Services;
 using Windows.Data.Json;
