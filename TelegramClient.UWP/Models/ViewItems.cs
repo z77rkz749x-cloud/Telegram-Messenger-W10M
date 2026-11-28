@@ -607,6 +607,7 @@ namespace TelegramClient.UWP.Models
                 int w = 0, h = 0;
                 if (sz is PhotoSize ps) { w = ps.w; h = ps.h; }
                 else if (sz is PhotoSizeProgressive psp) { w = psp.w; h = psp.h; }
+                else if (sz is PhotoCachedSize pcs) { w = pcs.w; h = pcs.h; }
                 if (w > width && h > 0)
                 {
                     width = w;
@@ -614,6 +615,23 @@ namespace TelegramClient.UWP.Models
                 }
             }
             return width > 0 && height > 0;
+        }
+
+        public static void ComputeChatPhotoBox(int pw, int ph, bool isChannelPost, out double boxW, out double boxH)
+        {
+            double maxW = isChannelPost ? 236.0 : 204.0;
+            double maxH = isChannelPost ? 224.0 : 216.0;
+            double minW = isChannelPost ? 96.0 : 84.0;
+            double minH = isChannelPost ? 72.0 : 64.0;
+            if (pw <= 0 || ph <= 0)
+            {
+                boxW = isChannelPost ? 216.0 : 188.0;
+                boxH = isChannelPost ? 152.0 : 140.0;
+                return;
+            }
+            double scale = Math.Min(1.0, Math.Min(maxW / pw, maxH / ph));
+            boxW = Math.Max(minW, Math.Round(pw * scale));
+            boxH = Math.Max(minH, Math.Round(ph * scale));
         }
 
         public static string FormatDateHeader(DateTime dtUtc)
@@ -1195,12 +1213,12 @@ namespace TelegramClient.UWP.Models
         public Photo PhotoMedia { get; set; }
         public int PhotoSizeBytes { get; set; }
         public bool IsPhoto => PhotoMedia != null;
-        public double PhotoDisplayWidth { get; set; } = double.NaN;
-        public double PhotoDisplayHeight { get; set; } = double.NaN;
-        public double PhotoDisplayMaxWidth { get; set; } = 256;
-        public double PhotoDisplayMaxHeight { get; set; } = 280;
-        public double PhotoPlaceholderWidth { get; set; } = 220;
-        public double PhotoPlaceholderHeight { get; set; } = 148;
+        public double PhotoDisplayWidth { get; set; } = 188;
+        public double PhotoDisplayHeight { get; set; } = 140;
+        public double PhotoDisplayMaxWidth { get; set; } = 236;
+        public double PhotoDisplayMaxHeight { get; set; } = 224;
+        public double PhotoPlaceholderWidth { get; set; } = 188;
+        public double PhotoPlaceholderHeight { get; set; } = 140;
         public double StickerDisplayWidth { get; set; } = 170;
         public double StickerDisplayHeight { get; set; } = 170;
 
@@ -1413,9 +1431,9 @@ namespace TelegramClient.UWP.Models
         public Visibility VideoThumbVisibility => VideoCardVisibility == Visibility.Visible && _mediaImage != null ? Visibility.Visible : Visibility.Collapsed;
         public Visibility RoundThumbVisibility => VideoCardVisibility == Visibility.Visible && IsRoundVideo && _mediaImage != null ? Visibility.Visible : Visibility.Collapsed;
         public Visibility RectVideoThumbVisibility => VideoCardVisibility == Visibility.Visible && !IsRoundVideo && _mediaImage != null ? Visibility.Visible : Visibility.Collapsed;
-        public double VideoFrameWidth => MediaKind == MessageMediaKind.RoundVideo ? 190.0 : 252.0;
-        public double VideoFrameHeight => MediaKind == MessageMediaKind.RoundVideo ? 190.0 : 172.0;
-        public CornerRadius VideoFrameCorner => MediaKind == MessageMediaKind.RoundVideo ? new CornerRadius(95) : new CornerRadius(2);
+        public double VideoFrameWidth => MediaKind == MessageMediaKind.RoundVideo ? 180.0 : 212.0;
+        public double VideoFrameHeight => MediaKind == MessageMediaKind.RoundVideo ? 180.0 : 146.0;
+        public CornerRadius VideoFrameCorner => MediaKind == MessageMediaKind.RoundVideo ? new CornerRadius(90) : new CornerRadius(2);
 
         public int TtlSeconds { get; set; }
         public string TtlBadgeText => TtlSeconds == 0x7FFFFFFF
@@ -1594,9 +1612,9 @@ namespace TelegramClient.UWP.Models
         public Visibility ViewsVisibility => string.IsNullOrEmpty(_viewsText) ? Visibility.Collapsed : Visibility.Visible;
         public string MediaBadgeText { get; set; }
         public Visibility MediaBadgeVisibility => string.IsNullOrEmpty(MediaBadgeText) ? Visibility.Collapsed : Visibility.Visible;
-        public double PostImageMaxWidth { get; set; } = 420;
-        public double PostImageMaxHeight { get; set; } = 280;
-        public HorizontalAlignment PostImageAlignment { get; set; } = HorizontalAlignment.Stretch;
+        public double PostImageMaxWidth { get; set; } = 216;
+        public double PostImageMaxHeight { get; set; } = 152;
+        public HorizontalAlignment PostImageAlignment { get; set; } = HorizontalAlignment.Left;
     }
 
     public class WaveformBarItem

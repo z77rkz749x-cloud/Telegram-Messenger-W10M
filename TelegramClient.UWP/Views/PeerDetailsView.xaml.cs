@@ -21,6 +21,7 @@ using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Input;
 using Windows.UI.Xaml.Media;
+using Windows.UI.Xaml.Media.Imaging;
 using Windows.UI.Xaml.Navigation;
 
 namespace TelegramClient.UWP.Views
@@ -616,9 +617,23 @@ namespace TelegramClient.UWP.Views
             NextPhotoButton.Visibility = (index + 1) < _sharedPhotos.Count ? Visibility.Visible : Visibility.Collapsed;
 
             if (item.Thumbnail != null)
+            {
+                ApplyPeerPhotoBounds(FullScreenPhotoImage, item.Thumbnail, item.Photo);
                 FullScreenPhotoImage.Source = item.Thumbnail;
+            }
+            else
+            {
+                ApplyPeerPhotoBounds(FullScreenPhotoImage, null, item.Photo);
+            }
+            SyncPeerViewerViewport();
             bool wasVisible = PhotoViewerOverlay.Visibility == Visibility.Visible;
             PhotoViewerOverlay.Visibility = Visibility.Visible;
+            try { PeerZoomScrollViewer?.ChangeView(0, 0, 1.0f, true); } catch { }
+            _ = Dispatcher.RunAsync(Windows.UI.Core.CoreDispatcherPriority.Normal, () =>
+            {
+                SyncPeerViewerViewport();
+                try { PeerZoomScrollViewer?.ChangeView(0, 0, 1.0f, true); } catch { }
+            });
             if (!wasVisible)
                 MetroAnimationHelper.PlaySwivelPopup(PhotoViewerOverlay);
 
@@ -626,8 +641,63 @@ namespace TelegramClient.UWP.Views
             {
                 var full = await TelegramAppService.Instance.LoadPhotoAsync(item.Photo, fullRes: true);
                 if (full != null && _viewerPhotoIndex == index)
+                {
+                    ApplyPeerPhotoBounds(FullScreenPhotoImage, full, item.Photo);
                     FullScreenPhotoImage.Source = full;
+                }
             }
+        }
+
+        private void PeerZoomScrollViewer_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            SyncPeerViewerViewport();
+        }
+
+        private void SyncPeerViewerViewport()
+        {
+            if (PeerZoomViewport == null) return;
+            double w = PeerZoomScrollViewer != null && PeerZoomScrollViewer.ActualWidth > 0 ? PeerZoomScrollViewer.ActualWidth : 0;
+            double h = PeerZoomScrollViewer != null && PeerZoomScrollViewer.ActualHeight > 0 ? PeerZoomScrollViewer.ActualHeight : 0;
+            if (w <= 0 || h <= 0)
+            {
+                if (this.ActualWidth > 0 && this.ActualHeight > 0)
+                {
+                    w = this.ActualWidth;
+                    h = this.ActualHeight;
+                }
+                else
+                {
+                    var bounds = Window.Current != null ? Window.Current.Bounds : new Windows.Foundation.Rect(0, 0, 360, 640);
+                    w = bounds.Width > 0 ? bounds.Width : 360;
+                    h = bounds.Height > 0 ? bounds.Height : 640;
+                }
+            }
+            PeerZoomViewport.Width = w;
+            PeerZoomViewport.Height = h;
+        }
+
+        private static void ApplyPeerPhotoBounds(Image img, ImageSource src, Photo photo)
+        {
+            if (img == null) return;
+            double maxW = double.PositiveInfinity, maxH = double.PositiveInfinity;
+            int pxW = 0, pxH = 0;
+            if (src is BitmapImage bmp && bmp.PixelWidth > 0 && bmp.PixelHeight > 0)
+            {
+                pxW = bmp.PixelWidth;
+                pxH = bmp.PixelHeight;
+            }
+            else if (PeerUiHelper.TryGetPhotoDimensions(photo, out int pw, out int ph))
+            {
+                pxW = pw;
+                pxH = ph;
+            }
+            if (pxW > 0 && pxW < 360 && pxH > 0 && pxH < 360)
+            {
+                maxW = Math.Max(48, pxW);
+                maxH = Math.Max(48, pxH);
+            }
+            img.MaxWidth = maxW;
+            img.MaxHeight = maxH;
         }
 
         private async void PrevPhotoButton_Click(object sender, RoutedEventArgs e)

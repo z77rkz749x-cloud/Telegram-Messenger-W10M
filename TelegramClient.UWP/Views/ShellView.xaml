@@ -571,10 +571,10 @@
                                         </Grid>
 
                                         <Image Source="{Binding PostImage}"
-                                               Stretch="Uniform"
-                                               HorizontalAlignment="{Binding PostImageAlignment}"
-                                               MaxWidth="{Binding PostImageMaxWidth}"
-                                               MaxHeight="{Binding PostImageMaxHeight}"
+                                               Stretch="UniformToFill"
+                                               HorizontalAlignment="Left"
+                                               Width="{Binding PostImageMaxWidth}"
+                                               Height="{Binding PostImageMaxHeight}"
                                                Margin="0,8,0,0"
                                                Visibility="{Binding PostImageVisibility}"
                                                Tapped="FeedPhoto_Tapped" />
@@ -586,13 +586,13 @@
                                                 <ItemsPanelTemplate>
                                                     <VariableSizedWrapGrid MaximumRowsOrColumns="2"
                                                                            Orientation="Horizontal"
-                                                                           ItemWidth="154"
-                                                                           ItemHeight="120" />
+                                                                           ItemWidth="136"
+                                                                           ItemHeight="110" />
                                                 </ItemsPanelTemplate>
                                             </ItemsControl.ItemsPanel>
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <Grid Width="152" Height="118" Margin="1" Background="#1F888888" Tapped="FeedAlbumSlot_Tapped">
+                                                    <Grid Width="134" Height="108" Margin="1" Background="#1F888888" Tapped="FeedAlbumSlot_Tapped">
                                                         <ProgressBar IsIndeterminate="True"
                                                                      VerticalAlignment="Center"
                                                                      HorizontalAlignment="Center"
@@ -827,14 +827,23 @@
               Grid.RowSpan="2"
               Background="#F2000000"
               Visibility="Collapsed">
-            <ScrollViewer ZoomMode="Enabled"
+            <ScrollViewer x:Name="FeedZoomScrollViewer"
+                          ZoomMode="Enabled"
                           MinZoomFactor="1"
                           MaxZoomFactor="4"
                           HorizontalScrollMode="Auto"
                           VerticalScrollMode="Auto"
                           HorizontalScrollBarVisibility="Hidden"
-                          VerticalScrollBarVisibility="Hidden">
-                <Image x:Name="FeedFullPhotoImage" Stretch="Uniform" />
+                          VerticalScrollBarVisibility="Hidden"
+                          SizeChanged="FeedZoomScrollViewer_SizeChanged">
+                <Grid x:Name="FeedZoomViewport"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center">
+                    <Image x:Name="FeedFullPhotoImage"
+                           Stretch="Uniform"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+                </Grid>
             </ScrollViewer>
 
             <Border Background="#88000000"

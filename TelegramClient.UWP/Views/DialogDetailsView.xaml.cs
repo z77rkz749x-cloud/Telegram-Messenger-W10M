@@ -870,8 +870,9 @@ namespace TelegramClient.UWP.Views
             }
         }
 
-        private void ScrollDownButton_Click(object sender, RoutedEventArgs e)
+        private void ScrollDownButton_Tapped(object sender, TappedRoutedEventArgs e)
         {
+            e.Handled = true;
             _preserveUnreadPosition = false;
             _chatUnreadCount = 0;
             if (_peer != null)
@@ -1785,18 +1786,14 @@ namespace TelegramClient.UWP.Views
                 }
             }
 
-            if (photoMedia != null && PeerUiHelper.TryGetPhotoDimensions(photoMedia, out int pw, out int ph))
+            if (photoMedia != null)
             {
-                double scale = Math.Min(1.0, Math.Min(256.0 / pw, 280.0 / ph));
-                photoMaxW = Math.Max(36.0, Math.Round(pw * scale));
-                photoMaxH = Math.Max(36.0, Math.Round(ph * scale));
-                photoPhW = Math.Max(72.0, photoMaxW);
-                photoPhH = Math.Max(56.0, photoMaxH);
-                if (pw < 256 && ph < 280)
-                {
-                    photoExactW = Math.Max(36.0, pw);
-                    photoExactH = Math.Max(36.0, ph);
-                }
+                PeerUiHelper.TryGetPhotoDimensions(photoMedia, out int pw, out int ph);
+                PeerUiHelper.ComputeChatPhotoBox(pw, ph, isChannelPost, out photoExactW, out photoExactH);
+                photoMaxW = photoExactW;
+                photoMaxH = photoExactH;
+                photoPhW = photoExactW;
+                photoPhH = photoExactH;
             }
 
             string glyph = string.Empty;
@@ -4715,8 +4712,15 @@ namespace TelegramClient.UWP.Views
             {
                 ApplyFullScreenPhotoBounds(FullScreenPhotoImage, null, entry.photo);
             }
+            SyncPhotoViewerViewport();
             bool wasOpen = PhotoViewerOverlay.Visibility == Visibility.Visible;
             PhotoViewerOverlay.Visibility = Visibility.Visible;
+            try { PhotoZoomScrollViewer?.ChangeView(0, 0, 1.0f, true); } catch { }
+            _ = Dispatcher.RunAsync(Windows.UI.Core.CoreDispatcherPriority.Normal, () =>
+            {
+                SyncPhotoViewerViewport();
+                try { PhotoZoomScrollViewer?.ChangeView(0, 0, 1.0f, true); } catch { }
+            });
             if (!wasOpen)
                 MetroAnimationHelper.PlaySwivelPopup(PhotoViewerOverlay);
 
@@ -4735,6 +4739,34 @@ namespace TelegramClient.UWP.Views
                     _ = TryAutoSavePhotoToGalleryAsync(photoRef);
                 }
             }
+        }
+
+        private void PhotoZoomScrollViewer_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            SyncPhotoViewerViewport();
+        }
+
+        private void SyncPhotoViewerViewport()
+        {
+            if (PhotoZoomViewport == null) return;
+            double w = PhotoZoomScrollViewer != null && PhotoZoomScrollViewer.ActualWidth > 0 ? PhotoZoomScrollViewer.ActualWidth : 0;
+            double h = PhotoZoomScrollViewer != null && PhotoZoomScrollViewer.ActualHeight > 0 ? PhotoZoomScrollViewer.ActualHeight : 0;
+            if (w <= 0 || h <= 0)
+            {
+                if (RootGrid != null && RootGrid.ActualWidth > 0 && RootGrid.ActualHeight > 0)
+                {
+                    w = RootGrid.ActualWidth;
+                    h = RootGrid.ActualHeight;
+                }
+                else
+                {
+                    var bounds = Window.Current != null ? Window.Current.Bounds : new Windows.Foundation.Rect(0, 0, 360, 640);
+                    w = bounds.Width > 0 ? bounds.Width : 360;
+                    h = bounds.Height > 0 ? bounds.Height : 640;
+                }
+            }
+            PhotoZoomViewport.Width = w;
+            PhotoZoomViewport.Height = h;
         }
 
         private static void ApplyFullScreenPhotoBounds(Image img, ImageSource src, Photo photo)
@@ -5822,13 +5854,14 @@ namespace TelegramClient.UWP.Views
                 return;
             }
             MentionsUnreadText.Text = cnt > 99 ? "99+" : cnt.ToString(CultureInfo.InvariantCulture);
-            double bottomMargin = (ScrollDownFloatingPanel != null && ScrollDownFloatingPanel.Visibility == Visibility.Visible) ? 68 : 14;
-            MentionsFloatingPanel.Margin = new Thickness(0, 0, 14, bottomMargin);
+            double bottomMargin = (ScrollDownFloatingPanel != null && ScrollDownFloatingPanel.Visibility == Visibility.Visible) ? 60 : 12;
+            MentionsFloatingPanel.Margin = new Thickness(0, 0, 12, bottomMargin);
             MentionsFloatingPanel.Visibility = Visibility.Visible;
         }
 
-        private async void MentionsButton_Click(object sender, RoutedEventArgs e)
+        private async void MentionsButton_Tapped(object sender, TappedRoutedEventArgs e)
         {
+            e.Handled = true;
             if (_peer == null) return;
             try
             {

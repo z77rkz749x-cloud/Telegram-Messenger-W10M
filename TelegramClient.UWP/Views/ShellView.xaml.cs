@@ -1744,13 +1744,12 @@ namespace TelegramClient.UWP.Views
                 if (albumSlots == null && primaryPhoto == null && p.media != null && !(p.media is MessageMediaWebPage))
                     badge = PeerUiHelper.FormatMediaTag(p.media);
 
-                double postMaxW = 420, postMaxH = 280;
-                HorizontalAlignment postAlign = HorizontalAlignment.Stretch;
-                if (albumSlots == null && primaryPhoto != null && PeerUiHelper.TryGetPhotoDimensions(primaryPhoto, out int feedW, out int feedH) && feedW < 320)
+                double postMaxW = 216, postMaxH = 152;
+                HorizontalAlignment postAlign = HorizontalAlignment.Left;
+                if (albumSlots == null && primaryPhoto != null)
                 {
-                    postMaxW = Math.Max(48.0, feedW);
-                    postMaxH = Math.Max(48.0, Math.Min(280.0, feedH));
-                    postAlign = HorizontalAlignment.Left;
+                    PeerUiHelper.TryGetPhotoDimensions(primaryPhoto, out int feedW, out int feedH);
+                    PeerUiHelper.ComputeChatPhotoBox(feedW, feedH, isChannelPost: true, out postMaxW, out postMaxH);
                 }
 
                 desired.Add(new NewsFeedItem
@@ -1933,8 +1932,15 @@ namespace TelegramClient.UWP.Views
             {
                 ApplyFeedPhotoBounds(FeedFullPhotoImage, null, entry.photo);
             }
+            SyncFeedViewerViewport();
             bool wasVisible = FeedPhotoOverlay.Visibility == Visibility.Visible;
             FeedPhotoOverlay.Visibility = Visibility.Visible;
+            try { FeedZoomScrollViewer?.ChangeView(0, 0, 1.0f, true); } catch { }
+            _ = Dispatcher.RunAsync(Windows.UI.Core.CoreDispatcherPriority.Normal, () =>
+            {
+                SyncFeedViewerViewport();
+                try { FeedZoomScrollViewer?.ChangeView(0, 0, 1.0f, true); } catch { }
+            });
             if (!wasVisible)
                 MetroAnimationHelper.PlaySwivelPopup(FeedPhotoOverlay);
 
@@ -1948,6 +1954,34 @@ namespace TelegramClient.UWP.Views
                     FeedFullPhotoImage.Source = full;
                 }
             }
+        }
+
+        private void FeedZoomScrollViewer_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            SyncFeedViewerViewport();
+        }
+
+        private void SyncFeedViewerViewport()
+        {
+            if (FeedZoomViewport == null) return;
+            double w = FeedZoomScrollViewer != null && FeedZoomScrollViewer.ActualWidth > 0 ? FeedZoomScrollViewer.ActualWidth : 0;
+            double h = FeedZoomScrollViewer != null && FeedZoomScrollViewer.ActualHeight > 0 ? FeedZoomScrollViewer.ActualHeight : 0;
+            if (w <= 0 || h <= 0)
+            {
+                if (this.ActualWidth > 0 && this.ActualHeight > 0)
+                {
+                    w = this.ActualWidth;
+                    h = this.ActualHeight;
+                }
+                else
+                {
+                    var bounds = Window.Current != null ? Window.Current.Bounds : new Windows.Foundation.Rect(0, 0, 360, 640);
+                    w = bounds.Width > 0 ? bounds.Width : 360;
+                    h = bounds.Height > 0 ? bounds.Height : 640;
+                }
+            }
+            FeedZoomViewport.Width = w;
+            FeedZoomViewport.Height = h;
         }
 
         private static void ApplyFeedPhotoBounds(Image img, ImageSource src, Photo photo)

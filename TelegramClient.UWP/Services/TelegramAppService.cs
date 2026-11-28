@@ -4791,7 +4791,7 @@ namespace TelegramClient.UWP.Services
             string fullFileName = string.Format(CultureInfo.InvariantCulture, "ph_{0}.jpg", photo.id);
             string thumbFileName = string.Format(CultureInfo.InvariantCulture, "ph_th_{0}.jpg", photo.id);
 
-            int px = fullRes ? 0 : 280;
+            int px = fullRes ? 0 : 320;
             string fileName = fullRes ? fullFileName : thumbFileName;
             if (!fullRes)
             {

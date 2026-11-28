@@ -379,8 +379,23 @@
 
         <!-- Fullscreen Multi-Photo Viewer Overlay -->
         <Grid x:Name="PhotoViewerOverlay" Grid.RowSpan="3" Background="#F2000000" Visibility="Collapsed">
-            <ScrollViewer ZoomMode="Enabled" MinZoomFactor="1" MaxZoomFactor="4" HorizontalScrollMode="Auto" VerticalScrollMode="Auto">
-                <Image x:Name="FullScreenPhotoImage" Stretch="Uniform" />
+            <ScrollViewer x:Name="PeerZoomScrollViewer"
+                          ZoomMode="Enabled"
+                          MinZoomFactor="1"
+                          MaxZoomFactor="4"
+                          HorizontalScrollMode="Auto"
+                          VerticalScrollMode="Auto"
+                          HorizontalScrollBarVisibility="Hidden"
+                          VerticalScrollBarVisibility="Hidden"
+                          SizeChanged="PeerZoomScrollViewer_SizeChanged">
+                <Grid x:Name="PeerZoomViewport"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center">
+                    <Image x:Name="FullScreenPhotoImage"
+                           Stretch="Uniform"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+                </Grid>
             </ScrollViewer>
 
             <Border Background="#88000000" Padding="12,6" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12" CornerRadius="3">
