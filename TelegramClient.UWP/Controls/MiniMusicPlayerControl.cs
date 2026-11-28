@@ -31,7 +31,7 @@ namespace TelegramClient.UWP.Controls
         public int DurationSeconds { get; set; }
     }
 
-    public sealed class MiniMusicPlayerControl : Border
+    public sealed class MiniMusicPlayerControl : UserControl
     {
         private readonly MediaElement _player;
         private readonly Button _prevBtn;
@@ -79,10 +79,13 @@ namespace TelegramClient.UWP.Controls
         public MiniMusicPlayerControl()
         {
             Visibility = Visibility.Collapsed;
-            Background = PeerUiHelper.GetThemeBrush("AppSurfaceBrush", Color.FromArgb(255, 245, 245, 245));
-            BorderBrush = PeerUiHelper.GetThemeBrush("TelegramBlueBrush", Color.FromArgb(255, 44, 165, 224));
-            BorderThickness = new Thickness(0, 0, 0, 2);
-            Padding = new Thickness(4, 2, 4, 2);
+            var outerBorder = new Border
+            {
+                Background = PeerUiHelper.GetThemeBrush("AppSurfaceBrush", Color.FromArgb(255, 245, 245, 245)),
+                BorderBrush = PeerUiHelper.GetThemeBrush("TelegramBlueBrush", Color.FromArgb(255, 44, 165, 224)),
+                BorderThickness = new Thickness(0, 0, 0, 2),
+                Padding = new Thickness(4, 2, 4, 2)
+            };
 
             var fgBrush = PeerUiHelper.GetThemeBrush("AppForegroundBrush", Colors.Black);
             var subtleBrush = PeerUiHelper.GetThemeBrush("AppSubtleBrush", Color.FromArgb(255, 115, 115, 115));
@@ -216,7 +219,8 @@ namespace TelegramClient.UWP.Controls
             rootGrid.Children.Add(_closeBtn);
             rootGrid.Children.Add(_player);
 
-            Child = rootGrid;
+            outerBorder.Child = rootGrid;
+            Content = outerBorder;
 
             _progressTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) };
             _progressTimer.Tick += ProgressTimer_Tick;
