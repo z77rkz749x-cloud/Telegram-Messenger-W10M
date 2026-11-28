@@ -201,11 +201,11 @@ namespace TelegramClient.UWP.Utils
                     rot.InsertKeyFrame(1f, 0f, ease);
                     visual.StartAnimation("RotationAngleInDegrees", rot);
 
-                    var op = compositor.CreateScalarKeyFrameAnimation();
-                    op.Duration = TimeSpan.FromMilliseconds(25);
-                    op.InsertKeyFrame(0f, 0f);
-                    op.InsertKeyFrame(1f, 1f);
-                    visual.StartAnimation("Opacity", op);
+                    var compOp = compositor.CreateScalarKeyFrameAnimation();
+                    compOp.Duration = TimeSpan.FromMilliseconds(25);
+                    compOp.InsertKeyFrame(0f, 0f);
+                    compOp.InsertKeyFrame(1f, 1f);
+                    visual.StartAnimation("Opacity", compOp);
                     return;
                 }
                 catch { }

@@ -345,8 +345,8 @@ namespace TelegramClient.UWP.Views
 
                 var rowBtn = new Button
                 {
-                    HorizontalAlignment = HorizontalAlignment.Stretch,
-                    HorizontalContentAlignment = HorizontalContentAlignment.Stretch,
+                    HorizontalAlignment = Windows.UI.Xaml.HorizontalAlignment.Stretch,
+                    HorizontalContentAlignment = Windows.UI.Xaml.HorizontalAlignment.Stretch,
                     Background = new SolidColorBrush(Colors.Transparent),
                     BorderThickness = new Thickness(0),
                     Padding = new Thickness(0, 7, 0, 7)

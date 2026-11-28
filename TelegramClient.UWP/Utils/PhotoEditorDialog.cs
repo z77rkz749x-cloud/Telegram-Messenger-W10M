@@ -456,7 +456,7 @@ namespace TelegramClient.UWP.Utils
             var dst = new byte[len];
             if (Math.Abs(brightness) < 0.5 && Math.Abs(contrast) < 0.5)
             {
-                Buffer.BlockCopy(src, 0, dst, 0, len);
+                System.Buffer.BlockCopy(src, 0, dst, 0, len);
                 return dst;
             }
 
@@ -537,7 +537,7 @@ namespace TelegramClient.UWP.Utils
             var dst = new byte[cropW * cropH * 4];
             for (int y = 0; y < cropH; y++)
             {
-                Buffer.BlockCopy(src, ((y + offY) * w + offX) * 4, dst, y * cropW * 4, cropW * 4);
+                System.Buffer.BlockCopy(src, ((y + offY) * w + offX) * 4, dst, y * cropW * 4, cropW * 4);
             }
             return (dst, cropW, cropH);
         }

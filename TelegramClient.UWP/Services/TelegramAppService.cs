@@ -2095,7 +2095,7 @@ namespace TelegramClient.UWP.Services
                 throw new ArgumentException("Invalid secret chat partner.");
             var (g, p, rnd) = await EnsureDhConfigAsync().ConfigureAwait(false);
             var (secretA, gA) = SecretChatCrypto.GenerateDhSecretAndPublic(g, p, rnd);
-            var ecBase = await _client.Messages_RequestEncryption(ToInputUser(partner), Helpers.RandomInt(), gA).ConfigureAwait(false);
+            var ecBase = await _client.Messages_RequestEncryption(ToInputUser(partner), unchecked((int)Helpers.RandomLong()), gA).ConfigureAwait(false);
             if (ecBase is EncryptedChatWaiting ecw)
             {
                 _secretChats.RegisterOutgoingRequest(ActiveAccountSlot, ecw, secretA, CurrentUserId);

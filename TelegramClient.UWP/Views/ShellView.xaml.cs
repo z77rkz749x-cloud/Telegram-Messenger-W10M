@@ -2499,8 +2499,8 @@ namespace TelegramClient.UWP.Views
                 int targetSlot = info.Slot;
                 var btn = new Button
                 {
-                    HorizontalAlignment = HorizontalAlignment.Stretch,
-                    HorizontalContentAlignment = HorizontalContentAlignment.Stretch,
+                    HorizontalAlignment = Windows.UI.Xaml.HorizontalAlignment.Stretch,
+                    HorizontalContentAlignment = Windows.UI.Xaml.HorizontalAlignment.Stretch,
                     Background = new SolidColorBrush(Colors.Transparent),
                     BorderBrush = PeerUiHelper.GetThemeBrush("AppDividerBrush", Color.FromArgb(40, 128, 128, 128)),
                     BorderThickness = new Thickness(0, 0, 0, 1),

@@ -222,6 +222,16 @@ namespace TelegramClient.UWP.Utils
             }
         }
 
+        public static Task ShowMessageAsync(string title, string message)
+        {
+            return ShowSafeAsync(new ContentDialog
+            {
+                Title = title ?? string.Empty,
+                Content = message ?? string.Empty,
+                PrimaryButtonText = Resources.AppResources.Get("Ok", "OK")
+            });
+        }
+
         public static async Task<bool> ShowFeaturedStickersDialogAsync()
         {
             bool installedAny = false;
