@@ -236,7 +236,7 @@ namespace TelegramClient.UWP
                     var tileQuery = ParseQueryString(e.Arguments);
                     if (tileQuery.TryGetValue("peer", out var tilePeerKey))
                     {
-                        var tilePeer = TelegramAppService.ParsePeerKey(tilePeerKey);
+                        var tilePeer = TelegramAppService.Instance.ParsePeerKey(tilePeerKey);
                         if (tilePeer != null)
                         {
                             string activeKey = TelegramAppService.GetPeerKey(TelegramAppService.Instance.SelectedPeer);

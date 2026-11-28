@@ -1835,18 +1835,6 @@ namespace TelegramClient.UWP.Services
             return peer?.ID.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
         }
 
-        public static Peer ParsePeerKey(string key)
-        {
-            if (string.IsNullOrWhiteSpace(key)) return null;
-            if (key.StartsWith("u:", StringComparison.Ordinal) && long.TryParse(key.Substring(2), NumberStyles.Integer, CultureInfo.InvariantCulture, out long uid))
-                return new PeerUser { user_id = uid };
-            if (key.StartsWith("c:", StringComparison.Ordinal) && long.TryParse(key.Substring(2), NumberStyles.Integer, CultureInfo.InvariantCulture, out long cid))
-                return new PeerChat { chat_id = cid };
-            if (key.StartsWith("ch:", StringComparison.Ordinal) && long.TryParse(key.Substring(3), NumberStyles.Integer, CultureInfo.InvariantCulture, out long chid))
-                return new PeerChannel { channel_id = chid };
-            return null;
-        }
-
         public void CacheUsersAndChats(IDictionary<long, User> users, IDictionary<long, ChatBase> chats)
         {
             lock (_cacheLock)
