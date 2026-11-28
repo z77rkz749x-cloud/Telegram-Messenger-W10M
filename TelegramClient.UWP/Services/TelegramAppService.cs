@@ -3630,7 +3630,7 @@ namespace TelegramClient.UWP.Services
                 lock (_cacheLock)
                 {
                     if (_messagesByPeer.TryGetValue(key, out var list) && list.Count > 0)
-                        maxId = list.Max(m => m.ID);
+                        maxId = list.Keys.Max();
                     var dlg = _dialogs.FirstOrDefault(d => d?.peer != null && GetPeerKey(d.peer) == key);
                     if (dlg != null && dlg.top_message > maxId) maxId = dlg.top_message;
                 }
