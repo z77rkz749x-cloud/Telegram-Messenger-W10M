@@ -319,7 +319,7 @@ namespace TelegramClient.UWP.Utils
             if (string.IsNullOrWhiteSpace(raw)) return raw;
             string s = System.Text.RegularExpressions.Regex.Replace(raw.Trim(), @"\s{2,}", " ");
             if (s.Length > 0 && char.IsLetter(s[0]) && char.IsLower(s[0]))
-                s = char.ToUpper(s[0], CultureInfo.CurrentCulture) + s.Substring(1);
+                s = char.ToUpper(s[0]) + s.Substring(1);
             char last = s[s.Length - 1];
             if (last != '.' && last != '!' && last != '?' && last != '…')
                 s += ".";
