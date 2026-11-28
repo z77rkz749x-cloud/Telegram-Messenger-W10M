@@ -71,7 +71,7 @@ Makers van het originele Telegram:
 • Pavel Durov en Nikolai Durov — oprichters en makers van Telegram, 2013.
 • Telegram Messenger LLP en Telegram FZ-LLC — oorspronkelijk platform, ontwerp en wereldwijde cloudinfrastructuur.
 • Evgeny Nadymov — maker van de oorspronkelijke Telegram-app voor Windows Phone.
-• Windows 10 Mobile-editie 1.0.0.0 — ingebouwde camera met videoberichten en timer, directe meldingen bij slaapstand, snel berichtmenu, klassieke overgangen, botknoppen, vastgezette berichten, vermeldingen, cloudconcepten, spellen en 14 talen.</value>
+• Windows 10 Mobile-editie 1.0.0.0 — ingebouwde camera met videoberichten en timer, directe meldingen bij slaapstand, snel berichtmenu, klassieke overgangen, botknoppen, vastgezette berichten, vermeldingen, cloudconcepten, spellen en 14 talen, anoniem doorsturen, groepen en kanalen aanmaken, meervoudige selectie, naar datum springen, geschiedenis wissen, uitnodigingslinks en chattegels op Start.</value>
   </data>
   <data name="AccountDefault" xml:space="preserve">
     <value>Account</value>
@@ -135,6 +135,9 @@ Makers van het originele Telegram:
   </data>
   <data name="AllowOthersComplete" xml:space="preserve">
     <value>Anderen mogen taken afvinken</value>
+  </data>
+  <data name="AlsoDeleteForOther" xml:space="preserve">
+    <value>Ook verwijderen voor de ander</value>
   </data>
   <data name="Answer" xml:space="preserve">
     <value>Opnemen</value>
@@ -256,6 +259,9 @@ Makers van het originele Telegram:
   <data name="BowlingGameRoll" xml:space="preserve">
     <value>🎳  Bowlen</value>
   </data>
+  <data name="BroadcastChannelOption" xml:space="preserve">
+    <value>Uitzendkanaal</value>
+  </data>
   <data name="CachedFilesFmt" xml:space="preserve">
     <value>{0} bestanden in cache · {1}</value>
   </data>
@@ -373,11 +379,17 @@ Makers van het originele Telegram:
   <data name="Channel" xml:space="preserve">
     <value>Kanaal</value>
   </data>
+  <data name="ChannelAboutPlaceholder" xml:space="preserve">
+    <value>Beschrijving</value>
+  </data>
   <data name="ChannelInfoUpper" xml:space="preserve">
     <value>KANAALINFO</value>
   </data>
   <data name="ChannelLower" xml:space="preserve">
     <value>kanaal</value>
+  </data>
+  <data name="ChannelTitlePlaceholder" xml:space="preserve">
+    <value>Kanaalnaam</value>
   </data>
   <data name="Chat" xml:space="preserve">
     <value>Chat</value>
@@ -426,6 +438,12 @@ Makers van het originele Telegram:
   </data>
   <data name="ClearEmojiStatus" xml:space="preserve">
     <value>Status wissen</value>
+  </data>
+  <data name="ClearHistoryConfirm" xml:space="preserve">
+    <value>Alle berichten in deze chat verwijderen?</value>
+  </data>
+  <data name="ClearHistoryMenu" xml:space="preserve">
+    <value>Geschiedenis wissen</value>
   </data>
   <data name="ClearMediaCache" xml:space="preserve">
     <value>Mediacache wissen</value>
@@ -494,6 +512,9 @@ vanaf meerdere apparaten.</value>
   <data name="Copy" xml:space="preserve">
     <value>Kopieer</value>
   </data>
+  <data name="CopyInviteLinkBtn" xml:space="preserve">
+    <value>Uitnodigingslink</value>
+  </data>
   <data name="CopyMessageLink" xml:space="preserve">
     <value>Berichtlink kopiëren</value>
   </data>
@@ -504,6 +525,9 @@ vanaf meerdere apparaten.</value>
     <value>Maak</value>
   </data>
   <data name="CreateAction" xml:space="preserve">
+    <value>Maken</value>
+  </data>
+  <data name="CreateBtn" xml:space="preserve">
     <value>Maken</value>
   </data>
   <data name="CreateChecklistTitle" xml:space="preserve">
@@ -538,6 +562,12 @@ vanaf meerdere apparaten.</value>
   </data>
   <data name="Delete" xml:space="preserve">
     <value>Verwijder</value>
+  </data>
+  <data name="DeleteChatConfirm" xml:space="preserve">
+    <value>Deze chat verlaten of uit je lijst verwijderen?</value>
+  </data>
+  <data name="DeleteChatMenu" xml:space="preserve">
+    <value>Chat verwijderen</value>
   </data>
   <data name="DeleteContactAction" xml:space="preserve">
     <value>Contact verwijderen</value>
@@ -763,6 +793,9 @@ Geen abonnementskosten.</value>
   <data name="GroupNoun" xml:space="preserve">
     <value>Groep</value>
   </data>
+  <data name="GroupTitlePlaceholder" xml:space="preserve">
+    <value>Groepsnaam</value>
+  </data>
   <data name="Groups" xml:space="preserve">
     <value>Groepen</value>
   </data>
@@ -777,6 +810,9 @@ Geen abonnementskosten.</value>
   </data>
   <data name="HideReadTimeLabel" xml:space="preserve">
     <value>Leestijd verbergen</value>
+  </data>
+  <data name="HideSenderOption" xml:space="preserve">
+    <value>Naam van afzender verbergen</value>
   </data>
   <data name="HideTranslation" xml:space="preserve">
     <value>Vertaling verbergen</value>
@@ -815,6 +851,12 @@ Het is gratis en veilig.</value>
   </data>
   <data name="JoinLabel" xml:space="preserve">
     <value>Deelnemen</value>
+  </data>
+  <data name="JumpBtn" xml:space="preserve">
+    <value>Ga</value>
+  </data>
+  <data name="JumpToDateMenu" xml:space="preserve">
+    <value>Ga naar datum</value>
   </data>
   <data name="JustNowLabel" xml:space="preserve">
     <value>zojuist</value>
@@ -953,6 +995,9 @@ Als je uitlogt worden al je geheime chats verwijderd.</value>
   <data name="MediaVideo" xml:space="preserve">
     <value>Video</value>
   </data>
+  <data name="Members" xml:space="preserve">
+    <value>Leden</value>
+  </data>
   <data name="MembersCountFmt" xml:space="preserve">
     <value>{0} leden</value>
   </data>
@@ -1048,6 +1093,15 @@ Als je uitlogt worden al je geheime chats verwijderd.</value>
   </data>
   <data name="Name" xml:space="preserve">
     <value>Naam</value>
+  </data>
+  <data name="NewChannelMenu" xml:space="preserve">
+    <value>Nieuw kanaal</value>
+  </data>
+  <data name="NewChatMenu" xml:space="preserve">
+    <value>Nieuwe chat</value>
+  </data>
+  <data name="NewGroupMenu" xml:space="preserve">
+    <value>Nieuwe groep</value>
   </data>
   <data name="NewLoginDetected" xml:space="preserve">
     <value>Nieuwe aanmelding gedetecteerd</value>
@@ -1231,6 +1285,9 @@ Als je uitlogt worden al je geheime chats verwijderd.</value>
   </data>
   <data name="PinMessageMenu" xml:space="preserve">
     <value>Vastmaken</value>
+  </data>
+  <data name="PinToStartMenu" xml:space="preserve">
+    <value>Aan Start vastmaken</value>
   </data>
   <data name="PinToTop" xml:space="preserve">
     <value>Vastzetten bovenaan</value>
@@ -1491,6 +1548,9 @@ in de grootte van je media of chats. </value>
   <data name="SaveMediaMenu" xml:space="preserve">
     <value>Media opslaan</value>
   </data>
+  <data name="SaveToCloudMenu" xml:space="preserve">
+    <value>Opslaan in Opgeslagen berichten</value>
+  </data>
   <data name="SaveToGalleryLabel" xml:space="preserve">
     <value>Foto's opslaan in galerij</value>
   </data>
@@ -1527,6 +1587,9 @@ in de grootte van je media of chats. </value>
   <data name="Search" xml:space="preserve">
     <value>Zoeken</value>
   </data>
+  <data name="SearchChatsPlaceholder" xml:space="preserve">
+    <value>Zoek chats...</value>
+  </data>
   <data name="SearchGifsPlaceholder" xml:space="preserve">
     <value>GIF's zoeken...</value>
   </data>
@@ -1548,6 +1611,12 @@ tegen aanvallen van hackers.</value>
   </data>
   <data name="SelectChatHint" xml:space="preserve">
     <value>Selecteer een chat om te beginnen</value>
+  </data>
+  <data name="SelectMessagesMenu" xml:space="preserve">
+    <value>Berichten selecteren</value>
+  </data>
+  <data name="SelectedCountFmt" xml:space="preserve">
+    <value>Geselecteerd: {0}</value>
   </data>
   <data name="Send" xml:space="preserve">
     <value>Stuur</value>

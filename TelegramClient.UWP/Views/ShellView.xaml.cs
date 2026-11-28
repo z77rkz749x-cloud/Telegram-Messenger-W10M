@@ -1410,8 +1410,89 @@ namespace TelegramClient.UWP.Views
             };
             menu.Items.Add(infoItem);
 
+            var pinStartItem = new MenuFlyoutItem { Text = AppResources.Get("PinToStartMenu", "Pin to Start") };
+            pinStartItem.Click += async (s, a) =>
+            {
+                try
+                {
+                    await TelegramAppService.Instance.PinChatToStartScreenAsync(item.Peer, item.With);
+                }
+                catch (Exception ex)
+                {
+                    Log.Write("PinToStart failed: " + ex.Message);
+                }
+            };
+            menu.Items.Add(pinStartItem);
+
+            var clearItem = new MenuFlyoutItem { Text = AppResources.Get("ClearHistoryMenu", "Clear history") };
+            clearItem.Click += async (s, a) =>
+            {
+                await ConfirmAndClearOrDeleteChatAsync(item, deleteChat: false);
+            };
+            menu.Items.Add(clearItem);
+
+            string delLabel = item.With is Channel chDel
+                ? (chDel.flags.HasFlag(Channel.Flags.megagroup) ? AppResources.Get("LeaveGroup", "Leave group") : AppResources.Get("LeaveChannel", "Leave channel"))
+                : AppResources.Get("DeleteChatMenu", "Delete chat");
+            var deleteItem = new MenuFlyoutItem { Text = delLabel };
+            deleteItem.Click += async (s, a) =>
+            {
+                await ConfirmAndClearOrDeleteChatAsync(item, deleteChat: true);
+            };
+            menu.Items.Add(deleteItem);
+
             FlyoutBase.SetAttachedFlyout(anchor, menu);
             menu.ShowAt(anchor);
+        }
+
+        private async System.Threading.Tasks.Task ConfirmAndClearOrDeleteChatAsync(DialogItem item, bool deleteChat)
+        {
+            if (item?.Peer == null) return;
+            var svc = TelegramAppService.Instance;
+            bool isOneToOne = item.With is User u && u.id != svc.CurrentUserId && !u.IsBot;
+
+            var panel = new StackPanel();
+            panel.Children.Add(new TextBlock
+            {
+                Text = deleteChat
+                    ? AppResources.Get("DeleteChatConfirm", "Leave or delete this chat from your list?")
+                    : AppResources.Get("ClearHistoryConfirm", "Delete all messages in this chat?"),
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, isOneToOne ? 10 : 0)
+            });
+
+            CheckBox revokeBox = null;
+            if (isOneToOne)
+            {
+                revokeBox = new CheckBox
+                {
+                    Content = AppResources.Get("AlsoDeleteForOther", "Also delete for the other person")
+                };
+                panel.Children.Add(revokeBox);
+            }
+
+            var dlg = new ContentDialog
+            {
+                Title = deleteChat
+                    ? AppResources.Get("DeleteChatMenu", "Delete chat")
+                    : AppResources.Get("ClearHistoryMenu", "Clear history"),
+                Content = panel,
+                PrimaryButtonText = AppResources.Get("Delete", "Delete"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+
+            if (await TelegramClient.UWP.Utils.UiDialogHelper.ShowSafeAsync(dlg) == ContentDialogResult.Primary)
+            {
+                try
+                {
+                    await svc.ClearOrDeleteHistoryAsync(item.Peer, deleteChat, revokeBox != null && revokeBox.IsChecked == true);
+                    SyncDialogsInPlace();
+                }
+                catch (Exception ex)
+                {
+                    Log.Write("ClearOrDeleteHistoryAsync error: " + ex.Message);
+                }
+            }
         }
 
         private async System.Threading.Tasks.Task ShowPeekChatDialogAsync(DialogItem item)
@@ -1506,6 +1587,151 @@ namespace TelegramClient.UWP.Views
                 svc.SelectedPeer = item.Peer;
                 svc.SelectedWith = item.With;
                 Frame.Navigate(typeof(DialogDetailsView));
+            }
+        }
+
+        private void NewChatAppBarButton_Click(object sender, RoutedEventArgs e)
+        {
+            var menu = new MenuFlyout();
+            var groupItem = new MenuFlyoutItem { Text = AppResources.Get("NewGroupMenu", "New group") };
+            groupItem.Click += async (s, a) => await ShowCreateGroupDialogAsync();
+            menu.Items.Add(groupItem);
+
+            var channelItem = new MenuFlyoutItem { Text = AppResources.Get("NewChannelMenu", "New channel") };
+            channelItem.Click += async (s, a) => await ShowCreateChannelDialogAsync();
+            menu.Items.Add(channelItem);
+
+            menu.ShowAt(NewChatAppBarButton);
+        }
+
+        private sealed class ContactPickItem
+        {
+            public User User { get; set; }
+            public string Title { get; set; }
+        }
+
+        private async System.Threading.Tasks.Task ShowCreateGroupDialogAsync()
+        {
+            var svc = TelegramAppService.Instance;
+            if (_allContacts == null || _allContacts.Count == 0)
+            {
+                var cached = svc.GetCachedContacts();
+                if (cached != null && cached.Count > 0)
+                    _allContacts = cached.ToList();
+                else
+                {
+                    try
+                    {
+                        await svc.GetContactsAsync();
+                        _allContacts = svc.GetCachedContacts().ToList();
+                    }
+                    catch { }
+                }
+            }
+
+            long selfId = svc.CurrentUserId;
+            var picks = (_allContacts ?? new List<User>())
+                .Where(u => u != null && u.id != selfId && !u.IsBot && !u.flags.HasFlag(User.Flags.deleted))
+                .Select(u => new ContactPickItem { User = u, Title = PeerUiHelper.GetTitle(u, selfId) })
+                .OrderBy(c => c.Title)
+                .ToList();
+
+            var panel = new StackPanel();
+            var titleBox = new TextBox
+            {
+                PlaceholderText = AppResources.Get("GroupTitlePlaceholder", "Group name"),
+                Margin = new Thickness(0, 0, 0, 10)
+            };
+            panel.Children.Add(titleBox);
+
+            var list = new ListView
+            {
+                ItemsSource = picks,
+                DisplayMemberPath = "Title",
+                SelectionMode = ListViewSelectionMode.Multiple,
+                Height = 220
+            };
+            panel.Children.Add(list);
+
+            var dlg = new ContentDialog
+            {
+                Title = AppResources.Get("NewGroupMenu", "New group"),
+                Content = panel,
+                PrimaryButtonText = AppResources.Get("CreateBtn", "Create"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+
+            if (await TelegramClient.UWP.Utils.UiDialogHelper.ShowSafeAsync(dlg) == ContentDialogResult.Primary
+                && !string.IsNullOrWhiteSpace(titleBox.Text))
+            {
+                try
+                {
+                    var selectedUsers = list.SelectedItems.OfType<ContactPickItem>().Select(c => c.User).ToList();
+                    LoadingBar.Visibility = Visibility.Visible;
+                    var peer = await svc.CreateGroupChatAsync(titleBox.Text.Trim(), selectedUsers);
+                    LoadingBar.Visibility = Visibility.Collapsed;
+                    if (peer != null) App.NavigateToPeer(peer);
+                }
+                catch (Exception ex)
+                {
+                    LoadingBar.Visibility = Visibility.Collapsed;
+                    Log.Write("CreateGroupChatAsync error: " + ex.Message);
+                }
+            }
+        }
+
+        private async System.Threading.Tasks.Task ShowCreateChannelDialogAsync()
+        {
+            var svc = TelegramAppService.Instance;
+            var panel = new StackPanel();
+            var titleBox = new TextBox
+            {
+                PlaceholderText = AppResources.Get("ChannelTitlePlaceholder", "Channel name"),
+                Margin = new Thickness(0, 0, 0, 8)
+            };
+            var aboutBox = new TextBox
+            {
+                PlaceholderText = AppResources.Get("ChannelAboutPlaceholder", "Description"),
+                AcceptsReturn = true,
+                TextWrapping = TextWrapping.Wrap,
+                MaxHeight = 80,
+                Margin = new Thickness(0, 0, 0, 8)
+            };
+            var broadcastCheck = new CheckBox
+            {
+                Content = AppResources.Get("BroadcastChannelOption", "Broadcast channel"),
+                IsChecked = true
+            };
+            panel.Children.Add(titleBox);
+            panel.Children.Add(aboutBox);
+            panel.Children.Add(broadcastCheck);
+
+            var dlg = new ContentDialog
+            {
+                Title = AppResources.Get("NewChannelMenu", "New channel"),
+                Content = panel,
+                PrimaryButtonText = AppResources.Get("CreateBtn", "Create"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+
+            if (await TelegramClient.UWP.Utils.UiDialogHelper.ShowSafeAsync(dlg) == ContentDialogResult.Primary
+                && !string.IsNullOrWhiteSpace(titleBox.Text))
+            {
+                try
+                {
+                    LoadingBar.Visibility = Visibility.Visible;
+                    var peer = await svc.CreateChannelOrSupergroupAsync(
+                        titleBox.Text.Trim(),
+                        aboutBox.Text?.Trim(),
+                        broadcastCheck.IsChecked == true);
+                    LoadingBar.Visibility = Visibility.Collapsed;
+                    if (peer != null) App.NavigateToPeer(peer);
+                }
+                catch (Exception ex)
+                {
+                    LoadingBar.Visibility = Visibility.Collapsed;
+                    Log.Write("CreateChannelOrSupergroupAsync error: " + ex.Message);
+                }
             }
         }
 

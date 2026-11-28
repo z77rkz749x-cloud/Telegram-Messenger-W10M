@@ -71,7 +71,7 @@ Entwickler des originalen Telegram:
 • Pavel Durov und Nikolai Durov — Gründer und Entwickler von Telegram, 2013.
 • Telegram Messenger LLP und Telegram FZ-LLC — ursprüngliche Plattform, Design und globale Cloud-Infrastruktur.
 • Evgeny Nadymov — Entwickler der ursprünglichen Telegram-App für Windows Phone.
-• Windows 10 Mobile Edition 1.0.0.0 — integrierte Kamera mit Videonotizen und Selbstzerstörungstimer, sofortiges Aufwecken bei Nachrichten, schnelles Kontextmenü, klassische Windows-Phone-Übergänge, Bot-Schaltflächen, Anheften, Erwähnungstaste, Cloud-Entwürfe, Spiele und 14 Sprachen.</value>
+• Windows 10 Mobile Edition 1.0.0.0 — integrierte Kamera mit Videonotizen und Selbstzerstörungstimer, sofortiges Aufwecken bei Nachrichten, schnelles Kontextmenü, klassische Windows-Phone-Übergänge, Bot-Schaltflächen, Anheften, Erwähnungstaste, Cloud-Entwürfe, Spiele und 14 Sprachen, anonymes Weiterleiten, Erstellen von Gruppen und Kanälen, Mehrfachauswahl, Sprung zum Datum, Verlaufsbereinigung, Einladungslinks und Chat-Kacheln auf dem Startbildschirm.</value>
   </data>
   <data name="AccountDefault" xml:space="preserve">
     <value>Konto</value>
@@ -135,6 +135,9 @@ Entwickler des originalen Telegram:
   </data>
   <data name="AllowOthersComplete" xml:space="preserve">
     <value>Andere dürfen Aufgaben abhaken</value>
+  </data>
+  <data name="AlsoDeleteForOther" xml:space="preserve">
+    <value>Auch für den Gesprächspartner löschen</value>
   </data>
   <data name="Answer" xml:space="preserve">
     <value>Annehmen</value>
@@ -256,6 +259,9 @@ Entwickler des originalen Telegram:
   <data name="BowlingGameRoll" xml:space="preserve">
     <value>🎳  Bowling</value>
   </data>
+  <data name="BroadcastChannelOption" xml:space="preserve">
+    <value>Nachrichtenkanal</value>
+  </data>
   <data name="CachedFilesFmt" xml:space="preserve">
     <value>{0} zwischengespeicherte Dateien · {1}</value>
   </data>
@@ -373,11 +379,17 @@ Entwickler des originalen Telegram:
   <data name="Channel" xml:space="preserve">
     <value>Kanal</value>
   </data>
+  <data name="ChannelAboutPlaceholder" xml:space="preserve">
+    <value>Beschreibung</value>
+  </data>
   <data name="ChannelInfoUpper" xml:space="preserve">
     <value>KANALINFO</value>
   </data>
   <data name="ChannelLower" xml:space="preserve">
     <value>Kanal</value>
+  </data>
+  <data name="ChannelTitlePlaceholder" xml:space="preserve">
+    <value>Kanalname</value>
   </data>
   <data name="Chat" xml:space="preserve">
     <value>Chat</value>
@@ -426,6 +438,12 @@ Entwickler des originalen Telegram:
   </data>
   <data name="ClearEmojiStatus" xml:space="preserve">
     <value>Status entfernen</value>
+  </data>
+  <data name="ClearHistoryConfirm" xml:space="preserve">
+    <value>Alle Nachrichten in diesem Chat löschen?</value>
+  </data>
+  <data name="ClearHistoryMenu" xml:space="preserve">
+    <value>Verlauf löschen</value>
   </data>
   <data name="ClearMediaCache" xml:space="preserve">
     <value>Medien-Cache leeren</value>
@@ -494,6 +512,9 @@ von mehreren Geräten.</value>
   <data name="Copy" xml:space="preserve">
     <value>Kopieren</value>
   </data>
+  <data name="CopyInviteLinkBtn" xml:space="preserve">
+    <value>Einladungslink</value>
+  </data>
   <data name="CopyMessageLink" xml:space="preserve">
     <value>Nachrichtenlink kopieren</value>
   </data>
@@ -504,6 +525,9 @@ von mehreren Geräten.</value>
     <value>Erstellen</value>
   </data>
   <data name="CreateAction" xml:space="preserve">
+    <value>Erstellen</value>
+  </data>
+  <data name="CreateBtn" xml:space="preserve">
     <value>Erstellen</value>
   </data>
   <data name="CreateChecklistTitle" xml:space="preserve">
@@ -538,6 +562,12 @@ von mehreren Geräten.</value>
   </data>
   <data name="Delete" xml:space="preserve">
     <value>Löschen</value>
+  </data>
+  <data name="DeleteChatConfirm" xml:space="preserve">
+    <value>Diesen Chat verlassen oder aus der Liste löschen?</value>
+  </data>
+  <data name="DeleteChatMenu" xml:space="preserve">
+    <value>Chat löschen</value>
   </data>
   <data name="DeleteContactAction" xml:space="preserve">
     <value>Kontakt löschen</value>
@@ -763,6 +793,9 @@ Keine Werbung. Keine Gebühren.</value>
   <data name="GroupNoun" xml:space="preserve">
     <value>Gruppe</value>
   </data>
+  <data name="GroupTitlePlaceholder" xml:space="preserve">
+    <value>Gruppenname</value>
+  </data>
   <data name="Groups" xml:space="preserve">
     <value>Gruppen</value>
   </data>
@@ -777,6 +810,9 @@ Keine Werbung. Keine Gebühren.</value>
   </data>
   <data name="HideReadTimeLabel" xml:space="preserve">
     <value>Lesezeitpunkt verbergen</value>
+  </data>
+  <data name="HideSenderOption" xml:space="preserve">
+    <value>Absendernamen verbergen</value>
   </data>
   <data name="HideTranslation" xml:space="preserve">
     <value>Übersetzung ausblenden</value>
@@ -815,6 +851,12 @@ Kostenlos und sicher.</value>
   </data>
   <data name="JoinLabel" xml:space="preserve">
     <value>Beitreten</value>
+  </data>
+  <data name="JumpBtn" xml:space="preserve">
+    <value>Öffnen</value>
+  </data>
+  <data name="JumpToDateMenu" xml:space="preserve">
+    <value>Zu Datum springen</value>
   </data>
   <data name="JustNowLabel" xml:space="preserve">
     <value>gerade eben</value>
@@ -953,6 +995,9 @@ Wichtig: Abmelden löscht deine Geheimen Chats.</value>
   <data name="MediaVideo" xml:space="preserve">
     <value>Video</value>
   </data>
+  <data name="Members" xml:space="preserve">
+    <value>Mitglieder</value>
+  </data>
   <data name="MembersCountFmt" xml:space="preserve">
     <value>{0} Mitglieder</value>
   </data>
@@ -1048,6 +1093,15 @@ Wichtig: Abmelden löscht deine Geheimen Chats.</value>
   </data>
   <data name="Name" xml:space="preserve">
     <value>Name</value>
+  </data>
+  <data name="NewChannelMenu" xml:space="preserve">
+    <value>Neuer Kanal</value>
+  </data>
+  <data name="NewChatMenu" xml:space="preserve">
+    <value>Neuer Chat</value>
+  </data>
+  <data name="NewGroupMenu" xml:space="preserve">
+    <value>Neue Gruppe</value>
   </data>
   <data name="NewLoginDetected" xml:space="preserve">
     <value>Neue Anmeldung erkannt</value>
@@ -1231,6 +1285,9 @@ Wichtig: Abmelden löscht deine Geheimen Chats.</value>
   </data>
   <data name="PinMessageMenu" xml:space="preserve">
     <value>Anheften</value>
+  </data>
+  <data name="PinToStartMenu" xml:space="preserve">
+    <value>An Start anheften</value>
   </data>
   <data name="PinToTop" xml:space="preserve">
     <value>Oben anheften</value>
@@ -1491,6 +1548,9 @@ die Größe deiner Medien und Chats.</value>
   <data name="SaveMediaMenu" xml:space="preserve">
     <value>Medien speichern</value>
   </data>
+  <data name="SaveToCloudMenu" xml:space="preserve">
+    <value>In Gespeichertes sichern</value>
+  </data>
   <data name="SaveToGalleryLabel" xml:space="preserve">
     <value>Fotos in Galerie speichern</value>
   </data>
@@ -1527,6 +1587,9 @@ die Größe deiner Medien und Chats.</value>
   <data name="Search" xml:space="preserve">
     <value>Suche</value>
   </data>
+  <data name="SearchChatsPlaceholder" xml:space="preserve">
+    <value>Chats suchen...</value>
+  </data>
   <data name="SearchGifsPlaceholder" xml:space="preserve">
     <value>GIFs suchen...</value>
   </data>
@@ -1548,6 +1611,12 @@ vor Hacker-Angriffen.</value>
   </data>
   <data name="SelectChatHint" xml:space="preserve">
     <value>Wählen Sie einen Chat zum Schreiben</value>
+  </data>
+  <data name="SelectMessagesMenu" xml:space="preserve">
+    <value>Nachrichten auswählen</value>
+  </data>
+  <data name="SelectedCountFmt" xml:space="preserve">
+    <value>Ausgewählt: {0}</value>
   </data>
   <data name="Send" xml:space="preserve">
     <value>Senden</value>

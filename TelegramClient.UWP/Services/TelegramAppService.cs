@@ -1835,6 +1835,18 @@ namespace TelegramClient.UWP.Services
             return peer?.ID.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
         }
 
+        public static Peer ParsePeerKey(string key)
+        {
+            if (string.IsNullOrWhiteSpace(key)) return null;
+            if (key.StartsWith("u:", StringComparison.Ordinal) && long.TryParse(key.Substring(2), NumberStyles.Integer, CultureInfo.InvariantCulture, out long uid))
+                return new PeerUser { user_id = uid };
+            if (key.StartsWith("c:", StringComparison.Ordinal) && long.TryParse(key.Substring(2), NumberStyles.Integer, CultureInfo.InvariantCulture, out long cid))
+                return new PeerChat { chat_id = cid };
+            if (key.StartsWith("ch:", StringComparison.Ordinal) && long.TryParse(key.Substring(3), NumberStyles.Integer, CultureInfo.InvariantCulture, out long chid))
+                return new PeerChannel { channel_id = chid };
+            return null;
+        }
+
         public void CacheUsersAndChats(IDictionary<long, User> users, IDictionary<long, ChatBase> chats)
         {
             lock (_cacheLock)
@@ -2313,6 +2325,49 @@ namespace TelegramClient.UWP.Services
 
             CacheMessages(res?.Messages, loadingOlder: offsetId > 0);
             return res;
+        }
+
+        public async Task<Messages_MessagesBase> GetHistoryAtDateAsync(Peer peer, DateTime offsetDateUtc, int limit = 40)
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var inputPeer = ToInputPeer(peer);
+            var res = await _client.Messages_GetHistory(inputPeer, offset_date: offsetDateUtc, limit: limit).ConfigureAwait(false);
+            if (res is Messages_Messages mm)
+                CacheUsersAndChats(mm.users, mm.chats);
+            else if (res is Messages_ChannelMessages cm)
+                CacheUsersAndChats(cm.users, cm.chats);
+
+            CacheMessages(res?.Messages, loadingOlder: true);
+            return res;
+        }
+
+        public async Task<Dictionary<string, int>> GetSharedMediaCountsAsync(Peer peer)
+        {
+            var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+            if (peer == null) return counts;
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var inPeer = ToInputPeer(peer);
+            var filters = new MessagesFilter[]
+            {
+                new InputMessagesFilterPhotos(),
+                new InputMessagesFilterVideo(),
+                new InputMessagesFilterDocument(),
+                new InputMessagesFilterUrl(),
+                new InputMessagesFilterRoundVoice()
+            };
+            var res = await _client.Messages_GetSearchCounters(inPeer, filters).ConfigureAwait(false);
+            if (res != null)
+            {
+                foreach (var sc in res)
+                {
+                    if (sc?.filter is InputMessagesFilterPhotos) counts["photos"] = sc.count;
+                    else if (sc?.filter is InputMessagesFilterVideo) counts["videos"] = sc.count;
+                    else if (sc?.filter is InputMessagesFilterDocument) counts["files"] = sc.count;
+                    else if (sc?.filter is InputMessagesFilterUrl) counts["links"] = sc.count;
+                    else if (sc?.filter is InputMessagesFilterRoundVoice) counts["voice"] = sc.count;
+                }
+            }
+            return counts;
         }
 
         public async Task<MessageBase> GetSingleMessageAsync(Peer peer, int messageId)
@@ -3159,10 +3214,10 @@ namespace TelegramClient.UWP.Services
             return true;
         }
 
-        public async Task<Message[]> ForwardMessagesAsync(Peer fromPeer, int[] messageIds, Peer toPeer)
+        public async Task<Message[]> ForwardMessagesAsync(Peer fromPeer, int[] messageIds, Peer toPeer, bool dropAuthor = false)
         {
             await EnsureConnectedAsync().ConfigureAwait(false);
-            var sent = await _client.ForwardMessagesAsync(ToInputPeer(fromPeer), messageIds, ToInputPeer(toPeer)).ConfigureAwait(false);
+            var sent = await _client.ForwardMessagesAsync(ToInputPeer(fromPeer), messageIds, ToInputPeer(toPeer), drop_author: dropAuthor).ConfigureAwait(false);
             if (sent != null)
             {
                 foreach (var m in sent)
@@ -3507,6 +3562,207 @@ namespace TelegramClient.UWP.Services
                 UpdateTileAndBadge();
                 Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
             }
+        }
+
+        public async Task<Peer> CreateGroupChatAsync(string title, IList<User> members)
+        {
+            if (string.IsNullOrWhiteSpace(title)) return null;
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var inputs = (members ?? new List<User>())
+                .Where(u => u != null && u.id != CurrentUserId)
+                .Select(u => ToInputUser(u))
+                .ToArray();
+            var res = await _client.Messages_CreateChat(inputs, title.Trim()).ConfigureAwait(false);
+            Peer createdPeer = null;
+            if (res?.updates != null)
+            {
+                await HandleUpdatesAsync(res.updates).ConfigureAwait(false);
+                if (res.updates.Chats != null)
+                {
+                    foreach (var c in res.updates.Chats.Values)
+                    {
+                        if (c is Chat chat) { createdPeer = new PeerChat { chat_id = chat.id }; break; }
+                        if (c is Channel ch) { createdPeer = new PeerChannel { channel_id = ch.id }; break; }
+                    }
+                }
+            }
+            try { await GetDialogsAsync(40).ConfigureAwait(false); } catch { }
+            Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
+            return createdPeer;
+        }
+
+        public async Task<Peer> CreateChannelOrSupergroupAsync(string title, string about, bool broadcast)
+        {
+            if (string.IsNullOrWhiteSpace(title)) return null;
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var upd = await _client.Channels_CreateChannel(
+                title.Trim(),
+                (about ?? string.Empty).Trim(),
+                broadcast: broadcast,
+                megagroup: !broadcast).ConfigureAwait(false);
+            Peer createdPeer = null;
+            if (upd != null)
+            {
+                await HandleUpdatesAsync(upd).ConfigureAwait(false);
+                if (upd.Chats != null)
+                {
+                    foreach (var c in upd.Chats.Values)
+                    {
+                        if (c is Channel ch) { createdPeer = new PeerChannel { channel_id = ch.id }; break; }
+                    }
+                }
+            }
+            try { await GetDialogsAsync(40).ConfigureAwait(false); } catch { }
+            Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
+            return createdPeer;
+        }
+
+        public async Task ClearOrDeleteHistoryAsync(Peer peer, bool deleteChat, bool revoke = false)
+        {
+            if (peer == null) return;
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var info = GetPeerObject(peer);
+
+            if (deleteChat && (info is Channel || info is Chat))
+            {
+                await LeavePeerAsync(info).ConfigureAwait(false);
+                if (info is Chat)
+                {
+                    try { await _client.Messages_DeleteHistory(ToInputPeer(peer), max_id: int.MaxValue, just_clear: false, revoke: false).ConfigureAwait(false); } catch { }
+                }
+                var keyC = GetPeerKey(peer);
+                lock (_cacheLock) { _messagesByPeer.Remove(keyC); }
+                return;
+            }
+
+            if (info is Channel ch)
+            {
+                int maxId = 0;
+                var key = GetPeerKey(peer);
+                lock (_cacheLock)
+                {
+                    if (_messagesByPeer.TryGetValue(key, out var list) && list.Count > 0)
+                        maxId = list.Max(m => m.ID);
+                    var dlg = _dialogs.FirstOrDefault(d => d?.peer != null && GetPeerKey(d.peer) == key);
+                    if (dlg != null && dlg.top_message > maxId) maxId = dlg.top_message;
+                }
+                if (maxId <= 0) maxId = int.MaxValue;
+                var upd = await _client.Channels_DeleteHistory(ch, max_id: maxId, for_everyone: revoke).ConfigureAwait(false);
+                if (upd != null) await HandleUpdatesAsync(upd).ConfigureAwait(false);
+            }
+            else
+            {
+                await _client.Messages_DeleteHistory(ToInputPeer(peer), max_id: int.MaxValue, just_clear: !deleteChat, revoke: revoke).ConfigureAwait(false);
+            }
+
+            var pkey = GetPeerKey(peer);
+            lock (_cacheLock)
+            {
+                _messagesByPeer.Remove(pkey);
+                if (deleteChat)
+                {
+                    _dialogs.RemoveAll(d => GetPeerKey(d.peer) == pkey);
+                }
+                else
+                {
+                    var dlg = _dialogs.FirstOrDefault(d => d?.peer != null && GetPeerKey(d.peer) == pkey);
+                    if (dlg != null) dlg.unread_count = 0;
+                }
+            }
+            UpdateTileAndBadge();
+            Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
+        }
+
+        public async Task<string> ExportChatInviteLinkAsync(Peer peer)
+        {
+            if (peer == null) return null;
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var inv = await _client.Messages_ExportChatInvite(ToInputPeer(peer)).ConfigureAwait(false);
+            return (inv as ChatInviteExported)?.link;
+        }
+
+        public async Task<ChatInviteBase> CheckChatInviteAsync(string hash)
+        {
+            if (string.IsNullOrWhiteSpace(hash)) return null;
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            return await _client.Messages_CheckChatInvite(hash.Trim()).ConfigureAwait(false);
+        }
+
+        public async Task<Peer> ImportChatInviteAsync(string hash)
+        {
+            if (string.IsNullOrWhiteSpace(hash)) return null;
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var res = await _client.Messages_ImportChatInvite(hash.Trim()).ConfigureAwait(false);
+            Peer joined = null;
+            if (res is Messages_ChatInviteJoinResultOk ok && ok.updates != null)
+            {
+                await HandleUpdatesAsync(ok.updates).ConfigureAwait(false);
+                if (ok.updates.Chats != null)
+                {
+                    foreach (var c in ok.updates.Chats.Values)
+                    {
+                        if (c is Channel ch) { joined = new PeerChannel { channel_id = ch.id }; break; }
+                        if (c is Chat chat) { joined = new PeerChat { chat_id = chat.id }; break; }
+                    }
+                }
+            }
+            try { await GetDialogsAsync(40).ConfigureAwait(false); } catch { }
+            Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
+            return joined;
+        }
+
+        public async Task<Peer> ResolveUsernamePeerAsync(string username)
+        {
+            if (string.IsNullOrWhiteSpace(username)) return null;
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var resolved = await _client.Contacts_ResolveUsername(username.Trim().TrimStart('@')).ConfigureAwait(false);
+            if (resolved != null)
+                CacheUsersAndChats(resolved.users, resolved.chats);
+            return resolved?.peer;
+        }
+
+        public async Task<bool> PinChatToStartScreenAsync(Peer peer, IPeerInfo with)
+        {
+            if (peer == null) return false;
+            string peerKey = GetPeerKey(peer);
+            if (string.IsNullOrEmpty(peerKey)) return false;
+
+            string safeId = new string(peerKey.Select(c => char.IsLetterOrDigit(c) ? c : '_').ToArray());
+            string tileId = "tg_chat_" + safeId;
+            var effectiveWith = with ?? GetPeerObject(peer);
+            string title = PeerUiHelper.GetTitle(effectiveWith, CurrentUserId);
+            if (string.IsNullOrWhiteSpace(title)) title = "Telegram";
+            if (title.Length > 40) title = title.Substring(0, 40);
+
+            Uri logoUri = new Uri("ms-appx:///Assets/Square150x150Logo.png");
+            try
+            {
+                long photoId = PeerUiHelper.GetPhotoId(effectiveWith);
+                if (photoId != 0 && effectiveWith != null)
+                {
+                    var cacheFolder = await GetMediaCacheFolderAsync();
+                    string srcAvatar = Path.Combine(cacheFolder.Path, string.Format(CultureInfo.InvariantCulture, "av_{0}_{1}.jpg", effectiveWith.ID, photoId));
+                    if (File.Exists(srcAvatar))
+                    {
+                        var tilesFolder = await ApplicationData.Current.LocalFolder.CreateFolderAsync("tiles", CreationCollisionOption.OpenIfExists).AsTask();
+                        string tileImgName = "tile_" + safeId + ".jpg";
+                        string destAvatar = Path.Combine(tilesFolder.Path, tileImgName);
+                        File.Copy(srcAvatar, destAvatar, true);
+                        logoUri = new Uri("ms-appdata:///local/tiles/" + tileImgName);
+                    }
+                }
+            }
+            catch { }
+
+            var tile = new Windows.UI.StartScreen.SecondaryTile(
+                tileId,
+                title,
+                "peer=" + Uri.EscapeDataString(peerKey),
+                logoUri,
+                Windows.UI.StartScreen.TileSize.Square150x150);
+            tile.VisualElements.ShowNameOnSquare150x150Logo = true;
+            tile.VisualElements.BackgroundColor = Windows.UI.Color.FromArgb(255, 36, 161, 222);
+            return await tile.RequestCreateAsync().AsTask();
         }
 
         public async Task<bool> BlockUserAsync(User user, bool block)
@@ -4575,7 +4831,7 @@ namespace TelegramClient.UWP.Services
             try
             {
                 var folder = await GetMediaCacheFolderAsync().ConfigureAwait(false);
-                foreach (var f in Directory.GetFiles(folder.Path))
+                foreach (var f in Directory.GetFiles(folder.Path, "*", SearchOption.AllDirectories))
                 {
                     try { list.Add((f, ClassifyMediaCacheFile(Path.GetFileName(f)), new FileInfo(f))); } catch { }
                 }
@@ -5162,21 +5418,18 @@ namespace TelegramClient.UWP.Services
         public Task<string> GetDocumentFileAsync(Document doc, string extension, IProgress<double> progress = null)
         {
             if (doc == null || doc.id == 0) return Task.FromResult<string>(null);
-            if (string.IsNullOrWhiteSpace(extension)) extension = ".bin";
-            if (!extension.StartsWith(".", StringComparison.Ordinal)) extension = "." + extension;
-            string safeExt = new string(extension.Where(c => char.IsLetterOrDigit(c) || c == '.').ToArray());
-            if (string.IsNullOrEmpty(safeExt)) safeExt = ".bin";
 
-            string fileName = string.Format(CultureInfo.InvariantCulture, "doc_{0}{1}", doc.id, safeExt);
+            string cleanName = Models.PeerUiHelper.GetRealDocumentFileName(doc, extension);
+            string relativeCachePath = Path.Combine("files", doc.id.ToString(CultureInfo.InvariantCulture), cleanName);
             lock (_pendingFiles)
             {
-                if (_pendingFiles.TryGetValue(fileName, out var existing))
+                if (_pendingFiles.TryGetValue(relativeCachePath, out var existing))
                     return existing;
-                var task = DownloadFileToCacheCoreAsync(doc, fileName, progress);
-                _pendingFiles[fileName] = task;
+                var task = DownloadFileToCacheCoreAsync(doc, relativeCachePath, progress);
+                _pendingFiles[relativeCachePath] = task;
                 _ = task.ContinueWith(_ =>
                 {
-                    lock (_pendingFiles) _pendingFiles.Remove(fileName);
+                    lock (_pendingFiles) _pendingFiles.Remove(relativeCachePath);
                 }, TaskScheduler.Default);
                 return task;
             }
@@ -5186,6 +5439,9 @@ namespace TelegramClient.UWP.Services
         {
             var folder = await GetMediaCacheFolderAsync().ConfigureAwait(false);
             string finalPath = Path.Combine(folder.Path, fileName);
+            string dir = Path.GetDirectoryName(finalPath);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                Directory.CreateDirectory(dir);
             if (File.Exists(finalPath))
             {
                 var fi = new FileInfo(finalPath);

@@ -251,6 +251,7 @@ namespace TelegramClient.UWP.Views
             ++_draftSyncSeq;
             if (_peer != null) _ = svc.SaveCloudDraftAsync(_peer, MessageBoxInput.Text, _replyTarget?.MessageId ?? 0);
             UnwireHardwareCameraButton();
+            ExitMultiSelectMode();
             MessageActionOverlay.Visibility = Visibility.Collapsed;
             BotReplyKeyboardPanel.Visibility = Visibility.Collapsed;
             _ = CloseInAppCameraAsync();
@@ -280,6 +281,11 @@ namespace TelegramClient.UWP.Views
             if (MessageActionOverlay.Visibility == Visibility.Visible)
             {
                 CloseFastMessageActionPopup();
+                return true;
+            }
+            if (_isMultiSelectMode)
+            {
+                ExitMultiSelectMode();
                 return true;
             }
             if (BotReplyKeyboardPanel.Visibility == Visibility.Visible)
@@ -2792,10 +2798,25 @@ namespace TelegramClient.UWP.Views
             }
         }
 
+        private void MessageRow_Tapped(object sender, TappedRoutedEventArgs e)
+        {
+            if (!_isMultiSelectMode) return;
+            var item = (sender as FrameworkElement)?.DataContext as MessageItem;
+            if (item == null || item.MessageId <= 0 || item.IsDateSeparator || item.IsService) return;
+            e.Handled = true;
+            ToggleMessageSelection(item);
+        }
+
         private async void MessageBubble_Tapped(object sender, TappedRoutedEventArgs e)
         {
             var item = (sender as FrameworkElement)?.DataContext as MessageItem;
             if (item == null) return;
+            if (_isMultiSelectMode && item.MessageId > 0 && !item.IsDateSeparator && !item.IsService)
+            {
+                e.Handled = true;
+                ToggleMessageSelection(item);
+                return;
+            }
             if (item.HasSpoilers && !item.SpoilersRevealed)
             {
                 item.SpoilersRevealed = true;
@@ -3942,6 +3963,11 @@ namespace TelegramClient.UWP.Views
         {
             e.Handled = true;
             var item = (sender as FrameworkElement)?.DataContext as MessageItem;
+            if (_isMultiSelectMode && item != null && item.MessageId > 0)
+            {
+                ToggleMessageSelection(item);
+                return;
+            }
             await OpenVideoForItemAsync(item, 0);
         }
 
@@ -3950,8 +3976,8 @@ namespace TelegramClient.UWP.Views
             if (item?.DocumentMedia == null) return;
             _pendingVideoSeekSeconds = Math.Max(0, seekSeconds);
 
-            string ext = Path.GetExtension(item.DocumentFileName ?? string.Empty);
-            if (string.IsNullOrEmpty(ext)) ext = ".mp4";
+            string ext = TelegramClient.UWP.Models.PeerUiHelper.InferExtensionFromDocument(item.DocumentMedia, ".mp4");
+            if (string.IsNullOrEmpty(ext) || ext == ".bin") ext = ".mp4";
 
             item.IsDownloading = true;
             item.DownloadProgress = 0;
@@ -4074,10 +4100,15 @@ namespace TelegramClient.UWP.Views
         {
             e.Handled = true;
             var item = (sender as FrameworkElement)?.DataContext as MessageItem;
-            if (item?.DocumentMedia == null) return;
+            if (item == null) return;
+            if (_isMultiSelectMode && item.MessageId > 0)
+            {
+                ToggleMessageSelection(item);
+                return;
+            }
+            if (item.DocumentMedia == null) return;
 
-            string ext = Path.GetExtension(item.DocumentFileName ?? string.Empty);
-            if (string.IsNullOrEmpty(ext)) ext = ".bin";
+            string ext = TelegramClient.UWP.Models.PeerUiHelper.InferExtensionFromDocument(item.DocumentMedia, item.DocumentFileName);
 
             item.IsDownloading = true;
             item.DownloadProgress = 0;
@@ -4108,7 +4139,7 @@ namespace TelegramClient.UWP.Views
             try
             {
                 if (Uri.TryCreate(item.WebPageUrl, UriKind.Absolute, out var uri))
-                    await Launcher.LaunchUriAsync(uri);
+                    await App.OpenOrHandleTelegramUriAsync(uri);
             }
             catch { }
         }
@@ -4197,6 +4228,10 @@ namespace TelegramClient.UWP.Views
             MsgActReplyBtn.Visibility = (canSend && item.MessageId > 0) ? Visibility.Visible : Visibility.Collapsed;
             MsgActQuoteBtn.Visibility = (canSend && item.MessageId > 0 && !string.IsNullOrWhiteSpace(item.Text)) ? Visibility.Visible : Visibility.Collapsed;
             MsgActForwardBtn.Visibility = item.MessageId > 0 ? Visibility.Visible : Visibility.Collapsed;
+            MsgActSaveToCloudBtn.Visibility = (item.MessageId > 0 && !(_peer is PeerUser puSelf && puSelf.user_id == TelegramAppService.Instance.CurrentUserId))
+                ? Visibility.Visible : Visibility.Collapsed;
+            MsgActSelectBtn.Visibility = (item.MessageId > 0 && !item.IsDateSeparator && !item.IsService)
+                ? Visibility.Visible : Visibility.Collapsed;
             MsgActCopyBtn.Visibility = !string.IsNullOrEmpty(item.Text) ? Visibility.Visible : Visibility.Collapsed;
             MsgActCopyLinkBtn.Visibility = (item.MessageId > 0 && _peer is PeerChannel) ? Visibility.Visible : Visibility.Collapsed;
 
@@ -4320,12 +4355,148 @@ namespace TelegramClient.UWP.Views
                 _ = ShowQuoteReplyDialogAsync(item);
         }
 
+        private bool _isMultiSelectMode;
+
+        private void EnterMultiSelectMode(MessageItem initialItem)
+        {
+            _isMultiSelectMode = true;
+            if (initialItem != null && initialItem.MessageId > 0)
+                initialItem.IsMultiSelected = true;
+            MultiSelectBar.Visibility = Visibility.Visible;
+            UpdateMultiSelectCount();
+        }
+
+        private void ExitMultiSelectMode()
+        {
+            _isMultiSelectMode = false;
+            if (_messages != null)
+            {
+                foreach (var m in _messages)
+                {
+                    if (m != null && m.IsMultiSelected)
+                        m.IsMultiSelected = false;
+                }
+            }
+            if (MultiSelectBar != null)
+                MultiSelectBar.Visibility = Visibility.Collapsed;
+        }
+
+        private void ToggleMessageSelection(MessageItem item)
+        {
+            if (item == null || item.MessageId <= 0 || item.IsDateSeparator || item.IsService) return;
+            item.IsMultiSelected = !item.IsMultiSelected;
+            UpdateMultiSelectCount();
+        }
+
+        private void UpdateMultiSelectCount()
+        {
+            int cnt = _messages?.Count(m => m != null && m.IsMultiSelected) ?? 0;
+            if (cnt <= 0)
+            {
+                ExitMultiSelectMode();
+                return;
+            }
+            MultiSelectCountText.Text = AppResources.Format("SelectedCountFmt", "Selected: {0}", cnt);
+        }
+
         private void MsgActForwardBtn_Click(object sender, RoutedEventArgs e)
         {
             var item = _contextMenuTarget;
             CloseFastMessageActionPopup();
             if (item != null && item.MessageId > 0)
                 ShowForwardDialogAsync(item);
+        }
+
+        private async void MsgActSaveToCloudBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var item = _contextMenuTarget;
+            CloseFastMessageActionPopup();
+            if (item == null || item.MessageId <= 0 || _peer == null) return;
+            try
+            {
+                var svc = TelegramAppService.Instance;
+                var savedPeer = new PeerUser { user_id = svc.CurrentUserId };
+                var ids = (item.AlbumMessageIds != null && item.AlbumMessageIds.Count > 1)
+                    ? item.AlbumMessageIds.ToArray()
+                    : new[] { item.MessageId };
+                await svc.ForwardMessagesAsync(_peer, ids, savedPeer, dropAuthor: false);
+            }
+            catch (Exception ex)
+            {
+                Log.Write("SaveToCloud error: " + ex);
+            }
+        }
+
+        private void MsgActSelectBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var item = _contextMenuTarget;
+            CloseFastMessageActionPopup();
+            if (item != null && item.MessageId > 0)
+                EnterMultiSelectMode(item);
+        }
+
+        private void MultiCancelBtn_Click(object sender, RoutedEventArgs e)
+        {
+            ExitMultiSelectMode();
+        }
+
+        private void MultiCopyBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var selected = _messages?.Where(m => m != null && m.IsMultiSelected && !string.IsNullOrEmpty(m.Text)).ToList();
+            if (selected != null && selected.Count > 0)
+            {
+                var pkg = new DataPackage();
+                pkg.SetText(string.Join("\n\n", selected.Select(m => m.Text)));
+                Clipboard.SetContent(pkg);
+            }
+            ExitMultiSelectMode();
+        }
+
+        private void MultiForwardBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var selected = _messages?.Where(m => m != null && m.IsMultiSelected && m.MessageId > 0).ToList();
+            if (selected != null && selected.Count > 0)
+                ShowForwardDialogAsync(selected);
+        }
+
+        private async void MultiDeleteBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var selected = _messages?.Where(m => m != null && m.IsMultiSelected && m.MessageId > 0).ToList();
+            if (selected == null || selected.Count == 0 || _peer == null) return;
+
+            bool isBroadcast = PeerUiHelper.IsBroadcastChannel(_with);
+            bool canAdminDel = _with is Channel ch && (ch.flags.HasFlag(Channel.Flags.creator) || (ch.admin_rights != null && ch.admin_rights.flags.HasFlag(ChatAdminRights.Flags.delete_messages)));
+            var deletable = selected.Where(m => m.IsOut || !isBroadcast || canAdminDel).ToList();
+            if (deletable.Count == 0)
+            {
+                ExitMultiSelectMode();
+                return;
+            }
+
+            try
+            {
+                var ids = new List<int>();
+                foreach (var m in deletable)
+                {
+                    if (m.AlbumMessageIds != null && m.AlbumMessageIds.Count > 1)
+                        ids.AddRange(m.AlbumMessageIds);
+                    else
+                        ids.Add(m.MessageId);
+                }
+                foreach (int delId in ids.Distinct())
+                    await TelegramAppService.Instance.DeleteMessagesAsync(_peer, delId, true);
+                foreach (var m in deletable)
+                    _messages.Remove(m);
+                RecomputeGrouping(_messages);
+            }
+            catch (Exception ex)
+            {
+                Log.Write("MultiDelete error: " + ex);
+            }
+            finally
+            {
+                ExitMultiSelectMode();
+            }
         }
 
         private void MsgActCopyBtn_Click(object sender, RoutedEventArgs e)
@@ -4520,53 +4691,106 @@ namespace TelegramClient.UWP.Views
             });
         }
 
-        private async void ShowForwardDialogAsync(MessageItem item)
+        private void ShowForwardDialogAsync(MessageItem item)
         {
+            if (item == null) return;
+            ShowForwardDialogAsync(new List<MessageItem> { item });
+        }
+
+        private async void ShowForwardDialogAsync(IList<MessageItem> items)
+        {
+            if (items == null || items.Count == 0) return;
             var svc = TelegramAppService.Instance;
             var dialogs = svc.GetCachedDialogs();
             var selfId = svc.CurrentUserId;
 
-            var choices = new List<DialogItem>();
-            foreach (var d in dialogs.Take(25))
+            var allChoices = new List<DialogItem>
+            {
+                new DialogItem
+                {
+                    Peer = new PeerUser { user_id = selfId },
+                    Title = AppResources.Get("SavedMessages", "Saved Messages")
+                }
+            };
+
+            foreach (var d in dialogs)
             {
                 if (d?.peer == null) continue;
+                if (d.peer is PeerUser pu && pu.user_id == selfId) continue;
                 var w = svc.GetPeerObject(d.peer);
                 if (!PeerUiHelper.CanSendMessages(w, d.peer)) continue;
-                choices.Add(new DialogItem
+                allChoices.Add(new DialogItem
                 {
                     Peer = d.peer,
                     Title = PeerUiHelper.GetTitle(w, selfId)
                 });
             }
 
+            var panel = new StackPanel();
+            var searchBox = new TextBox
+            {
+                PlaceholderText = AppResources.Get("SearchChatsPlaceholder", "Search chats..."),
+                Margin = new Thickness(0, 0, 0, 8)
+            };
             var list = new ListView
             {
-                ItemsSource = choices,
+                ItemsSource = allChoices,
                 DisplayMemberPath = "Title",
                 SelectionMode = ListViewSelectionMode.Single,
-                Height = 280
+                Height = 200
             };
+            searchBox.TextChanged += (s, a) =>
+            {
+                string q = (searchBox.Text ?? string.Empty).Trim();
+                list.ItemsSource = string.IsNullOrEmpty(q)
+                    ? allChoices
+                    : allChoices.Where(c => !string.IsNullOrEmpty(c.Title) && c.Title.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+            };
+
+            var hideSenderBox = new CheckBox
+            {
+                Content = AppResources.Get("HideSenderOption", "Hide sender name"),
+                Margin = new Thickness(0, 8, 0, 0)
+            };
+
+            panel.Children.Add(searchBox);
+            panel.Children.Add(list);
+            panel.Children.Add(hideSenderBox);
 
             var dlg = new ContentDialog
             {
                 Title = AppResources.Get("Forward", "Forward to"),
-                Content = list,
+                Content = panel,
                 PrimaryButtonText = AppResources.Get("Send", "Send"),
                 SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
             };
 
-            if (await dlg.ShowAsync() == ContentDialogResult.Primary && list.SelectedItem is DialogItem target)
+            if (await TelegramClient.UWP.Utils.UiDialogHelper.ShowSafeAsync(dlg) == ContentDialogResult.Primary
+                && list.SelectedItem is DialogItem target)
             {
                 try
                 {
-                    var ids = (item.AlbumMessageIds != null && item.AlbumMessageIds.Count > 1)
-                        ? item.AlbumMessageIds.ToArray()
-                        : new[] { item.MessageId };
-                    await svc.ForwardMessagesAsync(_peer, ids, target.Peer);
+                    var ids = new List<int>();
+                    foreach (var it in items)
+                    {
+                        if (it == null || it.MessageId <= 0) continue;
+                        if (it.AlbumMessageIds != null && it.AlbumMessageIds.Count > 1)
+                            ids.AddRange(it.AlbumMessageIds);
+                        else
+                            ids.Add(it.MessageId);
+                    }
+                    int[] arr = ids.Distinct().OrderBy(x => x).ToArray();
+                    if (arr.Length > 0)
+                        await svc.ForwardMessagesAsync(_peer, arr, target.Peer, dropAuthor: hideSenderBox.IsChecked == true);
                 }
                 catch (Exception ex)
                 {
                     Log.Write("Forward error: " + ex);
+                }
+                finally
+                {
+                    if (_isMultiSelectMode)
+                        ExitMultiSelectMode();
                 }
             }
         }
@@ -4587,17 +4811,27 @@ namespace TelegramClient.UWP.Views
                 }
                 else if (item.DocumentMedia != null)
                 {
-                    suggestedName = Path.GetFileNameWithoutExtension(item.DocumentFileName ?? ("doc_" + item.DocumentMedia.id));
-                    ext = Path.GetExtension(item.DocumentFileName ?? string.Empty);
+                    string realName = PeerUiHelper.GetRealDocumentFileName(item.DocumentMedia, item.DocumentFileName);
+                    suggestedName = Path.GetFileNameWithoutExtension(realName);
+                    ext = Path.GetExtension(realName);
                     if (string.IsNullOrEmpty(ext)) ext = ".bin";
-                    srcPath = await TelegramAppService.Instance.GetDocumentFileAsync(item.DocumentMedia, ext);
+                    srcPath = await TelegramAppService.Instance.GetDocumentFileAsync(item.DocumentMedia, realName);
                 }
 
                 if (string.IsNullOrEmpty(srcPath) || !File.Exists(srcPath)) return;
 
+                string extLow = ext.ToLowerInvariant();
+                var startLoc = PickerLocationId.DocumentsLibrary;
+                if (extLow == ".mp4" || extLow == ".mov" || extLow == ".webm" || extLow == ".mkv" || extLow == ".avi")
+                    startLoc = PickerLocationId.VideosLibrary;
+                else if (extLow == ".mp3" || extLow == ".wav" || extLow == ".m4a" || extLow == ".ogg" || extLow == ".flac" || extLow == ".aac" || extLow == ".opus")
+                    startLoc = PickerLocationId.MusicLibrary;
+                else if (extLow == ".jpg" || extLow == ".jpeg" || extLow == ".png" || extLow == ".webp" || extLow == ".gif" || extLow == ".bmp")
+                    startLoc = PickerLocationId.PicturesLibrary;
+
                 var savePicker = new FileSavePicker
                 {
-                    SuggestedStartLocation = ext == ".mp4" ? PickerLocationId.VideosLibrary : PickerLocationId.PicturesLibrary,
+                    SuggestedStartLocation = startLoc,
                     SuggestedFileName = suggestedName
                 };
                 savePicker.FileTypeChoices.Add("Media File", new List<string> { ext });
@@ -4664,7 +4898,13 @@ namespace TelegramClient.UWP.Views
         {
             e.Handled = true;
             var item = (sender as FrameworkElement)?.DataContext as MessageItem;
-            if (item == null || item.PhotoMedia == null) return;
+            if (item == null) return;
+            if (_isMultiSelectMode && item.MessageId > 0)
+            {
+                ToggleMessageSelection(item);
+                return;
+            }
+            if (item.PhotoMedia == null) return;
 
             _viewerPhotos = CollectAllChatPhotos();
             _viewerPhotoIndex = _viewerPhotos.FindIndex(x => (item.MessageId > 0 && x.msgId == item.MessageId) || x.photo.id == item.PhotoMedia.id);
@@ -4680,7 +4920,14 @@ namespace TelegramClient.UWP.Views
         {
             e.Handled = true;
             var slot = (sender as FrameworkElement)?.DataContext as AlbumPhotoSlot;
-            if (slot?.Photo == null) return;
+            if (slot == null) return;
+            if (_isMultiSelectMode)
+            {
+                var parent = _messages?.FirstOrDefault(m => m.MessageId == slot.MessageId || (m.AlbumMessageIds != null && m.AlbumMessageIds.Contains(slot.MessageId)));
+                if (parent != null) ToggleMessageSelection(parent);
+                return;
+            }
+            if (slot.Photo == null) return;
 
             _viewerPhotos = CollectAllChatPhotos();
             _viewerPhotoIndex = _viewerPhotos.FindIndex(x => (slot.MessageId > 0 && x.msgId == slot.MessageId) || x.photo.id == slot.Photo.id);
@@ -5168,6 +5415,121 @@ namespace TelegramClient.UWP.Views
                 RefreshMuteButtonUi();
             }
             catch { }
+        }
+
+        private async void MenuJumpDateItem_Click(object sender, RoutedEventArgs e)
+        {
+            if (_peer == null) return;
+            var picker = new DatePicker
+            {
+                Date = DateTimeOffset.Now,
+                HorizontalAlignment = HorizontalAlignment.Stretch
+            };
+            var dlg = new ContentDialog
+            {
+                Title = AppResources.Get("JumpToDateMenu", "Jump to date"),
+                Content = picker,
+                PrimaryButtonText = AppResources.Get("JumpBtn", "Go"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+            if (await TelegramClient.UWP.Utils.UiDialogHelper.ShowSafeAsync(dlg) != ContentDialogResult.Primary)
+                return;
+
+            HistoryLoadingBar.Visibility = Visibility.Visible;
+            try
+            {
+                DateTime endUtc = picker.Date.LocalDateTime.Date.AddDays(1).AddSeconds(-1).ToUniversalTime();
+                var res = await TelegramAppService.Instance.GetHistoryAtDateAsync(_peer, endUtc, 40);
+                var msgs = res?.Messages?.Where(m => m != null).Reverse().ToList();
+                if (msgs != null && msgs.Count > 0)
+                {
+                    _preserveUnreadPosition = true;
+                    var desired = new List<MessageItem>(msgs.Count + 8);
+                    DateTime? lastDate = null;
+                    foreach (var m in msgs)
+                    {
+                        var localDay = m.Date != default(DateTime)
+                            ? (m.Date.Kind == DateTimeKind.Utc ? m.Date.ToLocalTime() : m.Date).Date
+                            : (DateTime?)null;
+                        if (localDay.HasValue && (!lastDate.HasValue || lastDate.Value != localDay.Value))
+                        {
+                            lastDate = localDay.Value;
+                            desired.Add(new MessageItem
+                            {
+                                IsDateSeparator = true,
+                                DateSeparatorText = PeerUiHelper.FormatDateHeader(m.Date)
+                            });
+                        }
+                        desired.Add(BuildMessageItem(m));
+                    }
+                    CoalesceAlbums(desired, new Dictionary<int, ImageSource>());
+                    RecomputeGrouping(desired);
+                    _messages.Clear();
+                    foreach (var item in desired)
+                    {
+                        _messages.Add(item);
+                        if (item.AlbumGridVisibility == Visibility.Visible || item.HasServiceCardImage || (item.MediaImage == null && (item.PhotoMedia != null || item.DocumentMedia != null)))
+                            LoadMessageMediaAsync(item);
+                    }
+                    var anchor = _messages.FirstOrDefault(m => !m.IsDateSeparator) ?? _messages.FirstOrDefault();
+                    if (anchor != null)
+                        MessagesListView.ScrollIntoView(anchor, ScrollIntoViewAlignment.Leading);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("MenuJumpDateItem error: " + ex.Message);
+            }
+            finally
+            {
+                HistoryLoadingBar.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private async void MenuClearHistoryItem_Click(object sender, RoutedEventArgs e)
+        {
+            if (_peer == null) return;
+            var svc = TelegramAppService.Instance;
+            bool isOneToOne = _with is User u && u.id != svc.CurrentUserId && !u.IsBot;
+
+            var panel = new StackPanel();
+            panel.Children.Add(new TextBlock
+            {
+                Text = AppResources.Get("ClearHistoryConfirm", "Delete all messages in this chat?"),
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, isOneToOne ? 10 : 0)
+            });
+
+            CheckBox revokeBox = null;
+            if (isOneToOne)
+            {
+                revokeBox = new CheckBox
+                {
+                    Content = AppResources.Get("AlsoDeleteForOther", "Also delete for the other person")
+                };
+                panel.Children.Add(revokeBox);
+            }
+
+            var dlg = new ContentDialog
+            {
+                Title = AppResources.Get("ClearHistoryMenu", "Clear history"),
+                Content = panel,
+                PrimaryButtonText = AppResources.Get("Delete", "Delete"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+
+            if (await TelegramClient.UWP.Utils.UiDialogHelper.ShowSafeAsync(dlg) == ContentDialogResult.Primary)
+            {
+                try
+                {
+                    await svc.ClearOrDeleteHistoryAsync(_peer, deleteChat: false, revoke: revokeBox != null && revokeBox.IsChecked == true);
+                    _messages.Clear();
+                }
+                catch (Exception ex)
+                {
+                    Log.Write("MenuClearHistory error: " + ex.Message);
+                }
+            }
         }
 
         private void HeaderPeer_Tapped(object sender, TappedRoutedEventArgs e)

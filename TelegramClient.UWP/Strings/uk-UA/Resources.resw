@@ -71,7 +71,7 @@
 • Павло Дуров і Микола Дуров — засновники та творці Telegram, 2013 рік.
 • Telegram Messenger LLP та Telegram FZ-LLC — оригінальна платформа, дизайн і глобальна хмарна інфраструктура.
 • Євгеній Надимов — творець оригінального клієнта Telegram для Windows Phone.
-• Видання для Windows 10 Mobile, версія 1.0.0.0 — вбудована камера з відеокружечками та таймером, миттєві сповіщення з пробудженням, швидке меню повідомлень, класичні переходи Windows Phone, кнопки ботів, закріплення, кнопка згадок, хмарні чернетки, ігри, вхід за QR-кодом і 14 мов.</value>
+• Видання для Windows 10 Mobile, версія 1.0.0.0 — вбудована камера з відеокружечками та таймером, миттєві сповіщення з пробудженням, швидке меню повідомлень, класичні переходи Windows Phone, кнопки ботів, закріплення, кнопка згадок, хмарні чернетки, ігри, вхід за QR-кодом і 14 мов, пересилання без автора, створення груп і каналів, вибір кількох повідомлень, перехід до дати, очищення історії, посилання-запрошення та плитки чатів на робочий стіл.</value>
   </data>
   <data name="AccountDefault" xml:space="preserve">
     <value>Акаунт</value>
@@ -135,6 +135,9 @@
   </data>
   <data name="AllowOthersComplete" xml:space="preserve">
     <value>Дозволити іншим позначати пункти</value>
+  </data>
+  <data name="AlsoDeleteForOther" xml:space="preserve">
+    <value>Видалити також для співрозмовника</value>
   </data>
   <data name="Answer" xml:space="preserve">
     <value>Відповісти</value>
@@ -256,6 +259,9 @@
   <data name="BowlingGameRoll" xml:space="preserve">
     <value>🎳  Боулінг</value>
   </data>
+  <data name="BroadcastChannelOption" xml:space="preserve">
+    <value>Канал для публікацій</value>
+  </data>
   <data name="CachedFilesFmt" xml:space="preserve">
     <value>Файлів у кеші: {0} · {1}</value>
   </data>
@@ -373,11 +379,17 @@
   <data name="Channel" xml:space="preserve">
     <value>Канал</value>
   </data>
+  <data name="ChannelAboutPlaceholder" xml:space="preserve">
+    <value>Опис</value>
+  </data>
   <data name="ChannelInfoUpper" xml:space="preserve">
     <value>ПРО КАНАЛ</value>
   </data>
   <data name="ChannelLower" xml:space="preserve">
     <value>канал</value>
+  </data>
+  <data name="ChannelTitlePlaceholder" xml:space="preserve">
+    <value>Назва каналу</value>
   </data>
   <data name="Chat" xml:space="preserve">
     <value>Чат</value>
@@ -426,6 +438,12 @@
   </data>
   <data name="ClearEmojiStatus" xml:space="preserve">
     <value>Прибрати статус</value>
+  </data>
+  <data name="ClearHistoryConfirm" xml:space="preserve">
+    <value>Видалити всі повідомлення у цьому чаті?</value>
+  </data>
+  <data name="ClearHistoryMenu" xml:space="preserve">
+    <value>Очистити історію</value>
   </data>
   <data name="ClearMediaCache" xml:space="preserve">
     <value>Очистити кеш медіа</value>
@@ -494,6 +512,9 @@
   <data name="Copy" xml:space="preserve">
     <value>Копіювати</value>
   </data>
+  <data name="CopyInviteLinkBtn" xml:space="preserve">
+    <value>Посилання-запрошення</value>
+  </data>
   <data name="CopyMessageLink" xml:space="preserve">
     <value>Копіювати посилання</value>
   </data>
@@ -504,6 +525,9 @@
     <value>Створити</value>
   </data>
   <data name="CreateAction" xml:space="preserve">
+    <value>Створити</value>
+  </data>
+  <data name="CreateBtn" xml:space="preserve">
     <value>Створити</value>
   </data>
   <data name="CreateChecklistTitle" xml:space="preserve">
@@ -538,6 +562,12 @@
   </data>
   <data name="Delete" xml:space="preserve">
     <value>Видалити</value>
+  </data>
+  <data name="DeleteChatConfirm" xml:space="preserve">
+    <value>Покинути або видалити цей чат зі списку?</value>
+  </data>
+  <data name="DeleteChatMenu" xml:space="preserve">
+    <value>Видалити чат</value>
   </data>
   <data name="DeleteContactAction" xml:space="preserve">
     <value>Видалити контакт</value>
@@ -763,6 +793,9 @@
   <data name="GroupNoun" xml:space="preserve">
     <value>Група</value>
   </data>
+  <data name="GroupTitlePlaceholder" xml:space="preserve">
+    <value>Назва групи</value>
+  </data>
   <data name="Groups" xml:space="preserve">
     <value>Групи</value>
   </data>
@@ -777,6 +810,9 @@
   </data>
   <data name="HideReadTimeLabel" xml:space="preserve">
     <value>Приховувати час прочитання</value>
+  </data>
+  <data name="HideSenderOption" xml:space="preserve">
+    <value>Приховати імʼя відправника</value>
   </data>
   <data name="HideTranslation" xml:space="preserve">
     <value>Сховати переклад</value>
@@ -815,6 +851,12 @@
   </data>
   <data name="JoinLabel" xml:space="preserve">
     <value>Вступити</value>
+  </data>
+  <data name="JumpBtn" xml:space="preserve">
+    <value>Перейти</value>
+  </data>
+  <data name="JumpToDateMenu" xml:space="preserve">
+    <value>Перейти до дати</value>
   </data>
   <data name="JustNowLabel" xml:space="preserve">
     <value>щойно</value>
@@ -953,6 +995,9 @@
   <data name="MediaVideo" xml:space="preserve">
     <value>Відео</value>
   </data>
+  <data name="Members" xml:space="preserve">
+    <value>Учасники</value>
+  </data>
   <data name="MembersCountFmt" xml:space="preserve">
     <value>Учасників: {0}</value>
   </data>
@@ -1048,6 +1093,15 @@
   </data>
   <data name="Name" xml:space="preserve">
     <value>Ім'я</value>
+  </data>
+  <data name="NewChannelMenu" xml:space="preserve">
+    <value>Створити канал</value>
+  </data>
+  <data name="NewChatMenu" xml:space="preserve">
+    <value>Новий чат</value>
+  </data>
+  <data name="NewGroupMenu" xml:space="preserve">
+    <value>Створити групу</value>
   </data>
   <data name="NewLoginDetected" xml:space="preserve">
     <value>Виявлено новий вхід</value>
@@ -1231,6 +1285,9 @@
   </data>
   <data name="PinMessageMenu" xml:space="preserve">
     <value>Закріпити</value>
+  </data>
+  <data name="PinToStartMenu" xml:space="preserve">
+    <value>Закріпити на початковому екрані</value>
   </data>
   <data name="PinToTop" xml:space="preserve">
     <value>Закріпити вгорі</value>
@@ -1491,6 +1548,9 @@
   <data name="SaveMediaMenu" xml:space="preserve">
     <value>Зберегти медіа</value>
   </data>
+  <data name="SaveToCloudMenu" xml:space="preserve">
+    <value>Зберегти у Вибране</value>
+  </data>
   <data name="SaveToGalleryLabel" xml:space="preserve">
     <value>Зберігати фото в галерею</value>
   </data>
@@ -1527,6 +1587,9 @@
   <data name="Search" xml:space="preserve">
     <value>Пошук</value>
   </data>
+  <data name="SearchChatsPlaceholder" xml:space="preserve">
+    <value>Пошук чатів...</value>
+  </data>
   <data name="SearchGifsPlaceholder" xml:space="preserve">
     <value>Пошук GIF...</value>
   </data>
@@ -1548,6 +1611,12 @@
   </data>
   <data name="SelectChatHint" xml:space="preserve">
     <value>Виберіть чат, щоб почати спілкування</value>
+  </data>
+  <data name="SelectMessagesMenu" xml:space="preserve">
+    <value>Вибрати повідомлення</value>
+  </data>
+  <data name="SelectedCountFmt" xml:space="preserve">
+    <value>Вибрано: {0}</value>
   </data>
   <data name="Send" xml:space="preserve">
     <value>Надіслати</value>

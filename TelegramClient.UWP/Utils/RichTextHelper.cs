@@ -233,7 +233,7 @@ namespace TelegramClient.UWP.Utils
                         hl.Inlines.Add(linkInline);
                         hl.Click += async (s, args) =>
                         {
-                            try { await Launcher.LaunchUriAsync(uri); } catch { }
+                            await App.OpenOrHandleTelegramUriAsync(uri);
                         };
                         tb.Inlines.Add(hl);
                         continue;

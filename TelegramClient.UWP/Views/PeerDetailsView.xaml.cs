@@ -103,6 +103,13 @@ namespace TelegramClient.UWP.Views
                 : Visibility.Collapsed;
             RefreshAutoDeleteButtonText(0);
 
+            PinToStartButton.Visibility = _peer != null ? Visibility.Visible : Visibility.Collapsed;
+            bool canInvite = (_with is Channel chInv && !chInv.flags.HasFlag(Channel.Flags.left)
+                    && (chInv.flags.HasFlag(Channel.Flags.creator) || (chInv.admin_rights != null && chInv.admin_rights.flags.HasFlag(ChatAdminRights.Flags.invite_users))))
+                || (_with is Chat chatInv && !chatInv.flags.HasFlag(Chat.Flags.left));
+            InviteLinkButton.Visibility = canInvite ? Visibility.Visible : Visibility.Collapsed;
+            ResetMediaTabLabels();
+
             if (isSaved)
             {
                 HeaderTitleText.Text = AppResources.Get("SavedMessagesUpper", "SAVED MESSAGES");
@@ -315,6 +322,7 @@ namespace TelegramClient.UWP.Views
 
                 if (_peer != null)
                 {
+                    _ = LoadSharedMediaCountsAsync();
                     await LoadSharedMediaPageAsync("photos", reset: true);
                 }
             }
@@ -326,6 +334,37 @@ namespace TelegramClient.UWP.Views
             {
                 DetailsLoadingBar.Visibility = Visibility.Collapsed;
             }
+        }
+
+        private void ResetMediaTabLabels()
+        {
+            TabPhotosBtn.Content = AppResources.Get("MediaTabPhotos", "PHOTOS");
+            TabVideosBtn.Content = AppResources.Get("MediaTabVideos", "VIDEOS");
+            TabFilesBtn.Content = AppResources.Get("MediaTabFiles", "FILES");
+            TabLinksBtn.Content = AppResources.Get("MediaTabLinks", "LINKS");
+            TabVoiceBtn.Content = AppResources.Get("MediaTabVoice", "VOICE");
+        }
+
+        private async System.Threading.Tasks.Task LoadSharedMediaCountsAsync()
+        {
+            var peerSnap = _peer;
+            if (peerSnap == null) return;
+            try
+            {
+                var counts = await TelegramAppService.Instance.GetSharedMediaCountsAsync(peerSnap);
+                if (counts == null || _peer != peerSnap) return;
+                if (counts.TryGetValue("photos", out int cPh) && cPh > 0)
+                    TabPhotosBtn.Content = AppResources.Get("MediaTabPhotos", "PHOTOS") + " · " + cPh;
+                if (counts.TryGetValue("videos", out int cVid) && cVid > 0)
+                    TabVideosBtn.Content = AppResources.Get("MediaTabVideos", "VIDEOS") + " · " + cVid;
+                if (counts.TryGetValue("files", out int cDoc) && cDoc > 0)
+                    TabFilesBtn.Content = AppResources.Get("MediaTabFiles", "FILES") + " · " + cDoc;
+                if (counts.TryGetValue("links", out int cUrl) && cUrl > 0)
+                    TabLinksBtn.Content = AppResources.Get("MediaTabLinks", "LINKS") + " · " + cUrl;
+                if (counts.TryGetValue("voice", out int cVoc) && cVoc > 0)
+                    TabVoiceBtn.Content = AppResources.Get("MediaTabVoice", "VOICE") + " · " + cVoc;
+            }
+            catch { }
         }
 
         private async void MediaTab_Click(object sender, RoutedEventArgs e)
@@ -775,8 +814,8 @@ namespace TelegramClient.UWP.Views
                     return;
                 }
 
-                string ext = Path.GetExtension(item.Title ?? string.Empty);
-                if (string.IsNullOrEmpty(ext)) ext = item.TabKind == "videos" ? ".mp4" : ".bin";
+                string hint = !string.IsNullOrEmpty(item.Title) ? item.Title : (item.TabKind == "videos" ? ".mp4" : null);
+                string ext = Models.PeerUiHelper.InferExtensionFromDocument(item.Document, hint);
                 string filePath = await TelegramAppService.Instance.GetDocumentFileAsync(item.Document, ext);
                 if (string.IsNullOrEmpty(filePath)) return;
 
@@ -1176,6 +1215,56 @@ namespace TelegramClient.UWP.Views
             TelegramAppService.Instance.SelectedPeer = _peer;
             TelegramAppService.Instance.SelectedWith = _with;
             Frame.Navigate(typeof(DialogDetailsView));
+        }
+
+        private async void InviteLinkButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_peer == null) return;
+            InviteLinkButton.IsEnabled = false;
+            try
+            {
+                string link = await TelegramAppService.Instance.ExportChatInviteLinkAsync(_peer);
+                if (!string.IsNullOrWhiteSpace(link))
+                {
+                    var pkg = new DataPackage();
+                    pkg.SetText(link);
+                    Clipboard.SetContent(pkg);
+
+                    var dlg = new ContentDialog
+                    {
+                        Title = AppResources.Get("CopyInviteLinkBtn", "Invite link"),
+                        Content = new TextBlock { Text = link, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true },
+                        PrimaryButtonText = AppResources.Get("CopiedLabel", "Copied")
+                    };
+                    await UiDialogHelper.ShowSafeAsync(dlg);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("InviteLinkButton error: " + ex.Message);
+            }
+            finally
+            {
+                InviteLinkButton.IsEnabled = true;
+            }
+        }
+
+        private async void PinToStartButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_peer == null) return;
+            PinToStartButton.IsEnabled = false;
+            try
+            {
+                await TelegramAppService.Instance.PinChatToStartScreenAsync(_peer, _with);
+            }
+            catch (Exception ex)
+            {
+                Log.Write("PinToStartButton error: " + ex.Message);
+            }
+            finally
+            {
+                PinToStartButton.IsEnabled = true;
+            }
         }
 
         private void BackButton_Click(object sender, RoutedEventArgs e)

@@ -231,6 +231,21 @@ namespace TelegramClient.UWP
                     }
                 }
 
+                if (TelegramAppService.Instance.IsAuthorized && !string.IsNullOrWhiteSpace(e?.Arguments))
+                {
+                    var tileQuery = ParseQueryString(e.Arguments);
+                    if (tileQuery.TryGetValue("peer", out var tilePeerKey))
+                    {
+                        var tilePeer = TelegramAppService.ParsePeerKey(tilePeerKey);
+                        if (tilePeer != null)
+                        {
+                            string activeKey = TelegramAppService.GetPeerKey(TelegramAppService.Instance.SelectedPeer);
+                            if (!(rootFrame.Content is DialogDetailsView) || !string.Equals(activeKey, tilePeerKey, StringComparison.Ordinal))
+                                NavigateToPeer(tilePeer);
+                        }
+                    }
+                }
+
                 Window.Current.Activate();
             }
 
@@ -356,6 +371,10 @@ namespace TelegramClient.UWP
                             if (auth != null)
                                 rootFrame.Navigate(typeof(DevicesView));
                         }
+                    }
+                    else if (!string.IsNullOrWhiteSpace(uri) && Uri.TryCreate(uri, UriKind.Absolute, out var deepUri))
+                    {
+                        await OpenOrHandleTelegramUriAsync(deepUri);
                     }
                 }
                 catch (Exception ex)
@@ -513,6 +532,137 @@ namespace TelegramClient.UWP
                 }
             }
             return dict;
+        }
+
+        public static void NavigateToPeer(Peer peer)
+        {
+            if (peer == null) return;
+            var svc = TelegramAppService.Instance;
+            if (!svc.IsAuthorized) return;
+            svc.SelectedPeer = peer;
+            svc.SelectedWith = svc.GetPeerObject(peer);
+            var rootFrame = Window.Current?.Content as Frame;
+            if (rootFrame == null) return;
+            rootFrame.Navigate(typeof(DialogDetailsView), TelegramAppService.GetPeerKey(peer));
+        }
+
+        public static async Task OpenOrHandleTelegramUriAsync(Uri uri)
+        {
+            if (uri == null) return;
+            var svc = TelegramAppService.Instance;
+            if (!svc.IsAuthorized)
+            {
+                try { await Launcher.LaunchUriAsync(uri); } catch { }
+                return;
+            }
+
+            string scheme = (uri.Scheme ?? string.Empty).ToLowerInvariant();
+            string host = (uri.Host ?? string.Empty).ToLowerInvariant();
+            string inviteHash = null;
+            string username = null;
+            long privateChannelId = 0;
+
+            if (scheme == "tg")
+            {
+                var q = ParseQueryString(uri.Query);
+                if (host == "join" && q.TryGetValue("invite", out var h))
+                    inviteHash = h;
+                else if (host == "resolve")
+                {
+                    if (q.TryGetValue("invite", out var invH)) inviteHash = invH;
+                    else if (q.TryGetValue("domain", out var dom)) username = dom;
+                }
+            }
+            else if ((scheme == "https" || scheme == "http") && (host == "t.me" || host == "www.t.me" || host == "telegram.me" || host == "www.telegram.me" || host == "telegram.dog"))
+            {
+                string path = (uri.AbsolutePath ?? string.Empty).Trim('/');
+                if (path.StartsWith("+", StringComparison.Ordinal))
+                    inviteHash = path.Substring(1);
+                else if (path.StartsWith("joinchat/", StringComparison.OrdinalIgnoreCase))
+                    inviteHash = path.Substring(9);
+                else if (path.StartsWith("s/", StringComparison.OrdinalIgnoreCase))
+                    username = path.Substring(2).Split('/')[0];
+                else if (path.StartsWith("c/", StringComparison.OrdinalIgnoreCase))
+                {
+                    var segs = path.Split('/');
+                    if (segs.Length >= 2) long.TryParse(segs[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out privateChannelId);
+                }
+                else if (!string.IsNullOrEmpty(path))
+                {
+                    string firstSeg = path.Split('/')[0];
+                    string lowerSeg = firstSeg.ToLowerInvariant();
+                    if (lowerSeg != "addstickers" && lowerSeg != "addemoji" && lowerSeg != "addtheme"
+                        && lowerSeg != "setlanguage" && lowerSeg != "proxy" && lowerSeg != "socks"
+                        && lowerSeg != "share" && lowerSeg != "iv" && lowerSeg != "confirmphone"
+                        && lowerSeg != "login")
+                    {
+                        username = firstSeg;
+                    }
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(inviteHash))
+            {
+                try
+                {
+                    var info = await svc.CheckChatInviteAsync(inviteHash);
+                    if (info is ChatInviteAlready already && already.chat != null)
+                    {
+                        Peer p = already.chat is Channel ch ? (Peer)new PeerChannel { channel_id = ch.id } : new PeerChat { chat_id = already.chat.ID };
+                        NavigateToPeer(p);
+                        return;
+                    }
+                    if (info is ChatInvitePeek peek && peek.chat != null)
+                    {
+                        Peer p = peek.chat is Channel ch ? (Peer)new PeerChannel { channel_id = ch.id } : new PeerChat { chat_id = peek.chat.ID };
+                        NavigateToPeer(p);
+                        return;
+                    }
+                    if (info is ChatInvite ci)
+                    {
+                        string msg = string.Format(CultureInfo.CurrentUICulture, "{0}: {1}", TelegramClient.UWP.Resources.AppResources.Get("Members", "Members"), ci.participants_count);
+                        if (!string.IsNullOrWhiteSpace(ci.about))
+                            msg = ci.about + "\n\n" + msg;
+                        var dlg = new ContentDialog
+                        {
+                            Title = string.IsNullOrWhiteSpace(ci.title) ? "Telegram" : ci.title,
+                            Content = new TextBlock { Text = msg, TextWrapping = TextWrapping.Wrap },
+                            PrimaryButtonText = TelegramClient.UWP.Resources.AppResources.Get("JoinChannelUpper", "ВСТУПИТЬ"),
+                            SecondaryButtonText = TelegramClient.UWP.Resources.AppResources.Get("Cancel", "Отмена")
+                        };
+                        var res = await UiDialogHelper.ShowSafeAsync(dlg);
+                        if (res == ContentDialogResult.Primary)
+                        {
+                            var joinedPeer = await svc.ImportChatInviteAsync(inviteHash);
+                            if (joinedPeer != null) NavigateToPeer(joinedPeer);
+                        }
+                        return;
+                    }
+                }
+                catch { }
+            }
+
+            if (privateChannelId > 0 && svc.GetChat(privateChannelId) != null)
+            {
+                NavigateToPeer(new PeerChannel { channel_id = privateChannelId });
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(username))
+            {
+                try
+                {
+                    var resolvedPeer = await svc.ResolveUsernamePeerAsync(username);
+                    if (resolvedPeer != null)
+                    {
+                        NavigateToPeer(resolvedPeer);
+                        return;
+                    }
+                }
+                catch { }
+            }
+
+            try { await Launcher.LaunchUriAsync(uri); } catch { }
         }
 
         private void ConfigureWindowAndChrome()

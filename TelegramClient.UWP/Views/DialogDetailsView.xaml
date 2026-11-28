@@ -24,6 +24,7 @@
         <!-- Hidden MediaElement for voice/audio playback (10240-compatible) -->
         <MediaElement x:Name="VoiceAudioElement"
                       AutoPlay="True"
+                      AudioCategory="Communications"
                       Visibility="Collapsed"
                       MediaOpened="VoiceAudioElement_MediaOpened"
                       MediaEnded="VoiceAudioElement_MediaEnded"
@@ -123,7 +124,9 @@
                             <MenuFlyoutItem x:Name="MenuSendSilentItem" Text="Send without sound" res:Loc.Text="SendSilentMenu" Click="MenuSendSilentItem_Click" />
                             <MenuFlyoutItem x:Name="MenuScheduleItem" Text="Schedule message" res:Loc.Text="ScheduleMessageMenu" Click="MenuScheduleItem_Click" />
                             <MenuFlyoutItem x:Name="MenuAutoDeleteItem" Text="Auto-delete messages" res:Loc.Text="AutoDeleteMenu" Click="MenuAutoDeleteItem_Click" />
+                            <MenuFlyoutItem x:Name="MenuJumpDateItem" Text="Jump to date" res:Loc.Text="JumpToDateMenu" Click="MenuJumpDateItem_Click" />
                             <MenuFlyoutItem x:Name="MenuMuteItem" Text="Mute / Unmute" res:Loc.Text="MuteUnmuteMenu" Click="MenuMuteItem_Click" />
+                            <MenuFlyoutItem x:Name="MenuClearHistoryItem" Text="Clear history" res:Loc.Text="ClearHistoryMenu" Click="MenuClearHistoryItem_Click" />
                             <MenuFlyoutItem x:Name="MenuRefreshItem" Text="Refresh" res:Loc.Text="Refresh" Click="RefreshChatButton_Click" />
                         </MenuFlyout>
                     </Button.Flyout>
@@ -327,7 +330,8 @@
                 <ListView.ItemTemplate>
                     <DataTemplate>
                         <Grid Padding="0,1"
-                              Background="Transparent"
+                              Background="{Binding MultiSelectOverlayBrush}"
+                              Tapped="MessageRow_Tapped"
                               Holding="MessageRow_Holding"
                               RightTapped="MessageRow_RightTapped">
 
@@ -1071,6 +1075,25 @@
                                      Width="8" Height="9"
                                      Visibility="{Binding TailOutVisibility}" />
                         </Grid>
+
+                        <Border HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Width="22" Height="22"
+                                CornerRadius="11"
+                                Margin="0,6,10,0"
+                                Background="{StaticResource TelegramBlueBrush}"
+                                BorderBrush="White"
+                                BorderThickness="1.5"
+                                IsHitTestVisible="False"
+                                Visibility="{Binding MultiSelectBadgeVisibility}">
+                            <TextBlock Text="&#xE73E;"
+                                       FontFamily="Segoe MDL2 Assets"
+                                       FontSize="11"
+                                       FontWeight="Bold"
+                                       Foreground="White"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>
@@ -1505,6 +1528,70 @@
                            Foreground="{ThemeResource AppSubtleBrush}"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center" />
+            </Border>
+
+            <!-- 5. Multi-Select Batch Action Bar -->
+            <Border x:Name="MultiSelectBar"
+                    Background="{ThemeResource ComposerBackgroundBrush}"
+                    BorderBrush="{ThemeResource AppDividerBrush}"
+                    BorderThickness="0,1,0,0"
+                    Height="50"
+                    Padding="8,0"
+                    Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Button x:Name="MultiCancelBtn"
+                            Grid.Column="0"
+                            Width="40" Height="40"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="MultiCancelBtn_Click">
+                        <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="{ThemeResource AppSubtleBrush}" />
+                    </Button>
+
+                    <TextBlock x:Name="MultiSelectCountText"
+                               Grid.Column="1"
+                               Text="1"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Foreground="{ThemeResource AppForegroundBrush}"
+                               VerticalAlignment="Center"
+                               Margin="6,0" />
+
+                    <Button x:Name="MultiCopyBtn"
+                            Grid.Column="2"
+                            Width="42" Height="40"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="MultiCopyBtn_Click">
+                        <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="{ThemeResource AppForegroundBrush}" />
+                    </Button>
+
+                    <Button x:Name="MultiForwardBtn"
+                            Grid.Column="3"
+                            Width="42" Height="40"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="MultiForwardBtn_Click">
+                        <TextBlock Text="&#xE72A;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="{StaticResource TelegramBlueBrush}" />
+                    </Button>
+
+                    <Button x:Name="MultiDeleteBtn"
+                            Grid.Column="4"
+                            Width="42" Height="40"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="MultiDeleteBtn_Click">
+                        <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#FFE53935" />
+                    </Button>
+                </Grid>
             </Border>
         </Grid>
 
@@ -1947,6 +2034,8 @@
                             <Button x:Name="MsgActReplyBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="{ThemeResource AppForegroundBrush}" FontSize="16" Content="Reply" res:Loc.Content="Reply" Visibility="Collapsed" Click="MsgActReplyBtn_Click" />
                             <Button x:Name="MsgActQuoteBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="{ThemeResource AppForegroundBrush}" FontSize="16" Content="Reply with quote" res:Loc.Content="QuoteReplyMenu" Visibility="Collapsed" Click="MsgActQuoteBtn_Click" />
                             <Button x:Name="MsgActForwardBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="{ThemeResource AppForegroundBrush}" FontSize="16" Content="Forward" res:Loc.Content="Forward" Visibility="Collapsed" Click="MsgActForwardBtn_Click" />
+                            <Button x:Name="MsgActSaveToCloudBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="{ThemeResource AppForegroundBrush}" FontSize="16" Content="Save to Saved Messages" res:Loc.Content="SaveToCloudMenu" Visibility="Collapsed" Click="MsgActSaveToCloudBtn_Click" />
+                            <Button x:Name="MsgActSelectBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="{ThemeResource AppForegroundBrush}" FontSize="16" Content="Select" res:Loc.Content="SelectMessagesMenu" Visibility="Collapsed" Click="MsgActSelectBtn_Click" />
                             <Button x:Name="MsgActCopyBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="{ThemeResource AppForegroundBrush}" FontSize="16" Content="Copy" res:Loc.Content="Copy" Visibility="Collapsed" Click="MsgActCopyBtn_Click" />
                             <Button x:Name="MsgActCopyLinkBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="{ThemeResource AppForegroundBrush}" FontSize="16" Content="Copy message link" res:Loc.Content="CopyMessageLink" Visibility="Collapsed" Click="MsgActCopyLinkBtn_Click" />
                             <Button x:Name="MsgActPinBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="{ThemeResource AppForegroundBrush}" FontSize="16" Visibility="Collapsed" Click="MsgActPinBtn_Click" />

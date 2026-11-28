@@ -59,7 +59,6 @@
             <Task Type="systemEvent" />
             <Task Type="timer" />
             <Task Type="pushNotification" />
-            <Task Type="controlChannel" />
             <Task Type="general" />
           </BackgroundTasks>
         </Extension>

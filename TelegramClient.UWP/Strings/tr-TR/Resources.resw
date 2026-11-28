@@ -71,7 +71,7 @@ Orijinal Telegram Yaratıcıları:
 • Pavel Durov ve Nikolai Durov — Telegram kurucuları ve geliştiricileri, 2013.
 • Telegram Messenger LLP ve Telegram FZ-LLC — özgün platform, tasarım ve küresel bulut altyapısı.
 • Evgeny Nadymov — Windows Phone için orijinal Telegram uygulamasının geliştiricisi.
-• Windows 10 Mobile Sürümü 1.0.0.0 — görüntülü not ve zamanlayıcılı dahili kamera, ekranı anında uyandıran bildirimler, hızlı mesaj menüsü, klasik Windows Phone geçişleri, bot düğmeleri, sabitleme, bahsetmeler, bulut taslakları, oyunlar ve 14 dil.</value>
+• Windows 10 Mobile Sürümü 1.0.0.0 — görüntülü not ve zamanlayıcılı dahili kamera, ekranı anında uyandıran bildirimler, hızlı mesaj menüsü, klasik Windows Phone geçişleri, bot düğmeleri, sabitleme, bahsetmeler, bulut taslakları, oyunlar ve 14 dil, gönderensiz iletme, grup ve kanal oluşturma, çoklu seçim, tarihe gitme, geçmiş temizleme, davet bağlantıları ve Başlangıç ekranı sohbet kutucukları.</value>
   </data>
   <data name="AccountDefault" xml:space="preserve">
     <value>Hesap</value>
@@ -135,6 +135,9 @@ Orijinal Telegram Yaratıcıları:
   </data>
   <data name="AllowOthersComplete" xml:space="preserve">
     <value>Başkalarının işaretlemesine izin ver</value>
+  </data>
+  <data name="AlsoDeleteForOther" xml:space="preserve">
+    <value>Karşı taraf için de sil</value>
   </data>
   <data name="Answer" xml:space="preserve">
     <value>Yanıtla</value>
@@ -256,6 +259,9 @@ Orijinal Telegram Yaratıcıları:
   <data name="BowlingGameRoll" xml:space="preserve">
     <value>🎳  Bovling</value>
   </data>
+  <data name="BroadcastChannelOption" xml:space="preserve">
+    <value>Yayın kanalı</value>
+  </data>
   <data name="CachedFilesFmt" xml:space="preserve">
     <value>Önbellekte {0} dosya · {1}</value>
   </data>
@@ -373,11 +379,17 @@ Orijinal Telegram Yaratıcıları:
   <data name="Channel" xml:space="preserve">
     <value>Kanal</value>
   </data>
+  <data name="ChannelAboutPlaceholder" xml:space="preserve">
+    <value>Açıklama</value>
+  </data>
   <data name="ChannelInfoUpper" xml:space="preserve">
     <value>KANAL BİLGİSİ</value>
   </data>
   <data name="ChannelLower" xml:space="preserve">
     <value>kanal</value>
+  </data>
+  <data name="ChannelTitlePlaceholder" xml:space="preserve">
+    <value>Kanal adı</value>
   </data>
   <data name="Chat" xml:space="preserve">
     <value>Sohbet</value>
@@ -426,6 +438,12 @@ Orijinal Telegram Yaratıcıları:
   </data>
   <data name="ClearEmojiStatus" xml:space="preserve">
     <value>Durumu temizle</value>
+  </data>
+  <data name="ClearHistoryConfirm" xml:space="preserve">
+    <value>Bu sohbetteki tüm mesajlar silinsin mi?</value>
+  </data>
+  <data name="ClearHistoryMenu" xml:space="preserve">
+    <value>Geçmişi temizle</value>
   </data>
   <data name="ClearMediaCache" xml:space="preserve">
     <value>Medya önbelleğini temizle</value>
@@ -494,6 +512,9 @@ cihazdan erişmenizi sağlar.</value>
   <data name="Copy" xml:space="preserve">
     <value>Kopyala</value>
   </data>
+  <data name="CopyInviteLinkBtn" xml:space="preserve">
+    <value>Davet bağlantısı</value>
+  </data>
   <data name="CopyMessageLink" xml:space="preserve">
     <value>Mesaj bağlantısını kopyala</value>
   </data>
@@ -504,6 +525,9 @@ cihazdan erişmenizi sağlar.</value>
     <value>Oluştur</value>
   </data>
   <data name="CreateAction" xml:space="preserve">
+    <value>Oluştur</value>
+  </data>
+  <data name="CreateBtn" xml:space="preserve">
     <value>Oluştur</value>
   </data>
   <data name="CreateChecklistTitle" xml:space="preserve">
@@ -538,6 +562,12 @@ cihazdan erişmenizi sağlar.</value>
   </data>
   <data name="Delete" xml:space="preserve">
     <value>Sil</value>
+  </data>
+  <data name="DeleteChatConfirm" xml:space="preserve">
+    <value>Bu sohbetten ayrılınsın veya listeden silinsin mi?</value>
+  </data>
+  <data name="DeleteChatMenu" xml:space="preserve">
+    <value>Sohbeti sil</value>
   </data>
   <data name="DeleteContactAction" xml:space="preserve">
     <value>Kişiyi Sil</value>
@@ -763,6 +793,9 @@ Abonelik ücreti yok.</value>
   <data name="GroupNoun" xml:space="preserve">
     <value>Grup</value>
   </data>
+  <data name="GroupTitlePlaceholder" xml:space="preserve">
+    <value>Grup adı</value>
+  </data>
   <data name="Groups" xml:space="preserve">
     <value>Gruplar</value>
   </data>
@@ -777,6 +810,9 @@ Abonelik ücreti yok.</value>
   </data>
   <data name="HideReadTimeLabel" xml:space="preserve">
     <value>Okundu Bilgisini Gizle</value>
+  </data>
+  <data name="HideSenderOption" xml:space="preserve">
+    <value>Gönderen adını gizle</value>
   </data>
   <data name="HideTranslation" xml:space="preserve">
     <value>Çeviriyi gizle</value>
@@ -815,6 +851,12 @@ dünyanın en hızlı mesajlaşma uygulaması.
   </data>
   <data name="JoinLabel" xml:space="preserve">
     <value>Katıl</value>
+  </data>
+  <data name="JumpBtn" xml:space="preserve">
+    <value>Git</value>
+  </data>
+  <data name="JumpToDateMenu" xml:space="preserve">
+    <value>Tarihe git</value>
   </data>
   <data name="JustNowLabel" xml:space="preserve">
     <value>az önce</value>
@@ -953,6 +995,9 @@ Unutmayın: çıkış yaparsanız bu cihazdaki Gizli Sohbetler silinir.</value>
   <data name="MediaVideo" xml:space="preserve">
     <value>Video</value>
   </data>
+  <data name="Members" xml:space="preserve">
+    <value>Üyeler</value>
+  </data>
   <data name="MembersCountFmt" xml:space="preserve">
     <value>{0} üye</value>
   </data>
@@ -1048,6 +1093,15 @@ Unutmayın: çıkış yaparsanız bu cihazdaki Gizli Sohbetler silinir.</value>
   </data>
   <data name="Name" xml:space="preserve">
     <value>Ad</value>
+  </data>
+  <data name="NewChannelMenu" xml:space="preserve">
+    <value>Yeni kanal</value>
+  </data>
+  <data name="NewChatMenu" xml:space="preserve">
+    <value>Yeni sohbet</value>
+  </data>
+  <data name="NewGroupMenu" xml:space="preserve">
+    <value>Yeni grup</value>
   </data>
   <data name="NewLoginDetected" xml:space="preserve">
     <value>Yeni giriş algılandı</value>
@@ -1231,6 +1285,9 @@ Unutmayın: çıkış yaparsanız bu cihazdaki Gizli Sohbetler silinir.</value>
   </data>
   <data name="PinMessageMenu" xml:space="preserve">
     <value>Sabitle</value>
+  </data>
+  <data name="PinToStartMenu" xml:space="preserve">
+    <value>Başlangıç ekranına sabitle</value>
   </data>
   <data name="PinToTop" xml:space="preserve">
     <value>Başa sabitle</value>
@@ -1491,6 +1548,9 @@ boyutuna hiçbir sınır koymaz.</value>
   <data name="SaveMediaMenu" xml:space="preserve">
     <value>Medyayı kaydet</value>
   </data>
+  <data name="SaveToCloudMenu" xml:space="preserve">
+    <value>Kayıtlı Mesajlara kaydet</value>
+  </data>
   <data name="SaveToGalleryLabel" xml:space="preserve">
     <value>Fotoğrafları galeriye kaydet</value>
   </data>
@@ -1527,6 +1587,9 @@ boyutuna hiçbir sınır koymaz.</value>
   <data name="Search" xml:space="preserve">
     <value>Ara</value>
   </data>
+  <data name="SearchChatsPlaceholder" xml:space="preserve">
+    <value>Sohbet ara...</value>
+  </data>
   <data name="SearchGifsPlaceholder" xml:space="preserve">
     <value>GIF ara...</value>
   </data>
@@ -1548,6 +1611,12 @@ korsanlarından korur.</value>
   </data>
   <data name="SelectChatHint" xml:space="preserve">
     <value>Mesajlaşmaya başlamak için bir sohbet seçin</value>
+  </data>
+  <data name="SelectMessagesMenu" xml:space="preserve">
+    <value>Mesajları seç</value>
+  </data>
+  <data name="SelectedCountFmt" xml:space="preserve">
+    <value>Seçilen: {0}</value>
   </data>
   <data name="Send" xml:space="preserve">
     <value>Gönder</value>

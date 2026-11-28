@@ -143,18 +143,190 @@ namespace TelegramClient.UWP.Models
             return AppResources.Get("AccountDefault", "Аккаунт");
         }
 
+        public static bool IsRawGeneratedFileName(string fileName)
+        {
+            if (string.IsNullOrWhiteSpace(fileName)) return true;
+            string stem = System.IO.Path.GetFileNameWithoutExtension(fileName) ?? string.Empty;
+            if (fileName.StartsWith("doc_", StringComparison.OrdinalIgnoreCase)
+                || fileName.StartsWith("document_", StringComparison.OrdinalIgnoreCase)
+                || fileName.StartsWith("file_", StringComparison.OrdinalIgnoreCase)
+                || fileName.StartsWith("image_", StringComparison.OrdinalIgnoreCase))
+            {
+                string rest = stem.Contains('_') ? stem.Substring(stem.IndexOf('_') + 1) : string.Empty;
+                if (string.IsNullOrEmpty(rest) || rest.All(char.IsDigit))
+                    return true;
+            }
+            return stem.Length >= 8 && stem.All(char.IsDigit);
+        }
+
+        public static string InferExtensionFromDocument(Document doc, string fallbackHint = null)
+        {
+            if (doc != null)
+            {
+                var origFn = doc.attributes?.OfType<DocumentAttributeFilename>().FirstOrDefault()?.file_name;
+                string origExt = !string.IsNullOrWhiteSpace(origFn) ? System.IO.Path.GetExtension(origFn) : null;
+                if (!string.IsNullOrWhiteSpace(origExt) && origExt.Length <= 12)
+                    return origExt.ToLowerInvariant();
+
+                string mime = (doc.mime_type ?? string.Empty).Trim().ToLowerInvariant();
+                if (!string.IsNullOrEmpty(mime))
+                {
+                    switch (mime)
+                    {
+                        case "audio/mpeg":
+                        case "audio/mp3": return ".mp3";
+                        case "audio/mp4":
+                        case "audio/aac":
+                        case "audio/x-m4a": return ".m4a";
+                        case "audio/ogg":
+                        case "application/ogg": return ".ogg";
+                        case "audio/opus": return ".opus";
+                        case "audio/wav":
+                        case "audio/x-wav":
+                        case "audio/vnd.wave": return ".wav";
+                        case "audio/flac":
+                        case "audio/x-flac": return ".flac";
+                        case "video/mp4": return ".mp4";
+                        case "video/quicktime": return ".mov";
+                        case "video/webm": return ".webm";
+                        case "video/x-matroska": return ".mkv";
+                        case "video/x-msvideo": return ".avi";
+                        case "image/jpeg":
+                        case "image/jpg": return ".jpg";
+                        case "image/png": return ".png";
+                        case "image/webp": return ".webp";
+                        case "image/gif": return ".gif";
+                        case "image/bmp": return ".bmp";
+                        case "application/pdf": return ".pdf";
+                        case "application/zip":
+                        case "application/x-zip-compressed": return ".zip";
+                        case "application/x-rar-compressed":
+                        case "application/vnd.rar": return ".rar";
+                        case "application/x-7z-compressed": return ".7z";
+                        case "application/x-tar": return ".tar";
+                        case "application/gzip": return ".gz";
+                        case "application/vnd.android.package-archive": return ".apk";
+                        case "text/plain": return ".txt";
+                        case "text/html": return ".html";
+                        case "application/json": return ".json";
+                        case "application/xml":
+                        case "text/xml": return ".xml";
+                        case "application/msword": return ".doc";
+                        case "application/vnd.openxmlformats-officedocument.wordprocessingml.document": return ".docx";
+                        case "application/vnd.ms-excel": return ".xls";
+                        case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": return ".xlsx";
+                        case "application/vnd.ms-powerpoint": return ".ppt";
+                        case "application/vnd.openxmlformats-officedocument.presentationml.presentation": return ".pptx";
+                        case "application/x-tgsticker": return ".tgs";
+                    }
+                }
+
+                var audio = doc.attributes?.OfType<DocumentAttributeAudio>().FirstOrDefault();
+                if (audio != null)
+                    return audio.flags.HasFlag(DocumentAttributeAudio.Flags.voice) ? ".ogg" : ".mp3";
+                if (doc.attributes?.OfType<DocumentAttributeVideo>().Any() == true)
+                    return ".mp4";
+                if (doc.attributes?.OfType<DocumentAttributeSticker>().Any() == true)
+                    return ".webp";
+            }
+
+            string hintExt = (!string.IsNullOrWhiteSpace(fallbackHint) && fallbackHint.StartsWith(".", StringComparison.Ordinal))
+                ? fallbackHint
+                : (!string.IsNullOrWhiteSpace(fallbackHint) ? System.IO.Path.GetExtension(fallbackHint) : null);
+            if (!string.IsNullOrWhiteSpace(hintExt) && !hintExt.Equals(".bin", StringComparison.OrdinalIgnoreCase))
+                return hintExt.ToLowerInvariant();
+
+            return ".bin";
+        }
+
+        public static string SanitizeFileName(string name, int maxStemLen = 80)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return string.Empty;
+            var invalid = System.IO.Path.GetInvalidFileNameChars();
+            var chars = name.Trim().Select(c => invalid.Contains(c) || char.IsControl(c) ? '_' : c).ToArray();
+            string s = new string(chars).Trim(' ', '.');
+            if (string.IsNullOrEmpty(s)) return string.Empty;
+            string ext = System.IO.Path.GetExtension(s);
+            string stem = System.IO.Path.GetFileNameWithoutExtension(s);
+            if (stem.Length > maxStemLen)
+                s = stem.Substring(0, maxStemLen).TrimEnd(' ', '.') + ext;
+            return s;
+        }
+
+        public static string GetRealDocumentFileName(Document doc, string fallbackHint = null)
+        {
+            string ext = InferExtensionFromDocument(doc, fallbackHint);
+            string dateTag = doc != null && doc.date > DateTime.MinValue.AddYears(1)
+                ? doc.date.ToLocalTime().ToString("yyyy-MM-dd_HH-mm", CultureInfo.InvariantCulture)
+                : DateTime.Now.ToString("yyyy-MM-dd_HH-mm", CultureInfo.InvariantCulture);
+
+            var origFn = doc?.attributes?.OfType<DocumentAttributeFilename>().FirstOrDefault()?.file_name;
+            string candidate = null;
+            if (!string.IsNullOrWhiteSpace(origFn) && !IsRawGeneratedFileName(origFn))
+                candidate = SanitizeFileName(origFn);
+
+            if (string.IsNullOrEmpty(candidate))
+            {
+                var audio = doc?.attributes?.OfType<DocumentAttributeAudio>().FirstOrDefault();
+                if (audio != null)
+                {
+                    string perf = (audio.performer ?? string.Empty).Trim();
+                    string title = (audio.title ?? string.Empty).Trim();
+                    if (!string.IsNullOrEmpty(perf) && !string.IsNullOrEmpty(title))
+                        candidate = SanitizeFileName(perf + " - " + title);
+                    else if (!string.IsNullOrEmpty(title))
+                        candidate = SanitizeFileName(title);
+                    else if (!string.IsNullOrEmpty(perf))
+                        candidate = SanitizeFileName(perf);
+                    else if (audio.flags.HasFlag(DocumentAttributeAudio.Flags.voice))
+                        candidate = "Voice_" + dateTag;
+                    else
+                        candidate = "Audio_" + dateTag;
+                }
+                else if (doc?.attributes?.OfType<DocumentAttributeVideo>().Any() == true)
+                    candidate = "Video_" + dateTag;
+                else if (doc?.attributes?.OfType<DocumentAttributeAnimated>().Any() == true)
+                    candidate = "Animation_" + dateTag;
+                else if (!string.IsNullOrWhiteSpace(fallbackHint) && !fallbackHint.StartsWith(".", StringComparison.Ordinal) && !IsRawGeneratedFileName(fallbackHint))
+                    candidate = SanitizeFileName(fallbackHint);
+                else if (!string.IsNullOrWhiteSpace(origFn))
+                    candidate = SanitizeFileName(origFn);
+                else
+                    candidate = "File_" + dateTag;
+            }
+
+            if (string.IsNullOrEmpty(candidate))
+                candidate = "File_" + dateTag;
+
+            if (!string.IsNullOrEmpty(ext) && string.IsNullOrEmpty(System.IO.Path.GetExtension(candidate)))
+                candidate += ext;
+            else if (!string.IsNullOrEmpty(ext) && ext != ".bin"
+                     && string.Equals(System.IO.Path.GetExtension(candidate), ".bin", StringComparison.OrdinalIgnoreCase))
+                candidate = System.IO.Path.GetFileNameWithoutExtension(candidate) + ext;
+
+            return candidate;
+        }
+
         public static string GetFriendlyDocumentTitle(Document doc, string fallbackLabel = null)
         {
             var fn = doc?.attributes?.OfType<DocumentAttributeFilename>().FirstOrDefault()?.file_name;
             if (!string.IsNullOrWhiteSpace(fn))
             {
-                string stem = System.IO.Path.GetFileNameWithoutExtension(fn) ?? string.Empty;
-                bool rawGeneratedId = fn.StartsWith("file_", StringComparison.OrdinalIgnoreCase)
-                    || fn.StartsWith("document_", StringComparison.OrdinalIgnoreCase)
-                    || fn.StartsWith("image_", StringComparison.OrdinalIgnoreCase)
-                    || (stem.Length >= 8 && stem.All(char.IsDigit));
-                if (!rawGeneratedId)
+                if (!IsRawGeneratedFileName(fn))
                     return fn;
+            }
+
+            var audio = doc?.attributes?.OfType<DocumentAttributeAudio>().FirstOrDefault();
+            if (audio != null)
+            {
+                string perf = (audio.performer ?? string.Empty).Trim();
+                string title = (audio.title ?? string.Empty).Trim();
+                if (!string.IsNullOrEmpty(perf) && !string.IsNullOrEmpty(title))
+                    return perf + " — " + title;
+                if (!string.IsNullOrEmpty(title))
+                    return title;
+                if (!string.IsNullOrEmpty(perf))
+                    return perf;
             }
 
             string ext = string.Empty;
@@ -1467,6 +1639,27 @@ namespace TelegramClient.UWP.Models
         public string TodoTitle { get; set; }
         public ObservableCollection<TodoRowItem> TodoItems { get; set; }
         public Visibility TodoCardVisibility => TodoItems != null && TodoItems.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        // Multi-Select state for batch Forward / Copy / Delete
+        private bool _isMultiSelected;
+        public bool IsMultiSelected
+        {
+            get => _isMultiSelected;
+            set
+            {
+                if (_isMultiSelected != value)
+                {
+                    _isMultiSelected = value;
+                    RaisePropertyChanged();
+                    RaisePropertyChanged(nameof(MultiSelectBadgeVisibility));
+                    RaisePropertyChanged(nameof(MultiSelectOverlayBrush));
+                }
+            }
+        }
+        public Visibility MultiSelectBadgeVisibility => _isMultiSelected ? Visibility.Visible : Visibility.Collapsed;
+        public Brush MultiSelectOverlayBrush => _isMultiSelected
+            ? new SolidColorBrush(Color.FromArgb(44, 36, 161, 222))
+            : new SolidColorBrush(Colors.Transparent);
     }
 
     public class InlineBotButtonItem : NotifyBase

@@ -71,7 +71,7 @@
 • Павел Дуров и Николай Дуров — основатели и создатели Telegram, 2013 год.
 • Telegram Messenger LLP и Telegram FZ-LLC — оригинальная платформа, дизайн и глобальная облачная инфраструктура.
 • Евгений Надымов — создатель оригинального клиента Telegram для Windows Phone.
-• Издание для Windows 10 Mobile, версия 1.0.0.0 — встроенная камера с видеокружками и таймером, мгновенные уведомления с пробуждением экрана, быстрое меню сообщений, классические переходы Windows Phone, кнопки ботов, закрепления, кнопка упоминаний, облачные черновики, игры в чате, вход по QR-коду и 14 языков.</value>
+• Издание для Windows 10 Mobile, версия 1.0.0.0 — встроенная камера с видеокружками и таймером, мгновенные уведомления с пробуждением экрана, быстрое меню сообщений, классические переходы Windows Phone, кнопки ботов, закрепления, кнопка упоминаний, облачные черновики, игры в чате, вход по QR-коду и 14 языков, пересылка без автора, создание групп и каналов, выбор нескольких сообщений, переход к дате, очистка истории, пригласительные ссылки и плитки чатов на рабочий стол.</value>
   </data>
   <data name="AccountDefault" xml:space="preserve">
     <value>Аккаунт</value>
@@ -135,6 +135,9 @@
   </data>
   <data name="AllowOthersComplete" xml:space="preserve">
     <value>Разрешить другим отмечать пункты</value>
+  </data>
+  <data name="AlsoDeleteForOther" xml:space="preserve">
+    <value>Удалить также для собеседника</value>
   </data>
   <data name="Answer" xml:space="preserve">
     <value>Ответить</value>
@@ -256,6 +259,9 @@
   <data name="BowlingGameRoll" xml:space="preserve">
     <value>🎳  Боулинг</value>
   </data>
+  <data name="BroadcastChannelOption" xml:space="preserve">
+    <value>Канал для публикаций</value>
+  </data>
   <data name="CachedFilesFmt" xml:space="preserve">
     <value>Файлов в кэше: {0} · {1}</value>
   </data>
@@ -373,11 +379,17 @@
   <data name="Channel" xml:space="preserve">
     <value>Канал</value>
   </data>
+  <data name="ChannelAboutPlaceholder" xml:space="preserve">
+    <value>Описание</value>
+  </data>
   <data name="ChannelInfoUpper" xml:space="preserve">
     <value>О КАНАЛЕ</value>
   </data>
   <data name="ChannelLower" xml:space="preserve">
     <value>канал</value>
+  </data>
+  <data name="ChannelTitlePlaceholder" xml:space="preserve">
+    <value>Название канала</value>
   </data>
   <data name="Chat" xml:space="preserve">
     <value>Чат</value>
@@ -426,6 +438,12 @@
   </data>
   <data name="ClearEmojiStatus" xml:space="preserve">
     <value>Убрать статус</value>
+  </data>
+  <data name="ClearHistoryConfirm" xml:space="preserve">
+    <value>Удалить все сообщения в этом чате?</value>
+  </data>
+  <data name="ClearHistoryMenu" xml:space="preserve">
+    <value>Очистить историю</value>
   </data>
   <data name="ClearMediaCache" xml:space="preserve">
     <value>Очистить кэш медиа</value>
@@ -494,6 +512,9 @@
   <data name="Copy" xml:space="preserve">
     <value>Копировать</value>
   </data>
+  <data name="CopyInviteLinkBtn" xml:space="preserve">
+    <value>Пригласительная ссылка</value>
+  </data>
   <data name="CopyMessageLink" xml:space="preserve">
     <value>Копировать ссылку</value>
   </data>
@@ -504,6 +525,9 @@
     <value>Создать</value>
   </data>
   <data name="CreateAction" xml:space="preserve">
+    <value>Создать</value>
+  </data>
+  <data name="CreateBtn" xml:space="preserve">
     <value>Создать</value>
   </data>
   <data name="CreateChecklistTitle" xml:space="preserve">
@@ -538,6 +562,12 @@
   </data>
   <data name="Delete" xml:space="preserve">
     <value>Удалить</value>
+  </data>
+  <data name="DeleteChatConfirm" xml:space="preserve">
+    <value>Покинуть или удалить этот чат из списка?</value>
+  </data>
+  <data name="DeleteChatMenu" xml:space="preserve">
+    <value>Удалить чат</value>
   </data>
   <data name="DeleteContactAction" xml:space="preserve">
     <value>Удалить контакт</value>
@@ -763,6 +793,9 @@
   <data name="GroupNoun" xml:space="preserve">
     <value>Группа</value>
   </data>
+  <data name="GroupTitlePlaceholder" xml:space="preserve">
+    <value>Название группы</value>
+  </data>
   <data name="Groups" xml:space="preserve">
     <value>Группы</value>
   </data>
@@ -777,6 +810,9 @@
   </data>
   <data name="HideReadTimeLabel" xml:space="preserve">
     <value>Скрывать время прочтения</value>
+  </data>
+  <data name="HideSenderOption" xml:space="preserve">
+    <value>Скрыть имя отправителя</value>
   </data>
   <data name="HideTranslation" xml:space="preserve">
     <value>Скрыть перевод</value>
@@ -815,6 +851,12 @@
   </data>
   <data name="JoinLabel" xml:space="preserve">
     <value>Вступить</value>
+  </data>
+  <data name="JumpBtn" xml:space="preserve">
+    <value>Перейти</value>
+  </data>
+  <data name="JumpToDateMenu" xml:space="preserve">
+    <value>Перейти к дате</value>
   </data>
   <data name="JustNowLabel" xml:space="preserve">
     <value>только что</value>
@@ -953,6 +995,9 @@
   <data name="MediaVideo" xml:space="preserve">
     <value>Видео</value>
   </data>
+  <data name="Members" xml:space="preserve">
+    <value>Участники</value>
+  </data>
   <data name="MembersCountFmt" xml:space="preserve">
     <value>Участников: {0}</value>
   </data>
@@ -1048,6 +1093,15 @@
   </data>
   <data name="Name" xml:space="preserve">
     <value>Имя</value>
+  </data>
+  <data name="NewChannelMenu" xml:space="preserve">
+    <value>Создать канал</value>
+  </data>
+  <data name="NewChatMenu" xml:space="preserve">
+    <value>Новый чат</value>
+  </data>
+  <data name="NewGroupMenu" xml:space="preserve">
+    <value>Создать группу</value>
   </data>
   <data name="NewLoginDetected" xml:space="preserve">
     <value>Обнаружен новый вход</value>
@@ -1231,6 +1285,9 @@
   </data>
   <data name="PinMessageMenu" xml:space="preserve">
     <value>Закрепить</value>
+  </data>
+  <data name="PinToStartMenu" xml:space="preserve">
+    <value>Закрепить на рабочем столе</value>
   </data>
   <data name="PinToTop" xml:space="preserve">
     <value>Закрепить сверху</value>
@@ -1491,6 +1548,9 @@
   <data name="SaveMediaMenu" xml:space="preserve">
     <value>Сохранить медиа</value>
   </data>
+  <data name="SaveToCloudMenu" xml:space="preserve">
+    <value>Сохранить в Избранное</value>
+  </data>
   <data name="SaveToGalleryLabel" xml:space="preserve">
     <value>Сохранять фото в галерею</value>
   </data>
@@ -1527,6 +1587,9 @@
   <data name="Search" xml:space="preserve">
     <value>Поиск</value>
   </data>
+  <data name="SearchChatsPlaceholder" xml:space="preserve">
+    <value>Поиск чатов...</value>
+  </data>
   <data name="SearchGifsPlaceholder" xml:space="preserve">
     <value>Поиск GIF...</value>
   </data>
@@ -1548,6 +1611,12 @@
   </data>
   <data name="SelectChatHint" xml:space="preserve">
     <value>Выберите чат, чтобы начать общение</value>
+  </data>
+  <data name="SelectMessagesMenu" xml:space="preserve">
+    <value>Выбрать сообщения</value>
+  </data>
+  <data name="SelectedCountFmt" xml:space="preserve">
+    <value>Выбрано: {0}</value>
   </data>
   <data name="Send" xml:space="preserve">
     <value>Отправить</value>

@@ -907,6 +907,7 @@
 
     <Page.BottomAppBar>
         <CommandBar Background="{ThemeResource AppChromeBrush}" Foreground="{ThemeResource AppForegroundBrush}">
+            <AppBarButton x:Name="NewChatAppBarButton" Icon="Add" Label="New chat" res:Loc.Label="NewChatMenu" Click="NewChatAppBarButton_Click" />
             <AppBarButton x:Name="SearchAppBarButton" Icon="Find" Label="Search" res:Loc.Label="Search" Click="SearchAppBarButton_Click" />
             <AppBarButton x:Name="RefreshAppBarButton" Icon="Refresh" Label="Refresh" res:Loc.Label="Refresh" Click="RefreshAppBarButton_Click" />
             <AppBarButton x:Name="SettingsAppBarButton" Icon="Setting" Label="Settings" res:Loc.Label="Settings" Click="SettingsAppBarButton_Click" />

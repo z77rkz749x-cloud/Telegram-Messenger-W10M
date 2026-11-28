@@ -71,7 +71,7 @@
 • Павел Дуров және Николай Дуров — Telegram негізін қалаушылар, 2013 жыл.
 • Telegram Messenger LLP және Telegram FZ-LLC — түпнұсқа платформа, дизайн және жаһандық бұлтты инфрақұрылым.
 • Евгений Надымов — Windows Phone жүйесіне арналған түпнұсқа Telegram авторы.
-• Windows 10 Mobile басылымы, 1.0.0.0 нұсқасы — дөңгелек бейне мен таймері бар кіріктірілген камера, ұйқыдан оятатын лездік хабарламалар, жылдам мәзір, классикалық ауысулар, бот түймелері, бекіту, атап өту түймесі, бұлтты жобалар, ойындар, QR кіру және 14 тіл.</value>
+• Windows 10 Mobile басылымы, 1.0.0.0 нұсқасы — дөңгелек бейне мен таймері бар кіріктірілген камера, ұйқыдан оятатын лездік хабарламалар, жылдам мәзір, классикалық ауысулар, бот түймелері, бекіту, атап өту түймесі, бұлтты жобалар, ойындар, QR кіру және 14 тіл, авторсыз бағыттау, топтар мен арналар жасау, бірнеше хабарлама таңдау, күнге өту, тарихты тазалау, шақыру сілтемелері және бастау экранына бекіту.</value>
   </data>
   <data name="AccountDefault" xml:space="preserve">
     <value>Аккаунт</value>
@@ -135,6 +135,9 @@
   </data>
   <data name="AllowOthersComplete" xml:space="preserve">
     <value>Басқаларға орындалды деп белгілеуге рұқсат ету</value>
+  </data>
+  <data name="AlsoDeleteForOther" xml:space="preserve">
+    <value>Сұхбаттасушы үшін де жою</value>
   </data>
   <data name="Answer" xml:space="preserve">
     <value>Жауап беру</value>
@@ -256,6 +259,9 @@
   <data name="BowlingGameRoll" xml:space="preserve">
     <value>🎳  Боулинг</value>
   </data>
+  <data name="BroadcastChannelOption" xml:space="preserve">
+    <value>Жарияланым арнасы</value>
+  </data>
   <data name="CachedFilesFmt" xml:space="preserve">
     <value>Кэштегі файлдар: {0} · {1}</value>
   </data>
@@ -373,11 +379,17 @@
   <data name="Channel" xml:space="preserve">
     <value>Арна</value>
   </data>
+  <data name="ChannelAboutPlaceholder" xml:space="preserve">
+    <value>Сипаттама</value>
+  </data>
   <data name="ChannelInfoUpper" xml:space="preserve">
     <value>АРНА ТУРАЛЫ</value>
   </data>
   <data name="ChannelLower" xml:space="preserve">
     <value>арна</value>
+  </data>
+  <data name="ChannelTitlePlaceholder" xml:space="preserve">
+    <value>Арна атауы</value>
   </data>
   <data name="Chat" xml:space="preserve">
     <value>Чат</value>
@@ -426,6 +438,12 @@
   </data>
   <data name="ClearEmojiStatus" xml:space="preserve">
     <value>Күйді өшіру</value>
+  </data>
+  <data name="ClearHistoryConfirm" xml:space="preserve">
+    <value>Осы чаттағы барлық хабарламаларды жою керек пе?</value>
+  </data>
+  <data name="ClearHistoryMenu" xml:space="preserve">
+    <value>Тарихты тазалау</value>
   </data>
   <data name="ClearMediaCache" xml:space="preserve">
     <value>Медиа кэшін тазалау</value>
@@ -494,6 +512,9 @@
   <data name="Copy" xml:space="preserve">
     <value>Көшіру</value>
   </data>
+  <data name="CopyInviteLinkBtn" xml:space="preserve">
+    <value>Шақыру сілтемесі</value>
+  </data>
   <data name="CopyMessageLink" xml:space="preserve">
     <value>Сілтемені көшіру</value>
   </data>
@@ -504,6 +525,9 @@
     <value>Жасау</value>
   </data>
   <data name="CreateAction" xml:space="preserve">
+    <value>Жасау</value>
+  </data>
+  <data name="CreateBtn" xml:space="preserve">
     <value>Жасау</value>
   </data>
   <data name="CreateChecklistTitle" xml:space="preserve">
@@ -538,6 +562,12 @@
   </data>
   <data name="Delete" xml:space="preserve">
     <value>Жою</value>
+  </data>
+  <data name="DeleteChatConfirm" xml:space="preserve">
+    <value>Осы чаттан шығу немесе тізімнен жою керек пе?</value>
+  </data>
+  <data name="DeleteChatMenu" xml:space="preserve">
+    <value>Чатты жою</value>
   </data>
   <data name="DeleteContactAction" xml:space="preserve">
     <value>Контактіні жою</value>
@@ -763,6 +793,9 @@
   <data name="GroupNoun" xml:space="preserve">
     <value>Топ</value>
   </data>
+  <data name="GroupTitlePlaceholder" xml:space="preserve">
+    <value>Топ атауы</value>
+  </data>
   <data name="Groups" xml:space="preserve">
     <value>Топтар</value>
   </data>
@@ -777,6 +810,9 @@
   </data>
   <data name="HideReadTimeLabel" xml:space="preserve">
     <value>Оқылу уақытын жасыру</value>
+  </data>
+  <data name="HideSenderOption" xml:space="preserve">
+    <value>Жіберушінің атын жасыру</value>
   </data>
   <data name="HideTranslation" xml:space="preserve">
     <value>Аударманы жасыру</value>
@@ -815,6 +851,12 @@
   </data>
   <data name="JoinLabel" xml:space="preserve">
     <value>Қосылу</value>
+  </data>
+  <data name="JumpBtn" xml:space="preserve">
+    <value>Өту</value>
+  </data>
+  <data name="JumpToDateMenu" xml:space="preserve">
+    <value>Күнге өту</value>
   </data>
   <data name="JustNowLabel" xml:space="preserve">
     <value>жаңа ғана</value>
@@ -953,6 +995,9 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   <data name="MediaVideo" xml:space="preserve">
     <value>Бейне</value>
   </data>
+  <data name="Members" xml:space="preserve">
+    <value>Қатысушылар</value>
+  </data>
   <data name="MembersCountFmt" xml:space="preserve">
     <value>Қатысушылар: {0}</value>
   </data>
@@ -1048,6 +1093,15 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   </data>
   <data name="Name" xml:space="preserve">
     <value>Аты</value>
+  </data>
+  <data name="NewChannelMenu" xml:space="preserve">
+    <value>Арна жасау</value>
+  </data>
+  <data name="NewChatMenu" xml:space="preserve">
+    <value>Жаңа чат</value>
+  </data>
+  <data name="NewGroupMenu" xml:space="preserve">
+    <value>Топ жасау</value>
   </data>
   <data name="NewLoginDetected" xml:space="preserve">
     <value>Жаңа кіру анықталды</value>
@@ -1231,6 +1285,9 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   </data>
   <data name="PinMessageMenu" xml:space="preserve">
     <value>Бекіту</value>
+  </data>
+  <data name="PinToStartMenu" xml:space="preserve">
+    <value>Бастау экранына бекіту</value>
   </data>
   <data name="PinToTop" xml:space="preserve">
     <value>Жоғарыға бекіту</value>
@@ -1491,6 +1548,9 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   <data name="SaveMediaMenu" xml:space="preserve">
     <value>Медианы сақтау</value>
   </data>
+  <data name="SaveToCloudMenu" xml:space="preserve">
+    <value>Таңдаулыларға сақтау</value>
+  </data>
   <data name="SaveToGalleryLabel" xml:space="preserve">
     <value>Фотоны галереяға сақтау</value>
   </data>
@@ -1527,6 +1587,9 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   <data name="Search" xml:space="preserve">
     <value>Іздеу</value>
   </data>
+  <data name="SearchChatsPlaceholder" xml:space="preserve">
+    <value>Чаттарды іздеу...</value>
+  </data>
   <data name="SearchGifsPlaceholder" xml:space="preserve">
     <value>GIF іздеу...</value>
   </data>
@@ -1548,6 +1611,12 @@ Telegram-ды барлық құрылғыда бір уақытта қолдан
   </data>
   <data name="SelectChatHint" xml:space="preserve">
     <value>Сөйлесуді бастау үшін чатты таңдаңыз</value>
+  </data>
+  <data name="SelectMessagesMenu" xml:space="preserve">
+    <value>Хабарламаларды таңдау</value>
+  </data>
+  <data name="SelectedCountFmt" xml:space="preserve">
+    <value>Таңдалғаны: {0}</value>
   </data>
   <data name="Send" xml:space="preserve">
     <value>Жіберу</value>

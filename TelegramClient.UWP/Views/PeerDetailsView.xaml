@@ -14,6 +14,7 @@
 
         <MediaElement x:Name="VoicePlayerElement"
                       AutoPlay="True"
+                      AudioCategory="Communications"
                       Visibility="Collapsed" />
 
         <!-- Blue Metro Hero Header -->
@@ -271,6 +272,22 @@
                                 Margin="0,8,0,0"
                                 Visibility="Collapsed"
                                 Click="AutoDeleteButton_Click" />
+                        <Button x:Name="InviteLinkButton"
+                                Content="Invite link"
+                                res:Loc.Content="CopyInviteLinkBtn"
+                                Style="{StaticResource TelegramMetroOutlineButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Margin="0,8,0,0"
+                                Visibility="Collapsed"
+                                Click="InviteLinkButton_Click" />
+                        <Button x:Name="PinToStartButton"
+                                Content="Pin to Start"
+                                res:Loc.Content="PinToStartMenu"
+                                Style="{StaticResource TelegramMetroOutlineButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Margin="0,8,0,0"
+                                Visibility="Collapsed"
+                                Click="PinToStartButton_Click" />
                     </StackPanel>
                 </Border>
 

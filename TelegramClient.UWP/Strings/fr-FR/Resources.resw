@@ -71,7 +71,7 @@ Créateurs du Telegram original :
 • Pavel Durov et Nikolai Durov — fondateurs et créateurs de Telegram, 2013.
 • Telegram Messenger LLP et Telegram FZ-LLC — plateforme originale, design et infrastructure cloud mondiale.
 • Evgeny Nadymov — créateur de l'application Telegram originale pour Windows Phone.
-• Édition Windows 10 Mobile 1.0.0.0 — appareil photo intégré avec notes vidéo et minuterie, notifications réveillant le téléphone, menu rapide des messages, transitions classiques, boutons de bots, messages épinglés, mentions, brouillons synchronisés, jeux et 14 langues.</value>
+• Édition Windows 10 Mobile 1.0.0.0 — appareil photo intégré avec notes vidéo et minuterie, notifications réveillant le téléphone, menu rapide des messages, transitions classiques, boutons de bots, messages épinglés, mentions, brouillons synchronisés, jeux et 14 langues, transfert anonyme, création de groupes et chaînes, sélection multiple, saut par date, effacement d’historique, liens d’invitation et vignettes de discussion sur l’accueil.</value>
   </data>
   <data name="AccountDefault" xml:space="preserve">
     <value>Compte</value>
@@ -135,6 +135,9 @@ Créateurs du Telegram original :
   </data>
   <data name="AllowOthersComplete" xml:space="preserve">
     <value>Autoriser les autres à cocher les tâches</value>
+  </data>
+  <data name="AlsoDeleteForOther" xml:space="preserve">
+    <value>Supprimer aussi pour le destinataire</value>
   </data>
   <data name="Answer" xml:space="preserve">
     <value>Répondre</value>
@@ -256,6 +259,9 @@ Créateurs du Telegram original :
   <data name="BowlingGameRoll" xml:space="preserve">
     <value>🎳  Bowling</value>
   </data>
+  <data name="BroadcastChannelOption" xml:space="preserve">
+    <value>Chaîne de diffusion</value>
+  </data>
   <data name="CachedFilesFmt" xml:space="preserve">
     <value>{0} fichiers en cache · {1}</value>
   </data>
@@ -373,11 +379,17 @@ Créateurs du Telegram original :
   <data name="Channel" xml:space="preserve">
     <value>Canal</value>
   </data>
+  <data name="ChannelAboutPlaceholder" xml:space="preserve">
+    <value>Description</value>
+  </data>
   <data name="ChannelInfoUpper" xml:space="preserve">
     <value>INFOS DU CANAL</value>
   </data>
   <data name="ChannelLower" xml:space="preserve">
     <value>canal</value>
+  </data>
+  <data name="ChannelTitlePlaceholder" xml:space="preserve">
+    <value>Nom de la chaîne</value>
   </data>
   <data name="Chat" xml:space="preserve">
     <value>Discussion</value>
@@ -426,6 +438,12 @@ Créateurs du Telegram original :
   </data>
   <data name="ClearEmojiStatus" xml:space="preserve">
     <value>Effacer le statut</value>
+  </data>
+  <data name="ClearHistoryConfirm" xml:space="preserve">
+    <value>Supprimer tous les messages de cette discussion ?</value>
+  </data>
+  <data name="ClearHistoryMenu" xml:space="preserve">
+    <value>Vider l’historique</value>
   </data>
   <data name="ClearMediaCache" xml:space="preserve">
     <value>Vider le cache média</value>
@@ -494,6 +512,9 @@ depuis tous vos appareils.</value>
   <data name="Copy" xml:space="preserve">
     <value>Copier</value>
   </data>
+  <data name="CopyInviteLinkBtn" xml:space="preserve">
+    <value>Lien d’invitation</value>
+  </data>
   <data name="CopyMessageLink" xml:space="preserve">
     <value>Copier le lien du message</value>
   </data>
@@ -504,6 +525,9 @@ depuis tous vos appareils.</value>
     <value>Créer</value>
   </data>
   <data name="CreateAction" xml:space="preserve">
+    <value>Créer</value>
+  </data>
+  <data name="CreateBtn" xml:space="preserve">
     <value>Créer</value>
   </data>
   <data name="CreateChecklistTitle" xml:space="preserve">
@@ -538,6 +562,12 @@ depuis tous vos appareils.</value>
   </data>
   <data name="Delete" xml:space="preserve">
     <value>Supprimer</value>
+  </data>
+  <data name="DeleteChatConfirm" xml:space="preserve">
+    <value>Quitter ou supprimer cette discussion ?</value>
+  </data>
+  <data name="DeleteChatMenu" xml:space="preserve">
+    <value>Supprimer la discussion</value>
   </data>
   <data name="DeleteContactAction" xml:space="preserve">
     <value>Supprimer le contact</value>
@@ -763,6 +793,9 @@ Sans abonnement.</value>
   <data name="GroupNoun" xml:space="preserve">
     <value>Groupe</value>
   </data>
+  <data name="GroupTitlePlaceholder" xml:space="preserve">
+    <value>Nom du groupe</value>
+  </data>
   <data name="Groups" xml:space="preserve">
     <value>Groupes</value>
   </data>
@@ -777,6 +810,9 @@ Sans abonnement.</value>
   </data>
   <data name="HideReadTimeLabel" xml:space="preserve">
     <value>Masquer l'heure de lecture</value>
+  </data>
+  <data name="HideSenderOption" xml:space="preserve">
+    <value>Masquer le nom de l’expéditeur</value>
   </data>
   <data name="HideTranslation" xml:space="preserve">
     <value>Masquer la traduction</value>
@@ -815,6 +851,12 @@ Gratuite et sécurisée.</value>
   </data>
   <data name="JoinLabel" xml:space="preserve">
     <value>Rejoindre</value>
+  </data>
+  <data name="JumpBtn" xml:space="preserve">
+    <value>Aller</value>
+  </data>
+  <data name="JumpToDateMenu" xml:space="preserve">
+    <value>Aller à la date</value>
   </data>
   <data name="JustNowLabel" xml:space="preserve">
     <value>à l'instant</value>
@@ -953,6 +995,9 @@ Attention : la déconnexion supprime vos échanges secrets sur cet appareil.</va
   <data name="MediaVideo" xml:space="preserve">
     <value>Vidéo</value>
   </data>
+  <data name="Members" xml:space="preserve">
+    <value>Membres</value>
+  </data>
   <data name="MembersCountFmt" xml:space="preserve">
     <value>{0} membres</value>
   </data>
@@ -1048,6 +1093,15 @@ Attention : la déconnexion supprime vos échanges secrets sur cet appareil.</va
   </data>
   <data name="Name" xml:space="preserve">
     <value>Nom</value>
+  </data>
+  <data name="NewChannelMenu" xml:space="preserve">
+    <value>Nouvelle chaîne</value>
+  </data>
+  <data name="NewChatMenu" xml:space="preserve">
+    <value>Nouvelle discussion</value>
+  </data>
+  <data name="NewGroupMenu" xml:space="preserve">
+    <value>Nouveau groupe</value>
   </data>
   <data name="NewLoginDetected" xml:space="preserve">
     <value>Nouvelle connexion détectée</value>
@@ -1231,6 +1285,9 @@ Attention : la déconnexion supprime vos échanges secrets sur cet appareil.</va
   </data>
   <data name="PinMessageMenu" xml:space="preserve">
     <value>Épingler</value>
+  </data>
+  <data name="PinToStartMenu" xml:space="preserve">
+    <value>Épingler à l’écran d’accueil</value>
   </data>
   <data name="PinToTop" xml:space="preserve">
     <value>Épingler en haut</value>
@@ -1491,6 +1548,9 @@ de vos médias et discussions.</value>
   <data name="SaveMediaMenu" xml:space="preserve">
     <value>Enregistrer le média</value>
   </data>
+  <data name="SaveToCloudMenu" xml:space="preserve">
+    <value>Enregistrer dans les favoris</value>
+  </data>
   <data name="SaveToGalleryLabel" xml:space="preserve">
     <value>Enregistrer les photos dans la galerie</value>
   </data>
@@ -1527,6 +1587,9 @@ de vos médias et discussions.</value>
   <data name="Search" xml:space="preserve">
     <value>Rechercher</value>
   </data>
+  <data name="SearchChatsPlaceholder" xml:space="preserve">
+    <value>Rechercher des discussions...</value>
+  </data>
   <data name="SearchGifsPlaceholder" xml:space="preserve">
     <value>Rechercher des GIF...</value>
   </data>
@@ -1548,6 +1611,12 @@ contre les attaques.</value>
   </data>
   <data name="SelectChatHint" xml:space="preserve">
     <value>Sélectionnez une discussion pour commencer</value>
+  </data>
+  <data name="SelectMessagesMenu" xml:space="preserve">
+    <value>Sélectionner des messages</value>
+  </data>
+  <data name="SelectedCountFmt" xml:space="preserve">
+    <value>Sélectionnés : {0}</value>
   </data>
   <data name="Send" xml:space="preserve">
     <value>Envoyer</value>

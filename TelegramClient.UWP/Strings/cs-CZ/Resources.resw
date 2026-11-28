@@ -71,7 +71,7 @@ Tvůrci původního Telegramu:
 • Pavel Durov a Nikolai Durov — zakladatelé a tvůrci Telegramu, 2013.
 • Telegram Messenger LLP a Telegram FZ-LLC — původní platforma, design a globální cloudová infrastruktura.
 • Evgeny Nadymov — tvůrce původní aplikace Telegram pro Windows Phone.
-• Vydání Windows 10 Mobile 1.0.0.0 — vestavěný fotoaparát s kruhovými videi a časovačem, okamžité probuzení zprávou, rychlé menu zpráv, klasické přechody Windows Phone, tlačítka botů, připnutí, zmínky, cloudové koncepty, hry a 14 jazyků.</value>
+• Vydání Windows 10 Mobile 1.0.0.0 — vestavěný fotoaparát s kruhovými videi a časovačem, okamžité probuzení zprávou, rychlé menu zpráv, klasické přechody Windows Phone, tlačítka botů, připnutí, zmínky, cloudové koncepty, hry a 14 jazyků, anonymní přeposílání, zakládání skupin a kanálů, hromadný výběr zpráv, skok na datum, mazání historie, zvací odkazy a dlaždice chatů na Start.</value>
   </data>
   <data name="AccountDefault" xml:space="preserve">
     <value>Účet</value>
@@ -135,6 +135,9 @@ Tvůrci původního Telegramu:
   </data>
   <data name="AllowOthersComplete" xml:space="preserve">
     <value>Povolit ostatním označovat splnění</value>
+  </data>
+  <data name="AlsoDeleteForOther" xml:space="preserve">
+    <value>Smazat také pro druhou osobu</value>
   </data>
   <data name="Answer" xml:space="preserve">
     <value>Přijmout</value>
@@ -256,6 +259,9 @@ Tvůrci původního Telegramu:
   <data name="BowlingGameRoll" xml:space="preserve">
     <value>🎳  Bowling</value>
   </data>
+  <data name="BroadcastChannelOption" xml:space="preserve">
+    <value>Kanál pro vysílání</value>
+  </data>
   <data name="CachedFilesFmt" xml:space="preserve">
     <value>{0} souborů v mezipaměti · {1}</value>
   </data>
@@ -373,11 +379,17 @@ Tvůrci původního Telegramu:
   <data name="Channel" xml:space="preserve">
     <value>Kanál</value>
   </data>
+  <data name="ChannelAboutPlaceholder" xml:space="preserve">
+    <value>Popis</value>
+  </data>
   <data name="ChannelInfoUpper" xml:space="preserve">
     <value>O KANÁLU</value>
   </data>
   <data name="ChannelLower" xml:space="preserve">
     <value>kanál</value>
+  </data>
+  <data name="ChannelTitlePlaceholder" xml:space="preserve">
+    <value>Název kanálu</value>
   </data>
   <data name="Chat" xml:space="preserve">
     <value>Chat</value>
@@ -426,6 +438,12 @@ Tvůrci původního Telegramu:
   </data>
   <data name="ClearEmojiStatus" xml:space="preserve">
     <value>Vymazat stav</value>
+  </data>
+  <data name="ClearHistoryConfirm" xml:space="preserve">
+    <value>Smazat všechny zprávy v tomto chatu?</value>
+  </data>
+  <data name="ClearHistoryMenu" xml:space="preserve">
+    <value>Vymazat historii</value>
   </data>
   <data name="ClearMediaCache" xml:space="preserve">
     <value>Vymazat mezipaměť médií</value>
@@ -494,6 +512,9 @@ z více zařízení najednou.</value>
   <data name="Copy" xml:space="preserve">
     <value>Kopírovat</value>
   </data>
+  <data name="CopyInviteLinkBtn" xml:space="preserve">
+    <value>Pozvánka odkazem</value>
+  </data>
   <data name="CopyMessageLink" xml:space="preserve">
     <value>Kopírovat odkaz zprávy</value>
   </data>
@@ -504,6 +525,9 @@ z více zařízení najednou.</value>
     <value>Vytvořit</value>
   </data>
   <data name="CreateAction" xml:space="preserve">
+    <value>Vytvořit</value>
+  </data>
+  <data name="CreateBtn" xml:space="preserve">
     <value>Vytvořit</value>
   </data>
   <data name="CreateChecklistTitle" xml:space="preserve">
@@ -538,6 +562,12 @@ z více zařízení najednou.</value>
   </data>
   <data name="Delete" xml:space="preserve">
     <value>Smazat</value>
+  </data>
+  <data name="DeleteChatConfirm" xml:space="preserve">
+    <value>Opustit nebo smazat tento chat ze seznamu?</value>
+  </data>
+  <data name="DeleteChatMenu" xml:space="preserve">
+    <value>Smazat chat</value>
   </data>
   <data name="DeleteContactAction" xml:space="preserve">
     <value>Smazat kontakt</value>
@@ -763,6 +793,9 @@ než jakákoli jiná aplikace.</value>
   <data name="GroupNoun" xml:space="preserve">
     <value>Skupina</value>
   </data>
+  <data name="GroupTitlePlaceholder" xml:space="preserve">
+    <value>Název skupiny</value>
+  </data>
   <data name="Groups" xml:space="preserve">
     <value>Skupiny</value>
   </data>
@@ -777,6 +810,9 @@ než jakákoli jiná aplikace.</value>
   </data>
   <data name="HideReadTimeLabel" xml:space="preserve">
     <value>Skrýt čas přečtení</value>
+  </data>
+  <data name="HideSenderOption" xml:space="preserve">
+    <value>Skrýt jméno odesílatele</value>
   </data>
   <data name="HideTranslation" xml:space="preserve">
     <value>Skrýt překlad</value>
@@ -815,6 +851,12 @@ Zdarma a bezpečně.</value>
   </data>
   <data name="JoinLabel" xml:space="preserve">
     <value>Připojit se</value>
+  </data>
+  <data name="JumpBtn" xml:space="preserve">
+    <value>Přejít</value>
+  </data>
+  <data name="JumpToDateMenu" xml:space="preserve">
+    <value>Přejít na datum</value>
   </data>
   <data name="JustNowLabel" xml:space="preserve">
     <value>právě teď</value>
@@ -953,6 +995,9 @@ Pozor: odhlášením dojde k odstranění tajných chatů v tomto zařízení.</
   <data name="MediaVideo" xml:space="preserve">
     <value>Video</value>
   </data>
+  <data name="Members" xml:space="preserve">
+    <value>Členové</value>
+  </data>
   <data name="MembersCountFmt" xml:space="preserve">
     <value>{0} členů</value>
   </data>
@@ -1048,6 +1093,15 @@ Pozor: odhlášením dojde k odstranění tajných chatů v tomto zařízení.</
   </data>
   <data name="Name" xml:space="preserve">
     <value>Název</value>
+  </data>
+  <data name="NewChannelMenu" xml:space="preserve">
+    <value>Nový kanál</value>
+  </data>
+  <data name="NewChatMenu" xml:space="preserve">
+    <value>Nový chat</value>
+  </data>
+  <data name="NewGroupMenu" xml:space="preserve">
+    <value>Nová skupina</value>
   </data>
   <data name="NewLoginDetected" xml:space="preserve">
     <value>Zjištěno nové přihlášení</value>
@@ -1231,6 +1285,9 @@ Pozor: odhlášením dojde k odstranění tajných chatů v tomto zařízení.</
   </data>
   <data name="PinMessageMenu" xml:space="preserve">
     <value>Připnout</value>
+  </data>
+  <data name="PinToStartMenu" xml:space="preserve">
+    <value>Připnout na Úvodní obrazovku</value>
   </data>
   <data name="PinToTop" xml:space="preserve">
     <value>Připnout nahoru</value>
@@ -1491,6 +1548,9 @@ vašich médií a chatů.</value>
   <data name="SaveMediaMenu" xml:space="preserve">
     <value>Uložit médium</value>
   </data>
+  <data name="SaveToCloudMenu" xml:space="preserve">
+    <value>Uložit do Uložených zpráv</value>
+  </data>
   <data name="SaveToGalleryLabel" xml:space="preserve">
     <value>Ukládat fotky do galerie</value>
   </data>
@@ -1527,6 +1587,9 @@ vašich médií a chatů.</value>
   <data name="Search" xml:space="preserve">
     <value>Hledat</value>
   </data>
+  <data name="SearchChatsPlaceholder" xml:space="preserve">
+    <value>Hledat chaty...</value>
+  </data>
   <data name="SearchGifsPlaceholder" xml:space="preserve">
     <value>Hledat GIF...</value>
   </data>
@@ -1548,6 +1611,12 @@ vašich médií a chatů.</value>
   </data>
   <data name="SelectChatHint" xml:space="preserve">
     <value>Vyberte chat a začněte psát</value>
+  </data>
+  <data name="SelectMessagesMenu" xml:space="preserve">
+    <value>Vybrat zprávy</value>
+  </data>
+  <data name="SelectedCountFmt" xml:space="preserve">
+    <value>Vybráno: {0}</value>
   </data>
   <data name="Send" xml:space="preserve">
     <value>Odeslat</value>
