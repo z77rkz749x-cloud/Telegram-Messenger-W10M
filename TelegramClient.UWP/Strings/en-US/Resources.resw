@@ -71,10 +71,16 @@ Creators of Original Telegram:
 • Pavel Durov and Nikolai Durov — founders and creators of Telegram, 2013.
 • Telegram Messenger LLP and Telegram FZ-LLC — original platform, design, and global cloud infrastructure.
 • Evgeny Nadymov — creator of the original Telegram app for Windows Phone.
-• Windows 10 Mobile Edition 1.0.0.0 — built-in camera with video notes and disappearing media, instant sleep wake notifications, zero-lag message menu, classic Windows Phone transitions, bot buttons, pins, @ mentions, cloud drafts, animated games, QR login, and 14 languages, anonymous forwarding, group and channel creation, multi-select actions, jump to date, history cleanup, invite links and Start screen chat tiles.</value>
+• Windows 10 Mobile Edition 1.0.1.0 — built-in camera with video notes and disappearing media, instant sleep wake notifications, zero-lag message menu, classic Windows Phone transitions, bot buttons, pins, @ mentions, cloud drafts, animated games, QR login, and 14 languages, anonymous forwarding, group and channel creation, multi-select actions, jump to date, history cleanup, invite links and Start screen chat tiles, multi-account switching, secret chats with encryption key verification, Windows Hello unlock, built-in photo editor, media replacement, quiz explanations, top mini music player, channel statistics, slow mode, filtered search, QR share cards and full Continuum support.</value>
   </data>
   <data name="AccountDefault" xml:space="preserve">
     <value>Account</value>
+  </data>
+  <data name="AccountSlotFmt" xml:space="preserve">
+    <value>Account {0}</value>
+  </data>
+  <data name="AccountsHeader" xml:space="preserve">
+    <value>Accounts</value>
   </data>
   <data name="ActionChoosingSticker" xml:space="preserve">
     <value>choosing a sticker...</value>
@@ -105,6 +111,9 @@ Creators of Original Telegram:
   </data>
   <data name="ActiveSessionsUpper" xml:space="preserve">
     <value>ACTIVE SESSIONS</value>
+  </data>
+  <data name="AddAccountBtn" xml:space="preserve">
+    <value>Add Account</value>
   </data>
   <data name="AddContactAction" xml:space="preserve">
     <value>Add Contact</value>
@@ -169,6 +178,9 @@ Creators of Original Telegram:
   <data name="Audio" xml:space="preserve">
     <value>Audio</value>
   </data>
+  <data name="AudioFile" xml:space="preserve">
+    <value>Audio track</value>
+  </data>
   <data name="Auto" xml:space="preserve">
     <value>Auto</value>
   </data>
@@ -186,6 +198,12 @@ Creators of Original Telegram:
   </data>
   <data name="AutoDeleteOff" xml:space="preserve">
     <value>Off</value>
+  </data>
+  <data name="AutoDeleteOffMsg" xml:space="preserve">
+    <value>Auto-delete disabled</value>
+  </data>
+  <data name="AutoDeleteSetFmt" xml:space="preserve">
+    <value>Auto-delete timer set to {0}</value>
   </data>
   <data name="AutoDeleteStatusFmt" xml:space="preserve">
     <value>Auto-delete · {0}</value>
@@ -355,6 +373,9 @@ Creators of Original Telegram:
   <data name="CannotSendMessages" xml:space="preserve">
     <value>You cannot send messages in this chat</value>
   </data>
+  <data name="CaptionOptional" xml:space="preserve">
+    <value>Caption</value>
+  </data>
   <data name="CatAvatarsStickers" xml:space="preserve">
     <value>Avatars &amp; Stickers</value>
   </data>
@@ -387,6 +408,9 @@ Creators of Original Telegram:
   </data>
   <data name="ChannelLower" xml:space="preserve">
     <value>channel</value>
+  </data>
+  <data name="ChannelStatsBtn" xml:space="preserve">
+    <value>Statistics</value>
   </data>
   <data name="ChannelTitlePlaceholder" xml:space="preserve">
     <value>Channel name</value>
@@ -506,6 +530,9 @@ from multiple devices.</value>
   <data name="ContactsUpper" xml:space="preserve">
     <value>CONTACTS</value>
   </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
   <data name="CopiedLabel" xml:space="preserve">
     <value>Copied</value>
   </data>
@@ -514,6 +541,9 @@ from multiple devices.</value>
   </data>
   <data name="CopyInviteLinkBtn" xml:space="preserve">
     <value>Invite link</value>
+  </data>
+  <data name="CopyLink" xml:space="preserve">
+    <value>Copy link</value>
   </data>
   <data name="CopyMessageLink" xml:space="preserve">
     <value>Copy message link</value>
@@ -753,6 +783,12 @@ any other application.</value>
   <data name="Forever" xml:space="preserve">
     <value>Forever</value>
   </data>
+  <data name="FormatLinkPrompt" xml:space="preserve">
+    <value>Create Link</value>
+  </data>
+  <data name="FormatLinkTextLabel" xml:space="preserve">
+    <value>Text</value>
+  </data>
   <data name="Forward" xml:space="preserve">
     <value>Forward</value>
   </data>
@@ -953,6 +989,9 @@ Remember, logging out kills all your Secret Chats.</value>
   <data name="MarkAsRead" xml:space="preserve">
     <value>Mark as read</value>
   </data>
+  <data name="MarkAsReadAction" xml:space="preserve">
+    <value>Mark as read</value>
+  </data>
   <data name="MarkAsUnread" xml:space="preserve">
     <value>Mark as unread</value>
   </data>
@@ -1060,6 +1099,9 @@ Remember, logging out kills all your Secret Chats.</value>
   </data>
   <data name="MessageTextSize" xml:space="preserve">
     <value>Message text size</value>
+  </data>
+  <data name="MessagesLabel" xml:space="preserve">
+    <value>Messages</value>
   </data>
   <data name="MicPermissionDenied" xml:space="preserve">
     <value>Microphone access was denied</value>
@@ -1280,6 +1322,27 @@ Remember, logging out kills all your Secret Chats.</value>
   <data name="Photo" xml:space="preserve">
     <value>Photo</value>
   </data>
+  <data name="PhotoBrightnessLabel" xml:space="preserve">
+    <value>Brightness</value>
+  </data>
+  <data name="PhotoContrastLabel" xml:space="preserve">
+    <value>Contrast</value>
+  </data>
+  <data name="PhotoDrawBtn" xml:space="preserve">
+    <value>Draw</value>
+  </data>
+  <data name="PhotoEditorTitle" xml:space="preserve">
+    <value>Edit Photo</value>
+  </data>
+  <data name="PhotoFlipBtn" xml:space="preserve">
+    <value>Flip</value>
+  </data>
+  <data name="PhotoRotateBtn" xml:space="preserve">
+    <value>Rotate</value>
+  </data>
+  <data name="PhotoUndoBtn" xml:space="preserve">
+    <value>Undo</value>
+  </data>
   <data name="Photos" xml:space="preserve">
     <value>Photos</value>
   </data>
@@ -1443,11 +1506,17 @@ your media and chats.</value>
   <data name="QrCameraUnavailable" xml:space="preserve">
     <value>Camera preview unavailable. Use image picker or paste the login link below.</value>
   </data>
+  <data name="QrCodeBtn" xml:space="preserve">
+    <value>QR Code</value>
+  </data>
   <data name="QrLinkedSuccessFmt" xml:space="preserve">
     <value>Authorized new device {0} on your account.</value>
   </data>
   <data name="QrLinkedSuccessTitle" xml:space="preserve">
     <value>Device linked</value>
+  </data>
+  <data name="QrNoUsernamePrompt" xml:space="preserve">
+    <value>Set a username first to share your profile QR code.</value>
   </data>
   <data name="QrNotFoundInImage" xml:space="preserve">
     <value>No valid Telegram login code found in that image or link.</value>
@@ -1457,6 +1526,9 @@ your media and chats.</value>
   </data>
   <data name="QrProtocolPrompt" xml:space="preserve">
     <value>Confirm login on another device using the opened link?</value>
+  </data>
+  <data name="QrSaveImageBtn" xml:space="preserve">
+    <value>Save image</value>
   </data>
   <data name="QuizLabel" xml:space="preserve">
     <value>Quiz</value>
@@ -1505,6 +1577,9 @@ your media and chats.</value>
   </data>
   <data name="RenameTagTitle" xml:space="preserve">
     <value>Tag name</value>
+  </data>
+  <data name="ReplaceMediaMenu" xml:space="preserve">
+    <value>Replace media</value>
   </data>
   <data name="RepliedMessageFallback" xml:space="preserve">
     <value>Message</value>
@@ -1590,6 +1665,27 @@ your media and chats.</value>
   <data name="SearchChatsPlaceholder" xml:space="preserve">
     <value>Search chats...</value>
   </data>
+  <data name="SearchChipChats" xml:space="preserve">
+    <value>Chats</value>
+  </data>
+  <data name="SearchChipFiles" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="SearchChipLinks" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="SearchChipMessages" xml:space="preserve">
+    <value>Messages</value>
+  </data>
+  <data name="SearchChipMusic" xml:space="preserve">
+    <value>Music</value>
+  </data>
+  <data name="SearchChipPhotos" xml:space="preserve">
+    <value>Photos</value>
+  </data>
+  <data name="SearchChipVideos" xml:space="preserve">
+    <value>Videos</value>
+  </data>
   <data name="SearchGifsPlaceholder" xml:space="preserve">
     <value>Search GIFs...</value>
   </data>
@@ -1601,6 +1697,27 @@ your media and chats.</value>
   </data>
   <data name="SearchPlaceholderLong" xml:space="preserve">
     <value>Search chats or @username</value>
+  </data>
+  <data name="SecretChatDiscardedStatus" xml:space="preserve">
+    <value>Secret chat closed</value>
+  </data>
+  <data name="SecretChatEncryptedStatus" xml:space="preserve">
+    <value>Encrypted secret chat</value>
+  </data>
+  <data name="SecretChatNoun" xml:space="preserve">
+    <value>Secret Chat</value>
+  </data>
+  <data name="SecretChatUpper" xml:space="preserve">
+    <value>SECRET CHAT</value>
+  </data>
+  <data name="SecretChatWaitingStatus" xml:space="preserve">
+    <value>Waiting for partner to accept...</value>
+  </data>
+  <data name="SecretKeyHint" xml:space="preserve">
+    <value>If this image matches the one on the other device, the chat is protected.</value>
+  </data>
+  <data name="SecretKeyTitle" xml:space="preserve">
+    <value>Encryption Key</value>
   </data>
   <data name="Secure" xml:space="preserve">
     <value>Secure</value>
@@ -1816,6 +1933,12 @@ from hacker attacks.</value>
   <data name="SizeSmall" xml:space="preserve">
     <value>Small</value>
   </data>
+  <data name="SlowModeBtn" xml:space="preserve">
+    <value>Slow mode</value>
+  </data>
+  <data name="SlowModeOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
   <data name="SmartCopyCodeFmt" xml:space="preserve">
     <value>Copy code {0}</value>
   </data>
@@ -1893,6 +2016,27 @@ from hacker attacks.</value>
   </data>
   <data name="StartMessaging" xml:space="preserve">
     <value>Start messaging</value>
+  </data>
+  <data name="StartSecretChatBtn" xml:space="preserve">
+    <value>Start Secret Chat</value>
+  </data>
+  <data name="StatsAvgReactionsLabel" xml:space="preserve">
+    <value>Reactions per post</value>
+  </data>
+  <data name="StatsAvgSharesLabel" xml:space="preserve">
+    <value>Shares per post</value>
+  </data>
+  <data name="StatsAvgViewsLabel" xml:space="preserve">
+    <value>Views per post</value>
+  </data>
+  <data name="StatsFollowersLabel" xml:space="preserve">
+    <value>Subscribers</value>
+  </data>
+  <data name="StatsNotificationsLabel" xml:space="preserve">
+    <value>Enabled notifications</value>
+  </data>
+  <data name="StatsRecentPostsHeader" xml:space="preserve">
+    <value>Recent posts activity</value>
   </data>
   <data name="Sticker" xml:space="preserve">
     <value>Sticker</value>
@@ -2014,6 +2158,9 @@ from hacker attacks.</value>
   <data name="TwoStepNotConfigured" xml:space="preserve">
     <value>Two-step verification is not configured on this account.</value>
   </data>
+  <data name="TypingStatus" xml:space="preserve">
+    <value>typing...</value>
+  </data>
   <data name="UnarchiveChat" xml:space="preserve">
     <value>Unarchive chat</value>
   </data>
@@ -2103,6 +2250,12 @@ from hacker attacks.</value>
   </data>
   <data name="WaitingForNetwork" xml:space="preserve">
     <value>Waiting for network</value>
+  </data>
+  <data name="WindowsHelloPrompt" xml:space="preserve">
+    <value>Unlock Telegram with Windows Hello</value>
+  </data>
+  <data name="WindowsHelloUnlockLabel" xml:space="preserve">
+    <value>Unlock with Windows Hello</value>
   </data>
   <data name="Yesterday" xml:space="preserve">
     <value>Yesterday</value>

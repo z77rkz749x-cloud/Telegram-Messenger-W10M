@@ -1,9 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
+using System.Runtime.InteropServices.WindowsRuntime;
 using System.Text;
+using System.Threading.Tasks;
 using TelegramClient.UWP.Models;
 using TelegramClient.UWP.Services;
+using Windows.ApplicationModel;
+using Windows.Storage.Streams;
 using Windows.UI.Xaml.Media.Imaging;
 
 namespace TelegramClient.UWP.Utils
@@ -304,10 +309,13 @@ namespace TelegramClient.UWP.Utils
         private static TrieNode _root;
         private static HashSet<string> _availableSet;
 
-        private const int MaxCachedBitmaps = 220;
+        private const int MaxCachedBitmaps = 180;
         private static readonly Dictionary<string, BitmapImage> _bitmapCache = new Dictionary<string, BitmapImage>(StringComparer.Ordinal);
         private static readonly Queue<string> _bitmapFifo = new Queue<string>();
         private static readonly List<EmojiPickerItem>[] _cachedCategoryItems = new List<EmojiPickerItem>[5];
+        private static readonly object _packLock = new object();
+        private static Dictionary<string, (int offset, int length)> _packIndex;
+        private static FileStream _packStream;
 
         private static void EnsureTrie()
         {
@@ -576,11 +584,89 @@ namespace TelegramClient.UWP.Utils
             return i;
         }
 
+        private static void EnsurePackIndex()
+        {
+            if (_packIndex != null) return;
+            lock (_packLock)
+            {
+                if (_packIndex != null) return;
+                var map = new Dictionary<string, (int offset, int length)>(2200, StringComparer.Ordinal);
+                try
+                {
+                    string path = Path.Combine(Package.Current.InstalledLocation.Path, "Assets", "Emoji", "emojis.pack");
+                    if (File.Exists(path))
+                    {
+                        var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096);
+                        using (var br = new BinaryReader(fs, Encoding.ASCII, leaveOpen: true))
+                        {
+                            byte[] magic = br.ReadBytes(4);
+                            if (magic.Length == 4 && magic[0] == 'E' && magic[1] == 'M' && magic[2] == 'P' && magic[3] == 'K')
+                            {
+                                ushort count = br.ReadUInt16();
+                                for (int i = 0; i < count; i++)
+                                {
+                                    byte len = br.ReadByte();
+                                    string hx = Encoding.ASCII.GetString(br.ReadBytes(len));
+                                    int off = br.ReadInt32();
+                                    int sz = br.ReadInt32();
+                                    map[hx] = (off, sz);
+                                }
+                                _packStream = fs;
+                            }
+                            else
+                            {
+                                fs.Dispose();
+                            }
+                        }
+                    }
+                }
+                catch { }
+                _packIndex = map;
+            }
+        }
+
+        private static byte[] ReadPackSlice(int offset, int length)
+        {
+            lock (_packLock)
+            {
+                if (_packStream == null) return null;
+                var buf = new byte[length];
+                _packStream.Seek(offset, SeekOrigin.Begin);
+                int read = 0;
+                while (read < length)
+                {
+                    int n = _packStream.Read(buf, read, length - read);
+                    if (n <= 0) break;
+                    read += n;
+                }
+                return read == length ? buf : null;
+            }
+        }
+
+        private static async Task LoadEmojiFromPackAsync(BitmapImage bmp, int offset, int length)
+        {
+            try
+            {
+                byte[] bytes = await Task.Run(() => ReadPackSlice(offset, length));
+                if (bytes == null || bytes.Length == 0) return;
+                using (var ras = new InMemoryRandomAccessStream())
+                {
+                    await ras.WriteAsync(bytes.AsBuffer());
+                    ras.Seek(0);
+                    await bmp.SetSourceAsync(ras);
+                }
+            }
+            catch { }
+        }
+
         public static BitmapImage GetEmojiBitmap(string hex, bool jumbo = false)
         {
             if (string.IsNullOrEmpty(hex)) return null;
             EnsureTrie();
             if (!_availableSet.Contains(hex)) return null;
+            EnsurePackIndex();
+            if (!_packIndex.TryGetValue(hex, out var entry) || entry.length <= 0)
+                return null;
 
             string key = hex + (jumbo ? "_64" : "_36");
             if (_bitmapCache.TryGetValue(key, out var existing))
@@ -594,11 +680,11 @@ namespace TelegramClient.UWP.Utils
 
             var bmp = new BitmapImage
             {
-                DecodePixelWidth = jumbo ? 64 : 36,
-                UriSource = new Uri("ms-appx:///Assets/Emoji/Separated/" + hex + ".png", UriKind.Absolute)
+                DecodePixelWidth = jumbo ? 64 : 36
             };
             _bitmapCache[key] = bmp;
             _bitmapFifo.Enqueue(key);
+            _ = LoadEmojiFromPackAsync(bmp, entry.offset, entry.length);
             return bmp;
         }
 

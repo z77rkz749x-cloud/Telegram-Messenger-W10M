@@ -890,6 +890,17 @@
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
+                                        <Border Background="#182CA5E0"
+                                                BorderBrush="{StaticResource TelegramBlueBrush}"
+                                                BorderThickness="2,0,0,0"
+                                                Padding="8,5"
+                                                Margin="0,4,0,0"
+                                                Visibility="{Binding PollSolutionVisibility}">
+                                            <TextBlock Text="{Binding PollSolution}"
+                                                       FontSize="12"
+                                                       Foreground="{Binding TextForeground}"
+                                                       TextWrapping="Wrap" />
+                                        </Border>
                                     </StackPanel>
 
                                     <!-- Interactive Checklist (To-Do) -->
@@ -1252,7 +1263,11 @@
                         <Button Content="S" Tag="~~" FontSize="13" Padding="10,4" Margin="0,0,6,0" Background="#221989CD" Foreground="{StaticResource TelegramBlueBrush}" BorderThickness="0" Click="FormatTokenButton_Click" />
                         <Button Content="||" Tag="||" FontSize="13" FontWeight="SemiBold" Padding="10,4" Margin="0,0,6,0" Background="#221989CD" Foreground="{StaticResource TelegramBlueBrush}" BorderThickness="0" Click="FormatTokenButton_Click" />
                         <Button Content="&#xAB;&#xBB;" Tag="&gt; " FontSize="13" Padding="10,4" Margin="0,0,6,0" Background="#221989CD" Foreground="{StaticResource TelegramBlueBrush}" BorderThickness="0" Click="FormatTokenButton_Click" />
-                        <Button Content="&lt;&gt;" Tag="&#x60;" FontSize="13" FontFamily="Consolas" Padding="10,4" Background="#221989CD" Foreground="{StaticResource TelegramBlueBrush}" BorderThickness="0" Click="FormatTokenButton_Click" />
+                        <Button Content="&lt;&gt;" Tag="&#x60;" FontSize="13" FontFamily="Consolas" Padding="10,4" Margin="0,0,6,0" Background="#221989CD" Foreground="{StaticResource TelegramBlueBrush}" BorderThickness="0" Click="FormatTokenButton_Click" />
+                        <Button Content="```" Tag="&#x60;&#x60;&#x60;" FontSize="12" FontFamily="Consolas" Padding="10,4" Margin="0,0,6,0" Background="#221989CD" Foreground="{StaticResource TelegramBlueBrush}" BorderThickness="0" Click="FormatTokenButton_Click" />
+                        <Button Padding="10,4" Background="#221989CD" Foreground="{StaticResource TelegramBlueBrush}" BorderThickness="0" Click="FormatLinkButton_Click">
+                            <TextBlock Text="&#xE71B;" FontFamily="Segoe MDL2 Assets" FontSize="13" />
+                        </Button>
                     </StackPanel>
                 </ScrollViewer>
             </Border>
@@ -1273,6 +1288,16 @@
                             <DataTemplate>
                                 <Grid Width="64" Height="64" Margin="0,0,6,0" Background="#22888888">
                                     <Image Source="{Binding Preview}" Stretch="UniformToFill" />
+                                    <Button HorizontalAlignment="Left"
+                                            VerticalAlignment="Bottom"
+                                            Width="22" Height="22"
+                                            Padding="0"
+                                            Background="#AA000000"
+                                            Foreground="White"
+                                            BorderThickness="0"
+                                            Click="EditPendingPhotoButton_Click">
+                                        <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="10" />
+                                    </Button>
                                     <Button HorizontalAlignment="Right"
                                             VerticalAlignment="Top"
                                             Width="22" Height="22"
@@ -2042,6 +2067,7 @@
                             <Button x:Name="MsgActReminderBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="{ThemeResource AppForegroundBrush}" FontSize="16" Visibility="Collapsed" Click="MsgActReminderBtn_Click" />
                             <Button x:Name="MsgActTranslateBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="{ThemeResource AppForegroundBrush}" FontSize="16" Visibility="Collapsed" Click="MsgActTranslateBtn_Click" />
                             <Button x:Name="MsgActEditBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="{ThemeResource AppForegroundBrush}" FontSize="16" Content="Edit" res:Loc.Content="Edit" Visibility="Collapsed" Click="MsgActEditBtn_Click" />
+                            <Button x:Name="MsgActReplaceMediaBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="{ThemeResource AppForegroundBrush}" FontSize="16" Content="Replace media" res:Loc.Content="ReplaceMediaMenu" Visibility="Collapsed" Click="MsgActReplaceMediaBtn_Click" />
                             <Button x:Name="MsgActSaveMediaBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="{ThemeResource AppForegroundBrush}" FontSize="16" Content="Save media" res:Loc.Content="SaveMediaMenu" Visibility="Collapsed" Click="MsgActSaveMediaBtn_Click" />
                             <Button x:Name="MsgActSaveGifBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="{ThemeResource AppForegroundBrush}" FontSize="16" Content="Save GIF" res:Loc.Content="SaveGifMenu" Visibility="Collapsed" Click="MsgActSaveGifBtn_Click" />
                             <Button x:Name="MsgActDeleteBtn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="16,11" Foreground="#FFE53935" FontSize="16" Content="Delete" res:Loc.Content="Delete" Visibility="Collapsed" Click="MsgActDeleteBtn_Click" />
@@ -2152,11 +2178,14 @@
                 <Grid Grid.Row="2" Background="#FF101010" Padding="12,10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="8" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Button x:Name="CameraRetakeButton" Grid.Column="0" Content="Retake" res:Loc.Content="CameraRetakeBtn" Background="#FF333333" Foreground="White" BorderThickness="0" HorizontalAlignment="Stretch" Padding="12,10" Click="CameraRetakeButton_Click" />
-                    <Button x:Name="CameraConfirmSendButton" Grid.Column="2" Content="Send" res:Loc.Content="CameraSendBtn" Style="{StaticResource TelegramPrimaryButtonStyle}" HorizontalAlignment="Stretch" Padding="12,10" Click="CameraConfirmSendButton_Click" />
+                    <Button x:Name="CameraEditPhotoButton" Grid.Column="2" Content="Edit" res:Loc.Content="Edit" Background="#FF333333" Foreground="White" BorderThickness="0" Padding="16,10" Visibility="Collapsed" Click="CameraEditPhotoButton_Click" />
+                    <Button x:Name="CameraConfirmSendButton" Grid.Column="4" Content="Send" res:Loc.Content="CameraSendBtn" Style="{StaticResource TelegramPrimaryButtonStyle}" HorizontalAlignment="Stretch" Padding="12,10" Click="CameraConfirmSendButton_Click" />
                 </Grid>
             </Grid>
         </Grid>

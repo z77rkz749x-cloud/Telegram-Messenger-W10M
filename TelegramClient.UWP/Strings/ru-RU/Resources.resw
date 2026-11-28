@@ -71,10 +71,16 @@
 • Павел Дуров и Николай Дуров — основатели и создатели Telegram, 2013 год.
 • Telegram Messenger LLP и Telegram FZ-LLC — оригинальная платформа, дизайн и глобальная облачная инфраструктура.
 • Евгений Надымов — создатель оригинального клиента Telegram для Windows Phone.
-• Издание для Windows 10 Mobile, версия 1.0.0.0 — встроенная камера с видеокружками и таймером, мгновенные уведомления с пробуждением экрана, быстрое меню сообщений, классические переходы Windows Phone, кнопки ботов, закрепления, кнопка упоминаний, облачные черновики, игры в чате, вход по QR-коду и 14 языков, пересылка без автора, создание групп и каналов, выбор нескольких сообщений, переход к дате, очистка истории, пригласительные ссылки и плитки чатов на рабочий стол.</value>
+• Издание для Windows 10 Mobile, версия 1.0.1.0 — встроенная камера с видеокружками и таймером, мгновенные уведомления с пробуждением экрана, быстрое меню сообщений, классические переходы Windows Phone, кнопки ботов, закрепления, кнопка упоминаний, облачные черновики, игры в чате, вход по QR-коду и 14 языков, пересылка без автора, создание групп и каналов, выбор нескольких сообщений, переход к дате, очистка истории, пригласительные ссылки и плитки чатов на рабочий стол, переключение до трёх аккаунтов, секретные чаты с проверкой ключа, вход по Windows Hello, встроенный редактор фото, замена медиа, разбор викторин, мини-плеер музыки, статистика каналов, медленный режим, фильтры поиска, QR-карточки и режим Continuum.</value>
   </data>
   <data name="AccountDefault" xml:space="preserve">
     <value>Аккаунт</value>
+  </data>
+  <data name="AccountSlotFmt" xml:space="preserve">
+    <value>Аккаунт {0}</value>
+  </data>
+  <data name="AccountsHeader" xml:space="preserve">
+    <value>Аккаунты</value>
   </data>
   <data name="ActionChoosingSticker" xml:space="preserve">
     <value>выбирает стикер...</value>
@@ -105,6 +111,9 @@
   </data>
   <data name="ActiveSessionsUpper" xml:space="preserve">
     <value>АКТИВНЫЕ СЕССИИ</value>
+  </data>
+  <data name="AddAccountBtn" xml:space="preserve">
+    <value>Добавить аккаунт</value>
   </data>
   <data name="AddContactAction" xml:space="preserve">
     <value>Добавить контакт</value>
@@ -169,6 +178,9 @@
   <data name="Audio" xml:space="preserve">
     <value>Аудио</value>
   </data>
+  <data name="AudioFile" xml:space="preserve">
+    <value>Аудиозапись</value>
+  </data>
   <data name="Auto" xml:space="preserve">
     <value>Авто</value>
   </data>
@@ -186,6 +198,12 @@
   </data>
   <data name="AutoDeleteOff" xml:space="preserve">
     <value>Выкл.</value>
+  </data>
+  <data name="AutoDeleteOffMsg" xml:space="preserve">
+    <value>Автоудаление отключено</value>
+  </data>
+  <data name="AutoDeleteSetFmt" xml:space="preserve">
+    <value>Таймер автоудаления: {0}</value>
   </data>
   <data name="AutoDeleteStatusFmt" xml:space="preserve">
     <value>Автоудаление · {0}</value>
@@ -355,6 +373,9 @@
   <data name="CannotSendMessages" xml:space="preserve">
     <value>Вы не можете писать в этот чат</value>
   </data>
+  <data name="CaptionOptional" xml:space="preserve">
+    <value>Подпись</value>
+  </data>
   <data name="CatAvatarsStickers" xml:space="preserve">
     <value>Аватары и стикеры</value>
   </data>
@@ -387,6 +408,9 @@
   </data>
   <data name="ChannelLower" xml:space="preserve">
     <value>канал</value>
+  </data>
+  <data name="ChannelStatsBtn" xml:space="preserve">
+    <value>Статистика</value>
   </data>
   <data name="ChannelTitlePlaceholder" xml:space="preserve">
     <value>Название канала</value>
@@ -506,6 +530,9 @@
   <data name="ContactsUpper" xml:space="preserve">
     <value>КОНТАКТЫ</value>
   </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Скопировано</value>
+  </data>
   <data name="CopiedLabel" xml:space="preserve">
     <value>Скопировано</value>
   </data>
@@ -514,6 +541,9 @@
   </data>
   <data name="CopyInviteLinkBtn" xml:space="preserve">
     <value>Пригласительная ссылка</value>
+  </data>
+  <data name="CopyLink" xml:space="preserve">
+    <value>Копировать ссылку</value>
   </data>
   <data name="CopyMessageLink" xml:space="preserve">
     <value>Копировать ссылку</value>
@@ -753,6 +783,12 @@
   <data name="Forever" xml:space="preserve">
     <value>Всегда</value>
   </data>
+  <data name="FormatLinkPrompt" xml:space="preserve">
+    <value>Вставить ссылку</value>
+  </data>
+  <data name="FormatLinkTextLabel" xml:space="preserve">
+    <value>Текст</value>
+  </data>
   <data name="Forward" xml:space="preserve">
     <value>Переслать</value>
   </data>
@@ -953,6 +989,9 @@
   <data name="MarkAsRead" xml:space="preserve">
     <value>Пометить прочитанным</value>
   </data>
+  <data name="MarkAsReadAction" xml:space="preserve">
+    <value>Отметить прочитанным</value>
+  </data>
   <data name="MarkAsUnread" xml:space="preserve">
     <value>Пометить непрочитанным</value>
   </data>
@@ -1060,6 +1099,9 @@
   </data>
   <data name="MessageTextSize" xml:space="preserve">
     <value>Размер текста сообщений</value>
+  </data>
+  <data name="MessagesLabel" xml:space="preserve">
+    <value>Сообщения</value>
   </data>
   <data name="MicPermissionDenied" xml:space="preserve">
     <value>Доступ к микрофону запрещён</value>
@@ -1280,6 +1322,27 @@
   <data name="Photo" xml:space="preserve">
     <value>Фото</value>
   </data>
+  <data name="PhotoBrightnessLabel" xml:space="preserve">
+    <value>Яркость</value>
+  </data>
+  <data name="PhotoContrastLabel" xml:space="preserve">
+    <value>Контраст</value>
+  </data>
+  <data name="PhotoDrawBtn" xml:space="preserve">
+    <value>Кисть</value>
+  </data>
+  <data name="PhotoEditorTitle" xml:space="preserve">
+    <value>Редактор фото</value>
+  </data>
+  <data name="PhotoFlipBtn" xml:space="preserve">
+    <value>Отразить</value>
+  </data>
+  <data name="PhotoRotateBtn" xml:space="preserve">
+    <value>Повернуть</value>
+  </data>
+  <data name="PhotoUndoBtn" xml:space="preserve">
+    <value>Отменить</value>
+  </data>
   <data name="Photos" xml:space="preserve">
     <value>Фотографии</value>
   </data>
@@ -1443,11 +1506,17 @@
   <data name="QrCameraUnavailable" xml:space="preserve">
     <value>Камера недоступна. Выберите фото с кодом или вставьте ссылку ниже.</value>
   </data>
+  <data name="QrCodeBtn" xml:space="preserve">
+    <value>QR-код</value>
+  </data>
   <data name="QrLinkedSuccessFmt" xml:space="preserve">
     <value>Новое устройство {0} успешно подключено к вашему аккаунту.</value>
   </data>
   <data name="QrLinkedSuccessTitle" xml:space="preserve">
     <value>Устройство подключено</value>
+  </data>
+  <data name="QrNoUsernamePrompt" xml:space="preserve">
+    <value>Сначала задайте имя пользователя, чтобы поделиться QR-кодом.</value>
   </data>
   <data name="QrNotFoundInImage" xml:space="preserve">
     <value>На изображении или в ссылке не найден корректный код входа Telegram.</value>
@@ -1457,6 +1526,9 @@
   </data>
   <data name="QrProtocolPrompt" xml:space="preserve">
     <value>Подтвердить вход на другом устройстве по открытой ссылке?</value>
+  </data>
+  <data name="QrSaveImageBtn" xml:space="preserve">
+    <value>Сохранить картинку</value>
   </data>
   <data name="QuizLabel" xml:space="preserve">
     <value>Викторина</value>
@@ -1505,6 +1577,9 @@
   </data>
   <data name="RenameTagTitle" xml:space="preserve">
     <value>Название тега</value>
+  </data>
+  <data name="ReplaceMediaMenu" xml:space="preserve">
+    <value>Заменить медиа</value>
   </data>
   <data name="RepliedMessageFallback" xml:space="preserve">
     <value>Сообщение</value>
@@ -1590,6 +1665,27 @@
   <data name="SearchChatsPlaceholder" xml:space="preserve">
     <value>Поиск чатов...</value>
   </data>
+  <data name="SearchChipChats" xml:space="preserve">
+    <value>Чаты</value>
+  </data>
+  <data name="SearchChipFiles" xml:space="preserve">
+    <value>Файлы</value>
+  </data>
+  <data name="SearchChipLinks" xml:space="preserve">
+    <value>Ссылки</value>
+  </data>
+  <data name="SearchChipMessages" xml:space="preserve">
+    <value>Сообщения</value>
+  </data>
+  <data name="SearchChipMusic" xml:space="preserve">
+    <value>Музыка</value>
+  </data>
+  <data name="SearchChipPhotos" xml:space="preserve">
+    <value>Фото</value>
+  </data>
+  <data name="SearchChipVideos" xml:space="preserve">
+    <value>Видео</value>
+  </data>
   <data name="SearchGifsPlaceholder" xml:space="preserve">
     <value>Поиск GIF...</value>
   </data>
@@ -1601,6 +1697,27 @@
   </data>
   <data name="SearchPlaceholderLong" xml:space="preserve">
     <value>Поиск чатов или @username</value>
+  </data>
+  <data name="SecretChatDiscardedStatus" xml:space="preserve">
+    <value>Секретный чат завершён</value>
+  </data>
+  <data name="SecretChatEncryptedStatus" xml:space="preserve">
+    <value>Зашифрованный секретный чат</value>
+  </data>
+  <data name="SecretChatNoun" xml:space="preserve">
+    <value>Секретный чат</value>
+  </data>
+  <data name="SecretChatUpper" xml:space="preserve">
+    <value>СЕКРЕТНЫЙ ЧАТ</value>
+  </data>
+  <data name="SecretChatWaitingStatus" xml:space="preserve">
+    <value>Ожидание подтверждения собеседника...</value>
+  </data>
+  <data name="SecretKeyHint" xml:space="preserve">
+    <value>Если этот рисунок совпадает с рисунком на устройстве собеседника, переписка надёжно защищена.</value>
+  </data>
+  <data name="SecretKeyTitle" xml:space="preserve">
+    <value>Ключ шифрования</value>
   </data>
   <data name="Secure" xml:space="preserve">
     <value>Безопасный</value>
@@ -1816,6 +1933,12 @@
   <data name="SizeSmall" xml:space="preserve">
     <value>Мелкий</value>
   </data>
+  <data name="SlowModeBtn" xml:space="preserve">
+    <value>Медленный режим</value>
+  </data>
+  <data name="SlowModeOff" xml:space="preserve">
+    <value>Выключен</value>
+  </data>
   <data name="SmartCopyCodeFmt" xml:space="preserve">
     <value>Скопировать код {0}</value>
   </data>
@@ -1893,6 +2016,27 @@
   </data>
   <data name="StartMessaging" xml:space="preserve">
     <value>Начать общение</value>
+  </data>
+  <data name="StartSecretChatBtn" xml:space="preserve">
+    <value>Начать секретный чат</value>
+  </data>
+  <data name="StatsAvgReactionsLabel" xml:space="preserve">
+    <value>Реакций на пост</value>
+  </data>
+  <data name="StatsAvgSharesLabel" xml:space="preserve">
+    <value>Пересылок на пост</value>
+  </data>
+  <data name="StatsAvgViewsLabel" xml:space="preserve">
+    <value>Просмотров на пост</value>
+  </data>
+  <data name="StatsFollowersLabel" xml:space="preserve">
+    <value>Подписчики</value>
+  </data>
+  <data name="StatsNotificationsLabel" xml:space="preserve">
+    <value>Уведомления включены</value>
+  </data>
+  <data name="StatsRecentPostsHeader" xml:space="preserve">
+    <value>Недавняя активность постов</value>
   </data>
   <data name="Sticker" xml:space="preserve">
     <value>Стикер</value>
@@ -2014,6 +2158,9 @@
   <data name="TwoStepNotConfigured" xml:space="preserve">
     <value>Двухэтапная аутентификация не настроена для этого аккаунта.</value>
   </data>
+  <data name="TypingStatus" xml:space="preserve">
+    <value>печатает...</value>
+  </data>
   <data name="UnarchiveChat" xml:space="preserve">
     <value>Вернуть из архива</value>
   </data>
@@ -2103,6 +2250,12 @@
   </data>
   <data name="WaitingForNetwork" xml:space="preserve">
     <value>Ожидание сети</value>
+  </data>
+  <data name="WindowsHelloPrompt" xml:space="preserve">
+    <value>Разблокировать Telegram через Windows Hello</value>
+  </data>
+  <data name="WindowsHelloUnlockLabel" xml:space="preserve">
+    <value>Вход через Windows Hello</value>
   </data>
   <data name="Yesterday" xml:space="preserve">
     <value>Вчера</value>

@@ -22,6 +22,7 @@ using Windows.Graphics.Imaging;
 using Windows.Networking.Connectivity;
 using Windows.Networking.PushNotifications;
 using Windows.Networking.Sockets;
+using Windows.Security.Credentials.UI;
 using Windows.Storage;
 using Windows.Storage.Streams;
 using Windows.UI.Notifications;
@@ -45,6 +46,35 @@ namespace TelegramClient.UWP.Services
         public long TotalBytes { get; set; }
     }
 
+    public sealed class AccountSlotInfo
+    {
+        public int Slot { get; set; }
+        public long UserId { get; set; }
+        public string DisplayName { get; set; }
+        public string Phone { get; set; }
+        public string Username { get; set; }
+        public bool HasSession { get; set; }
+        public bool IsActive { get; set; }
+    }
+
+    public sealed class ChannelStatsSummary
+    {
+        public bool IsBroadcast { get; set; }
+        public bool FromServerStats { get; set; }
+        public int Followers { get; set; }
+        public double FollowersDelta { get; set; }
+        public int OnlineCount { get; set; }
+        public double ViewsPerPost { get; set; }
+        public double ViewsPerPostPrev { get; set; }
+        public double SharesPerPost { get; set; }
+        public double ReactionsPerPost { get; set; }
+        public double NotificationsEnabledPercent { get; set; }
+        public int SampledPosts { get; set; }
+        public int TotalSampledViews { get; set; }
+        public int TotalSampledForwards { get; set; }
+        public int TotalSampledReactions { get; set; }
+    }
+
     public partial class TelegramAppService
     {
         private static readonly Lazy<TelegramAppService> _lazy = new Lazy<TelegramAppService>(() => new TelegramAppService());
@@ -55,6 +85,7 @@ namespace TelegramClient.UWP.Services
         private readonly SemaphoreSlim _connectLock = new SemaphoreSlim(1, 1);
         private readonly Dictionary<long, User> _users = new Dictionary<long, User>();
         private readonly Dictionary<long, ChatBase> _chats = new Dictionary<long, ChatBase>();
+        private readonly Dictionary<long, int> _channelSlowModeSeconds = new Dictionary<long, int>();
         private readonly List<Dialog> _dialogs = new List<Dialog>();
         private readonly List<User> _cachedContacts = new List<User>();
         private readonly Dictionary<string, Dictionary<int, MessageBase>> _messagesByPeer = new Dictionary<string, Dictionary<int, MessageBase>>();
@@ -82,6 +113,11 @@ namespace TelegramClient.UWP.Services
         private readonly SemaphoreSlim _syncLock = new SemaphoreSlim(1, 1);
         private readonly SemaphoreSlim _mediaDownloadGate = new SemaphoreSlim(3, 3);
         private readonly SemaphoreSlim _fastThumbGate = new SemaphoreSlim(6, 6);
+        private readonly SecretChatManager _secretChats = new SecretChatManager();
+        private byte[] _cachedDhPrime;
+        private int _cachedDhG;
+        private int _cachedDhVersion;
+        private byte[] _cachedDhRandom;
         private string _mediaCacheDirPath;
 
         private Client _client;
@@ -120,6 +156,7 @@ namespace TelegramClient.UWP.Services
             LoadLastNotifiedTopMsg();
             LoadChatScrollAnchors();
             LoadDrafts();
+            _secretChats.EnsureLoadedForSlot(ActiveAccountSlot);
         }
 
         private void LoadDismissedAuthHashes()
@@ -361,6 +398,86 @@ namespace TelegramClient.UWP.Services
         public event EventHandler<string> PlaySoundRequested;
         public event EventHandler<(Peer peer, int msgId, string text, bool pending)> TranscriptionUpdated;
         public event EventHandler PasscodeStateChanged;
+        public event EventHandler AccountSwitched;
+
+        public int AccountEpoch { get; private set; }
+        public int PendingReturnAccountSlot { get; set; } = -1;
+
+        public int ActiveAccountSlot
+        {
+            get
+            {
+                int s = SettingsHelper.GetValue<int>("ActiveAccountSlot", 0);
+                return (s >= 0 && s <= 2) ? s : 0;
+            }
+            private set => SettingsHelper.SetValue("ActiveAccountSlot", Math.Max(0, Math.Min(2, value)));
+        }
+
+        public static string GetSessionFileNameForSlot(int slot)
+        {
+            if (slot == 1) return "WTelegram_acc1.session";
+            if (slot == 2) return "WTelegram_acc2.session";
+            return "WTelegram.session";
+        }
+
+        public static string GetSessionFilePathForSlot(int slot)
+            => Path.Combine(ApplicationData.Current.LocalFolder.Path, GetSessionFileNameForSlot(slot));
+
+        public static bool HasAccountSession(int slot)
+        {
+            try { return File.Exists(GetSessionFilePathForSlot(slot)); }
+            catch { return false; }
+        }
+
+        public IList<AccountSlotInfo> GetAccountSlots()
+        {
+            var list = new List<AccountSlotInfo>();
+            int active = ActiveAccountSlot;
+            for (int slot = 0; slot <= 2; slot++)
+            {
+                bool hasSess = HasAccountSession(slot);
+                if (!hasSess && !(slot == active && IsAuthorized)) continue;
+
+                string pfx = "AccSlot_" + slot.ToString(CultureInfo.InvariantCulture) + "_";
+                long uid = SettingsHelper.GetValue<long>(pfx + "Uid");
+                string name = SettingsHelper.GetValue<string>(pfx + "Name");
+                string phone = SettingsHelper.GetValue<string>(pfx + "Phone");
+                string uname = SettingsHelper.GetValue<string>(pfx + "User");
+
+                if (slot == active)
+                {
+                    if (uid == 0) uid = CurrentUserId;
+                    if (string.IsNullOrWhiteSpace(name)) name = GetMyDisplayName();
+                    if (string.IsNullOrWhiteSpace(phone)) phone = SettingsHelper.GetValue<string>("MyPhone");
+                    if (string.IsNullOrWhiteSpace(uname)) uname = SettingsHelper.GetValue<string>("MyUsername");
+                }
+                if (string.IsNullOrWhiteSpace(name))
+                    name = !string.IsNullOrWhiteSpace(phone) ? ("+" + phone.TrimStart('+')) : AppResources.Format("AccountSlotFmt", "Account {0}", slot + 1);
+
+                list.Add(new AccountSlotInfo
+                {
+                    Slot = slot,
+                    UserId = uid,
+                    DisplayName = name,
+                    Phone = phone ?? string.Empty,
+                    Username = uname ?? string.Empty,
+                    HasSession = hasSess || (slot == active && IsAuthorized),
+                    IsActive = slot == active
+                });
+            }
+            return list;
+        }
+
+        public int FirstFreeAccountSlot()
+        {
+            int active = ActiveAccountSlot;
+            for (int slot = 0; slot <= 2; slot++)
+            {
+                if (!HasAccountSession(slot) && !(slot == active && IsAuthorized))
+                    return slot;
+            }
+            return -1;
+        }
 
         public string GetDraft(Peer peer)
         {
@@ -390,6 +507,7 @@ namespace TelegramClient.UWP.Services
             if (peer == null) return;
             SetDraft(peer, text);
             FlushDrafts();
+            if (IsSecretChatPeer(peer)) return;
             if (_client == null || !_client.IsConnected) return;
             var key = GetPeerKey(peer);
             try
@@ -406,7 +524,7 @@ namespace TelegramClient.UWP.Services
             }
         }
 
-        public string SessionFilePath => Path.Combine(ApplicationData.Current.LocalFolder.Path, "WTelegram.session");
+        public string SessionFilePath => GetSessionFilePathForSlot(ActiveAccountSlot);
 
         public bool IsAuthorized
         {
@@ -488,6 +606,14 @@ namespace TelegramClient.UWP.Services
                 SettingsHelper.SetValue("MyLastName", u.last_name ?? string.Empty);
                 SettingsHelper.SetValue("MyUsername", u.MainUsername ?? string.Empty);
                 SettingsHelper.SetValue("MyPhone", u.phone ?? string.Empty);
+
+                int slot = SettingsHelper.GetValue<int>("ActiveAccountSlot", 0);
+                if (slot < 0 || slot > 2) slot = 0;
+                string pfx = "AccSlot_" + slot.ToString(CultureInfo.InvariantCulture) + "_";
+                SettingsHelper.SetValue(pfx + "Uid", u.id);
+                SettingsHelper.SetValue(pfx + "Name", PeerUiHelper.GetTitle(u, u.id));
+                SettingsHelper.SetValue(pfx + "Phone", u.phone ?? string.Empty);
+                SettingsHelper.SetValue(pfx + "User", u.MainUsername ?? string.Empty);
             }
             catch { }
         }
@@ -748,10 +874,59 @@ namespace TelegramClient.UWP.Services
             return diff == 0;
         }
 
+        public bool WindowsHelloEnabled
+        {
+            get => SettingsHelper.GetValue<bool>("WindowsHelloEnabled", false);
+            set
+            {
+                SettingsHelper.SetValue("WindowsHelloEnabled", value);
+                Execute.BeginOnUIThread(() => PasscodeStateChanged?.Invoke(this, EventArgs.Empty));
+            }
+        }
+
+        public async Task<bool> IsWindowsHelloAvailableAsync()
+        {
+            try
+            {
+                if (!ApiInformation.IsTypePresent("Windows.Security.Credentials.UI.UserConsentVerifier"))
+                    return false;
+                var avail = await UserConsentVerifier.CheckAvailabilityAsync().AsTask().ConfigureAwait(false);
+                return avail == UserConsentVerifierAvailability.Available;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public async Task<bool> VerifyWindowsHelloAsync(string message)
+        {
+            try
+            {
+                if (!ApiInformation.IsTypePresent("Windows.Security.Credentials.UI.UserConsentVerifier"))
+                    return false;
+                var res = await UserConsentVerifier.RequestVerificationAsync(
+                    string.IsNullOrWhiteSpace(message)
+                        ? AppResources.Get("WindowsHelloPrompt", "Unlock Telegram with Windows Hello")
+                        : message).AsTask();
+                if (res == UserConsentVerificationResult.Verified)
+                {
+                    IsAppLocked = false;
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("Windows Hello warning: " + ex.Message);
+            }
+            return false;
+        }
+
         public void ClearPasscode()
         {
             SettingsHelper.SetValue("PasscodeSalt", string.Empty);
             SettingsHelper.SetValue("PasscodeHash", string.Empty);
+            SettingsHelper.SetValue("WindowsHelloEnabled", false);
             _isAppLocked = false;
             Execute.BeginOnUIThread(() => PasscodeStateChanged?.Invoke(this, EventArgs.Empty));
         }
@@ -844,7 +1019,7 @@ namespace TelegramClient.UWP.Services
                 case "session_pathname": return SessionFilePath;
                 case "device_model": return "Lumia Windows 10 Mobile";
                 case "system_version": return "Windows 10 Mobile";
-                case "app_version": return "1.0.0.0";
+                case "app_version": return "1.0.1.0";
                 case "lang_code": return langCode;
                 case "system_lang_code": return langCode;
                 case "lang_pack": return string.Empty;
@@ -1060,6 +1235,13 @@ namespace TelegramClient.UWP.Services
                 var peer = ParsePeerKey(peerKey);
                 if (peer == null) return;
 
+                if (string.Equals(action, "markread", StringComparison.OrdinalIgnoreCase))
+                {
+                    ClearToastsForPeer(peer);
+                    ReadHistoryAsync(peer, msgId > 0 ? msgId : int.MaxValue);
+                    return;
+                }
+
                 if (string.Equals(action, "mute", StringComparison.OrdinalIgnoreCase))
                 {
                     await SetMutePeerAsync(peer, true).ConfigureAwait(false);
@@ -1169,7 +1351,11 @@ namespace TelegramClient.UWP.Services
                         var users = await _client.Users_GetUsers(InputUser.Self).ConfigureAwait(false);
                         if (users != null && users.Length > 0 && users[0] is User self)
                         {
-                            lock (_cacheLock) _users[self.id] = self;
+                            lock (_cacheLock)
+                            {
+                                _users[self.id] = self;
+                                InjectSecretChatsIntoCachesLocked();
+                            }
                             CurrentUserId = self.id;
                             CacheCurrentUserProfile(self);
                             SettingsHelper.SetValue(Constants.IsAuthorizedKey, true);
@@ -1593,6 +1779,7 @@ namespace TelegramClient.UWP.Services
         public void CompleteSignIn(Auth_AuthorizationBase auth)
         {
             if (auth == null) return;
+            PendingReturnAccountSlot = -1;
             var user = _client.LoginAlreadyDone(auth);
             if (user != null)
             {
@@ -1601,8 +1788,124 @@ namespace TelegramClient.UWP.Services
                 CacheCurrentUserProfile(user);
             }
             SettingsHelper.SetValue(Constants.IsAuthorizedKey, true);
+            AccountEpoch++;
             SetConnectionState(string.Empty);
             _ = WakeUpdatesAsync();
+            Execute.BeginOnUIThread(() => AccountSwitched?.Invoke(this, EventArgs.Empty));
+        }
+
+        public async Task SwitchAccountAsync(int targetSlot, bool allowBlankForNewLogin = false)
+        {
+            if (targetSlot < 0) targetSlot = 0;
+            if (targetSlot > 2) targetSlot = 2;
+
+            await _connectLock.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                if (_client != null)
+                {
+                    try { await _client.DisposeAsync().ConfigureAwait(false); } catch { }
+                    _client = null;
+                }
+                IsInitialized = false;
+                lock (_initLock) { _started = false; }
+
+                SelectedPeer = null;
+                SelectedWith = null;
+                ActiveChatPeerKey = null;
+                PendingSentCode = null;
+                PendingPassword = null;
+                PendingPhoneNumber = null;
+                PendingPhoneNumberDisplay = null;
+                PendingPhoneCodeHash = null;
+
+                lock (_cacheLock)
+                {
+                    _users.Clear();
+                    _chats.Clear();
+                    _channelSlowModeSeconds.Clear();
+                    _dialogs.Clear();
+                    _cachedContacts.Clear();
+                    _messagesByPeer.Clear();
+                    _dialogFilters.Clear();
+                    _authorizations.Clear();
+                    _liveLoginAlerts.Clear();
+                    _drafts.Clear();
+                    _unreadMentionsCount.Clear();
+                    _localDraftOverrides.Clear();
+                    _lastNotifiedTopMsg.Clear();
+                    _notifiedMsgKeys.Clear();
+                    _toastGroupByMsgId.Clear();
+                    _activeCalls.Clear();
+                    _dialogsSeededNotif = false;
+                    _lastDialogStateSig = string.Empty;
+                    _pts = 0;
+                    _qts = 0;
+                    _stateDate = default(DateTime);
+                }
+
+                PersistSyncState();
+                SettingsHelper.RemoveValue("DraftsCache");
+                SettingsHelper.RemoveValue("LastNotifiedTopMsg");
+
+                ActiveAccountSlot = targetSlot;
+                string pfx = "AccSlot_" + targetSlot.ToString(CultureInfo.InvariantCulture) + "_";
+                long slotUid = SettingsHelper.GetValue<long>(pfx + "Uid");
+                string slotName = SettingsHelper.GetValue<string>(pfx + "Name") ?? string.Empty;
+                string slotPhone = SettingsHelper.GetValue<string>(pfx + "Phone") ?? string.Empty;
+                string slotUser = SettingsHelper.GetValue<string>(pfx + "User") ?? string.Empty;
+
+                if (allowBlankForNewLogin)
+                {
+                    CurrentUserId = 0;
+                    SettingsHelper.SetValue("MyFirstName", string.Empty);
+                    SettingsHelper.SetValue("MyLastName", string.Empty);
+                    SettingsHelper.SetValue("MyUsername", string.Empty);
+                    SettingsHelper.SetValue("MyPhone", string.Empty);
+                    SettingsHelper.SetValue(Constants.IsAuthorizedKey, false);
+                    try
+                    {
+                        var blankPath = GetSessionFilePathForSlot(targetSlot);
+                        if (File.Exists(blankPath)) File.Delete(blankPath);
+                    }
+                    catch { }
+                }
+                else
+                {
+                    CurrentUserId = slotUid;
+                    SettingsHelper.SetValue("MyFirstName", slotName);
+                    SettingsHelper.SetValue("MyLastName", string.Empty);
+                    SettingsHelper.SetValue("MyUsername", slotUser);
+                    SettingsHelper.SetValue("MyPhone", slotPhone);
+                    bool hasSession = HasAccountSession(targetSlot);
+                    SettingsHelper.SetValue(Constants.IsAuthorizedKey, hasSession);
+                }
+
+                AccountEpoch++;
+            }
+            finally
+            {
+                _connectLock.Release();
+            }
+
+            _secretChats.ReloadForSlot(ActiveAccountSlot);
+            lock (_cacheLock) InjectSecretChatsIntoCachesLocked();
+
+            if (IsAuthorized)
+            {
+                EnsureStarted();
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        await EnsureConnectedAsync().ConfigureAwait(false);
+                        await GetDialogsAsync(80).ConfigureAwait(false);
+                    }
+                    catch { }
+                });
+            }
+
+            Execute.BeginOnUIThread(() => AccountSwitched?.Invoke(this, EventArgs.Empty));
         }
 
         private async Task WakeUpdatesAsync()
@@ -1646,11 +1949,33 @@ namespace TelegramClient.UWP.Services
                 }
             }
             catch { }
+            int loggedOutSlot = ActiveAccountSlot;
             ClearLocalSession();
+            for (int slot = 0; slot <= 2; slot++)
+            {
+                if (slot != loggedOutSlot && HasAccountSession(slot))
+                {
+                    await SwitchAccountAsync(slot, allowBlankForNewLogin: false).ConfigureAwait(false);
+                    return;
+                }
+            }
+            if (loggedOutSlot != 0)
+                ActiveAccountSlot = 0;
         }
 
         private void ClearLocalSession()
         {
+            int activeSlot = ActiveAccountSlot;
+            string pfx = "AccSlot_" + activeSlot.ToString(CultureInfo.InvariantCulture) + "_";
+            SettingsHelper.RemoveValue(pfx + "Uid");
+            SettingsHelper.RemoveValue(pfx + "Name");
+            SettingsHelper.RemoveValue(pfx + "Phone");
+            SettingsHelper.RemoveValue(pfx + "User");
+            SettingsHelper.SetValue("MyFirstName", string.Empty);
+            SettingsHelper.SetValue("MyLastName", string.Empty);
+            SettingsHelper.SetValue("MyUsername", string.Empty);
+            SettingsHelper.SetValue("MyPhone", string.Empty);
+
             SettingsHelper.SetValue(Constants.IsAuthorizedKey, false);
             SettingsHelper.SetValue("CurrentUserId", 0L);
             SettingsHelper.RemoveValue("SyncPts");
@@ -1679,6 +2004,7 @@ namespace TelegramClient.UWP.Services
             {
                 _users.Clear();
                 _chats.Clear();
+                _channelSlowModeSeconds.Clear();
                 _dialogs.Clear();
                 _cachedContacts.Clear();
                 _messagesByPeer.Clear();
@@ -1698,7 +2024,200 @@ namespace TelegramClient.UWP.Services
             }
             catch { }
 
+            _secretChats.DeleteSlotFile(activeSlot);
             ClearTileAndBadge();
+        }
+
+        public static bool IsSecretChatPeer(Peer peer) => SecretChatManager.IsSecretChatPeer(peer);
+
+        public SecretChatRecord GetSecretChatInfo(Peer peer)
+        {
+            if (!IsSecretChatPeer(peer)) return null;
+            return _secretChats.GetRecord(ActiveAccountSlot, SecretChatManager.GetSecretChatId(peer));
+        }
+
+        private async Task<(int g, byte[] p, byte[] random)> EnsureDhConfigAsync()
+        {
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var cfg = await _client.Messages_GetDhConfig(_cachedDhPrime != null ? _cachedDhVersion : 0, 256).ConfigureAwait(false);
+            if (cfg is Messages_DhConfig dhc)
+            {
+                _cachedDhG = dhc.g;
+                _cachedDhPrime = dhc.p;
+                _cachedDhVersion = dhc.version;
+                _cachedDhRandom = dhc.random;
+            }
+            else if (cfg is Messages_DhConfigNotModified nm)
+            {
+                _cachedDhRandom = nm.random;
+            }
+            if (_cachedDhPrime == null || _cachedDhPrime.Length != 256)
+                throw new InvalidOperationException("Failed to fetch DH parameters.");
+            return (_cachedDhG, _cachedDhPrime, _cachedDhRandom);
+        }
+
+        private void InjectSecretChatsIntoCachesLocked()
+        {
+            var recs = _secretChats.GetAllRecordsSnapshot(ActiveAccountSlot);
+            long selfId = CurrentUserId;
+            for (int i = 0; i < recs.Count; i++)
+            {
+                var rec = recs[i];
+                string partnerName = null;
+                if (rec.PartnerUserId != 0 && _users.TryGetValue(rec.PartnerUserId, out var pu))
+                    partnerName = PeerUiHelper.GetTitle(pu, selfId);
+                var (chat, dlg, recent) = _secretChats.BuildUiModels(rec, partnerName, selfId);
+                _chats[chat.id] = chat;
+
+                string pk = GetPeerKey(dlg.peer);
+                int existingIdx = _dialogs.FindIndex(d => d?.peer != null && GetPeerKey(d.peer) == pk);
+                if (existingIdx >= 0) _dialogs[existingIdx] = dlg;
+                else _dialogs.Add(dlg);
+
+                var fullMsgs = _secretChats.GetHistory(ActiveAccountSlot, rec.ChatId, selfId);
+                if (fullMsgs.Count > 0)
+                {
+                    if (!_messagesByPeer.TryGetValue(pk, out var peerMap))
+                    {
+                        peerMap = new Dictionary<int, MessageBase>();
+                        _messagesByPeer[pk] = peerMap;
+                    }
+                    peerMap.Clear();
+                    foreach (var m in fullMsgs)
+                        peerMap[m.ID] = m;
+                }
+            }
+        }
+
+        public async Task<Peer> StartSecretChatAsync(User partner)
+        {
+            if (partner == null || partner.id == CurrentUserId)
+                throw new ArgumentException("Invalid secret chat partner.");
+            var (g, p, rnd) = await EnsureDhConfigAsync().ConfigureAwait(false);
+            var (secretA, gA) = SecretChatCrypto.GenerateDhSecretAndPublic(g, p, rnd);
+            var ecBase = await _client.Messages_RequestEncryption(ToInputUser(partner), Helpers.RandomInt(), gA).ConfigureAwait(false);
+            if (ecBase is EncryptedChatWaiting ecw)
+            {
+                _secretChats.RegisterOutgoingRequest(ActiveAccountSlot, ecw, secretA, CurrentUserId);
+                lock (_cacheLock)
+                {
+                    StoreUserNoMinClobber(partner);
+                    InjectSecretChatsIntoCachesLocked();
+                }
+                Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
+                return SecretChatManager.MakeSecretPeer(ecw.id);
+            }
+            if (ecBase is EncryptedChat ec)
+            {
+                _secretChats.RegisterOutgoingRequest(ActiveAccountSlot, new EncryptedChatWaiting
+                {
+                    id = ec.id,
+                    access_hash = ec.access_hash,
+                    date = ec.date,
+                    admin_id = ec.admin_id,
+                    participant_id = ec.participant_id
+                }, secretA, CurrentUserId);
+                _secretChats.HandleChatActivated(ActiveAccountSlot, ec, p, CurrentUserId);
+                lock (_cacheLock)
+                {
+                    StoreUserNoMinClobber(partner);
+                    InjectSecretChatsIntoCachesLocked();
+                }
+                Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
+                return SecretChatManager.MakeSecretPeer(ec.id);
+            }
+            throw new InvalidOperationException("Unexpected secret chat response.");
+        }
+
+        private async Task HandleSecretChatEncryptionUpdateAsync(EncryptedChatBase chatBase)
+        {
+            if (chatBase == null) return;
+            try
+            {
+                long selfId = CurrentUserId;
+                if (chatBase is EncryptedChatRequested req)
+                {
+                    var (g, p, rnd) = await EnsureDhConfigAsync().ConfigureAwait(false);
+                    var (secretB, gB) = SecretChatCrypto.GenerateDhSecretAndPublic(g, p, rnd);
+                    var (authKey, fp) = SecretChatCrypto.ComputeSharedKeyAndFingerprint(req.g_a, secretB, p);
+                    var accepted = await _client.Messages_AcceptEncryption(
+                        new InputEncryptedChat { chat_id = req.id, access_hash = req.access_hash },
+                        gB,
+                        fp).ConfigureAwait(false);
+
+                    if (accepted is EncryptedChatDiscarded)
+                    {
+                        _secretChats.HandleChatDiscarded(ActiveAccountSlot, req.id, false);
+                    }
+                    else
+                    {
+                        var rec = _secretChats.AcceptIncomingRequest(ActiveAccountSlot, req, gB, authKey, fp, selfId);
+                        if (rec != null)
+                        {
+                            try
+                            {
+                                var (payload, rndId) = _secretChats.PrepareOutgoingService(
+                                    ActiveAccountSlot,
+                                    rec.ChatId,
+                                    SecretChatCrypto.ActionNotifyLayer,
+                                    SecretChatCrypto.CurrentSecretLayer,
+                                    selfId);
+                                if (payload != null)
+                                {
+                                    await _client.Messages_SendEncryptedService(
+                                        new InputEncryptedChat { chat_id = rec.ChatId, access_hash = rec.AccessHash },
+                                        rndId,
+                                        payload).ConfigureAwait(false);
+                                }
+                            }
+                            catch { }
+                        }
+                    }
+                }
+                else if (chatBase is EncryptedChat ec)
+                {
+                    var (_, p, _) = await EnsureDhConfigAsync().ConfigureAwait(false);
+                    var (rec, becameActive) = _secretChats.HandleChatActivated(ActiveAccountSlot, ec, p, selfId);
+                    if (becameActive && rec != null)
+                    {
+                        try
+                        {
+                            var (payload, rndId) = _secretChats.PrepareOutgoingService(
+                                ActiveAccountSlot,
+                                rec.ChatId,
+                                SecretChatCrypto.ActionNotifyLayer,
+                                SecretChatCrypto.CurrentSecretLayer,
+                                selfId);
+                            if (payload != null)
+                            {
+                                await _client.Messages_SendEncryptedService(
+                                    new InputEncryptedChat { chat_id = rec.ChatId, access_hash = rec.AccessHash },
+                                    rndId,
+                                    payload).ConfigureAwait(false);
+                            }
+                        }
+                        catch { }
+                    }
+                }
+                else if (chatBase is EncryptedChatDiscarded ecd)
+                {
+                    _secretChats.HandleChatDiscarded(
+                        ActiveAccountSlot,
+                        ecd.id,
+                        ecd.flags.HasFlag(EncryptedChatDiscarded.Flags.history_deleted));
+                }
+
+                lock (_cacheLock) InjectSecretChatsIntoCachesLocked();
+                Execute.BeginOnUIThread(() =>
+                {
+                    DialogsUpdated?.Invoke(this, EventArgs.Empty);
+                    ActiveChatRefreshRequested?.Invoke(this, EventArgs.Empty);
+                });
+            }
+            catch (Exception ex)
+            {
+                Log.Write("HandleSecretChatEncryptionUpdateAsync error: " + ex.Message);
+            }
         }
 
         // --- In-memory cache accessors ---
@@ -2161,6 +2680,7 @@ namespace TelegramClient.UWP.Services
                     }
                     _dialogs.Clear();
                     _dialogs.AddRange(map.Values);
+                    InjectSecretChatsIntoCachesLocked();
 
                     var sigSb = new System.Text.StringBuilder();
                     foreach (var d in _dialogs)
@@ -2303,6 +2823,13 @@ namespace TelegramClient.UWP.Services
 
         public async Task<Messages_MessagesBase> GetHistoryAsync(Peer peer, int offsetId = 0, int limit = 40)
         {
+            if (IsSecretChatPeer(peer))
+            {
+                int scId = SecretChatManager.GetSecretChatId(peer);
+                var msgs = _secretChats.GetHistory(ActiveAccountSlot, scId, CurrentUserId);
+                CacheMessages(msgs);
+                return new Messages_Messages { messages = msgs.ToArray() };
+            }
             await EnsureConnectedAsync().ConfigureAwait(false);
             var inputPeer = ToInputPeer(peer);
             var res = await _client.Messages_GetHistory(inputPeer, offset_id: offsetId, limit: limit).ConfigureAwait(false);
@@ -2317,6 +2844,8 @@ namespace TelegramClient.UWP.Services
 
         public async Task<Messages_MessagesBase> GetHistoryAtDateAsync(Peer peer, DateTime offsetDateUtc, int limit = 40)
         {
+            if (IsSecretChatPeer(peer))
+                return await GetHistoryAsync(peer, 0, limit).ConfigureAwait(false);
             await EnsureConnectedAsync().ConfigureAwait(false);
             var inputPeer = ToInputPeer(peer);
             var res = await _client.Messages_GetHistory(inputPeer, offset_date: offsetDateUtc, limit: limit).ConfigureAwait(false);
@@ -2332,7 +2861,7 @@ namespace TelegramClient.UWP.Services
         public async Task<Dictionary<string, int>> GetSharedMediaCountsAsync(Peer peer)
         {
             var counts = new Dictionary<string, int>(StringComparer.Ordinal);
-            if (peer == null) return counts;
+            if (peer == null || IsSecretChatPeer(peer)) return counts;
             await EnsureConnectedAsync().ConfigureAwait(false);
             var inPeer = ToInputPeer(peer);
             var filters = new MessagesFilter[]
@@ -2377,6 +2906,15 @@ namespace TelegramClient.UWP.Services
 
         public async Task<Messages_MessagesBase> SearchMessagesAsync(Peer peer, string query, int offsetId = 0, int limit = 30)
         {
+            if (IsSecretChatPeer(peer))
+            {
+                var all = _secretChats.GetHistory(ActiveAccountSlot, SecretChatManager.GetSecretChatId(peer), CurrentUserId);
+                string q = (query ?? string.Empty).Trim();
+                var matches = string.IsNullOrEmpty(q)
+                    ? all.ToArray()
+                    : all.OfType<Message>().Where(m => !string.IsNullOrEmpty(m.message) && m.message.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0).Cast<MessageBase>().ToArray();
+                return new Messages_Messages { messages = matches };
+            }
             await EnsureConnectedAsync().ConfigureAwait(false);
             var res = await _client.Messages_Search(ToInputPeer(peer), query ?? string.Empty, offset_id: offsetId, limit: limit).ConfigureAwait(false);
             if (res is Messages_Messages mm)
@@ -2393,6 +2931,8 @@ namespace TelegramClient.UWP.Services
 
         public async Task<Messages_MessagesBase> GetSharedMediaAsync(Peer peer, string mediaTab, int offsetId = 0, int limit = 36)
         {
+            if (IsSecretChatPeer(peer))
+                return new Messages_Messages { messages = Array.Empty<MessageBase>() };
             await EnsureConnectedAsync().ConfigureAwait(false);
             var inPeer = ToInputPeer(peer);
             MessagesFilter filter;
@@ -2417,6 +2957,28 @@ namespace TelegramClient.UWP.Services
         public async Task<Message> SendTextMessageAsync(Peer peer, string text, int replyToMsgId = 0, bool silent = false, long? effectId = null, string quoteText = null, int quoteOffset = 0, int topicId = 0, MessageEntity[] entities = null)
         {
             await EnsureConnectedAsync().ConfigureAwait(false);
+            if (IsSecretChatPeer(peer))
+            {
+                int scId = SecretChatManager.GetSecretChatId(peer);
+                var rec = _secretChats.GetRecord(ActiveAccountSlot, scId);
+                if (rec == null || rec.State != SecretChatState.Active)
+                    throw new InvalidOperationException("Secret chat is not active.");
+                var (encPayload, rndId, stored) = _secretChats.PrepareOutgoingText(ActiveAccountSlot, scId, text, CurrentUserId);
+                var sentEnc = await _client.Messages_SendEncrypted(
+                    new InputEncryptedChat { chat_id = rec.ChatId, access_hash = rec.AccessHash },
+                    rndId,
+                    encPayload,
+                    silent: silent).ConfigureAwait(false);
+                var tlMsg = SecretChatManager.BuildTlMessage(rec, stored, CurrentUserId) as Message;
+                lock (_cacheLock) InjectSecretChatsIntoCachesLocked();
+                if (tlMsg != null) ApplySentMessageToCache(peer, tlMsg);
+                return tlMsg;
+            }
+            if (entities == null && !string.IsNullOrEmpty(text))
+            {
+                text = MarkdownParser.ParseOutgoingMarkdown(text, out var parsedEntities);
+                entities = parsedEntities;
+            }
             var inputPeer = ToInputPeer(peer);
             Message sent = null;
             bool hasQuote = !string.IsNullOrWhiteSpace(quoteText);
@@ -3176,6 +3738,13 @@ namespace TelegramClient.UWP.Services
             if (peer == null || _client == null || !_client.IsConnected) return;
             try
             {
+                if (IsSecretChatPeer(peer))
+                {
+                    var sc = GetSecretChatInfo(peer);
+                    if (sc != null && sc.State == SecretChatState.Active)
+                        await _client.Messages_SetEncryptedTyping(new InputEncryptedChat { chat_id = sc.ChatId, access_hash = sc.AccessHash }, true).ConfigureAwait(false);
+                    return;
+                }
                 SendMessageAction action = recordingVoice
                     ? (SendMessageAction)new SendMessageRecordAudioAction()
                     : new SendMessageTypingAction();
@@ -3186,19 +3755,105 @@ namespace TelegramClient.UWP.Services
 
         public async Task<bool> EditMessageAsync(Peer peer, int messageId, string text)
         {
+            if (IsSecretChatPeer(peer)) return false;
             await EnsureConnectedAsync().ConfigureAwait(false);
-            var updates = await _client.Messages_EditMessage(ToInputPeer(peer), messageId, text ?? string.Empty).ConfigureAwait(false);
+            string parsedText = text ?? string.Empty;
+            var parsedTextOut = MarkdownParser.ParseOutgoingMarkdown(parsedText, out var parsedEntities);
+            var updates = await _client.Messages_EditMessage(
+                ToInputPeer(peer),
+                messageId,
+                parsedTextOut ?? string.Empty,
+                entities: parsedEntities).ConfigureAwait(false);
             if (updates != null)
                 await HandleUpdatesAsync(updates).ConfigureAwait(false);
 
             var cached = GetCachedMessage(peer, messageId) as Message;
             if (cached != null)
             {
-                cached.message = text ?? string.Empty;
+                cached.message = parsedTextOut ?? string.Empty;
+                cached.entities = parsedEntities;
+                if (parsedEntities != null && parsedEntities.Length > 0) cached.flags |= Message.Flags.has_entities;
                 cached.edit_date = DateTime.UtcNow;
                 cached.flags |= Message.Flags.has_edit_date;
             }
             Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
+            return true;
+        }
+
+        public async Task<bool> ReplaceMessageMediaAsync(Peer peer, int messageId, StorageFile file, string caption)
+        {
+            if (peer == null || IsSecretChatPeer(peer) || messageId <= 0 || file == null)
+                return false;
+            await EnsureConnectedAsync().ConfigureAwait(false);
+
+            string ext = (Path.GetExtension(file.Name) ?? string.Empty).ToLowerInvariant();
+            bool isPhoto = ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".bmp";
+            InputMedia inputMedia;
+            if (isPhoto)
+            {
+                byte[] jpeg = await TranscodePhotoForUploadAsync(file).ConfigureAwait(false);
+                if (jpeg == null || jpeg.Length == 0)
+                    throw new InvalidOperationException("Could not encode replacement photo.");
+                using (var ms = new MemoryStream(jpeg))
+                {
+                    var uploaded = await _client.UploadFileAsync(ms, "replace_" + DateTime.UtcNow.Ticks + ".jpg").ConfigureAwait(false);
+                    inputMedia = new InputMediaUploadedPhoto { file = uploaded };
+                }
+            }
+            else
+            {
+                string safeName = string.IsNullOrWhiteSpace(file.Name) ? ("file_" + DateTime.UtcNow.Ticks + ext) : file.Name;
+                InputFileBase uploaded;
+                using (var fs = await file.OpenStreamForReadAsync().ConfigureAwait(false))
+                {
+                    uploaded = await _client.UploadFileAsync(fs, safeName).ConfigureAwait(false);
+                }
+                string mime = !string.IsNullOrEmpty(file.ContentType)
+                    ? file.ContentType
+                    : (ext == ".mp4" ? "video/mp4" : (ext == ".pdf" ? "application/pdf" : "application/octet-stream"));
+                var attrs = new List<DocumentAttribute> { new DocumentAttributeFilename { file_name = safeName } };
+                if (ext == ".mp4" || ext == ".mov")
+                {
+                    int w = 640, h = 480, dur = 0;
+                    try
+                    {
+                        var vp = await file.Properties.GetVideoPropertiesAsync().AsTask().ConfigureAwait(false);
+                        if (vp.Width > 0 && vp.Height > 0) { w = (int)vp.Width; h = (int)vp.Height; }
+                        dur = Math.Max(0, (int)Math.Round(vp.Duration.TotalSeconds));
+                    }
+                    catch { }
+                    attrs.Add(new DocumentAttributeVideo
+                    {
+                        flags = DocumentAttributeVideo.Flags.supports_streaming,
+                        w = w,
+                        h = h,
+                        duration = dur
+                    });
+                }
+                inputMedia = new InputMediaUploadedDocument
+                {
+                    file = uploaded,
+                    mime_type = mime,
+                    attributes = attrs.ToArray()
+                };
+            }
+
+            string parsedCaption = caption ?? string.Empty;
+            parsedCaption = MarkdownParser.ParseOutgoingMarkdown(parsedCaption, out var capEntities);
+            var upd = await _client.Messages_EditMessage(
+                ToInputPeer(peer),
+                messageId,
+                message: parsedCaption ?? string.Empty,
+                media: inputMedia,
+                entities: capEntities).ConfigureAwait(false);
+            if (upd != null)
+                await HandleUpdatesAsync(upd).ConfigureAwait(false);
+
+            Execute.BeginOnUIThread(() =>
+            {
+                DialogsUpdated?.Invoke(this, EventArgs.Empty);
+                ActiveChatRefreshRequested?.Invoke(this, EventArgs.Empty);
+            });
             return true;
         }
 
@@ -3482,14 +4137,153 @@ namespace TelegramClient.UWP.Services
 
         public async Task<Messages_ChatFull> GetFullChatOrChannelAsync(ChatBase chat)
         {
-            if (chat == null) return null;
+            if (chat == null || chat.ID >= SecretChatManager.SecretChatPeerOffset) return null;
             await EnsureConnectedAsync().ConfigureAwait(false);
             Messages_ChatFull full = chat is Channel ch
                 ? await _client.Channels_GetFullChannel(ch).ConfigureAwait(false)
                 : await _client.Messages_GetFullChat(chat.ID).ConfigureAwait(false);
             if (full != null)
+            {
                 CacheUsersAndChats(full.users, full.chats);
+                if (full.full_chat is ChannelFull cf)
+                {
+                    lock (_cacheLock)
+                        _channelSlowModeSeconds[chat.ID] = cf.flags.HasFlag(ChannelFull.Flags.has_slowmode_seconds) ? cf.slowmode_seconds : 0;
+                }
+            }
             return full;
+        }
+
+        public int GetCachedSlowModeSeconds(Peer peer)
+        {
+            if (!(peer is PeerChannel pch)) return 0;
+            lock (_cacheLock)
+                return _channelSlowModeSeconds.TryGetValue(pch.channel_id, out int s) ? s : 0;
+        }
+
+        public async Task<bool> SetChannelSlowModeAsync(Peer peer, int seconds)
+        {
+            if (!(GetPeerObject(peer) is Channel ch)) return false;
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var upd = await _client.Channels_ToggleSlowMode(ch, seconds).ConfigureAwait(false);
+            lock (_cacheLock)
+                _channelSlowModeSeconds[ch.id] = seconds;
+            if (upd != null)
+            {
+                CacheUsersAndChats(upd.Users, upd.Chats);
+                ApplyUpdatesBatch(null, upd.UpdateList, fromDiffSync: false);
+            }
+            return true;
+        }
+
+        public async Task<ChannelStatsSummary> GetChannelStatsAsync(Peer peer)
+        {
+            if (!(GetPeerObject(peer) is Channel ch)) return null;
+            await EnsureConnectedAsync().ConfigureAwait(false);
+
+            bool isBroadcast = !ch.flags.HasFlag(Channel.Flags.megagroup);
+            var summary = new ChannelStatsSummary
+            {
+                IsBroadcast = isBroadcast,
+                Followers = ch.participants_count
+            };
+
+            try
+            {
+                if (isBroadcast)
+                {
+                    var bs = await _client.Stats_GetBroadcastStats(ch).ConfigureAwait(false);
+                    if (bs != null)
+                    {
+                        if (bs.followers != null)
+                        {
+                            summary.Followers = (int)Math.Round(bs.followers.current);
+                            summary.FollowersDelta = bs.followers.current - bs.followers.previous;
+                        }
+                        if (bs.views_per_post != null)
+                        {
+                            summary.ViewsPerPost = bs.views_per_post.current;
+                            summary.ViewsPerPostPrev = bs.views_per_post.previous;
+                        }
+                        if (bs.shares_per_post != null)
+                            summary.SharesPerPost = bs.shares_per_post.current;
+                        if (bs.reactions_per_post != null)
+                            summary.ReactionsPerPost = bs.reactions_per_post.current;
+                        if (bs.enabled_notifications != null && bs.enabled_notifications.total > 0)
+                            summary.NotificationsEnabledPercent = Math.Min(100.0, bs.enabled_notifications.part * 100.0 / bs.enabled_notifications.total);
+                        summary.FromServerStats = true;
+                    }
+                }
+                else
+                {
+                    var ms = await _client.Stats_GetMegagroupStats(ch).ConfigureAwait(false);
+                    if (ms != null)
+                    {
+                        if (ms.members != null)
+                        {
+                            summary.Followers = (int)Math.Round(ms.members.current);
+                            summary.FollowersDelta = ms.members.current - ms.members.previous;
+                        }
+                        if (ms.messages != null)
+                        {
+                            summary.ViewsPerPost = ms.messages.current;
+                            summary.ViewsPerPostPrev = ms.messages.previous;
+                        }
+                        if (ms.viewers != null)
+                            summary.SharesPerPost = ms.viewers.current;
+                        if (ms.posters != null)
+                            summary.ReactionsPerPost = ms.posters.current;
+                        summary.FromServerStats = true;
+                    }
+                }
+            }
+            catch { }
+
+            try
+            {
+                var full = await GetFullChatOrChannelAsync(ch).ConfigureAwait(false);
+                if (full?.full_chat is ChannelFull cf)
+                {
+                    if (!summary.FromServerStats && cf.participants_count > 0)
+                        summary.Followers = cf.participants_count;
+                    summary.OnlineCount = cf.online_count;
+                }
+            }
+            catch { }
+
+            try
+            {
+                var hist = await GetHistoryAsync(peer, 0, 30).ConfigureAwait(false);
+                if (hist?.Messages != null)
+                {
+                    foreach (var mb in hist.Messages)
+                    {
+                        if (!(mb is Message m)) continue;
+                        if (string.IsNullOrEmpty(m.message) && m.media == null) continue;
+                        summary.SampledPosts++;
+                        summary.TotalSampledViews += Math.Max(0, m.views);
+                        summary.TotalSampledForwards += Math.Max(0, m.forwards);
+                        if (m.reactions?.results != null)
+                        {
+                            foreach (var rc in m.reactions.results)
+                            {
+                                if (rc != null && rc.count > 0)
+                                    summary.TotalSampledReactions += rc.count;
+                            }
+                        }
+                    }
+
+                    if (!summary.FromServerStats && summary.SampledPosts > 0)
+                    {
+                        summary.ViewsPerPost = (double)summary.TotalSampledViews / summary.SampledPosts;
+                        summary.SharesPerPost = (double)summary.TotalSampledForwards / summary.SampledPosts;
+                        summary.ReactionsPerPost = (double)summary.TotalSampledReactions / summary.SampledPosts;
+                    }
+                }
+            }
+            catch { }
+
+            return summary;
         }
 
         public async Task<Channels_ChannelParticipants> GetChannelParticipantsAsync(Channel ch, int offset = 0, int limit = 50)
@@ -3609,6 +4403,50 @@ namespace TelegramClient.UWP.Services
         {
             if (peer == null) return;
             await EnsureConnectedAsync().ConfigureAwait(false);
+            if (IsSecretChatPeer(peer))
+            {
+                int scId = SecretChatManager.GetSecretChatId(peer);
+                var rec = _secretChats.GetRecord(ActiveAccountSlot, scId);
+                if (deleteChat)
+                {
+                    try { await _client.Messages_DiscardEncryption(scId, delete_history: revoke || deleteChat).ConfigureAwait(false); } catch { }
+                    _secretChats.RemoveChat(ActiveAccountSlot, scId);
+                    string scKey = GetPeerKey(peer);
+                    lock (_cacheLock)
+                    {
+                        _messagesByPeer.Remove(scKey);
+                        _dialogs.RemoveAll(d => GetPeerKey(d.peer) == scKey);
+                    }
+                }
+                else
+                {
+                    if (rec != null && rec.State == SecretChatState.Active)
+                    {
+                        try
+                        {
+                            var (payload, rndId) = _secretChats.PrepareOutgoingService(
+                                ActiveAccountSlot,
+                                scId,
+                                SecretChatCrypto.ActionFlushHistory,
+                                0,
+                                CurrentUserId);
+                            if (payload != null)
+                                await _client.Messages_SendEncryptedService(new InputEncryptedChat { chat_id = rec.ChatId, access_hash = rec.AccessHash }, rndId, payload).ConfigureAwait(false);
+                        }
+                        catch { }
+                    }
+                    _secretChats.ClearMessages(ActiveAccountSlot, scId);
+                    string scKey = GetPeerKey(peer);
+                    lock (_cacheLock)
+                    {
+                        _messagesByPeer.Remove(scKey);
+                        InjectSecretChatsIntoCachesLocked();
+                    }
+                }
+                UpdateTileAndBadge();
+                Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
+                return;
+            }
             var info = GetPeerObject(peer);
 
             if (deleteChat && (info is Channel || info is Chat))
@@ -4038,7 +4876,7 @@ namespace TelegramClient.UWP.Services
 
         public async Task<IList<MessageBase>> GetScheduledHistoryAsync(Peer peer)
         {
-            if (peer == null) return new List<MessageBase>();
+            if (peer == null || IsSecretChatPeer(peer)) return new List<MessageBase>();
             await EnsureConnectedAsync().ConfigureAwait(false);
             var res = await _client.Messages_GetScheduledHistory(ToInputPeer(peer)).ConfigureAwait(false);
             if (res is Messages_Messages mm)
@@ -4123,6 +4961,19 @@ namespace TelegramClient.UWP.Services
             try
             {
                 await EnsureConnectedAsync().ConfigureAwait(false);
+                if (IsSecretChatPeer(peer))
+                {
+                    int scId = SecretChatManager.GetSecretChatId(peer);
+                    var sc = _secretChats.GetRecord(ActiveAccountSlot, scId);
+                    _secretChats.MarkInboxRead(ActiveAccountSlot, scId, maxId);
+                    if (sc != null && sc.State == SecretChatState.Active)
+                        await _client.Messages_ReadEncryptedHistory(new InputEncryptedChat { chat_id = sc.ChatId, access_hash = sc.AccessHash }, DateTime.UtcNow).ConfigureAwait(false);
+                    lock (_cacheLock) InjectSecretChatsIntoCachesLocked();
+                    UpdateTileAndBadge();
+                    ClearToastsForPeer(peer);
+                    Execute.BeginOnUIThread(() => DialogsUpdated?.Invoke(this, EventArgs.Empty));
+                    return;
+                }
                 await _client.ReadHistory(ToInputPeer(peer), maxId).ConfigureAwait(false);
                 var key = GetPeerKey(peer);
                 lock (_cacheLock)
@@ -4192,7 +5043,7 @@ namespace TelegramClient.UWP.Services
 
         public async Task<MessageBase[]> GetUnreadMentionsAsync(Peer peer, int limit = 20)
         {
-            if (peer == null) return Array.Empty<MessageBase>();
+            if (peer == null || IsSecretChatPeer(peer)) return Array.Empty<MessageBase>();
             await EnsureConnectedAsync().ConfigureAwait(false);
             var res = await _client.Messages_GetUnreadMentions(ToInputPeer(peer), limit: limit).ConfigureAwait(false);
             if (res is Messages_Messages mm)
@@ -4326,6 +5177,37 @@ namespace TelegramClient.UWP.Services
             await EnsureConnectedAsync().ConfigureAwait(false);
             var res = await _client.Contacts_Search(query ?? string.Empty, limit: limit).ConfigureAwait(false);
             if (res != null) CacheUsersAndChats(res.users, res.chats);
+            return res;
+        }
+
+        public async Task<Messages_MessagesBase> SearchGlobalMessagesAsync(string query, string filterMode, int limit = 35)
+        {
+            MessagesFilter filterObj = null;
+            switch ((filterMode ?? string.Empty).Trim().ToLowerInvariant())
+            {
+                case "photos": filterObj = new InputMessagesFilterPhotos(); break;
+                case "videos": filterObj = new InputMessagesFilterVideo(); break;
+                case "files": filterObj = new InputMessagesFilterDocument(); break;
+                case "links": filterObj = new InputMessagesFilterUrl(); break;
+                case "music": filterObj = new InputMessagesFilterMusic(); break;
+                default: filterObj = null; break;
+            }
+
+            if (filterObj == null && string.IsNullOrWhiteSpace(query))
+                return new Messages_Messages { messages = Array.Empty<MessageBase>() };
+
+            await EnsureConnectedAsync().ConfigureAwait(false);
+            var res = await _client.Messages_SearchGlobal(
+                q: query ?? string.Empty,
+                filter: filterObj,
+                offset_peer: InputPeer.Self,
+                limit: limit).ConfigureAwait(false);
+
+            if (res is Messages_Messages mm)
+                CacheUsersAndChats(mm.users, mm.chats);
+            else if (res is Messages_ChannelMessages cm)
+                CacheUsersAndChats(cm.users, cm.chats);
+
             return res;
         }
 
@@ -4671,6 +5553,11 @@ namespace TelegramClient.UWP.Services
         public async Task<int> GetPeerHistoryTtlAsync(Peer peer)
         {
             if (peer == null) return 0;
+            if (IsSecretChatPeer(peer))
+            {
+                var sc = GetSecretChatInfo(peer);
+                return sc != null ? sc.TtlSeconds : 0;
+            }
             try
             {
                 await EnsureConnectedAsync().ConfigureAwait(false);
@@ -4696,9 +5583,48 @@ namespace TelegramClient.UWP.Services
         {
             if (peer == null) return;
             await EnsureConnectedAsync().ConfigureAwait(false);
+            if (IsSecretChatPeer(peer))
+            {
+                int scId = SecretChatManager.GetSecretChatId(peer);
+                var rec = _secretChats.GetRecord(ActiveAccountSlot, scId);
+                if (rec == null || rec.State != SecretChatState.Active) return;
+                int cleanSec = Math.Max(0, periodSeconds);
+                string label = cleanSec > 0
+                    ? AppResources.Format("AutoDeleteSetFmt", "Auto-delete timer set to {0}", FormatTtlShort(cleanSec))
+                    : AppResources.Get("AutoDeleteOffMsg", "Auto-delete disabled");
+                var (payload, rndId) = _secretChats.PrepareOutgoingService(
+                    ActiveAccountSlot,
+                    scId,
+                    SecretChatCrypto.ActionSetMessageTtl,
+                    cleanSec,
+                    CurrentUserId,
+                    label);
+                if (payload != null)
+                {
+                    await _client.Messages_SendEncryptedService(
+                        new InputEncryptedChat { chat_id = rec.ChatId, access_hash = rec.AccessHash },
+                        rndId,
+                        payload).ConfigureAwait(false);
+                }
+                lock (_cacheLock) InjectSecretChatsIntoCachesLocked();
+                Execute.BeginOnUIThread(() =>
+                {
+                    DialogsUpdated?.Invoke(this, EventArgs.Empty);
+                    ActiveChatRefreshRequested?.Invoke(this, EventArgs.Empty);
+                });
+                return;
+            }
             var upd = await _client.Messages_SetHistoryTTL(ToInputPeer(peer), Math.Max(0, periodSeconds)).ConfigureAwait(false);
             if (upd != null)
                 await HandleUpdatesAsync(upd).ConfigureAwait(false);
+        }
+
+        private static string FormatTtlShort(int sec)
+        {
+            if (sec >= 86400) return (sec / 86400).ToString(CultureInfo.InvariantCulture) + "d";
+            if (sec >= 3600) return (sec / 3600).ToString(CultureInfo.InvariantCulture) + "h";
+            if (sec >= 60) return (sec / 60).ToString(CultureInfo.InvariantCulture) + "m";
+            return sec.ToString(CultureInfo.InvariantCulture) + "s";
         }
 
         public async Task ToggleArchivePeerAsync(Peer peer, bool archive)
@@ -6266,6 +7192,37 @@ namespace TelegramClient.UWP.Services
                             }
                             break;
 
+                        case UpdateEncryption uenc when uenc.chat != null:
+                            _ = HandleSecretChatEncryptionUpdateAsync(uenc.chat);
+                            break;
+
+                        case UpdateNewEncryptedMessage unem when unem.message != null:
+                            if (unem.qts > _qts) _qts = unem.qts;
+                            {
+                                var encTl = _secretChats.HandleIncomingEncryptedMessage(ActiveAccountSlot, unem.message, CurrentUserId);
+                                if (encTl != null)
+                                {
+                                    lock (_cacheLock) InjectSecretChatsIntoCachesLocked();
+                                    newMsgs.Add(encTl);
+                                    if (encTl is Message) toastMsgs.Add(encTl);
+                                    dialogsDirty = true;
+                                }
+                            }
+                            break;
+
+                        case UpdateEncryptedMessagesRead uemr:
+                            if (_secretChats.MarkOutboxRead(ActiveAccountSlot, uemr.chat_id, uemr.max_date))
+                            {
+                                lock (_cacheLock) InjectSecretChatsIntoCachesLocked();
+                                outboxReads.Add(("c:" + (SecretChatManager.SecretChatPeerOffset + unchecked((uint)uemr.chat_id)).ToString(CultureInfo.InvariantCulture), int.MaxValue));
+                                dialogsDirty = true;
+                            }
+                            break;
+
+                        case UpdateEncryptedChatTyping uect:
+                            typingEvents.Add(("c:" + (SecretChatManager.SecretChatPeerOffset + unchecked((uint)uect.chat_id)).ToString(CultureInfo.InvariantCulture), AppResources.Get("TypingStatus", "typing...")));
+                            break;
+
                         case UpdatePhoneCall upc when upc.phone_call != null:
                             {
                                 var pc = upc.phone_call;
@@ -6989,6 +7946,7 @@ namespace TelegramClient.UWP.Services
                 bool canReply = PeerUiHelper.CanSendMessages(chatObj, chatPeer);
                 var replyPh = AppResources.Get("YourMessage", "Reply...");
                 var replyLabel = AppResources.Get("Send", "Send");
+                var markReadLabel = AppResources.Get("MarkAsReadAction", "Mark as read");
                 var muteLabel = AppResources.Get("Mute", "Mute");
                 string actionsXml;
                 if (canReply)
@@ -6996,12 +7954,14 @@ namespace TelegramClient.UWP.Services
                     actionsXml = "<actions>" +
                       "<input id='tbReply' type='text' placeHolderContent='" + EscapeXml(replyPh) + "'/>" +
                       "<action content='" + EscapeXml(replyLabel) + "' arguments='action=reply&amp;peer=" + EscapeXml(peerKey) + "&amp;msgId=" + msg.id.ToString(CultureInfo.InvariantCulture) + "' activationType='background' hint-inputId='tbReply'/>" +
+                      "<action content='" + EscapeXml(markReadLabel) + "' arguments='action=markread&amp;peer=" + EscapeXml(peerKey) + "&amp;msgId=" + msg.id.ToString(CultureInfo.InvariantCulture) + "' activationType='background'/>" +
                       "<action content='" + EscapeXml(muteLabel) + "' arguments='action=mute&amp;peer=" + EscapeXml(peerKey) + "' activationType='background'/>" +
                       "</actions>";
                 }
                 else
                 {
                     actionsXml = "<actions>" +
+                      "<action content='" + EscapeXml(markReadLabel) + "' arguments='action=markread&amp;peer=" + EscapeXml(peerKey) + "&amp;msgId=" + msg.id.ToString(CultureInfo.InvariantCulture) + "' activationType='background'/>" +
                       "<action content='" + EscapeXml(muteLabel) + "' arguments='action=mute&amp;peer=" + EscapeXml(peerKey) + "' activationType='background'/>" +
                       "</actions>";
                 }

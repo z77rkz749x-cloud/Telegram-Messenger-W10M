@@ -1,7 +1,14 @@
 <Directives xmlns="http://schemas.microsoft.com/netfx/2013/01/metadata">
   <Application>
-    <Assembly Name="TelegramClient.UWP" Dynamic="Required All" />
-    <Assembly Name="Telegram.Background.UWP" Dynamic="Required All" />
-    <Assembly Name="Telegram.MTProto.UWP" Dynamic="Required All" />
+    <Assembly Name="TelegramClient.UWP" Dynamic="Required Public" />
+    <Namespace Name="TelegramClient.UWP.Models" Dynamic="Required All" />
+    <Namespace Name="TelegramClient.UWP.Views" Dynamic="Required All" />
+    <Namespace Name="TelegramClient.UWP.Controls" Dynamic="Required All" />
+    <Assembly Name="Telegram.Background.UWP" Dynamic="Required Public" />
+    <Type Name="TL.TLDefAttribute" Dynamic="Required All" />
+    <Type Name="TL._Message" Dynamic="Required All" />
+    <Type Name="TL.FutureSalt" Dynamic="Required All" />
+    <Type Name="TL.MsgDetailedInfo" Dynamic="Required All" />
+    <Type Name="TL.MsgNewDetailedInfo" Dynamic="Required All" />
   </Application>
 </Directives>

@@ -48,7 +48,11 @@ namespace TelegramClient.UWP
         private MessageEffectOverlayControl _effectOverlay;
         private PasscodeOverlayControl _passcodeOverlay;
         private CallOverlayControl _callOverlay;
+        private MiniMusicPlayerControl _miniMusicPlayer;
         private DateTime _lastHiddenUtc;
+
+        public static MiniMusicPlayerControl MusicPlayer => (Current as App)?._miniMusicPlayer;
+        public static Frame RootFrame => (Current as App)?._rootFrame ?? (Window.Current?.Content as Frame);
 
         public App()
         {
@@ -145,6 +149,7 @@ namespace TelegramClient.UWP
                     svc.IsAppLocked = true;
 
                 _rootFrame = Window.Current.Content as Frame ?? new Frame();
+                _rootFrame.ContentTransitions = new Windows.UI.Xaml.Media.Animation.TransitionCollection();
                 if (useSplashBridgeBackground)
                 {
                     _rootFrame.Background = new SolidColorBrush(Color.FromArgb(255, 44, 165, 224));
@@ -181,8 +186,24 @@ namespace TelegramClient.UWP
                 _effectOverlay = new MessageEffectOverlayControl();
                 _passcodeOverlay = new PasscodeOverlayControl();
                 _callOverlay = new CallOverlayControl();
+                _miniMusicPlayer = new MiniMusicPlayerControl();
 
-                _rootHost = new Grid();
+                _rootHost = new Grid
+                {
+                    Style = Current.Resources["RootHostGridStyle"] as Style
+                };
+                _rootHost.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                _rootHost.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+
+                Grid.SetRow(_miniMusicPlayer, 0);
+                Grid.SetRow(_rootFrame, 1);
+                Grid.SetRowSpan(_soundPlayer, 2);
+                Grid.SetRowSpan(_tonePlayer, 2);
+                Grid.SetRowSpan(_effectOverlay, 2);
+                Grid.SetRowSpan(_passcodeOverlay, 2);
+                Grid.SetRowSpan(_callOverlay, 2);
+
+                _rootHost.Children.Add(_miniMusicPlayer);
                 _rootHost.Children.Add(_rootFrame);
                 _rootHost.Children.Add(_soundPlayer);
                 _rootHost.Children.Add(_tonePlayer);
@@ -193,7 +214,14 @@ namespace TelegramClient.UWP
             }
             else if (_rootFrame == null)
             {
-                _rootFrame = _rootHost.Children.Count > 0 ? _rootHost.Children[0] as Frame : null;
+                for (int i = 0; i < _rootHost.Children.Count; i++)
+                {
+                    if (_rootHost.Children[i] is Frame foundFrame)
+                    {
+                        _rootFrame = foundFrame;
+                        break;
+                    }
+                }
             }
             return _rootFrame;
         }
@@ -305,6 +333,14 @@ namespace TelegramClient.UWP
                     var peer = svc.ParsePeerKey(peerKey);
                     if (peer == null) return;
 
+                    if (string.Equals(action, "markread", StringComparison.OrdinalIgnoreCase))
+                    {
+                        svc.ClearToastsForPeer(peer);
+                        if (msgId > 0) svc.ReadHistoryAsync(peer, msgId);
+                        else svc.ReadHistoryAsync(peer, int.MaxValue);
+                        return;
+                    }
+
                     if (string.Equals(action, "mute", StringComparison.OrdinalIgnoreCase))
                     {
                         try { await svc.SetMutePeerAsync(peer, true); } catch { }
@@ -400,7 +436,7 @@ namespace TelegramClient.UWP
         public static async Task RegisterBackgroundTasksAsync(bool forceReregister = false)
         {
             const string entryPoint = "Telegram.Background.UWP.TelegramPushTask";
-            const string taskVer = "1.0.0.0";
+            const string taskVer = "1.0.1.0";
             const string bgSchemaRev = "w10m_wake_v2";
             bool schemaChanged = !string.Equals(SettingsHelper.GetValue<string>("RegisteredBgSchemaRev"), bgSchemaRev, StringComparison.Ordinal);
             bool needsReset = forceReregister || schemaChanged || !string.Equals(SettingsHelper.GetValue<string>("RegisteredBgTasksVer"), taskVer, StringComparison.Ordinal);
@@ -541,7 +577,7 @@ namespace TelegramClient.UWP
             if (!svc.IsAuthorized) return;
             svc.SelectedPeer = peer;
             svc.SelectedWith = svc.GetPeerObject(peer);
-            var rootFrame = Window.Current?.Content as Frame;
+            var rootFrame = (Current as App)?._rootFrame ?? (Window.Current?.Content as Frame);
             if (rootFrame == null) return;
             rootFrame.Navigate(typeof(DialogDetailsView), TelegramAppService.GetPeerKey(peer));
         }

@@ -55,7 +55,12 @@ namespace Telegram.Background.UWP
                 var settings = ApplicationData.Current.LocalSettings.Values;
                 if (!GetBool(settings, "IsAuthorized", false)) return;
 
-                string sessionPath = Path.Combine(ApplicationData.Current.LocalFolder.Path, "WTelegram.session");
+                int activeSlot = GetInt(settings, "ActiveAccountSlot", 0);
+                if (activeSlot < 0 || activeSlot > 2) activeSlot = 0;
+                string sessionFileName = activeSlot == 0
+                    ? "WTelegram.session"
+                    : ("WTelegram_acc" + activeSlot.ToString(CultureInfo.InvariantCulture) + ".session");
+                string sessionPath = Path.Combine(ApplicationData.Current.LocalFolder.Path, sessionFileName);
                 if (!File.Exists(sessionPath)) return;
 
                 Guid socketTaskId = isSocketWake ? taskInstance.Task.TaskId : ResolveSocketTaskId(settings);
@@ -167,7 +172,7 @@ namespace Telegram.Background.UWP
                         "session_pathname" => sessionPath,
                         "device_model" => "Lumia Windows 10 Mobile",
                         "system_version" => "Windows 10 Mobile",
-                        "app_version" => "1.0.0.0",
+                        "app_version" => "1.0.1.0",
                         "lang_code" => langCode,
                         "system_lang_code" => langCode,
                         "lang_pack" => string.Empty,
@@ -316,6 +321,34 @@ namespace Telegram.Background.UWP
                     targetInputPeer = ResolveInputPeer(peerKey, users, chats);
                 }
                 if (targetInputPeer == null) return;
+
+                if (string.Equals(action, "markread", StringComparison.OrdinalIgnoreCase))
+                {
+                    int readId = msgId > 0 ? msgId : int.MaxValue;
+                    try
+                    {
+                        if (targetInputPeer is InputPeerChannel ipcRead)
+                            await client.Channels_ReadHistory(new InputChannel(ipcRead.channel_id, ipcRead.access_hash), readId).ConfigureAwait(false);
+                        else
+                            await client.Messages_ReadHistory(targetInputPeer, readId).ConfigureAwait(false);
+                    }
+                    catch { }
+                    try { ToastNotificationManager.History.RemoveGroup(ClampToastKey(peerKey)); } catch { }
+                    try
+                    {
+                        var freshDialogs = await client.Messages_GetDialogs(offset_date: default, offset_id: 0, offset_peer: InputPeer.Self, limit: 40).ConfigureAwait(false) as Messages_Dialogs;
+                        if (freshDialogs != null)
+                        {
+                            CollectUsersChats(freshDialogs.users, freshDialogs.chats, users, chats);
+                            string langOverride = GetString(settings, "LanguageOverride", string.Empty);
+                            var mutedPeers = ParsePeerKeySet(GetString(settings, "MutedPeerKeys", string.Empty));
+                            var unmutedPeers = ParsePeerKeySet(GetString(settings, "UnmutedPeerKeys", string.Empty));
+                            UpdateBadgeAndTile(freshDialogs, users, chats, client.UserId, langOverride, settings, mutedPeers, unmutedPeers);
+                        }
+                    }
+                    catch { }
+                    return;
+                }
 
                 if (string.Equals(action, "mute", StringComparison.OrdinalIgnoreCase))
                 {
@@ -901,6 +934,7 @@ namespace Telegram.Background.UWP
                 bool canReply = CanQuickReply(chatObj, msg.Peer);
                 string replyPh = GetLoc("YourMessage", "Reply...", langOverride);
                 string replyLabel = GetLoc("Send", "Send", langOverride);
+                string markReadLabel = GetLoc("MarkAsReadAction", "Mark as read", langOverride);
                 string muteLabel = GetLoc("Mute", "Mute", langOverride);
                 string actionsXml;
                 if (canReply)
@@ -908,12 +942,14 @@ namespace Telegram.Background.UWP
                     actionsXml = "<actions>" +
                         "<input id='tbReply' type='text' placeHolderContent='" + EscapeXml(replyPh) + "'/>" +
                         "<action content='" + EscapeXml(replyLabel) + "' arguments='action=reply&amp;peer=" + EscapeXml(peerKey) + "&amp;msgId=" + msg.id.ToString(CultureInfo.InvariantCulture) + "' activationType='background' hint-inputId='tbReply'/>" +
+                        "<action content='" + EscapeXml(markReadLabel) + "' arguments='action=markread&amp;peer=" + EscapeXml(peerKey) + "&amp;msgId=" + msg.id.ToString(CultureInfo.InvariantCulture) + "' activationType='background'/>" +
                         "<action content='" + EscapeXml(muteLabel) + "' arguments='action=mute&amp;peer=" + EscapeXml(peerKey) + "' activationType='background'/>" +
                         "</actions>";
                 }
                 else
                 {
                     actionsXml = "<actions>" +
+                        "<action content='" + EscapeXml(markReadLabel) + "' arguments='action=markread&amp;peer=" + EscapeXml(peerKey) + "&amp;msgId=" + msg.id.ToString(CultureInfo.InvariantCulture) + "' activationType='background'/>" +
                         "<action content='" + EscapeXml(muteLabel) + "' arguments='action=mute&amp;peer=" + EscapeXml(peerKey) + "' activationType='background'/>" +
                         "</actions>";
                 }

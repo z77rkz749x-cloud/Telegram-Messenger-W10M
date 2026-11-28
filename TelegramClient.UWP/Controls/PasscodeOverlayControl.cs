@@ -19,8 +19,10 @@ namespace TelegramClient.UWP.Controls
         private readonly Ellipse[] _dots = new Ellipse[4];
         private readonly TextBlock _promptText;
         private readonly TextBlock _errorText;
+        private readonly Button _helloButton;
         private string _entered = string.Empty;
         private bool _charHooked;
+        private bool _helloPromptRunning;
 
         public PasscodeOverlayControl()
         {
@@ -97,14 +99,13 @@ namespace TelegramClient.UWP.Controls
             for (int r = 0; r < 4; r++)
                 keypad.RowDefinitions.Add(new RowDefinition { Height = new GridLength(74) });
 
-            string[] keys = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "\uE750" };
+            string[] keys = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "\uE928", "0", "\uE750" };
             for (int idx = 0; idx < keys.Length; idx++)
             {
                 string key = keys[idx];
-                if (string.IsNullOrEmpty(key)) continue;
-
                 int r = idx / 3;
                 int c = idx % 3;
+                bool isHello = idx == 9;
                 bool isBack = idx == 11;
 
                 var btn = new Button
@@ -119,14 +120,20 @@ namespace TelegramClient.UWP.Controls
                     Content = new TextBlock
                     {
                         Text = key,
-                        FontFamily = isBack ? new FontFamily("Segoe MDL2 Assets") : new FontFamily("Segoe UI"),
-                        FontSize = isBack ? 20 : 24,
+                        FontFamily = (isBack || isHello) ? new FontFamily("Segoe MDL2 Assets") : new FontFamily("Segoe UI"),
+                        FontSize = (isBack || isHello) ? 20 : 24,
                         FontWeight = FontWeights.SemiBold
                     }
                 };
+                if (isHello)
+                {
+                    _helloButton = btn;
+                    btn.Visibility = Visibility.Collapsed;
+                }
                 btn.Click += (s, e) =>
                 {
-                    if (isBack) Backspace();
+                    if (isHello) _ = PromptWindowsHelloAsync();
+                    else if (isBack) Backspace();
                     else AppendDigit(key[0]);
                 };
                 SetRow(btn, r);
@@ -147,20 +154,43 @@ namespace TelegramClient.UWP.Controls
             bool shouldShow = svc.IsAuthorized && svc.HasPasscode && svc.IsAppLocked;
             if (shouldShow)
             {
+                bool wasVisible = Visibility == Visibility.Visible;
                 Background = PeerUiHelper.GetThemeBrush("AppBackgroundBrush", Color.FromArgb(255, 255, 255, 255));
                 _promptText.Text = AppResources.Get("PasscodeEnterPrompt", "Enter your passcode");
                 _promptText.Foreground = PeerUiHelper.GetThemeBrush("AppForegroundBrush", Colors.Black);
                 _entered = string.Empty;
                 _errorText.Text = string.Empty;
+                if (_helloButton != null)
+                    _helloButton.Visibility = svc.WindowsHelloEnabled ? Visibility.Visible : Visibility.Collapsed;
                 UpdateDots();
                 Visibility = Visibility.Visible;
                 HookKeyboard(true);
+                if (!wasVisible && svc.WindowsHelloEnabled)
+                    _ = PromptWindowsHelloAsync();
             }
             else
             {
                 Visibility = Visibility.Collapsed;
                 _entered = string.Empty;
                 HookKeyboard(false);
+            }
+        }
+
+        private async System.Threading.Tasks.Task PromptWindowsHelloAsync()
+        {
+            var svc = TelegramAppService.Instance;
+            if (_helloPromptRunning || !svc.WindowsHelloEnabled || !svc.IsAppLocked || Visibility != Visibility.Visible)
+                return;
+            _helloPromptRunning = true;
+            try
+            {
+                string prompt = AppResources.Get("WindowsHelloPrompt", "Unlock Telegram with Windows Hello");
+                await svc.VerifyWindowsHelloAsync(prompt);
+            }
+            catch { }
+            finally
+            {
+                _helloPromptRunning = false;
             }
         }
 

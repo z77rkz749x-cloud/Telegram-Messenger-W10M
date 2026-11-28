@@ -78,7 +78,7 @@ jobs:
           $stageDir = Join-Path $env:RUNNER_TEMP "staged_$arch"
           $depDir = Join-Path $stageDir "deps\$arch"
           New-Item -ItemType Directory -Force -Path $stageDir, $depDir | Out-Null
-          $dest = Join-Path $stageDir "TelegramMessenger_1.0.0.0_${arch}.appx"
+          $dest = Join-Path $stageDir "TelegramMessenger_1.0.1.0_${arch}.appx"
           Copy-Item $appx.FullName $dest -Force
           Write-Host "Main unsigned ($arch): $dest ($((Get-Item $dest).Length) bytes)"
 
@@ -128,7 +128,7 @@ jobs:
 
           $stageDir = Join-Path $env:RUNNER_TEMP "staged_$arch"
           New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
-          $betaDest = Join-Path $stageDir "TelegramBeta_1.0.0.0_${arch}.appx"
+          $betaDest = Join-Path $stageDir "TelegramBeta_1.0.1.0_${arch}.appx"
           Copy-Item $betaAppx.FullName $betaDest -Force
           Write-Host "Beta unsigned ($arch): $betaDest ($((Get-Item $betaDest).Length) bytes)"
 
@@ -212,15 +212,15 @@ jobs:
           Add-Type -AssemblyName System.IO.Compression.FileSystem
 
           try {
-            $mainArmSrc = Join-Path $merged "TelegramMessenger_1.0.0.0_ARM.appx"
-            $mainX64Src = Join-Path $merged "TelegramMessenger_1.0.0.0_x64.appx"
-            $betaArmSrc = Join-Path $merged "TelegramBeta_1.0.0.0_ARM.appx"
-            $betaX64Src = Join-Path $merged "TelegramBeta_1.0.0.0_x64.appx"
+            $mainArmSrc = Join-Path $merged "TelegramMessenger_1.0.1.0_ARM.appx"
+            $mainX64Src = Join-Path $merged "TelegramMessenger_1.0.1.0_x64.appx"
+            $betaArmSrc = Join-Path $merged "TelegramBeta_1.0.1.0_ARM.appx"
+            $betaX64Src = Join-Path $merged "TelegramBeta_1.0.1.0_x64.appx"
 
-            $mainArmDst = Join-Path $artDir "TelegramMessenger_1.0.0.0_ARM32.appx"
-            $mainX64Dst = Join-Path $artDir "TelegramMessenger_1.0.0.0_x64.appx"
-            $betaArmDst = Join-Path $artDir "TelegramBeta_1.0.0.0_ARM32.appx"
-            $betaX64Dst = Join-Path $artDir "TelegramBeta_1.0.0.0_x64.appx"
+            $mainArmDst = Join-Path $artDir "TelegramMessenger_1.0.1.0_ARM32.appx"
+            $mainX64Dst = Join-Path $artDir "TelegramMessenger_1.0.1.0_x64.appx"
+            $betaArmDst = Join-Path $artDir "TelegramBeta_1.0.1.0_ARM32.appx"
+            $betaX64Dst = Join-Path $artDir "TelegramBeta_1.0.1.0_x64.appx"
 
             Copy-Item $mainArmSrc $mainArmDst -Force
             Copy-Item $mainX64Src $mainX64Dst -Force
@@ -230,16 +230,16 @@ jobs:
             $bundleMainIn = Join-Path $env:RUNNER_TEMP "bundle_main_in"
             $bundleBetaIn = Join-Path $env:RUNNER_TEMP "bundle_beta_in"
             New-Item -ItemType Directory -Force -Path $bundleMainIn, $bundleBetaIn | Out-Null
-            Copy-Item $mainArmSrc (Join-Path $bundleMainIn "TelegramMessenger_1.0.0.0_ARM32.appx") -Force
-            Copy-Item $mainX64Src (Join-Path $bundleMainIn "TelegramMessenger_1.0.0.0_x64.appx") -Force
-            Copy-Item $betaArmSrc (Join-Path $bundleBetaIn "TelegramBeta_1.0.0.0_ARM32.appx") -Force
-            Copy-Item $betaX64Src (Join-Path $bundleBetaIn "TelegramBeta_1.0.0.0_x64.appx") -Force
+            Copy-Item $mainArmSrc (Join-Path $bundleMainIn "TelegramMessenger_1.0.1.0_ARM32.appx") -Force
+            Copy-Item $mainX64Src (Join-Path $bundleMainIn "TelegramMessenger_1.0.1.0_x64.appx") -Force
+            Copy-Item $betaArmSrc (Join-Path $bundleBetaIn "TelegramBeta_1.0.1.0_ARM32.appx") -Force
+            Copy-Item $betaX64Src (Join-Path $bundleBetaIn "TelegramBeta_1.0.1.0_x64.appx") -Force
 
-            $mainBundleDst = Join-Path $artDir "TelegramMessenger_1.0.0.0.appxbundle"
-            $betaBundleDst = Join-Path $artDir "TelegramBeta_1.0.0.0.appxbundle"
-            & $makeappx.FullName bundle /d "$bundleMainIn" /p "$mainBundleDst" /bv 1.0.0.0 /o
+            $mainBundleDst = Join-Path $artDir "TelegramMessenger_1.0.1.0.appxbundle"
+            $betaBundleDst = Join-Path $artDir "TelegramBeta_1.0.1.0.appxbundle"
+            & $makeappx.FullName bundle /d "$bundleMainIn" /p "$mainBundleDst" /bv 1.0.1.0 /o
             if ($LASTEXITCODE -ne 0) { throw "makeappx bundle failed on main (exit $LASTEXITCODE)" }
-            & $makeappx.FullName bundle /d "$bundleBetaIn" /p "$betaBundleDst" /bv 1.0.0.0 /o
+            & $makeappx.FullName bundle /d "$bundleBetaIn" /p "$betaBundleDst" /bv 1.0.1.0 /o
             if ($LASTEXITCODE -ne 0) { throw "makeappx bundle failed on beta (exit $LASTEXITCODE)" }
 
             foreach ($p in @($mainArmDst, $mainX64Dst, $mainBundleDst, $betaArmDst, $betaX64Dst, $betaBundleDst)) {
@@ -286,13 +286,13 @@ jobs:
             New-Item -ItemType Directory -Force -Path $fullMainDir | Out-Null
             Copy-Item $mainBundleDst, $mainArmDst, $mainX64Dst, $cerDest $fullMainDir -Force
             Copy-Item $depsStage (Join-Path $fullMainDir "Dependencies") -Recurse -Force
-            [System.IO.Compression.ZipFile]::CreateFromDirectory($fullMainDir, (Join-Path $artDir "TelegramMessenger_1.0.0.0_Full_Bundle.zip"))
+            [System.IO.Compression.ZipFile]::CreateFromDirectory($fullMainDir, (Join-Path $artDir "TelegramMessenger_1.0.1.0_Full_Bundle.zip"))
 
             $fullBetaDir = Join-Path $env:RUNNER_TEMP "full_beta"
             New-Item -ItemType Directory -Force -Path $fullBetaDir | Out-Null
             Copy-Item $betaBundleDst, $betaArmDst, $betaX64Dst, $cerDest $fullBetaDir -Force
             Copy-Item $depsStage (Join-Path $fullBetaDir "Dependencies") -Recurse -Force
-            [System.IO.Compression.ZipFile]::CreateFromDirectory($fullBetaDir, (Join-Path $artDir "TelegramBeta_1.0.0.0_Full_Bundle.zip"))
+            [System.IO.Compression.ZipFile]::CreateFromDirectory($fullBetaDir, (Join-Path $artDir "TelegramBeta_1.0.1.0_Full_Bundle.zip"))
           } finally {
             Remove-Item -Force -ErrorAction SilentlyContinue $pfxPath
           }
@@ -300,7 +300,7 @@ jobs:
       - name: Upload Signed Release Bundle Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Telegram-Messenger-1.0.0.0-W10M
+          name: Telegram-Messenger-1.0.1.0-W10M
           path: |
             artifact/*.appx
             artifact/*.appxbundle
@@ -309,7 +309,7 @@ jobs:
             artifact/Dependencies/**/*
           if-no-files-found: error
 
-      - name: Create or Update GitHub Release v1.0.0.0
+      - name: Create or Update GitHub Release v1.0.1.0
         shell: powershell
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -323,15 +323,15 @@ jobs:
             $files += $f.FullName
           }
 
-          cmd /c "gh release view v1.0.0.0 >nul 2>&1"
+          cmd /c "gh release view v1.0.1.0 >nul 2>&1"
           $exists = ($LASTEXITCODE -eq 0)
 
           if ($exists) {
-            gh release edit v1.0.0.0 --title "Telegram Messenger 1.0.0.0 - Windows 10 Mobile & PC" --notes-file "$notesFile"
+            gh release edit v1.0.1.0 --title "Telegram Messenger 1.0.1.0 - Windows 10 Mobile & PC" --notes-file "$notesFile"
             if ($LASTEXITCODE -ne 0) { throw "gh release edit failed" }
-            gh release upload v1.0.0.0 $files --clobber
+            gh release upload v1.0.1.0 $files --clobber
             if ($LASTEXITCODE -ne 0) { throw "gh release upload failed" }
           } else {
-            gh release create v1.0.0.0 $files --title "Telegram Messenger 1.0.0.0 - Windows 10 Mobile & PC" --notes-file "$notesFile"
+            gh release create v1.0.1.0 $files --title "Telegram Messenger 1.0.1.0 - Windows 10 Mobile & PC" --notes-file "$notesFile"
             if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
           }

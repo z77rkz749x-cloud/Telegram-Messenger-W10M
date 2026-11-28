@@ -147,6 +147,8 @@ namespace TelegramClient.UWP.Resources
 
         private static int _cultureEpoch = 1;
 
+        public static int CurrentCultureEpoch => _cultureEpoch;
+
         private static readonly DependencyProperty AppliedEpochProperty =
             DependencyProperty.RegisterAttached("AppliedEpoch", typeof(int), typeof(Loc), new PropertyMetadata(0));
 

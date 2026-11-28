@@ -71,10 +71,16 @@ Makers van het originele Telegram:
 • Pavel Durov en Nikolai Durov — oprichters en makers van Telegram, 2013.
 • Telegram Messenger LLP en Telegram FZ-LLC — oorspronkelijk platform, ontwerp en wereldwijde cloudinfrastructuur.
 • Evgeny Nadymov — maker van de oorspronkelijke Telegram-app voor Windows Phone.
-• Windows 10 Mobile-editie 1.0.0.0 — ingebouwde camera met videoberichten en timer, directe meldingen bij slaapstand, snel berichtmenu, klassieke overgangen, botknoppen, vastgezette berichten, vermeldingen, cloudconcepten, spellen en 14 talen, anoniem doorsturen, groepen en kanalen aanmaken, meervoudige selectie, naar datum springen, geschiedenis wissen, uitnodigingslinks en chattegels op Start.</value>
+• Windows 10 Mobile-editie 1.0.1.0 — ingebouwde camera met videoberichten en timer, directe meldingen bij slaapstand, snel berichtmenu, klassieke overgangen, botknoppen, vastgezette berichten, vermeldingen, cloudconcepten, spellen en 14 talen, anoniem doorsturen, groepen en kanalen aanmaken, meervoudige selectie, naar datum springen, geschiedenis wissen, uitnodigingslinks en chattegels op Start, wisselen tussen drie accounts, geheime chats, Windows Hello, foto-editor, media vervangen, quizuitleg, mini-muziekspeler, kanaalstatistieken, vertraagde modus, zoekfilters, QR-kaarten en Continuum.</value>
   </data>
   <data name="AccountDefault" xml:space="preserve">
     <value>Account</value>
+  </data>
+  <data name="AccountSlotFmt" xml:space="preserve">
+    <value>Account {0}</value>
+  </data>
+  <data name="AccountsHeader" xml:space="preserve">
+    <value>Accounts</value>
   </data>
   <data name="ActionChoosingSticker" xml:space="preserve">
     <value>kiest een sticker...</value>
@@ -105,6 +111,9 @@ Makers van het originele Telegram:
   </data>
   <data name="ActiveSessionsUpper" xml:space="preserve">
     <value>ACTIEVE SESSIES</value>
+  </data>
+  <data name="AddAccountBtn" xml:space="preserve">
+    <value>Account toevoegen</value>
   </data>
   <data name="AddContactAction" xml:space="preserve">
     <value>Contact toevoegen</value>
@@ -169,6 +178,9 @@ Makers van het originele Telegram:
   <data name="Audio" xml:space="preserve">
     <value>Geluidsbestand</value>
   </data>
+  <data name="AudioFile" xml:space="preserve">
+    <value>Audiobestand</value>
+  </data>
   <data name="Auto" xml:space="preserve">
     <value>Automatisch</value>
   </data>
@@ -186,6 +198,12 @@ Makers van het originele Telegram:
   </data>
   <data name="AutoDeleteOff" xml:space="preserve">
     <value>Uit</value>
+  </data>
+  <data name="AutoDeleteOffMsg" xml:space="preserve">
+    <value>Automatisch wissen uitgeschakeld</value>
+  </data>
+  <data name="AutoDeleteSetFmt" xml:space="preserve">
+    <value>Timer voor automatisch wissen: {0}</value>
   </data>
   <data name="AutoDeleteStatusFmt" xml:space="preserve">
     <value>Auto-verwijderen · {0}</value>
@@ -355,6 +373,9 @@ Makers van het originele Telegram:
   <data name="CannotSendMessages" xml:space="preserve">
     <value>Je kunt geen berichten sturen in deze chat</value>
   </data>
+  <data name="CaptionOptional" xml:space="preserve">
+    <value>Bijschrift</value>
+  </data>
   <data name="CatAvatarsStickers" xml:space="preserve">
     <value>Avatars en stickers</value>
   </data>
@@ -387,6 +408,9 @@ Makers van het originele Telegram:
   </data>
   <data name="ChannelLower" xml:space="preserve">
     <value>kanaal</value>
+  </data>
+  <data name="ChannelStatsBtn" xml:space="preserve">
+    <value>Statistieken</value>
   </data>
   <data name="ChannelTitlePlaceholder" xml:space="preserve">
     <value>Kanaalnaam</value>
@@ -506,6 +530,9 @@ vanaf meerdere apparaten.</value>
   <data name="ContactsUpper" xml:space="preserve">
     <value>CONTACTEN</value>
   </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Gekopieerd</value>
+  </data>
   <data name="CopiedLabel" xml:space="preserve">
     <value>Gekopieerd</value>
   </data>
@@ -514,6 +541,9 @@ vanaf meerdere apparaten.</value>
   </data>
   <data name="CopyInviteLinkBtn" xml:space="preserve">
     <value>Uitnodigingslink</value>
+  </data>
+  <data name="CopyLink" xml:space="preserve">
+    <value>Link kopiëren</value>
   </data>
   <data name="CopyMessageLink" xml:space="preserve">
     <value>Berichtlink kopiëren</value>
@@ -753,6 +783,12 @@ sneller dan elke andere applicatie.</value>
   <data name="Forever" xml:space="preserve">
     <value>Voor altijd</value>
   </data>
+  <data name="FormatLinkPrompt" xml:space="preserve">
+    <value>Link maken</value>
+  </data>
+  <data name="FormatLinkTextLabel" xml:space="preserve">
+    <value>Tekst</value>
+  </data>
   <data name="Forward" xml:space="preserve">
     <value>Doorsturen</value>
   </data>
@@ -953,6 +989,9 @@ Als je uitlogt worden al je geheime chats verwijderd.</value>
   <data name="MarkAsRead" xml:space="preserve">
     <value>Markeren als gelezen</value>
   </data>
+  <data name="MarkAsReadAction" xml:space="preserve">
+    <value>Markeren als gelezen</value>
+  </data>
   <data name="MarkAsUnread" xml:space="preserve">
     <value>Markeren als ongelezen</value>
   </data>
@@ -1060,6 +1099,9 @@ Als je uitlogt worden al je geheime chats verwijderd.</value>
   </data>
   <data name="MessageTextSize" xml:space="preserve">
     <value>Tekstgrootte berichten</value>
+  </data>
+  <data name="MessagesLabel" xml:space="preserve">
+    <value>Berichten</value>
   </data>
   <data name="MicPermissionDenied" xml:space="preserve">
     <value>Toegang tot microfoon geweigerd</value>
@@ -1280,6 +1322,27 @@ Als je uitlogt worden al je geheime chats verwijderd.</value>
   <data name="Photo" xml:space="preserve">
     <value>Foto</value>
   </data>
+  <data name="PhotoBrightnessLabel" xml:space="preserve">
+    <value>Helderheid</value>
+  </data>
+  <data name="PhotoContrastLabel" xml:space="preserve">
+    <value>Contrast</value>
+  </data>
+  <data name="PhotoDrawBtn" xml:space="preserve">
+    <value>Tekenen</value>
+  </data>
+  <data name="PhotoEditorTitle" xml:space="preserve">
+    <value>Foto bewerken</value>
+  </data>
+  <data name="PhotoFlipBtn" xml:space="preserve">
+    <value>Spiegelen</value>
+  </data>
+  <data name="PhotoRotateBtn" xml:space="preserve">
+    <value>Draaien</value>
+  </data>
+  <data name="PhotoUndoBtn" xml:space="preserve">
+    <value>Ongedaan maken</value>
+  </data>
   <data name="Photos" xml:space="preserve">
     <value>Foto's</value>
   </data>
@@ -1443,11 +1506,17 @@ in de grootte van je media of chats. </value>
   <data name="QrCameraUnavailable" xml:space="preserve">
     <value>Camera niet beschikbaar. Kies een afbeelding of plak de link hieronder.</value>
   </data>
+  <data name="QrCodeBtn" xml:space="preserve">
+    <value>QR-code</value>
+  </data>
   <data name="QrLinkedSuccessFmt" xml:space="preserve">
     <value>Nieuw apparaat {0} gemachtigd voor je account.</value>
   </data>
   <data name="QrLinkedSuccessTitle" xml:space="preserve">
     <value>Apparaat gekoppeld</value>
+  </data>
+  <data name="QrNoUsernamePrompt" xml:space="preserve">
+    <value>Stel eerst een gebruikersnaam in om je QR-code te delen.</value>
   </data>
   <data name="QrNotFoundInImage" xml:space="preserve">
     <value>Geen geldige Telegram-aanmeldcode gevonden in deze afbeelding of link.</value>
@@ -1457,6 +1526,9 @@ in de grootte van je media of chats. </value>
   </data>
   <data name="QrProtocolPrompt" xml:space="preserve">
     <value>Aanmelden op een ander apparaat bevestigen met de geopende link?</value>
+  </data>
+  <data name="QrSaveImageBtn" xml:space="preserve">
+    <value>Afbeelding opslaan</value>
   </data>
   <data name="QuizLabel" xml:space="preserve">
     <value>Quiz</value>
@@ -1505,6 +1577,9 @@ in de grootte van je media of chats. </value>
   </data>
   <data name="RenameTagTitle" xml:space="preserve">
     <value>Tagnaam</value>
+  </data>
+  <data name="ReplaceMediaMenu" xml:space="preserve">
+    <value>Media vervangen</value>
   </data>
   <data name="RepliedMessageFallback" xml:space="preserve">
     <value>Bericht</value>
@@ -1590,6 +1665,27 @@ in de grootte van je media of chats. </value>
   <data name="SearchChatsPlaceholder" xml:space="preserve">
     <value>Zoek chats...</value>
   </data>
+  <data name="SearchChipChats" xml:space="preserve">
+    <value>Chats</value>
+  </data>
+  <data name="SearchChipFiles" xml:space="preserve">
+    <value>Bestanden</value>
+  </data>
+  <data name="SearchChipLinks" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="SearchChipMessages" xml:space="preserve">
+    <value>Berichten</value>
+  </data>
+  <data name="SearchChipMusic" xml:space="preserve">
+    <value>Muziek</value>
+  </data>
+  <data name="SearchChipPhotos" xml:space="preserve">
+    <value>Foto’s</value>
+  </data>
+  <data name="SearchChipVideos" xml:space="preserve">
+    <value>Video’s</value>
+  </data>
   <data name="SearchGifsPlaceholder" xml:space="preserve">
     <value>GIF's zoeken...</value>
   </data>
@@ -1601,6 +1697,27 @@ in de grootte van je media of chats. </value>
   </data>
   <data name="SearchPlaceholderLong" xml:space="preserve">
     <value>Zoek chats of @gebruikersnaam</value>
+  </data>
+  <data name="SecretChatDiscardedStatus" xml:space="preserve">
+    <value>Geheime chat gesloten</value>
+  </data>
+  <data name="SecretChatEncryptedStatus" xml:space="preserve">
+    <value>Versleutelde geheime chat</value>
+  </data>
+  <data name="SecretChatNoun" xml:space="preserve">
+    <value>Geheime chat</value>
+  </data>
+  <data name="SecretChatUpper" xml:space="preserve">
+    <value>GEHEIME CHAT</value>
+  </data>
+  <data name="SecretChatWaitingStatus" xml:space="preserve">
+    <value>Wachten op bevestiging...</value>
+  </data>
+  <data name="SecretKeyHint" xml:space="preserve">
+    <value>Als dit patroon overeenkomt met het andere apparaat, is deze chat beveiligd.</value>
+  </data>
+  <data name="SecretKeyTitle" xml:space="preserve">
+    <value>Coderingssleutel</value>
   </data>
   <data name="Secure" xml:space="preserve">
     <value>Veilig</value>
@@ -1816,6 +1933,12 @@ tegen aanvallen van hackers.</value>
   <data name="SizeSmall" xml:space="preserve">
     <value>Klein</value>
   </data>
+  <data name="SlowModeBtn" xml:space="preserve">
+    <value>Vertraagde modus</value>
+  </data>
+  <data name="SlowModeOff" xml:space="preserve">
+    <value>Uit</value>
+  </data>
   <data name="SmartCopyCodeFmt" xml:space="preserve">
     <value>Kopieer code {0}</value>
   </data>
@@ -1893,6 +2016,27 @@ tegen aanvallen van hackers.</value>
   </data>
   <data name="StartMessaging" xml:space="preserve">
     <value>Begin met chatten</value>
+  </data>
+  <data name="StartSecretChatBtn" xml:space="preserve">
+    <value>Geheime chat starten</value>
+  </data>
+  <data name="StatsAvgReactionsLabel" xml:space="preserve">
+    <value>Reacties per bericht</value>
+  </data>
+  <data name="StatsAvgSharesLabel" xml:space="preserve">
+    <value>Keer gedeeld per bericht</value>
+  </data>
+  <data name="StatsAvgViewsLabel" xml:space="preserve">
+    <value>Weergaven per bericht</value>
+  </data>
+  <data name="StatsFollowersLabel" xml:space="preserve">
+    <value>Abonnees</value>
+  </data>
+  <data name="StatsNotificationsLabel" xml:space="preserve">
+    <value>Meldingen ingeschakeld</value>
+  </data>
+  <data name="StatsRecentPostsHeader" xml:space="preserve">
+    <value>Recente berichtactiviteit</value>
   </data>
   <data name="Sticker" xml:space="preserve">
     <value>Sticker</value>
@@ -2014,6 +2158,9 @@ tegen aanvallen van hackers.</value>
   <data name="TwoStepNotConfigured" xml:space="preserve">
     <value>Tweestapsverificatie is niet ingesteld voor dit account.</value>
   </data>
+  <data name="TypingStatus" xml:space="preserve">
+    <value>typt...</value>
+  </data>
   <data name="UnarchiveChat" xml:space="preserve">
     <value>Uit archief halen</value>
   </data>
@@ -2103,6 +2250,12 @@ tegen aanvallen van hackers.</value>
   </data>
   <data name="WaitingForNetwork" xml:space="preserve">
     <value>Wachten op netwerk</value>
+  </data>
+  <data name="WindowsHelloPrompt" xml:space="preserve">
+    <value>Ontgrendel Telegram met Windows Hello</value>
+  </data>
+  <data name="WindowsHelloUnlockLabel" xml:space="preserve">
+    <value>Ontgrendelen met Windows Hello</value>
   </data>
   <data name="Yesterday" xml:space="preserve">
     <value>Gisteren</value>

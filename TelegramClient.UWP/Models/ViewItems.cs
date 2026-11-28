@@ -376,6 +376,8 @@ namespace TelegramClient.UWP.Models
 
         public static bool IsGroup(IPeerInfo with)
         {
+            if (with is Chat sc && sc.id >= 2000000000L)
+                return false;
             return with is Chat || with is ChatForbidden || IsMegagroup(with);
         }
 
@@ -1632,6 +1634,8 @@ namespace TelegramClient.UWP.Models
         // Poll
         public string PollQuestion { get; set; }
         public string PollMetaText { get; set; }
+        public string PollSolution { get; set; }
+        public Visibility PollSolutionVisibility => !string.IsNullOrWhiteSpace(PollSolution) ? Visibility.Visible : Visibility.Collapsed;
         public ObservableCollection<PollOptionItem> PollOptions { get; set; }
         public Visibility PollVisibility => PollOptions != null && PollOptions.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
@@ -1730,11 +1734,24 @@ namespace TelegramClient.UWP.Models
         public double RowOpacity => _isCompleted ? 0.6 : 1.0;
     }
 
-    public class PendingPhotoAttachment
+    public class PendingPhotoAttachment : NotifyBase
     {
-        public StorageFile File { get; set; }
+        public Windows.Storage.StorageFile File { get; set; }
         public byte[] JpegBytes { get; set; }
-        public ImageSource Preview { get; set; }
+
+        private ImageSource _preview;
+        public ImageSource Preview
+        {
+            get => _preview;
+            set
+            {
+                if (!ReferenceEquals(_preview, value))
+                {
+                    _preview = value;
+                    RaisePropertyChanged();
+                }
+            }
+        }
     }
 
     public class NewsFeedItem : NotifyBase

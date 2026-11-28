@@ -288,6 +288,46 @@
                                 Margin="0,8,0,0"
                                 Visibility="Collapsed"
                                 Click="PinToStartButton_Click" />
+                        <Button x:Name="StartSecretChatButton"
+                                Content="Start Secret Chat"
+                                res:Loc.Content="StartSecretChatBtn"
+                                Style="{StaticResource TelegramMetroOutlineButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Margin="0,8,0,0"
+                                Visibility="Collapsed"
+                                Click="StartSecretChatButton_Click" />
+                        <Button x:Name="SecretKeyButton"
+                                Content="Encryption Key"
+                                res:Loc.Content="SecretKeyTitle"
+                                Style="{StaticResource TelegramMetroOutlineButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Margin="0,8,0,0"
+                                Visibility="Collapsed"
+                                Click="SecretKeyButton_Click" />
+                        <Button x:Name="ShowQrCodeButton"
+                                Content="QR Code"
+                                res:Loc.Content="QrCodeBtn"
+                                Style="{StaticResource TelegramMetroOutlineButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Margin="0,8,0,0"
+                                Visibility="Collapsed"
+                                Click="ShowQrCodeButton_Click" />
+                        <Button x:Name="ChannelStatsButton"
+                                Content="Statistics"
+                                res:Loc.Content="ChannelStatsBtn"
+                                Style="{StaticResource TelegramMetroOutlineButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Margin="0,8,0,0"
+                                Visibility="Collapsed"
+                                Click="ChannelStatsButton_Click" />
+                        <Button x:Name="SlowModeButton"
+                                Content="Slow mode"
+                                res:Loc.Content="SlowModeBtn"
+                                Style="{StaticResource TelegramMetroOutlineButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Margin="0,8,0,0"
+                                Visibility="Collapsed"
+                                Click="SlowModeButton_Click" />
                     </StackPanel>
                 </Border>
 

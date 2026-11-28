@@ -41,6 +41,17 @@
                      res:Loc.Placeholder="SearchPlaceholderLong"
                      TextChanged="QueryBox_TextChanged"
                      KeyDown="QueryBox_KeyDown" />
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,8,0,0">
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="ChipChatsBtn" Tag="chats" Content="Chats" res:Loc.Content="SearchChipChats" Background="{StaticResource TelegramBlueBrush}" Foreground="White" BorderThickness="0" Padding="12,6" Margin="0,0,6,0" Click="SearchChip_Click" />
+                    <Button x:Name="ChipMessagesBtn" Tag="messages" Content="Messages" res:Loc.Content="SearchChipMessages" Background="{ThemeResource AppChromeBrush}" Foreground="{ThemeResource AppForegroundBrush}" BorderThickness="0" Padding="12,6" Margin="0,0,6,0" Click="SearchChip_Click" />
+                    <Button x:Name="ChipPhotosBtn" Tag="photos" Content="Photos" res:Loc.Content="SearchChipPhotos" Background="{ThemeResource AppChromeBrush}" Foreground="{ThemeResource AppForegroundBrush}" BorderThickness="0" Padding="12,6" Margin="0,0,6,0" Click="SearchChip_Click" />
+                    <Button x:Name="ChipVideosBtn" Tag="videos" Content="Videos" res:Loc.Content="SearchChipVideos" Background="{ThemeResource AppChromeBrush}" Foreground="{ThemeResource AppForegroundBrush}" BorderThickness="0" Padding="12,6" Margin="0,0,6,0" Click="SearchChip_Click" />
+                    <Button x:Name="ChipFilesBtn" Tag="files" Content="Files" res:Loc.Content="SearchChipFiles" Background="{ThemeResource AppChromeBrush}" Foreground="{ThemeResource AppForegroundBrush}" BorderThickness="0" Padding="12,6" Margin="0,0,6,0" Click="SearchChip_Click" />
+                    <Button x:Name="ChipLinksBtn" Tag="links" Content="Links" res:Loc.Content="SearchChipLinks" Background="{ThemeResource AppChromeBrush}" Foreground="{ThemeResource AppForegroundBrush}" BorderThickness="0" Padding="12,6" Margin="0,0,6,0" Click="SearchChip_Click" />
+                    <Button x:Name="ChipMusicBtn" Tag="music" Content="Music" res:Loc.Content="SearchChipMusic" Background="{ThemeResource AppChromeBrush}" Foreground="{ThemeResource AppForegroundBrush}" BorderThickness="0" Padding="12,6" Margin="0,0,0,0" Click="SearchChip_Click" />
+                </StackPanel>
+            </ScrollViewer>
         </StackPanel>
 
         <ProgressBar x:Name="SearchLoadingBar"

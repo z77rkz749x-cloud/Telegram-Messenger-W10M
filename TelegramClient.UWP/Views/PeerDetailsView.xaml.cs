@@ -57,7 +57,7 @@ namespace TelegramClient.UWP.Views
         {
             base.OnNavigatedTo(e);
             MetroAnimationHelper.PlayTurnstileEnter(this, e.NavigationMode == NavigationMode.Back);
-            if (Frame == (Window.Current.Content as Frame))
+            if (Frame == App.RootFrame)
                 App.UpdateBackButtonVisibility(Frame);
             Loc.RefreshTree(this);
             App.ActivePageBackHandler = () =>
@@ -77,10 +77,15 @@ namespace TelegramClient.UWP.Views
 
             var svc = TelegramAppService.Instance;
             _peer = svc.SelectedPeer;
+            bool isSecret = TelegramAppService.IsSecretChatPeer(_peer);
+            var secretRec = isSecret ? svc.GetSecretChatInfo(_peer) : null;
             _with = svc.SelectedWith ?? svc.GetPeerObject(_peer);
+            var partnerUser = isSecret && secretRec != null ? svc.GetUser(secretRec.PartnerUserId) : null;
             var selfId = svc.CurrentUserId;
-            bool isSaved = _peer is PeerUser && _peer.ID == selfId;
-            var title = PeerUiHelper.GetTitle(_with, selfId);
+            bool isSaved = !isSecret && _peer is PeerUser && _peer.ID == selfId;
+            var title = isSecret && partnerUser != null
+                ? "\U0001F512 " + PeerUiHelper.GetTitle(partnerUser, selfId)
+                : PeerUiHelper.GetTitle(_with, selfId);
 
             DisplayNameText.Text = title;
             AvatarImageBrush.ImageSource = null;
@@ -88,29 +93,52 @@ namespace TelegramClient.UWP.Views
             AvatarInitials.Visibility = isSaved ? Visibility.Collapsed : Visibility.Visible;
             AvatarSavedIcon.Visibility = isSaved ? Visibility.Visible : Visibility.Collapsed;
             AvatarEllipse.Fill = PeerUiHelper.GetAvatarBrush(_peer != null ? _peer.ID : 0, isSaved);
-            VerifiedHeaderIcon.Visibility = PeerUiHelper.IsVerified(_with) ? Visibility.Visible : Visibility.Collapsed;
-            OnlineDot.Visibility = !isSaved && PeerUiHelper.IsOnline(_with) ? Visibility.Visible : Visibility.Collapsed;
+            VerifiedHeaderIcon.Visibility = !isSecret && PeerUiHelper.IsVerified(_with) ? Visibility.Visible : Visibility.Collapsed;
+            OnlineDot.Visibility = !isSaved && PeerUiHelper.IsOnline(isSecret ? (IPeerInfo)partnerUser : _with) ? Visibility.Visible : Visibility.Collapsed;
 
             BirthdayCard.Visibility = Visibility.Collapsed;
-            TabGroupsBtn.Visibility = (!isSaved && _with is User uGrp && !uGrp.IsBot) ? Visibility.Visible : Visibility.Collapsed;
-            TabSimilarBtn.Visibility = (!isSaved && _with is Channel chSim && !chSim.flags.HasFlag(Channel.Flags.megagroup)) ? Visibility.Visible : Visibility.Collapsed;
+            _shareLink = null;
+            TabGroupsBtn.Visibility = (!isSecret && !isSaved && _with is User uGrp && !uGrp.IsBot) ? Visibility.Visible : Visibility.Collapsed;
+            TabSimilarBtn.Visibility = (!isSecret && !isSaved && _with is Channel chSim && !chSim.flags.HasFlag(Channel.Flags.megagroup)) ? Visibility.Visible : Visibility.Collapsed;
             NoteCard.Visibility = Visibility.Collapsed;
             CallUserButton.Visibility = Visibility.Collapsed;
             AddEditContactButton.Visibility = Visibility.Collapsed;
             DeleteContactButton.Visibility = Visibility.Collapsed;
-            AutoDeleteButton.Visibility = (_peer != null && PeerUiHelper.CanSendMessages(_with, _peer))
+            StartSecretChatButton.Visibility = Visibility.Collapsed;
+            SecretKeyButton.Visibility = Visibility.Collapsed;
+            ShowQrCodeButton.Visibility = Visibility.Collapsed;
+            ChannelStatsButton.Visibility = Visibility.Collapsed;
+            SlowModeButton.Visibility = Visibility.Collapsed;
+            AutoDeleteButton.Visibility = (_peer != null && (isSecret || PeerUiHelper.CanSendMessages(_with, _peer)))
                 ? Visibility.Visible
                 : Visibility.Collapsed;
             RefreshAutoDeleteButtonText(0);
 
-            PinToStartButton.Visibility = _peer != null ? Visibility.Visible : Visibility.Collapsed;
-            bool canInvite = (_with is Channel chInv && !chInv.flags.HasFlag(Channel.Flags.left)
+            PinToStartButton.Visibility = (!isSecret && _peer != null) ? Visibility.Visible : Visibility.Collapsed;
+            bool canInvite = !isSecret && ((_with is Channel chInv && !chInv.flags.HasFlag(Channel.Flags.left)
                     && (chInv.flags.HasFlag(Channel.Flags.creator) || (chInv.admin_rights != null && chInv.admin_rights.flags.HasFlag(ChatAdminRights.Flags.invite_users))))
-                || (_with is Chat chatInv && !chatInv.flags.HasFlag(Chat.Flags.left));
+                || (_with is Chat chatInv && !chatInv.flags.HasFlag(Chat.Flags.left)));
             InviteLinkButton.Visibility = canInvite ? Visibility.Visible : Visibility.Collapsed;
             ResetMediaTabLabels();
 
-            if (isSaved)
+            if (isSecret)
+            {
+                HeaderTitleText.Text = AppResources.Get("SecretChatUpper", "SECRET CHAT");
+                if (secretRec == null || secretRec.State == SecretChatState.Discarded)
+                    SubtitleText.Text = AppResources.Get("SecretChatDiscardedStatus", "Secret chat closed");
+                else if (secretRec.State == SecretChatState.Waiting)
+                    SubtitleText.Text = AppResources.Get("SecretChatWaitingStatus", "Waiting for partner to accept...");
+                else
+                    SubtitleText.Text = AppResources.Get("SecretChatEncryptedStatus", "End-to-end encrypted secret chat");
+                SecretKeyButton.Visibility = (secretRec != null && secretRec.State == SecretChatState.Active && secretRec.AuthKey != null)
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+                if (secretRec != null)
+                    RefreshAutoDeleteButtonText(secretRec.TtlSeconds);
+                if (partnerUser != null && !partnerUser.flags.HasFlag(User.Flags.deleted))
+                    CallUserButton.Visibility = Visibility.Visible;
+            }
+            else if (isSaved)
             {
                 HeaderTitleText.Text = AppResources.Get("SavedMessagesUpper", "SAVED MESSAGES");
                 SubtitleText.Text = AppResources.Get("CloudStorageLabel", "Cloud storage");
@@ -138,7 +166,10 @@ namespace TelegramClient.UWP.Views
                     NoteCard.Visibility = Visibility.Visible;
                     RefreshNoteDisplay();
                     if (!u.flags.HasFlag(User.Flags.deleted))
+                    {
                         CallUserButton.Visibility = Visibility.Visible;
+                        StartSecretChatButton.Visibility = Visibility.Visible;
+                    }
                 }
                 RefreshContactButtons(u);
                 BlockButton.Visibility = Visibility.Visible;
@@ -165,6 +196,12 @@ namespace TelegramClient.UWP.Views
                 JoinLeaveButton.Content = ch.flags.HasFlag(Channel.Flags.left)
                     ? AppResources.Get("JoinLabel", "Join")
                     : (isMega ? AppResources.Get("LeaveGroup", "Leave group") : AppResources.Get("LeaveChannel", "Leave channel"));
+                ChannelStatsButton.Visibility = Visibility.Visible;
+                bool canSlowMode = isMega && (ch.flags.HasFlag(Channel.Flags.creator) || ch.admin_rights != null);
+                SlowModeButton.Visibility = canSlowMode ? Visibility.Visible : Visibility.Collapsed;
+                if (canSlowMode)
+                    RefreshSlowModeButtonText(svc.GetCachedSlowModeSeconds(_peer));
+                ShowQrCodeButton.Visibility = !string.IsNullOrEmpty(_shareLink) || canInvite ? Visibility.Visible : Visibility.Collapsed;
             }
             else if (_with is Chat c)
             {
@@ -176,7 +213,12 @@ namespace TelegramClient.UWP.Views
                     JoinLeaveButton.Visibility = Visibility.Visible;
                     JoinLeaveButton.Content = AppResources.Get("LeaveGroup", "Leave group");
                 }
+                if (canInvite)
+                    ShowQrCodeButton.Visibility = Visibility.Visible;
             }
+
+            if (!isSecret && _with is User && !string.IsNullOrEmpty(_shareLink))
+                ShowQrCodeButton.Visibility = Visibility.Visible;
 
             if (_peer != null)
             {
@@ -190,15 +232,16 @@ namespace TelegramClient.UWP.Views
                     MuteToggle.IsOn = muted;
                     _suppressMuteEvent = false;
                 }
-                SharedMediaSection.Visibility = Visibility.Visible;
+                SharedMediaSection.Visibility = isSecret ? Visibility.Collapsed : Visibility.Visible;
             }
 
             if (!isSaved)
             {
-                var photoId = PeerUiHelper.GetPhotoId(_with);
-                if (photoId != 0 && _with != null)
+                IPeerInfo avatarObj = isSecret ? (IPeerInfo)partnerUser : _with;
+                var photoId = PeerUiHelper.GetPhotoId(avatarObj);
+                if (photoId != 0 && avatarObj != null)
                 {
-                    var bmp = await svc.LoadProfilePhotoAsync(_with, photoId, big: true);
+                    var bmp = await svc.LoadProfilePhotoAsync(avatarObj, photoId, big: true);
                     if (bmp != null)
                     {
                         AvatarImageBrush.ImageSource = bmp;
@@ -281,6 +324,11 @@ namespace TelegramClient.UWP.Views
                     if (fullChat?.full_chat != null)
                     {
                         RefreshAutoDeleteButtonText(fullChat.full_chat.TtlPeriod);
+                        if (string.IsNullOrEmpty(_shareLink) && fullChat.full_chat.ExportedInvite is ChatInviteExported cie && !string.IsNullOrWhiteSpace(cie.link))
+                        {
+                            _shareLink = cie.link;
+                            ShowQrCodeButton.Visibility = Visibility.Visible;
+                        }
                         if (!string.IsNullOrWhiteSpace(fullChat.full_chat.About))
                         {
                             AboutText.Text = fullChat.full_chat.About;
@@ -290,6 +338,8 @@ namespace TelegramClient.UWP.Views
                         if (fullChat.full_chat is ChannelFull cf)
                         {
                             bool isMega = _with is Channel ch && ch.flags.HasFlag(Channel.Flags.megagroup);
+                            if (SlowModeButton.Visibility == Visibility.Visible)
+                                RefreshSlowModeButtonText(cf.flags.HasFlag(ChannelFull.Flags.has_slowmode_seconds) ? cf.slowmode_seconds : 0);
                             if (cf.participants_count > 0)
                             {
                                 SubtitleText.Text = isMega
@@ -320,7 +370,7 @@ namespace TelegramClient.UWP.Views
                     }
                 }
 
-                if (_peer != null)
+                if (_peer != null && !TelegramAppService.IsSecretChatPeer(_peer))
                 {
                     _ = LoadSharedMediaCountsAsync();
                     await LoadSharedMediaPageAsync("photos", reset: true);
@@ -1144,6 +1194,12 @@ namespace TelegramClient.UWP.Views
             string val;
             if (_ttlPeriod <= 0)
                 val = AppResources.Get("AutoDeleteOff", "Off");
+            else if (_ttlPeriod < 60)
+                val = _ttlPeriod.ToString(System.Globalization.CultureInfo.InvariantCulture) + "s";
+            else if (_ttlPeriod < 3600)
+                val = (_ttlPeriod / 60).ToString(System.Globalization.CultureInfo.InvariantCulture) + "m";
+            else if (_ttlPeriod < 86400)
+                val = (_ttlPeriod / 3600).ToString(System.Globalization.CultureInfo.InvariantCulture) + "h";
             else if (_ttlPeriod <= 129600)
                 val = AppResources.Get("AutoDelete1Day", "24 hours");
             else if (_ttlPeriod <= 1209600)
@@ -1156,17 +1212,40 @@ namespace TelegramClient.UWP.Views
         private async void AutoDeleteButton_Click(object sender, RoutedEventArgs e)
         {
             if (_peer == null) return;
+            bool isSecret = TelegramAppService.IsSecretChatPeer(_peer);
             var combo = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
             combo.Items.Add(new ComboBoxItem { Tag = "0", Content = AppResources.Get("AutoDeleteOff", "Off") });
-            combo.Items.Add(new ComboBoxItem { Tag = "86400", Content = AppResources.Get("AutoDelete1Day", "24 hours") });
-            combo.Items.Add(new ComboBoxItem { Tag = "604800", Content = AppResources.Get("AutoDelete1Week", "7 days") });
-            combo.Items.Add(new ComboBoxItem { Tag = "2678400", Content = AppResources.Get("AutoDelete1Month", "1 month") });
+            if (isSecret)
+            {
+                combo.Items.Add(new ComboBoxItem { Tag = "5", Content = "5s" });
+                combo.Items.Add(new ComboBoxItem { Tag = "15", Content = "15s" });
+                combo.Items.Add(new ComboBoxItem { Tag = "30", Content = "30s" });
+                combo.Items.Add(new ComboBoxItem { Tag = "60", Content = "1m" });
+                combo.Items.Add(new ComboBoxItem { Tag = "3600", Content = "1h" });
+                combo.Items.Add(new ComboBoxItem { Tag = "86400", Content = AppResources.Get("AutoDelete1Day", "24 hours") });
+                int sel = 0;
+                for (int i = 0; i < combo.Items.Count; i++)
+                {
+                    if (int.TryParse((combo.Items[i] as ComboBoxItem)?.Tag as string, out int v) && v == _ttlPeriod)
+                    {
+                        sel = i;
+                        break;
+                    }
+                }
+                combo.SelectedIndex = sel;
+            }
+            else
+            {
+                combo.Items.Add(new ComboBoxItem { Tag = "86400", Content = AppResources.Get("AutoDelete1Day", "24 hours") });
+                combo.Items.Add(new ComboBoxItem { Tag = "604800", Content = AppResources.Get("AutoDelete1Week", "7 days") });
+                combo.Items.Add(new ComboBoxItem { Tag = "2678400", Content = AppResources.Get("AutoDelete1Month", "1 month") });
 
-            int selIdx = 0;
-            if (_ttlPeriod > 0 && _ttlPeriod <= 129600) selIdx = 1;
-            else if (_ttlPeriod > 129600 && _ttlPeriod <= 1209600) selIdx = 2;
-            else if (_ttlPeriod > 1209600) selIdx = 3;
-            combo.SelectedIndex = selIdx;
+                int selIdx = 0;
+                if (_ttlPeriod > 0 && _ttlPeriod <= 129600) selIdx = 1;
+                else if (_ttlPeriod > 129600 && _ttlPeriod <= 1209600) selIdx = 2;
+                else if (_ttlPeriod > 1209600) selIdx = 3;
+                combo.SelectedIndex = selIdx;
+            }
 
             var dlg = new ContentDialog
             {
@@ -1199,9 +1278,110 @@ namespace TelegramClient.UWP.Views
             }
         }
 
+        private async void StartSecretChatButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(_with is User u) || u.IsBot || u.id == TelegramAppService.Instance.CurrentUserId) return;
+            StartSecretChatButton.IsEnabled = false;
+            DetailsLoadingBar.Visibility = Visibility.Visible;
+            try
+            {
+                var scPeer = await TelegramAppService.Instance.StartSecretChatAsync(u);
+                if (scPeer != null)
+                {
+                    TelegramAppService.Instance.SelectedPeer = scPeer;
+                    TelegramAppService.Instance.SelectedWith = TelegramAppService.Instance.GetPeerObject(scPeer);
+                    Frame.Navigate(typeof(DialogDetailsView));
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("StartSecretChat error: " + ex.Message);
+            }
+            finally
+            {
+                StartSecretChatButton.IsEnabled = true;
+                DetailsLoadingBar.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private async void SecretKeyButton_Click(object sender, RoutedEventArgs e)
+        {
+            var svc = TelegramAppService.Instance;
+            var rec = svc.GetSecretChatInfo(_peer);
+            if (rec?.AuthKey == null) return;
+
+            var (grid64, hexSummary) = WTelegram.SecretChatCrypto.BuildKeyIdenticon(rec.AuthKey);
+            var colors = new[]
+            {
+                Color.FromArgb(255, 255, 255, 255),
+                Color.FromArgb(255, 210, 232, 247),
+                Color.FromArgb(255, 44, 165, 224),
+                Color.FromArgb(255, 10, 61, 98)
+            };
+
+            var identiconGrid = new Grid
+            {
+                Width = 176,
+                Height = 176,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(0, 6, 0, 14)
+            };
+            for (int r = 0; r < 8; r++) identiconGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(22) });
+            for (int c = 0; c < 8; c++) identiconGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(22) });
+
+            for (int i = 0; i < 64; i++)
+            {
+                var cell = new Border
+                {
+                    Background = new SolidColorBrush(colors[grid64[i] % colors.Length])
+                };
+                Grid.SetRow(cell, i / 8);
+                Grid.SetColumn(cell, i % 8);
+                identiconGrid.Children.Add(cell);
+            }
+
+            var panel = new StackPanel { HorizontalAlignment = HorizontalAlignment.Stretch };
+            panel.Children.Add(identiconGrid);
+            panel.Children.Add(new TextBlock
+            {
+                Text = hexSummary,
+                FontFamily = new FontFamily("Consolas"),
+                FontSize = 13,
+                Foreground = PeerUiHelper.GetThemeBrush("AppForegroundBrush", Colors.Black),
+                TextAlignment = TextAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(0, 0, 0, 10)
+            });
+            panel.Children.Add(new TextBlock
+            {
+                Text = AppResources.Get("SecretKeyHint", "If this image matches the one on your partner's device, the chat is completely secure."),
+                FontSize = 13,
+                Foreground = PeerUiHelper.GetThemeBrush("AppSubtleBrush", Color.FromArgb(255, 128, 128, 128)),
+                TextWrapping = TextWrapping.Wrap,
+                TextAlignment = TextAlignment.Center
+            });
+
+            var dlg = new ContentDialog
+            {
+                Title = AppResources.Get("SecretKeyTitle", "Encryption Key"),
+                Content = panel,
+                PrimaryButtonText = AppResources.Get("Ok", "OK")
+            };
+            await UiDialogHelper.ShowSafeAsync(dlg);
+        }
+
         private async void CallUserButton_Click(object sender, RoutedEventArgs e)
         {
-            if (_with is User u && !u.IsBot && u.id != TelegramAppService.Instance.CurrentUserId)
+            var svc = TelegramAppService.Instance;
+            if (TelegramAppService.IsSecretChatPeer(_peer))
+            {
+                var sc = svc.GetSecretChatInfo(_peer);
+                var partner = sc != null ? svc.GetUser(sc.PartnerUserId) : null;
+                if (partner != null && !partner.IsBot && partner.id != svc.CurrentUserId)
+                    await VoipCallService.Instance.StartOutgoingCallAsync(partner);
+                return;
+            }
+            if (_with is User u && !u.IsBot && u.id != svc.CurrentUserId)
                 await VoipCallService.Instance.StartOutgoingCallAsync(u);
         }
 
@@ -1264,6 +1444,243 @@ namespace TelegramClient.UWP.Views
             finally
             {
                 PinToStartButton.IsEnabled = true;
+            }
+        }
+
+        private async void ShowQrCodeButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_peer == null) return;
+            ShowQrCodeButton.IsEnabled = false;
+            try
+            {
+                string link = _shareLink;
+                if (string.IsNullOrWhiteSpace(link))
+                {
+                    link = await TelegramAppService.Instance.ExportChatInviteLinkAsync(_peer);
+                    if (!string.IsNullOrWhiteSpace(link))
+                        _shareLink = link;
+                }
+                if (string.IsNullOrWhiteSpace(link))
+                    return;
+
+                string sub = UsernameCard.Visibility == Visibility.Visible && !string.IsNullOrWhiteSpace(UsernameText.Text)
+                    ? UsernameText.Text
+                    : SubtitleText.Text;
+                await QrCardHelper.ShowQrCardDialogAsync(DisplayNameText.Text, sub, link, "telegram_qr");
+            }
+            catch (Exception ex)
+            {
+                Log.Write("ShowQrCodeButton error: " + ex.Message);
+            }
+            finally
+            {
+                ShowQrCodeButton.IsEnabled = true;
+            }
+        }
+
+        private async void ChannelStatsButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_peer == null) return;
+            ChannelStatsButton.IsEnabled = false;
+            DetailsLoadingBar.Visibility = Visibility.Visible;
+            try
+            {
+                var s = await TelegramAppService.Instance.GetChannelStatsAsync(_peer);
+                if (s == null) return;
+
+                var fgBrush = PeerUiHelper.GetThemeBrush("AppForegroundBrush", Windows.UI.Colors.White);
+                var subBrush = PeerUiHelper.GetThemeBrush("AppSubtleBrush", Windows.UI.Color.FromArgb(255, 160, 160, 160));
+                var chromeBrush = PeerUiHelper.GetThemeBrush("AppChromeBrush", Windows.UI.Color.FromArgb(255, 34, 34, 34));
+                var accentBrush = PeerUiHelper.GetThemeBrush("TelegramBlueBrush", Windows.UI.Color.FromArgb(255, 44, 165, 224));
+
+                Func<string, string, Border> makeTile = (val, lbl) =>
+                {
+                    var st = new StackPanel();
+                    st.Children.Add(new TextBlock
+                    {
+                        Text = val,
+                        FontSize = 21,
+                        FontWeight = Windows.UI.Text.FontWeights.SemiBold,
+                        Foreground = fgBrush,
+                        TextTrimming = TextTrimming.CharacterEllipsis
+                    });
+                    st.Children.Add(new TextBlock
+                    {
+                        Text = lbl,
+                        FontSize = 12,
+                        Foreground = subBrush,
+                        TextWrapping = TextWrapping.Wrap,
+                        Margin = new Thickness(0, 2, 0, 0)
+                    });
+                    return new Border
+                    {
+                        Background = chromeBrush,
+                        BorderBrush = accentBrush,
+                        BorderThickness = new Thickness(0, 0, 0, 2),
+                        Padding = new Thickness(12, 10, 12, 10),
+                        Child = st
+                    };
+                };
+
+                string followersStr = s.Followers.ToString("N0");
+                if (s.FromServerStats && Math.Abs(s.FollowersDelta) >= 1)
+                {
+                    string sign = s.FollowersDelta > 0 ? "+" : "";
+                    followersStr += "  " + sign + Math.Round(s.FollowersDelta).ToString("0");
+                }
+                else if (s.OnlineCount > 0)
+                {
+                    followersStr += " · " + s.OnlineCount.ToString("N0");
+                }
+
+                string avgViewsStr = s.ViewsPerPost >= 100 ? s.ViewsPerPost.ToString("N0") : s.ViewsPerPost.ToString("0.#");
+                string avgSharesStr = s.SharesPerPost >= 100 ? s.SharesPerPost.ToString("N0") : s.SharesPerPost.ToString("0.#");
+                string avgReactStr = s.ReactionsPerPost >= 100 ? s.ReactionsPerPost.ToString("N0") : s.ReactionsPerPost.ToString("0.#");
+
+                var root = new StackPanel();
+                var grid = new Grid();
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(8) });
+                grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+                var t1 = makeTile(followersStr, AppResources.Get("StatsFollowersLabel", "Subscribers"));
+                var t2 = makeTile(avgViewsStr, s.IsBroadcast
+                    ? AppResources.Get("StatsAvgViewsLabel", "Views per post")
+                    : AppResources.Get("MessagesLabel", "Messages"));
+                var t3 = makeTile(avgSharesStr, s.IsBroadcast
+                    ? AppResources.Get("StatsAvgSharesLabel", "Shares per post")
+                    : AppResources.Get("StatsAvgViewsLabel", "Active viewers"));
+                var t4 = makeTile(avgReactStr, s.IsBroadcast
+                    ? AppResources.Get("StatsAvgReactionsLabel", "Reactions per post")
+                    : AppResources.Get("StatsAvgReactionsLabel", "Post authors"));
+
+                Grid.SetRow(t1, 0); Grid.SetColumn(t1, 0);
+                Grid.SetRow(t2, 0); Grid.SetColumn(t2, 2);
+                Grid.SetRow(t3, 2); Grid.SetColumn(t3, 0);
+                Grid.SetRow(t4, 2); Grid.SetColumn(t4, 2);
+                grid.Children.Add(t1);
+                grid.Children.Add(t2);
+                grid.Children.Add(t3);
+                grid.Children.Add(t4);
+                root.Children.Add(grid);
+
+                if (s.IsBroadcast && s.FromServerStats && s.NotificationsEnabledPercent > 0)
+                {
+                    var notifTile = makeTile(
+                        s.NotificationsEnabledPercent.ToString("0.#") + "%",
+                        AppResources.Get("StatsNotificationsLabel", "Enabled notifications"));
+                    notifTile.Margin = new Thickness(0, 8, 0, 0);
+                    root.Children.Add(notifTile);
+                }
+
+                if (s.SampledPosts > 0)
+                {
+                    root.Children.Add(new TextBlock
+                    {
+                        Text = AppResources.Get("StatsRecentPostsHeader", "Recent posts activity"),
+                        FontSize = 13,
+                        FontWeight = Windows.UI.Text.FontWeights.SemiBold,
+                        Foreground = accentBrush,
+                        Margin = new Thickness(0, 12, 0, 4)
+                    });
+                    string summaryLine = s.SampledPosts.ToString("N0") + " · \uD83D\uDC41 " + s.TotalSampledViews.ToString("N0")
+                        + " · \u21AA " + s.TotalSampledForwards.ToString("N0")
+                        + " · \u2764 " + s.TotalSampledReactions.ToString("N0");
+                    root.Children.Add(new TextBlock
+                    {
+                        Text = summaryLine,
+                        FontSize = 14,
+                        Foreground = fgBrush,
+                        TextWrapping = TextWrapping.Wrap
+                    });
+                }
+
+                var dlg = new ContentDialog
+                {
+                    Title = AppResources.Get("ChannelStatsBtn", "Statistics"),
+                    Content = new ScrollViewer { Content = root, MaxHeight = 360 },
+                    SecondaryButtonText = AppResources.Get("Close", "Close")
+                };
+                await UiDialogHelper.ShowSafeAsync(dlg);
+            }
+            catch (Exception ex)
+            {
+                Log.Write("ChannelStatsButton error: " + ex.Message);
+            }
+            finally
+            {
+                ChannelStatsButton.IsEnabled = true;
+                DetailsLoadingBar.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void RefreshSlowModeButtonText(int seconds)
+        {
+            string baseLabel = AppResources.Get("SlowModeBtn", "Slow mode");
+            if (seconds <= 0)
+            {
+                SlowModeButton.Content = baseLabel + ": " + AppResources.Get("SlowModeOff", "Off");
+                return;
+            }
+            SlowModeButton.Content = baseLabel + ": " + FormatSlowModeLabel(seconds);
+        }
+
+        private static string FormatSlowModeLabel(int seconds)
+        {
+            if (seconds < 60) return seconds.ToString(System.Globalization.CultureInfo.InvariantCulture) + "s";
+            if (seconds < 3600) return (seconds / 60).ToString(System.Globalization.CultureInfo.InvariantCulture) + "m";
+            return (seconds / 3600).ToString(System.Globalization.CultureInfo.InvariantCulture) + "h";
+        }
+
+        private async void SlowModeButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_peer == null) return;
+            var svc = TelegramAppService.Instance;
+            int current = svc.GetCachedSlowModeSeconds(_peer);
+            int[] values = new[] { 0, 10, 30, 60, 300, 900, 3600 };
+
+            var combo = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
+            int selIdx = 0;
+            for (int i = 0; i < values.Length; i++)
+            {
+                int sec = values[i];
+                string text = sec == 0 ? AppResources.Get("SlowModeOff", "Off") : FormatSlowModeLabel(sec);
+                combo.Items.Add(new ComboBoxItem { Tag = sec.ToString(System.Globalization.CultureInfo.InvariantCulture), Content = text });
+                if (sec == current) selIdx = i;
+            }
+            combo.SelectedIndex = selIdx;
+
+            var dlg = new ContentDialog
+            {
+                Title = AppResources.Get("SlowModeBtn", "Slow mode"),
+                Content = combo,
+                PrimaryButtonText = AppResources.Get("Save", "Save"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+
+            if (await UiDialogHelper.ShowSafeAsync(dlg) != ContentDialogResult.Primary)
+                return;
+
+            var tag = (combo.SelectedItem as ComboBoxItem)?.Tag as string ?? "0";
+            if (!int.TryParse(tag, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int chosenSecs))
+                return;
+
+            SlowModeButton.IsEnabled = false;
+            try
+            {
+                await svc.SetChannelSlowModeAsync(_peer, chosenSecs);
+                RefreshSlowModeButtonText(chosenSecs);
+            }
+            catch (Exception ex)
+            {
+                await UiDialogHelper.ShowMessageAsync(AppResources.Get("Error", "Error"), ex.Message);
+            }
+            finally
+            {
+                SlowModeButton.IsEnabled = true;
             }
         }
 

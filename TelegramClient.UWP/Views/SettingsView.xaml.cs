@@ -34,6 +34,7 @@ namespace TelegramClient.UWP.Views
         private bool _controlsSynced;
         private bool _remoteDataLoaded;
         private int _navSeq;
+        private int _lastAccountEpoch = -1;
         private Birthday _myBirthday;
         private static string _pendingReturnCategory;
 
@@ -64,9 +65,20 @@ namespace TelegramClient.UWP.Views
             _controlsSynced = false;
 
             var svc = TelegramAppService.Instance;
+            svc.AccountSwitched -= OnSettingsAccountSwitched;
+            svc.AccountSwitched += OnSettingsAccountSwitched;
+            if (_lastAccountEpoch != svc.AccountEpoch)
+            {
+                _lastAccountEpoch = svc.AccountEpoch;
+                _remoteDataLoaded = false;
+                _controlsSynced = false;
+                _myBirthday = null;
+                BioTextBox.Text = string.Empty;
+            }
             Loc.RefreshTree(this);
-            AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "1.0.0.0");
+            AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "1.0.1.0");
             RefreshProfileHeaderUi(svc);
+            RefreshAccountsHubPanel(svc);
             RefreshHubSummaries(svc);
 
             string directSection = e.Parameter as string;
@@ -181,11 +193,25 @@ namespace TelegramClient.UWP.Views
         protected override void OnNavigatingFrom(NavigatingCancelEventArgs e)
         {
             base.OnNavigatingFrom(e);
+            TelegramAppService.Instance.AccountSwitched -= OnSettingsAccountSwitched;
             App.ActivePageBackHandler = null;
             if (e.NavigationMode == NavigationMode.New && !_openedDirectlyToSection)
                 _pendingReturnCategory = _activeCategory;
             else
                 _pendingReturnCategory = null;
+        }
+
+        private void OnSettingsAccountSwitched(object sender, EventArgs e)
+        {
+            var svc = TelegramAppService.Instance;
+            _lastAccountEpoch = svc.AccountEpoch;
+            _remoteDataLoaded = false;
+            _controlsSynced = false;
+            _myBirthday = null;
+            BioTextBox.Text = string.Empty;
+            RefreshProfileHeaderUi(svc);
+            RefreshAccountsHubPanel(svc);
+            RefreshHubSummaries(svc);
         }
 
         private void ShowHub(bool animateBack = true)
@@ -302,6 +328,132 @@ namespace TelegramClient.UWP.Views
             ShowCategory("profile");
         }
 
+        private void RefreshAccountsHubPanel(TelegramAppService svc)
+        {
+            if (AccountsListPanel == null || svc == null) return;
+            AccountsListPanel.Children.Clear();
+
+            var slots = svc.GetAccountSlots();
+            var fgBrush = PeerUiHelper.GetThemeBrush("AppForegroundBrush", Colors.Black);
+            var subtleBrush = PeerUiHelper.GetThemeBrush("AppSubtleBrush", Color.FromArgb(255, 130, 130, 130));
+            var accentBrush = PeerUiHelper.GetThemeBrush("TelegramBlueBrush", Color.FromArgb(255, 44, 165, 224));
+
+            for (int i = 0; i < slots.Count; i++)
+            {
+                var info = slots[i];
+                int slotIdx = info.Slot;
+
+                var rowBtn = new Button
+                {
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    HorizontalContentAlignment = HorizontalContentAlignment.Stretch,
+                    Background = new SolidColorBrush(Colors.Transparent),
+                    BorderThickness = new Thickness(0),
+                    Padding = new Thickness(0, 7, 0, 7)
+                };
+
+                var rowGrid = new Grid();
+                rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                var dot = new Border
+                {
+                    Width = 28,
+                    Height = 28,
+                    CornerRadius = new CornerRadius(14),
+                    Background = info.IsActive ? accentBrush : PeerUiHelper.GetAvatarBrush(info.UserId != 0 ? info.UserId : slotIdx + 1),
+                    Margin = new Thickness(0, 0, 10, 0),
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                dot.Child = new TextBlock
+                {
+                    Text = PeerUiHelper.GetInitials(info.DisplayName),
+                    FontSize = 11,
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = new SolidColorBrush(Colors.White),
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                Grid.SetColumn(dot, 0);
+
+                var txtStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                txtStack.Children.Add(new TextBlock
+                {
+                    Text = info.DisplayName,
+                    FontSize = 15,
+                    FontWeight = info.IsActive ? FontWeights.SemiBold : FontWeights.Normal,
+                    Foreground = fgBrush,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    MaxLines = 1
+                });
+                string subLine = !string.IsNullOrEmpty(info.Username)
+                    ? ("@" + info.Username.TrimStart('@'))
+                    : (!string.IsNullOrEmpty(info.Phone) ? ("+" + info.Phone.TrimStart('+')) : string.Empty);
+                if (!string.IsNullOrEmpty(subLine))
+                {
+                    txtStack.Children.Add(new TextBlock
+                    {
+                        Text = subLine,
+                        FontSize = 12,
+                        Foreground = subtleBrush,
+                        TextTrimming = TextTrimming.CharacterEllipsis,
+                        MaxLines = 1
+                    });
+                }
+                Grid.SetColumn(txtStack, 1);
+
+                rowGrid.Children.Add(dot);
+                rowGrid.Children.Add(txtStack);
+
+                if (info.IsActive)
+                {
+                    var chk = new TextBlock
+                    {
+                        Text = "\uE73E",
+                        FontFamily = new FontFamily("Segoe MDL2 Assets"),
+                        FontSize = 15,
+                        Foreground = accentBrush,
+                        VerticalAlignment = VerticalAlignment.Center,
+                        Margin = new Thickness(8, 0, 0, 0)
+                    };
+                    Grid.SetColumn(chk, 2);
+                    rowGrid.Children.Add(chk);
+                }
+
+                rowBtn.Content = rowGrid;
+                rowBtn.Click += async (s, ev) =>
+                {
+                    if (slotIdx == TelegramAppService.Instance.ActiveAccountSlot) return;
+                    await TelegramAppService.Instance.SwitchAccountAsync(slotIdx, allowBlankForNewLogin: false);
+                    _lastAccountEpoch = TelegramAppService.Instance.AccountEpoch;
+                    _remoteDataLoaded = false;
+                    _controlsSynced = false;
+                    _myBirthday = null;
+                    BioTextBox.Text = string.Empty;
+                    RefreshProfileHeaderUi(TelegramAppService.Instance);
+                    RefreshAccountsHubPanel(TelegramAppService.Instance);
+                    RefreshHubSummaries(TelegramAppService.Instance);
+                    _ = LoadDeferredAfterTransitionAsync(++_navSeq);
+                };
+                AccountsListPanel.Children.Add(rowBtn);
+            }
+
+            if (AddAccountHubButton != null)
+                AddAccountHubButton.Visibility = svc.FirstFreeAccountSlot() >= 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private async void AddAccountButton_Click(object sender, RoutedEventArgs e)
+        {
+            var svc = TelegramAppService.Instance;
+            int freeSlot = svc.FirstFreeAccountSlot();
+            if (freeSlot < 0) return;
+
+            svc.PendingReturnAccountSlot = svc.ActiveAccountSlot;
+            await svc.SwitchAccountAsync(freeSlot, allowBlankForNewLogin: true);
+            Frame.Navigate(typeof(SignInView));
+        }
+
         private void RefreshHubSummaries(TelegramAppService svc)
         {
             if (svc == null) return;
@@ -313,7 +465,7 @@ namespace TelegramClient.UWP.Views
             HubLanguageSubText.Text = (LanguageComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString()
                 ?? AppResources.Get("SystemDefaultLang", "System Default");
 
-            HubAboutSubText.Text = AppResources.Format("VersionFormat", "Version {0}", "1.0.0.0");
+            HubAboutSubText.Text = AppResources.Format("VersionFormat", "Version {0}", "1.0.1.0");
 
             var filtersCount = svc.GetCachedDialogFilters().Count;
             HubFoldersSubText.Text = filtersCount > 0
@@ -419,7 +571,40 @@ namespace TelegramClient.UWP.Views
             {
                 SelectComboByTag(PasscodeAutoLockComboBox, svc.PasscodeAutoLockMinutes.ToString(CultureInfo.InvariantCulture));
                 if (PasscodeAutoLockComboBox.SelectedIndex < 0) PasscodeAutoLockComboBox.SelectedIndex = 2;
+                _ = SyncWindowsHelloSwitchAsync(svc);
             }
+            else if (WindowsHelloSwitch != null)
+            {
+                WindowsHelloSwitch.Visibility = Visibility.Collapsed;
+                WindowsHelloSwitch.IsOn = false;
+            }
+        }
+
+        private async Task SyncWindowsHelloSwitchAsync(TelegramAppService svc)
+        {
+            if (WindowsHelloSwitch == null || svc == null) return;
+            bool avail = await svc.IsWindowsHelloAvailableAsync();
+            if (!svc.HasPasscode)
+            {
+                WindowsHelloSwitch.Visibility = Visibility.Collapsed;
+                return;
+            }
+            _initializing = true;
+            try
+            {
+                WindowsHelloSwitch.IsOn = avail && svc.WindowsHelloEnabled;
+                WindowsHelloSwitch.Visibility = avail ? Visibility.Visible : Visibility.Collapsed;
+            }
+            finally
+            {
+                _initializing = false;
+            }
+        }
+
+        private void WindowsHelloSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_initializing) return;
+            TelegramAppService.Instance.WindowsHelloEnabled = WindowsHelloSwitch.IsOn;
         }
 
         private async void PasscodeSetChangeButton_Click(object sender, RoutedEventArgs e)
@@ -1004,6 +1189,28 @@ namespace TelegramClient.UWP.Views
             {
                 await UiDialogHelper.ShowSafeAsync(new ContentDialog { Title = AppResources.Get("Username", "Username"), Content = ex.Message, PrimaryButtonText = AppResources.Get("Ok", "OK") });
             }
+        }
+
+        private async void ShareMyQrButton_Click(object sender, RoutedEventArgs e)
+        {
+            var me = TelegramAppService.Instance.CurrentUser;
+            var uname = me?.MainUsername;
+            if (string.IsNullOrWhiteSpace(uname))
+            {
+                await UiDialogHelper.ShowSafeAsync(new ContentDialog
+                {
+                    Title = AppResources.Get("QrCodeBtn", "QR Code"),
+                    Content = AppResources.Get("QrNoUsernamePrompt", "Set a username first to share your profile QR code."),
+                    PrimaryButtonText = AppResources.Get("Ok", "OK")
+                });
+                return;
+            }
+
+            await QrCardHelper.ShowQrCardDialogAsync(
+                PeerUiHelper.GetTitle(me, 0),
+                "@" + uname,
+                "https://t.me/" + uname,
+                "telegram_" + uname);
         }
 
         private async void RefreshCacheStatsAsync()
@@ -1763,7 +1970,8 @@ namespace TelegramClient.UWP.Views
                 RefreshSoundOptionLabels();
                 RefreshPasscodeUi(TelegramAppService.Instance);
                 _initializing = false;
-                AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "1.0.0.0");
+                HubAboutSubText.Text = AppResources.Format("VersionFormat", "Version {0}", "1.0.1.0");
+                AboutVersionText.Text = AppResources.Format("VersionFormat", "Version {0}", "1.0.1.0");
                 if (!string.IsNullOrEmpty(_activeCategory))
                     HeaderTitle.Text = GetCategoryHeaderTitle(_activeCategory).ToUpper();
                 else
@@ -1796,7 +2004,10 @@ namespace TelegramClient.UWP.Views
             if (await UiDialogHelper.ShowSafeAsync(dlg) == ContentDialogResult.Primary)
             {
                 await TelegramAppService.Instance.LogOutAsync();
-                Frame.Navigate(typeof(StartupView));
+                if (TelegramAppService.Instance.IsAuthorized)
+                    Frame.Navigate(typeof(ShellView));
+                else
+                    Frame.Navigate(typeof(StartupView));
                 Frame.BackStack.Clear();
                 App.UpdateBackButtonVisibility(Frame);
             }

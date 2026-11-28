@@ -107,6 +107,7 @@ namespace TelegramClient.UWP.Views
         public DialogDetailsView()
         {
             InitializeComponent();
+            NavigationCacheMode = NavigationCacheMode.Enabled;
             MessagesListView.ItemsSource = _messages;
             StickerPackTabs.ItemsSource = _stickerTabs;
             StickerGridView.ItemsSource = _pickerStickers;
@@ -142,7 +143,7 @@ namespace TelegramClient.UWP.Views
             _chatUnreadCount = 0;
             int loadToken = ++_navLoadSeq;
             _suppressAutoLoadOlderUntilUtc = DateTime.UtcNow.AddMilliseconds(900);
-            bool isEmbedded = Frame != (Window.Current.Content as Frame);
+            bool isEmbedded = Frame != App.RootFrame;
             if (BackButton != null)
                 BackButton.Visibility = (isEmbedded && !Frame.CanGoBack) ? Visibility.Collapsed : Visibility.Visible;
             if (!isEmbedded)
@@ -186,6 +187,14 @@ namespace TelegramClient.UWP.Views
             svc.ActiveChatRefreshRequested += OnActiveChatRefreshRequested;
             svc.ScheduledMessagesUpdated += OnScheduledMessagesUpdated;
             svc.TranscriptionUpdated += OnTranscriptionUpdated;
+            if (App.MusicPlayer != null)
+                App.MusicPlayer.PlaybackStateChanged += OnMusicPlayerPlaybackStateChanged;
+            try
+            {
+                if (Window.Current?.CoreWindow != null)
+                    Window.Current.CoreWindow.KeyDown += OnDialogCoreWindowKeyDown;
+            }
+            catch { }
 
             _hasMoreOlderHistory = true;
             _pendingPhotos.Clear();
@@ -194,6 +203,15 @@ namespace TelegramClient.UWP.Views
             ScheduledMessagesBanner.Visibility = Visibility.Collapsed;
             MessageBoxInput.Text = svc.GetDraft(_peer) ?? string.Empty;
             UpdateSendOrMicButton();
+
+            ClearReplyOrEdit();
+            ChatSearchBar.Visibility = Visibility.Collapsed;
+            PhotoViewerOverlay.Visibility = Visibility.Collapsed;
+            VideoViewerOverlay.Visibility = Visibility.Collapsed;
+            StickerEmojiPanel.Visibility = Visibility.Collapsed;
+            VoiceErrorBanner.Visibility = Visibility.Collapsed;
+            if (!string.Equals(svc.ActiveChatPeerKey ?? string.Empty, _loadedPeerKey, StringComparison.Ordinal))
+                PinnedMessageBanner.Visibility = Visibility.Collapsed;
 
             BindHeader();
             UpdateBottomBarMode();
@@ -262,6 +280,14 @@ namespace TelegramClient.UWP.Views
             svc.ActiveChatRefreshRequested -= OnActiveChatRefreshRequested;
             svc.ScheduledMessagesUpdated -= OnScheduledMessagesUpdated;
             svc.TranscriptionUpdated -= OnTranscriptionUpdated;
+            if (App.MusicPlayer != null)
+                App.MusicPlayer.PlaybackStateChanged -= OnMusicPlayerPlaybackStateChanged;
+            try
+            {
+                if (Window.Current?.CoreWindow != null)
+                    Window.Current.CoreWindow.KeyDown -= OnDialogCoreWindowKeyDown;
+            }
+            catch { }
             _pendingPhotos.Clear();
             PendingPhotosBar.Visibility = Visibility.Collapsed;
 
@@ -318,12 +344,53 @@ namespace TelegramClient.UWP.Views
                 HideStickerPanel();
                 return true;
             }
-            if (Frame != (Window.Current.Content as Frame) && Frame.CanGoBack)
+            if (Frame != App.RootFrame && Frame.CanGoBack)
             {
                 Frame.GoBack();
                 return true;
             }
             return false;
+        }
+
+        private static bool IsDialogDescendant(DependencyObject child, DependencyObject ancestor)
+        {
+            var cur = child;
+            while (cur != null)
+            {
+                if (ReferenceEquals(cur, ancestor)) return true;
+                cur = VisualTreeHelper.GetParent(cur);
+            }
+            return false;
+        }
+
+        private void OnDialogCoreWindowKeyDown(Windows.UI.Core.CoreWindow sender, Windows.UI.Core.KeyEventArgs e)
+        {
+            if (e.Handled) return;
+            if (TelegramAppService.Instance.IsAppLocked) return;
+
+            var focused = FocusManager.GetFocusedElement() as DependencyObject;
+            bool isActive = (Frame == App.RootFrame && Frame?.Content == this) || IsDialogDescendant(focused, this);
+            if (!isActive) return;
+
+            if (e.VirtualKey == VirtualKey.Escape)
+            {
+                if (HandleHardwareBack())
+                    e.Handled = true;
+                return;
+            }
+
+            bool ctrlDown = false;
+            try
+            {
+                ctrlDown = (sender.GetKeyState(VirtualKey.Control) & Windows.UI.Core.CoreVirtualKeyStates.Down)
+                    == Windows.UI.Core.CoreVirtualKeyStates.Down;
+            }
+            catch { }
+            if (ctrlDown && e.VirtualKey == VirtualKey.F)
+            {
+                OpenInChatSearch();
+                e.Handled = true;
+            }
         }
 
         private void InputPane_Showing(InputPane sender, InputPaneVisibilityEventArgs args)
@@ -434,19 +501,36 @@ namespace TelegramClient.UWP.Views
             _with = svc.GetPeerObject(_peer) ?? _with;
             _isChannel = PeerUiHelper.IsBroadcastChannel(_with);
 
+            bool isSecret = TelegramAppService.IsSecretChatPeer(_peer);
+            var secretRec = isSecret ? svc.GetSecretChatInfo(_peer) : null;
+            var partnerUser = isSecret && secretRec != null ? svc.GetUser(secretRec.PartnerUserId) : null;
+
             PeerAvatarBrush.ImageSource = null;
-            var title = PeerUiHelper.GetTitle(_with, selfId);
+            var title = isSecret && partnerUser != null
+                ? "\U0001F512 " + PeerUiHelper.GetTitle(partnerUser, selfId)
+                : PeerUiHelper.GetTitle(_with, selfId);
             _rawPeerTitle = title;
             PeerTitleText.Text = (title ?? "Chat").ToUpper();
             PeerInitialsText.Text = PeerUiHelper.GetInitials(title, false);
             PeerInitialsText.Visibility = isSaved ? Visibility.Collapsed : Visibility.Visible;
             PeerSavedIcon.Visibility = isSaved ? Visibility.Visible : Visibility.Collapsed;
             PeerAvatarEllipse.Fill = PeerUiHelper.GetAvatarBrush(_peer != null ? _peer.ID : 0, isSaved);
-            HeaderVerifiedIcon.Visibility = PeerUiHelper.IsVerified(_with) ? Visibility.Visible : Visibility.Collapsed;
-            bool canVoiceCall = _peer is PeerUser cpu && cpu.user_id != selfId && _with is User cu && !cu.IsBot && !cu.flags.HasFlag(User.Flags.deleted);
+            HeaderVerifiedIcon.Visibility = !isSecret && PeerUiHelper.IsVerified(_with) ? Visibility.Visible : Visibility.Collapsed;
+            bool canVoiceCall = !isSecret && _peer is PeerUser cpu && cpu.user_id != selfId && _with is User cu && !cu.IsBot && !cu.flags.HasFlag(User.Flags.deleted);
             CallPeerButton.Visibility = canVoiceCall ? Visibility.Visible : Visibility.Collapsed;
 
-            if (isSaved)
+            if (isSecret)
+            {
+                if (secretRec == null || secretRec.State == SecretChatState.Discarded)
+                    _defaultSubtitleText = AppResources.Get("SecretChatDiscardedStatus", "Secret chat closed");
+                else if (secretRec.State == SecretChatState.Waiting)
+                    _defaultSubtitleText = AppResources.Get("SecretChatWaitingStatus", "Waiting for partner to accept...");
+                else if (secretRec.TtlSeconds > 0)
+                    _defaultSubtitleText = AppResources.Get("SecretChatEncryptedStatus", "End-to-end encrypted") + " · " + secretRec.TtlSeconds + "s";
+                else
+                    _defaultSubtitleText = AppResources.Get("SecretChatEncryptedStatus", "End-to-end encrypted");
+            }
+            else if (isSaved)
             {
                 _defaultSubtitleText = string.Empty;
             }
@@ -500,13 +584,16 @@ namespace TelegramClient.UWP.Views
             _with = svc.GetPeerObject(_peer) ?? _with;
             _isChannel = PeerUiHelper.IsBroadcastChannel(_with);
 
-            bool needJoin = PeerUiHelper.NeedJoinPeer(_with);
-            bool canSend = PeerUiHelper.CanSendMessages(_with, _peer);
+            bool isSecret = TelegramAppService.IsSecretChatPeer(_peer);
+            bool needJoin = !isSecret && PeerUiHelper.NeedJoinPeer(_with);
+            bool canSend = isSecret
+                ? (svc.GetSecretChatInfo(_peer)?.State == SecretChatState.Active)
+                : PeerUiHelper.CanSendMessages(_with, _peer);
             MenuSendSilentItem.Visibility = canSend ? Visibility.Visible : Visibility.Collapsed;
-            MenuScheduleItem.Visibility = canSend ? Visibility.Visible : Visibility.Collapsed;
+            MenuScheduleItem.Visibility = (canSend && !isSecret) ? Visibility.Visible : Visibility.Collapsed;
             MenuAutoDeleteItem.Visibility = (canSend && !needJoin) ? Visibility.Visible : Visibility.Collapsed;
-            AttachChecklistItem.Visibility = (canSend && svc.IsCurrentUserPremium) ? Visibility.Visible : Visibility.Collapsed;
-            AttachPollItem.Visibility = (canSend && !(_peer is PeerUser cpu && cpu.user_id != svc.CurrentUserId))
+            AttachChecklistItem.Visibility = (canSend && !isSecret && svc.IsCurrentUserPremium) ? Visibility.Visible : Visibility.Collapsed;
+            AttachPollItem.Visibility = (canSend && !isSecret && !(_peer is PeerUser cpu && cpu.user_id != svc.CurrentUserId))
                 ? Visibility.Visible
                 : Visibility.Collapsed;
 
@@ -559,6 +646,13 @@ namespace TelegramClient.UWP.Views
                 : "ms-appx:///Assets/Images/W10M/ic_mutechannel_2x.png"));
         }
 
+        private static string FormatSlowModeShort(int seconds)
+        {
+            if (seconds < 60) return seconds.ToString(System.Globalization.CultureInfo.InvariantCulture) + "s";
+            if (seconds < 3600) return (seconds / 60).ToString(System.Globalization.CultureInfo.InvariantCulture) + "m";
+            return (seconds / 3600).ToString(System.Globalization.CultureInfo.InvariantCulture) + "h";
+        }
+
         private async void LoadPinnedMessageAsync()
         {
             try
@@ -577,6 +671,8 @@ namespace TelegramClient.UWP.Views
                             _defaultSubtitleText = cf.online_count > 0
                                 ? AppResources.Format("MembersOnlineCountFmt", "{0} members, {1} online", cf.participants_count, cf.online_count)
                                 : AppResources.Format("MembersCountFmt", "{0} members", cf.participants_count);
+                            if (cf.flags.HasFlag(ChannelFull.Flags.has_slowmode_seconds) && cf.slowmode_seconds > 0)
+                                _defaultSubtitleText += " · \u23F1 " + FormatSlowModeShort(cf.slowmode_seconds);
                         }
                         else
                         {
@@ -1586,6 +1682,7 @@ namespace TelegramClient.UWP.Views
             string wpUrl = null, wpSite = null, wpTitle = null, wpDesc = null;
             string pollQ = null, pollMeta = null;
             ObservableCollection<PollOptionItem> pollOpts = null;
+            string pollSolution = null;
             string todoTitle = null;
             ObservableCollection<TodoRowItem> todoItems = null;
             double photoMaxW = 256, photoMaxH = 280, photoPhW = 220, photoPhH = 148;
@@ -1727,6 +1824,8 @@ namespace TelegramClient.UWP.Views
                             });
                         }
                     }
+                    if (mmp.results != null && !string.IsNullOrWhiteSpace(mmp.results.solution))
+                        pollSolution = mmp.results.solution;
                 }
                 else if (msg.media is MessageMediaToDo mtd && mtd.todo != null)
                 {
@@ -1906,6 +2005,7 @@ namespace TelegramClient.UWP.Views
                 WebPageDescription = wpDesc,
                 PollQuestion = pollQ,
                 PollMetaText = pollMeta,
+                PollSolution = pollSolution,
                 PollOptions = pollOpts,
                 TodoTitle = todoTitle,
                 TodoItems = todoItems,
@@ -1913,7 +2013,8 @@ namespace TelegramClient.UWP.Views
                 InlineButtonRows = BuildInlineButtonRows(msg),
                 GroupedId = msg != null ? msg.grouped_id : 0,
                 ShowTranscribeButton = svc.IsCurrentUserPremium,
-                MessageFontSize = svc.MessageFontSize
+                MessageFontSize = svc.MessageFontSize,
+                IsPlaying = kind == MessageMediaKind.Audio && App.MusicPlayer != null && App.MusicPlayer.IsTrackPlaying(_peer, mBase != null ? mBase.ID : 0)
             };
         }
 
@@ -2283,17 +2384,40 @@ namespace TelegramClient.UWP.Views
 
         private void MessageBoxInput_KeyDown(object sender, KeyRoutedEventArgs e)
         {
+            bool shiftDown = false;
+            bool ctrlDown = false;
+            try
+            {
+                var cw = Windows.UI.Core.CoreWindow.GetForCurrentThread();
+                if (cw != null)
+                {
+                    shiftDown = (cw.GetKeyState(VirtualKey.Shift) & Windows.UI.Core.CoreVirtualKeyStates.Down) == Windows.UI.Core.CoreVirtualKeyStates.Down;
+                    ctrlDown = (cw.GetKeyState(VirtualKey.Control) & Windows.UI.Core.CoreVirtualKeyStates.Down) == Windows.UI.Core.CoreVirtualKeyStates.Down;
+                }
+            }
+            catch { }
+
+            if (ctrlDown)
+            {
+                if (e.Key == VirtualKey.B) { e.Handled = true; ApplyMarkdownToken("**"); return; }
+                if (e.Key == VirtualKey.I) { e.Handled = true; ApplyMarkdownToken("__"); return; }
+                if (e.Key == VirtualKey.K) { e.Handled = true; _ = InsertMarkdownLinkAsync(); return; }
+                if (e.Key == VirtualKey.F) { e.Handled = true; OpenInChatSearch(); return; }
+            }
+
+            if (e.Key == VirtualKey.Up && string.IsNullOrEmpty(MessageBoxInput.Text) && _editTarget == null && !TelegramAppService.IsSecretChatPeer(_peer))
+            {
+                var lastOut = _messages.LastOrDefault(m => m != null && m.IsOut && !m.IsService && m.MessageId > 0 && !string.IsNullOrEmpty(m.Text));
+                if (lastOut != null)
+                {
+                    e.Handled = true;
+                    StartEditingMessageItem(lastOut);
+                    return;
+                }
+            }
+
             if (e.Key == VirtualKey.Enter && TelegramAppService.Instance.SendByEnter)
             {
-                bool shiftDown = false;
-                try
-                {
-                    var cw = Windows.UI.Core.CoreWindow.GetForCurrentThread();
-                    if (cw != null)
-                        shiftDown = (cw.GetKeyState(VirtualKey.Shift) & Windows.UI.Core.CoreVirtualKeyStates.Down) == Windows.UI.Core.CoreVirtualKeyStates.Down;
-                }
-                catch { }
-
                 if (!shiftDown)
                 {
                     e.Handled = true;
@@ -3305,6 +3429,25 @@ namespace TelegramClient.UWP.Views
 
         // --- Attachments (Photo / Video / Document / Poll / Checklist) & Premium ---
 
+        private async void EditPendingPhotoButton_Click(object sender, RoutedEventArgs e)
+        {
+            var att = (sender as FrameworkElement)?.DataContext as PendingPhotoAttachment;
+            if (att?.JpegBytes == null || att.JpegBytes.Length == 0) return;
+
+            var edited = await PhotoEditorDialog.EditPhotoAsync(att.JpegBytes);
+            if (edited == null || edited.Length == 0) return;
+
+            att.JpegBytes = edited;
+            var previewBmp = new BitmapImage { DecodePixelWidth = 120 };
+            using (var rms = new InMemoryRandomAccessStream())
+            {
+                await rms.WriteAsync(edited.AsBuffer());
+                rms.Seek(0);
+                await previewBmp.SetSourceAsync(rms);
+            }
+            att.Preview = previewBmp;
+        }
+
         private void RemovePendingPhotoButton_Click(object sender, RoutedEventArgs e)
         {
             var att = (sender as FrameworkElement)?.DataContext as PendingPhotoAttachment;
@@ -3818,11 +3961,58 @@ namespace TelegramClient.UWP.Views
 
         // --- Media Players (Voice Opus WAV / Video / Docs / Links / Polls) ---
 
+        private void OnMusicPlayerPlaybackStateChanged(object sender, EventArgs e)
+        {
+            var mp = App.MusicPlayer;
+            if (mp == null) return;
+            for (int i = 0; i < _messages.Count; i++)
+            {
+                var m = _messages[i];
+                if (m != null && m.MediaKind == MessageMediaKind.Audio)
+                    m.IsPlaying = mp.IsTrackPlaying(_peer, m.MessageId);
+            }
+        }
+
         private async void AudioMedia_Tapped(object sender, TappedRoutedEventArgs e)
         {
             e.Handled = true;
             var item = (sender as FrameworkElement)?.DataContext as MessageItem;
             if (item?.DocumentMedia == null) return;
+
+            if (item.MediaKind == MessageMediaKind.Audio && App.MusicPlayer != null)
+            {
+                if (App.MusicPlayer.IsTrackCurrent(_peer, item.MessageId))
+                {
+                    App.MusicPlayer.TogglePlayPause();
+                    return;
+                }
+
+                StopVoicePlayback();
+                var queue = new List<Controls.MusicTrackEntry>();
+                int startIdx = 0;
+                for (int i = 0; i < _messages.Count; i++)
+                {
+                    var cand = _messages[i];
+                    if (cand != null && cand.MediaKind == MessageMediaKind.Audio && cand.DocumentMedia != null)
+                    {
+                        var audAttr = cand.DocumentMedia.attributes?.OfType<DocumentAttributeAudio>().FirstOrDefault();
+                        if (ReferenceEquals(cand, item) || (cand.MessageId > 0 && cand.MessageId == item.MessageId))
+                            startIdx = queue.Count;
+                        queue.Add(new Controls.MusicTrackEntry
+                        {
+                            Peer = _peer,
+                            MessageId = cand.MessageId,
+                            Document = cand.DocumentMedia,
+                            Title = cand.AudioTitle,
+                            Performer = audAttr?.performer,
+                            DurationSeconds = audAttr != null ? audAttr.duration : 0
+                        });
+                    }
+                }
+                if (queue.Count > 0)
+                    await App.MusicPlayer.PlayQueueAsync(queue, startIdx);
+                return;
+            }
 
             if (_playingAudioItem == item)
             {
@@ -4190,7 +4380,7 @@ namespace TelegramClient.UWP.Views
 
         private bool CanPinMessages()
         {
-            if (_peer == null) return false;
+            if (_peer == null || TelegramAppService.IsSecretChatPeer(_peer)) return false;
             if (_peer is PeerUser || _peer is PeerChat) return true;
             if (_with is Channel ch)
             {
@@ -4209,7 +4399,10 @@ namespace TelegramClient.UWP.Views
             if (item == null || item.IsService || item.IsDateSeparator) return;
 
             _contextMenuTarget = item;
-            bool canSend = PeerUiHelper.CanSendMessages(_with, _peer);
+            bool isSecret = TelegramAppService.IsSecretChatPeer(_peer);
+            bool canSend = isSecret
+                ? (TelegramAppService.Instance.GetSecretChatInfo(_peer)?.State == SecretChatState.Active)
+                : PeerUiHelper.CanSendMessages(_with, _peer);
 
             MsgActRetryBtn.Visibility = (item.IsFailed && !string.IsNullOrEmpty(item.Text)) ? Visibility.Visible : Visibility.Collapsed;
 
@@ -4225,12 +4418,12 @@ namespace TelegramClient.UWP.Views
                 MsgActSmartCodeBtn.Visibility = Visibility.Collapsed;
             }
 
-            MsgActReplyBtn.Visibility = (canSend && item.MessageId > 0) ? Visibility.Visible : Visibility.Collapsed;
-            MsgActQuoteBtn.Visibility = (canSend && item.MessageId > 0 && !string.IsNullOrWhiteSpace(item.Text)) ? Visibility.Visible : Visibility.Collapsed;
-            MsgActForwardBtn.Visibility = item.MessageId > 0 ? Visibility.Visible : Visibility.Collapsed;
-            MsgActSaveToCloudBtn.Visibility = (item.MessageId > 0 && !(_peer is PeerUser puSelf && puSelf.user_id == TelegramAppService.Instance.CurrentUserId))
+            MsgActReplyBtn.Visibility = (canSend && !isSecret && item.MessageId > 0) ? Visibility.Visible : Visibility.Collapsed;
+            MsgActQuoteBtn.Visibility = (canSend && !isSecret && item.MessageId > 0 && !string.IsNullOrWhiteSpace(item.Text)) ? Visibility.Visible : Visibility.Collapsed;
+            MsgActForwardBtn.Visibility = (!isSecret && item.MessageId > 0) ? Visibility.Visible : Visibility.Collapsed;
+            MsgActSaveToCloudBtn.Visibility = (!isSecret && item.MessageId > 0 && !(_peer is PeerUser puSelf && puSelf.user_id == TelegramAppService.Instance.CurrentUserId))
                 ? Visibility.Visible : Visibility.Collapsed;
-            MsgActSelectBtn.Visibility = (item.MessageId > 0 && !item.IsDateSeparator && !item.IsService)
+            MsgActSelectBtn.Visibility = (!isSecret && item.MessageId > 0 && !item.IsDateSeparator && !item.IsService)
                 ? Visibility.Visible : Visibility.Collapsed;
             MsgActCopyBtn.Visibility = !string.IsNullOrEmpty(item.Text) ? Visibility.Visible : Visibility.Collapsed;
             MsgActCopyLinkBtn.Visibility = (item.MessageId > 0 && _peer is PeerChannel) ? Visibility.Visible : Visibility.Collapsed;
@@ -4270,7 +4463,8 @@ namespace TelegramClient.UWP.Views
                 MsgActTranslateBtn.Visibility = Visibility.Collapsed;
             }
 
-            MsgActEditBtn.Visibility = (canSend && item.MessageId > 0 && item.IsOut && !string.IsNullOrEmpty(item.Text)) ? Visibility.Visible : Visibility.Collapsed;
+            MsgActEditBtn.Visibility = (canSend && !isSecret && item.MessageId > 0 && item.IsOut && !string.IsNullOrEmpty(item.Text)) ? Visibility.Visible : Visibility.Collapsed;
+            MsgActReplaceMediaBtn.Visibility = (canSend && !isSecret && item.MessageId > 0 && item.IsOut && (item.MediaKind == MessageMediaKind.Photo || item.MediaKind == MessageMediaKind.Video || item.MediaKind == MessageMediaKind.Document)) ? Visibility.Visible : Visibility.Collapsed;
             MsgActSaveMediaBtn.Visibility = (item.PhotoMedia != null || item.DocumentMedia != null) ? Visibility.Visible : Visibility.Collapsed;
             MsgActSaveGifBtn.Visibility = (item.MediaKind == MessageMediaKind.Gif && item.DocumentMedia != null) ? Visibility.Visible : Visibility.Collapsed;
 
@@ -4588,6 +4782,11 @@ namespace TelegramClient.UWP.Views
         {
             var item = _contextMenuTarget;
             CloseFastMessageActionPopup();
+            StartEditingMessageItem(item);
+        }
+
+        private void StartEditingMessageItem(MessageItem item)
+        {
             if (item == null || string.IsNullOrEmpty(item.Text)) return;
             _replyTarget = null;
             _editTarget = item;
@@ -4597,6 +4796,70 @@ namespace TelegramClient.UWP.Views
             MessageBoxInput.Text = item.Text;
             MessageBoxInput.Focus(FocusState.Programmatic);
             UpdateSendOrMicButton();
+        }
+
+        private async void MsgActReplaceMediaBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var item = _contextMenuTarget;
+            CloseFastMessageActionPopup();
+            if (item == null || item.MessageId <= 0 || _peer == null || TelegramAppService.IsSecretChatPeer(_peer))
+                return;
+
+            var svc = TelegramAppService.Instance;
+            StorageFile pickedFile = null;
+            try
+            {
+                await System.Threading.Tasks.Task.Delay(80);
+                var picker = new FileOpenPicker
+                {
+                    ViewMode = PickerViewMode.Thumbnail,
+                    SuggestedStartLocation = PickerLocationId.PicturesLibrary
+                };
+                picker.FileTypeFilter.Add("*");
+
+                svc.IsPickerOpen = true;
+                try { pickedFile = await picker.PickSingleFileAsync(); }
+                finally { svc.IsPickerOpen = false; }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("ReplaceMedia picker error: " + ex.Message);
+                return;
+            }
+            if (pickedFile == null) return;
+
+            var captionBox = new TextBox
+            {
+                Header = AppResources.Get("CaptionOptional", "Caption"),
+                Text = item.Text ?? string.Empty,
+                AcceptsReturn = true,
+                TextWrapping = TextWrapping.Wrap
+            };
+            var dlg = new ContentDialog
+            {
+                Title = AppResources.Get("ReplaceMediaMenu", "Replace media"),
+                Content = captionBox,
+                PrimaryButtonText = AppResources.Get("Save", "Save"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+            if (await UiDialogHelper.ShowSafeAsync(dlg) != ContentDialogResult.Primary)
+                return;
+
+            HistoryLoadingBar.Visibility = Visibility.Visible;
+            try
+            {
+                await svc.ReplaceMessageMediaAsync(_peer, item.MessageId, pickedFile, captionBox.Text);
+                FetchRemoteHistoryAsync(silent: true);
+            }
+            catch (Exception ex)
+            {
+                Log.Write("ReplaceMessageMediaAsync error: " + ex.Message);
+                ShowVoiceError(ex.Message);
+            }
+            finally
+            {
+                HistoryLoadingBar.Visibility = Visibility.Collapsed;
+            }
         }
 
         private void MsgActSaveMediaBtn_Click(object sender, RoutedEventArgs e)
@@ -5203,6 +5466,11 @@ namespace TelegramClient.UWP.Views
         private void FormatTokenButton_Click(object sender, RoutedEventArgs e)
         {
             var token = (sender as FrameworkElement)?.Tag as string;
+            ApplyMarkdownToken(token);
+        }
+
+        private void ApplyMarkdownToken(string token)
+        {
             if (string.IsNullOrEmpty(token) || MessageBoxInput == null) return;
 
             string text = MessageBoxInput.Text ?? string.Empty;
@@ -5216,6 +5484,23 @@ namespace TelegramClient.UWP.Views
                 MessageBoxInput.Text = text.Insert(insertAt, "> ");
                 MessageBoxInput.SelectionStart = selStart + 2;
                 MessageBoxInput.SelectionLength = 0;
+            }
+            else if (token == "```")
+            {
+                if (selLen > 0)
+                {
+                    string selected = text.Substring(selStart, selLen);
+                    string wrapped = "```\n" + selected + "\n```";
+                    MessageBoxInput.Text = text.Substring(0, selStart) + wrapped + text.Substring(selStart + selLen);
+                    MessageBoxInput.SelectionStart = selStart + 4;
+                    MessageBoxInput.SelectionLength = selLen;
+                }
+                else
+                {
+                    MessageBoxInput.Text = text.Insert(selStart, "```\n\n```");
+                    MessageBoxInput.SelectionStart = selStart + 4;
+                    MessageBoxInput.SelectionLength = 0;
+                }
             }
             else if (selLen > 0)
             {
@@ -5232,6 +5517,55 @@ namespace TelegramClient.UWP.Views
                 MessageBoxInput.SelectionStart = selStart + token.Length;
                 MessageBoxInput.SelectionLength = 0;
             }
+            MessageBoxInput.Focus(FocusState.Programmatic);
+        }
+
+        private void FormatLinkButton_Click(object sender, RoutedEventArgs e)
+        {
+            _ = InsertMarkdownLinkAsync();
+        }
+
+        private async System.Threading.Tasks.Task InsertMarkdownLinkAsync()
+        {
+            if (MessageBoxInput == null) return;
+            string text = MessageBoxInput.Text ?? string.Empty;
+            int selStart = Math.Max(0, Math.Min(text.Length, MessageBoxInput.SelectionStart));
+            int selLen = Math.Max(0, Math.Min(text.Length - selStart, MessageBoxInput.SelectionLength));
+            string selected = selLen > 0 ? text.Substring(selStart, selLen) : string.Empty;
+
+            var labelBox = new TextBox
+            {
+                Header = AppResources.Get("FormatLinkTextLabel", "Text"),
+                Text = selected,
+                Margin = new Thickness(0, 0, 0, 8)
+            };
+            var urlBox = new TextBox
+            {
+                Header = "URL",
+                PlaceholderText = "https://telegram.org"
+            };
+            var stack = new StackPanel();
+            stack.Children.Add(labelBox);
+            stack.Children.Add(urlBox);
+
+            var dlg = new ContentDialog
+            {
+                Title = AppResources.Get("FormatLinkPrompt", "Create Link"),
+                Content = stack,
+                PrimaryButtonText = AppResources.Get("Ok", "OK"),
+                SecondaryButtonText = AppResources.Get("Cancel", "Cancel")
+            };
+            if (await UiDialogHelper.ShowSafeAsync(dlg) != ContentDialogResult.Primary)
+                return;
+
+            string url = (urlBox.Text ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(url)) return;
+            if (!url.Contains("://")) url = "https://" + url;
+            string label = string.IsNullOrWhiteSpace(labelBox.Text) ? url : labelBox.Text.Trim();
+            string md = "[" + label + "](" + url + ")";
+            MessageBoxInput.Text = text.Substring(0, selStart) + md + text.Substring(selStart + selLen);
+            MessageBoxInput.SelectionStart = selStart + md.Length;
+            MessageBoxInput.SelectionLength = 0;
             MessageBoxInput.Focus(FocusState.Programmatic);
         }
 
@@ -5299,10 +5633,15 @@ namespace TelegramClient.UWP.Views
             SmartRepliesBar.Visibility = Visibility.Visible;
         }
 
-        private void MenuSearchItem_Click(object sender, RoutedEventArgs e)
+        private void OpenInChatSearch()
         {
             ChatSearchBar.Visibility = Visibility.Visible;
             ChatSearchBox.Focus(FocusState.Programmatic);
+        }
+
+        private void MenuSearchItem_Click(object sender, RoutedEventArgs e)
+        {
+            OpenInChatSearch();
         }
 
         private void CloseChatSearchButton_Click(object sender, RoutedEventArgs e)
@@ -5367,18 +5706,41 @@ namespace TelegramClient.UWP.Views
             if (_peer == null) return;
             var svc = TelegramAppService.Instance;
             int currentTtl = await svc.GetPeerHistoryTtlAsync(_peer);
+            bool isSecret = TelegramAppService.IsSecretChatPeer(_peer);
 
             var combo = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
             combo.Items.Add(new ComboBoxItem { Tag = "0", Content = AppResources.Get("AutoDeleteOff", "Off") });
-            combo.Items.Add(new ComboBoxItem { Tag = "86400", Content = AppResources.Get("AutoDelete1Day", "24 hours") });
-            combo.Items.Add(new ComboBoxItem { Tag = "604800", Content = AppResources.Get("AutoDelete1Week", "7 days") });
-            combo.Items.Add(new ComboBoxItem { Tag = "2678400", Content = AppResources.Get("AutoDelete1Month", "1 month") });
+            if (isSecret)
+            {
+                combo.Items.Add(new ComboBoxItem { Tag = "5", Content = "5s" });
+                combo.Items.Add(new ComboBoxItem { Tag = "15", Content = "15s" });
+                combo.Items.Add(new ComboBoxItem { Tag = "30", Content = "30s" });
+                combo.Items.Add(new ComboBoxItem { Tag = "60", Content = "1m" });
+                combo.Items.Add(new ComboBoxItem { Tag = "3600", Content = "1h" });
+                combo.Items.Add(new ComboBoxItem { Tag = "86400", Content = AppResources.Get("AutoDelete1Day", "24 hours") });
+                int sel = 0;
+                for (int i = 0; i < combo.Items.Count; i++)
+                {
+                    if (int.TryParse((combo.Items[i] as ComboBoxItem)?.Tag as string, out int v) && v == currentTtl)
+                    {
+                        sel = i;
+                        break;
+                    }
+                }
+                combo.SelectedIndex = sel;
+            }
+            else
+            {
+                combo.Items.Add(new ComboBoxItem { Tag = "86400", Content = AppResources.Get("AutoDelete1Day", "24 hours") });
+                combo.Items.Add(new ComboBoxItem { Tag = "604800", Content = AppResources.Get("AutoDelete1Week", "7 days") });
+                combo.Items.Add(new ComboBoxItem { Tag = "2678400", Content = AppResources.Get("AutoDelete1Month", "1 month") });
 
-            int selIdx = 0;
-            if (currentTtl > 0 && currentTtl <= 129600) selIdx = 1;
-            else if (currentTtl > 129600 && currentTtl <= 1209600) selIdx = 2;
-            else if (currentTtl > 1209600) selIdx = 3;
-            combo.SelectedIndex = selIdx;
+                int selIdx = 0;
+                if (currentTtl > 0 && currentTtl <= 129600) selIdx = 1;
+                else if (currentTtl > 129600 && currentTtl <= 1209600) selIdx = 2;
+                else if (currentTtl > 1209600) selIdx = 3;
+                combo.SelectedIndex = selIdx;
+            }
 
             var dlg = new ContentDialog
             {
@@ -6671,6 +7033,8 @@ namespace TelegramClient.UWP.Views
                     CameraCaptionBox.Visibility = Visibility.Visible;
                     CameraCapturedVideoPlayer.Visibility = Visibility.Collapsed;
                     CameraCapturedImage.Visibility = Visibility.Visible;
+                    if (CameraEditPhotoButton != null)
+                        CameraEditPhotoButton.Visibility = Visibility.Visible;
                     using (var st = await outFile.OpenReadAsync())
                     {
                         var bmp = new BitmapImage();
@@ -6804,6 +7168,8 @@ namespace TelegramClient.UWP.Views
             {
                 CameraCapturedImage.Visibility = Visibility.Collapsed;
                 CameraCapturedVideoPlayer.Visibility = Visibility.Visible;
+                if (CameraEditPhotoButton != null)
+                    CameraEditPhotoButton.Visibility = Visibility.Collapsed;
                 CameraCaptionBox.Text = string.Empty;
                 CameraCaptionBox.Visibility = _capturedIsRound ? Visibility.Collapsed : Visibility.Visible;
                 if (_cameraPreviewVideoStream != null)
@@ -6834,9 +7200,39 @@ namespace TelegramClient.UWP.Views
                 _cameraPreviewVideoStream = null;
             }
             CameraCapturedImage.Source = null;
+            if (CameraEditPhotoButton != null)
+                CameraEditPhotoButton.Visibility = Visibility.Collapsed;
             CameraCapturedReviewPanel.Visibility = Visibility.Collapsed;
             CameraTopToolbar.Visibility = Visibility.Visible;
             CameraBottomControls.Visibility = Visibility.Visible;
+        }
+
+        private async void CameraEditPhotoButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_capturedCameraFile == null || _capturedIsVideo) return;
+            try
+            {
+                var buf = await FileIO.ReadBufferAsync(_capturedCameraFile);
+                var bytes = buf != null ? buf.ToArray() : null;
+                if (bytes == null || bytes.Length == 0) return;
+
+                var edited = await PhotoEditorDialog.EditPhotoAsync(bytes);
+                if (edited == null || edited.Length == 0) return;
+
+                await FileIO.WriteBytesAsync(_capturedCameraFile, edited);
+                using (var ms = new InMemoryRandomAccessStream())
+                {
+                    await ms.WriteAsync(edited.AsBuffer());
+                    ms.Seek(0);
+                    var bmp = new BitmapImage();
+                    await bmp.SetSourceAsync(ms);
+                    CameraCapturedImage.Source = bmp;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("CameraEditPhotoButton_Click error: " + ex.Message);
+            }
         }
 
         private async void CameraConfirmSendButton_Click(object sender, RoutedEventArgs e)

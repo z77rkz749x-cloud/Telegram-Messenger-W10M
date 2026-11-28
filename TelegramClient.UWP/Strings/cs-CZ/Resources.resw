@@ -71,10 +71,16 @@ Tvůrci původního Telegramu:
 • Pavel Durov a Nikolai Durov — zakladatelé a tvůrci Telegramu, 2013.
 • Telegram Messenger LLP a Telegram FZ-LLC — původní platforma, design a globální cloudová infrastruktura.
 • Evgeny Nadymov — tvůrce původní aplikace Telegram pro Windows Phone.
-• Vydání Windows 10 Mobile 1.0.0.0 — vestavěný fotoaparát s kruhovými videi a časovačem, okamžité probuzení zprávou, rychlé menu zpráv, klasické přechody Windows Phone, tlačítka botů, připnutí, zmínky, cloudové koncepty, hry a 14 jazyků, anonymní přeposílání, zakládání skupin a kanálů, hromadný výběr zpráv, skok na datum, mazání historie, zvací odkazy a dlaždice chatů na Start.</value>
+• Vydání Windows 10 Mobile 1.0.1.0 — vestavěný fotoaparát s kruhovými videi a časovačem, okamžité probuzení zprávou, rychlé menu zpráv, klasické přechody Windows Phone, tlačítka botů, připnutí, zmínky, cloudové koncepty, hry a 14 jazyků, anonymní přeposílání, zakládání skupin a kanálů, hromadný výběr zpráv, skok na datum, mazání historie, zvací odkazy a dlaždice chatů na Start, přepínání až tří účtů, tajné chaty, odemykání Windows Hello, vestavěný editor fotek, nahrazení médií, vysvětlení kvízů, mini hudební přehrávač, statistiky kanálů, pomalý režim, filtry vyhledávání, QR karty a podpora Continuum.</value>
   </data>
   <data name="AccountDefault" xml:space="preserve">
     <value>Účet</value>
+  </data>
+  <data name="AccountSlotFmt" xml:space="preserve">
+    <value>Účet {0}</value>
+  </data>
+  <data name="AccountsHeader" xml:space="preserve">
+    <value>Účty</value>
   </data>
   <data name="ActionChoosingSticker" xml:space="preserve">
     <value>vybírá samolepku...</value>
@@ -105,6 +111,9 @@ Tvůrci původního Telegramu:
   </data>
   <data name="ActiveSessionsUpper" xml:space="preserve">
     <value>AKTIVNÍ RELACE</value>
+  </data>
+  <data name="AddAccountBtn" xml:space="preserve">
+    <value>Přidat účet</value>
   </data>
   <data name="AddContactAction" xml:space="preserve">
     <value>Přidat kontakt</value>
@@ -169,6 +178,9 @@ Tvůrci původního Telegramu:
   <data name="Audio" xml:space="preserve">
     <value>Zvuk</value>
   </data>
+  <data name="AudioFile" xml:space="preserve">
+    <value>Zvuková stopa</value>
+  </data>
   <data name="Auto" xml:space="preserve">
     <value>Auto</value>
   </data>
@@ -186,6 +198,12 @@ Tvůrci původního Telegramu:
   </data>
   <data name="AutoDeleteOff" xml:space="preserve">
     <value>Vypnuto</value>
+  </data>
+  <data name="AutoDeleteOffMsg" xml:space="preserve">
+    <value>Automatické mazání vypnuto</value>
+  </data>
+  <data name="AutoDeleteSetFmt" xml:space="preserve">
+    <value>Časovač mazání: {0}</value>
   </data>
   <data name="AutoDeleteStatusFmt" xml:space="preserve">
     <value>Auto-mazání · {0}</value>
@@ -355,6 +373,9 @@ Tvůrci původního Telegramu:
   <data name="CannotSendMessages" xml:space="preserve">
     <value>Do tohoto chatu nemůžete psát zprávy</value>
   </data>
+  <data name="CaptionOptional" xml:space="preserve">
+    <value>Popisek</value>
+  </data>
   <data name="CatAvatarsStickers" xml:space="preserve">
     <value>Avatary a samolepky</value>
   </data>
@@ -387,6 +408,9 @@ Tvůrci původního Telegramu:
   </data>
   <data name="ChannelLower" xml:space="preserve">
     <value>kanál</value>
+  </data>
+  <data name="ChannelStatsBtn" xml:space="preserve">
+    <value>Statistiky</value>
   </data>
   <data name="ChannelTitlePlaceholder" xml:space="preserve">
     <value>Název kanálu</value>
@@ -506,6 +530,9 @@ z více zařízení najednou.</value>
   <data name="ContactsUpper" xml:space="preserve">
     <value>KONTAKTY</value>
   </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Zkopírováno</value>
+  </data>
   <data name="CopiedLabel" xml:space="preserve">
     <value>Zkopírováno</value>
   </data>
@@ -514,6 +541,9 @@ z více zařízení najednou.</value>
   </data>
   <data name="CopyInviteLinkBtn" xml:space="preserve">
     <value>Pozvánka odkazem</value>
+  </data>
+  <data name="CopyLink" xml:space="preserve">
+    <value>Kopírovat odkaz</value>
   </data>
   <data name="CopyMessageLink" xml:space="preserve">
     <value>Kopírovat odkaz zprávy</value>
@@ -753,6 +783,12 @@ než jakákoli jiná aplikace.</value>
   <data name="Forever" xml:space="preserve">
     <value>Navždy</value>
   </data>
+  <data name="FormatLinkPrompt" xml:space="preserve">
+    <value>Vytvořit odkaz</value>
+  </data>
+  <data name="FormatLinkTextLabel" xml:space="preserve">
+    <value>Text</value>
+  </data>
   <data name="Forward" xml:space="preserve">
     <value>Přeposlat</value>
   </data>
@@ -953,6 +989,9 @@ Pozor: odhlášením dojde k odstranění tajných chatů v tomto zařízení.</
   <data name="MarkAsRead" xml:space="preserve">
     <value>Označit jako přečtené</value>
   </data>
+  <data name="MarkAsReadAction" xml:space="preserve">
+    <value>Označit jako přečtené</value>
+  </data>
   <data name="MarkAsUnread" xml:space="preserve">
     <value>Označit jako nepřečtené</value>
   </data>
@@ -1060,6 +1099,9 @@ Pozor: odhlášením dojde k odstranění tajných chatů v tomto zařízení.</
   </data>
   <data name="MessageTextSize" xml:space="preserve">
     <value>Velikost textu zpráv</value>
+  </data>
+  <data name="MessagesLabel" xml:space="preserve">
+    <value>Zprávy</value>
   </data>
   <data name="MicPermissionDenied" xml:space="preserve">
     <value>Přístup k mikrofonu byl odepřen</value>
@@ -1280,6 +1322,27 @@ Pozor: odhlášením dojde k odstranění tajných chatů v tomto zařízení.</
   <data name="Photo" xml:space="preserve">
     <value>Fotka</value>
   </data>
+  <data name="PhotoBrightnessLabel" xml:space="preserve">
+    <value>Jas</value>
+  </data>
+  <data name="PhotoContrastLabel" xml:space="preserve">
+    <value>Kontrast</value>
+  </data>
+  <data name="PhotoDrawBtn" xml:space="preserve">
+    <value>Kreslit</value>
+  </data>
+  <data name="PhotoEditorTitle" xml:space="preserve">
+    <value>Upravit fotku</value>
+  </data>
+  <data name="PhotoFlipBtn" xml:space="preserve">
+    <value>Převrátit</value>
+  </data>
+  <data name="PhotoRotateBtn" xml:space="preserve">
+    <value>Otočit</value>
+  </data>
+  <data name="PhotoUndoBtn" xml:space="preserve">
+    <value>Zpět</value>
+  </data>
   <data name="Photos" xml:space="preserve">
     <value>Fotky</value>
   </data>
@@ -1443,11 +1506,17 @@ vašich médií a chatů.</value>
   <data name="QrCameraUnavailable" xml:space="preserve">
     <value>Fotoaparát není k dispozici. Vyberte obrázek nebo vložte odkaz níže.</value>
   </data>
+  <data name="QrCodeBtn" xml:space="preserve">
+    <value>QR kód</value>
+  </data>
   <data name="QrLinkedSuccessFmt" xml:space="preserve">
     <value>Nové zařízení {0} bylo připojeno k vašemu účtu.</value>
   </data>
   <data name="QrLinkedSuccessTitle" xml:space="preserve">
     <value>Zařízení připojeno</value>
+  </data>
+  <data name="QrNoUsernamePrompt" xml:space="preserve">
+    <value>Pro sdílení QR kódu nejprve nastavte uživatelské jméno.</value>
   </data>
   <data name="QrNotFoundInImage" xml:space="preserve">
     <value>V tomto obrázku nebo odkazu nebyl nalezen platný přihlašovací kód Telegramu.</value>
@@ -1457,6 +1526,9 @@ vašich médií a chatů.</value>
   </data>
   <data name="QrProtocolPrompt" xml:space="preserve">
     <value>Potvrdit přihlášení na jiném zařízení pomocí otevřeného odkazu?</value>
+  </data>
+  <data name="QrSaveImageBtn" xml:space="preserve">
+    <value>Uložit obrázek</value>
   </data>
   <data name="QuizLabel" xml:space="preserve">
     <value>Kvíz</value>
@@ -1505,6 +1577,9 @@ vašich médií a chatů.</value>
   </data>
   <data name="RenameTagTitle" xml:space="preserve">
     <value>Název štítku</value>
+  </data>
+  <data name="ReplaceMediaMenu" xml:space="preserve">
+    <value>Nahradit médium</value>
   </data>
   <data name="RepliedMessageFallback" xml:space="preserve">
     <value>Zpráva</value>
@@ -1590,6 +1665,27 @@ vašich médií a chatů.</value>
   <data name="SearchChatsPlaceholder" xml:space="preserve">
     <value>Hledat chaty...</value>
   </data>
+  <data name="SearchChipChats" xml:space="preserve">
+    <value>Chaty</value>
+  </data>
+  <data name="SearchChipFiles" xml:space="preserve">
+    <value>Soubory</value>
+  </data>
+  <data name="SearchChipLinks" xml:space="preserve">
+    <value>Odkazy</value>
+  </data>
+  <data name="SearchChipMessages" xml:space="preserve">
+    <value>Zprávy</value>
+  </data>
+  <data name="SearchChipMusic" xml:space="preserve">
+    <value>Hudba</value>
+  </data>
+  <data name="SearchChipPhotos" xml:space="preserve">
+    <value>Fotky</value>
+  </data>
+  <data name="SearchChipVideos" xml:space="preserve">
+    <value>Videa</value>
+  </data>
   <data name="SearchGifsPlaceholder" xml:space="preserve">
     <value>Hledat GIF...</value>
   </data>
@@ -1601,6 +1697,27 @@ vašich médií a chatů.</value>
   </data>
   <data name="SearchPlaceholderLong" xml:space="preserve">
     <value>Hledat chaty nebo @jméno</value>
+  </data>
+  <data name="SecretChatDiscardedStatus" xml:space="preserve">
+    <value>Tajný chat uzavřen</value>
+  </data>
+  <data name="SecretChatEncryptedStatus" xml:space="preserve">
+    <value>Šifrovaný tajný chat</value>
+  </data>
+  <data name="SecretChatNoun" xml:space="preserve">
+    <value>Tajný chat</value>
+  </data>
+  <data name="SecretChatUpper" xml:space="preserve">
+    <value>TAJNÝ CHAT</value>
+  </data>
+  <data name="SecretChatWaitingStatus" xml:space="preserve">
+    <value>Čeká se na potvrzení...</value>
+  </data>
+  <data name="SecretKeyHint" xml:space="preserve">
+    <value>Pokud se tento obrázek shoduje s obrázkem na druhém zařízení, chat je chráněn.</value>
+  </data>
+  <data name="SecretKeyTitle" xml:space="preserve">
+    <value>Šifrovací klíč</value>
   </data>
   <data name="Secure" xml:space="preserve">
     <value>Bezpečný</value>
@@ -1816,6 +1933,12 @@ vašich médií a chatů.</value>
   <data name="SizeSmall" xml:space="preserve">
     <value>Malý</value>
   </data>
+  <data name="SlowModeBtn" xml:space="preserve">
+    <value>Pomalý režim</value>
+  </data>
+  <data name="SlowModeOff" xml:space="preserve">
+    <value>Vypnuto</value>
+  </data>
   <data name="SmartCopyCodeFmt" xml:space="preserve">
     <value>Kopírovat kód {0}</value>
   </data>
@@ -1893,6 +2016,27 @@ vašich médií a chatů.</value>
   </data>
   <data name="StartMessaging" xml:space="preserve">
     <value>Začít psát</value>
+  </data>
+  <data name="StartSecretChatBtn" xml:space="preserve">
+    <value>Zahájit tajný chat</value>
+  </data>
+  <data name="StatsAvgReactionsLabel" xml:space="preserve">
+    <value>Reakcí na příspěvek</value>
+  </data>
+  <data name="StatsAvgSharesLabel" xml:space="preserve">
+    <value>Sdílení na příspěvek</value>
+  </data>
+  <data name="StatsAvgViewsLabel" xml:space="preserve">
+    <value>Zobrazení na příspěvek</value>
+  </data>
+  <data name="StatsFollowersLabel" xml:space="preserve">
+    <value>Odběratelé</value>
+  </data>
+  <data name="StatsNotificationsLabel" xml:space="preserve">
+    <value>Oznámení zapnuta</value>
+  </data>
+  <data name="StatsRecentPostsHeader" xml:space="preserve">
+    <value>Aktivita nedávných příspěvků</value>
   </data>
   <data name="Sticker" xml:space="preserve">
     <value>Samolepka</value>
@@ -2014,6 +2158,9 @@ vašich médií a chatů.</value>
   <data name="TwoStepNotConfigured" xml:space="preserve">
     <value>Dvoufázové ověření není na tomto účtu nastaveno.</value>
   </data>
+  <data name="TypingStatus" xml:space="preserve">
+    <value>píše...</value>
+  </data>
   <data name="UnarchiveChat" xml:space="preserve">
     <value>Zrušit archivaci</value>
   </data>
@@ -2103,6 +2250,12 @@ vašich médií a chatů.</value>
   </data>
   <data name="WaitingForNetwork" xml:space="preserve">
     <value>Čekání na síť</value>
+  </data>
+  <data name="WindowsHelloPrompt" xml:space="preserve">
+    <value>Odemknout Telegram přes Windows Hello</value>
+  </data>
+  <data name="WindowsHelloUnlockLabel" xml:space="preserve">
+    <value>Odemknout přes Windows Hello</value>
   </data>
   <data name="Yesterday" xml:space="preserve">
     <value>Včera</value>

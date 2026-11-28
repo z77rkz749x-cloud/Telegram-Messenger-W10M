@@ -63,7 +63,14 @@ namespace TelegramClient.UWP.Views
         protected override void OnNavigatedFrom(NavigationEventArgs e)
         {
             base.OnNavigatedFrom(e);
-            TelegramAppService.Instance.ConnectionStateChanged -= OnConnectionStateChanged;
+            var svc = TelegramAppService.Instance;
+            svc.ConnectionStateChanged -= OnConnectionStateChanged;
+            if (e.NavigationMode == NavigationMode.Back && !svc.IsAuthorized && svc.PendingReturnAccountSlot >= 0)
+            {
+                int restoreSlot = svc.PendingReturnAccountSlot;
+                svc.PendingReturnAccountSlot = -1;
+                _ = svc.SwitchAccountAsync(restoreSlot, allowBlankForNewLogin: false);
+            }
         }
 
         private void OnConnectionStateChanged(object sender, string state)

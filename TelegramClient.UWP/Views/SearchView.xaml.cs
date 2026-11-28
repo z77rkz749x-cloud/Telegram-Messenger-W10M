@@ -25,6 +25,7 @@ namespace TelegramClient.UWP.Views
         public string Initials { get; set; }
         public SolidColorBrush AvatarBrush { get; set; }
         public long PhotoId { get; set; }
+        public int MessageId { get; set; }
         public bool IsChannel { get; set; }
         public bool IsGroup { get; set; }
         public bool IsVerified { get; set; }
@@ -51,13 +52,17 @@ namespace TelegramClient.UWP.Views
     public sealed partial class SearchView : Page
     {
         private readonly ObservableCollection<SearchResultEntry> _results = new ObservableCollection<SearchResultEntry>();
+        private string _activeFilter = "chats";
+        private int _searchSeq;
 
         public SearchView()
         {
             InitializeComponent();
+            NavigationCacheMode = NavigationCacheMode.Enabled;
             ResultsListView.ItemsSource = _results;
             QueryBox.PlaceholderText = AppResources.Get("SearchPlaceholderLong", "Search chats or @username");
             Loc.MarkTreeUpToDate(this);
+            UpdateFilterChipStyles();
         }
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -67,13 +72,71 @@ namespace TelegramClient.UWP.Views
             App.ActivePageBackHandler = null;
             App.UpdateBackButtonVisibility(Frame);
             Loc.RefreshTree(this);
-            PopulateLocal(string.Empty);
+            if (e.NavigationMode != NavigationMode.Back)
+            {
+                _activeFilter = "chats";
+                UpdateFilterChipStyles();
+                QueryBox.Text = string.Empty;
+            }
+            if (_activeFilter == "chats")
+                PopulateLocal(QueryBox.Text);
             QueryBox.Focus(FocusState.Programmatic);
+        }
+
+        private void UpdateFilterChipStyles()
+        {
+            var blue = PeerUiHelper.GetThemeBrush("TelegramBlueBrush", Windows.UI.Color.FromArgb(255, 44, 165, 224));
+            var chrome = PeerUiHelper.GetThemeBrush("AppChromeBrush", Windows.UI.Color.FromArgb(255, 34, 34, 34));
+            var fg = PeerUiHelper.GetThemeBrush("AppForegroundBrush", Windows.UI.Colors.White);
+            var white = new SolidColorBrush(Windows.UI.Colors.White);
+
+            Button[] buttons = { ChipChatsBtn, ChipMessagesBtn, ChipPhotosBtn, ChipVideosBtn, ChipFilesBtn, ChipLinksBtn, ChipMusicBtn };
+            foreach (var btn in buttons)
+            {
+                if (btn == null) continue;
+                bool active = string.Equals(btn.Tag as string, _activeFilter, StringComparison.OrdinalIgnoreCase);
+                btn.Background = active ? blue : chrome;
+                btn.Foreground = active ? white : fg;
+            }
+        }
+
+        private void SearchChip_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(sender is Button btn)) return;
+            var tag = (btn.Tag as string ?? "chats").Trim().ToLowerInvariant();
+            if (string.Equals(tag, _activeFilter, StringComparison.Ordinal)) return;
+
+            _activeFilter = tag;
+            UpdateFilterChipStyles();
+
+            if (_activeFilter == "chats")
+            {
+                PopulateLocal(QueryBox.Text);
+                return;
+            }
+            if (_activeFilter == "messages")
+            {
+                if (string.IsNullOrWhiteSpace(QueryBox.Text))
+                {
+                    ++_searchSeq;
+                    _results.Clear();
+                }
+                else
+                {
+                    RunGlobalSearchAsync();
+                }
+                return;
+            }
+
+            RunGlobalSearchAsync();
         }
 
         private void QueryBox_TextChanged(object sender, TextChangedEventArgs e)
         {
-            PopulateLocal(QueryBox.Text);
+            if (_activeFilter == "chats")
+                PopulateLocal(QueryBox.Text);
+            else if (_activeFilter != "messages" && string.IsNullOrWhiteSpace(QueryBox.Text))
+                RunGlobalSearchAsync();
         }
 
         private void QueryBox_KeyDown(object sender, KeyRoutedEventArgs e)
@@ -157,15 +220,59 @@ namespace TelegramClient.UWP.Views
         private async void RunGlobalSearchAsync()
         {
             var q = (QueryBox.Text ?? string.Empty).Trim();
-            if (q.Length < 3) return;
+            if (_activeFilter == "chats" && q.Length < 3) return;
+            if (_activeFilter == "messages" && string.IsNullOrWhiteSpace(q)) return;
 
+            int seq = ++_searchSeq;
             SearchLoadingBar.Visibility = Visibility.Visible;
             try
             {
-                var found = await TelegramAppService.Instance.SearchGlobalAsync(q, 25);
+                var svc = TelegramAppService.Instance;
+                var selfId = svc.CurrentUserId;
+
+                if (_activeFilter != "chats")
+                {
+                    _results.Clear();
+                    var foundMsgs = await svc.SearchGlobalMessagesAsync(q, _activeFilter, 35);
+                    if (seq != _searchSeq) return;
+                    if (foundMsgs?.Messages != null)
+                    {
+                        foreach (var mb in foundMsgs.Messages)
+                        {
+                            if (!(mb is Message m) || m.Peer == null) continue;
+                            var with = svc.GetPeerObject(m.Peer);
+                            var title = with != null
+                                ? PeerUiHelper.GetTitle(with, selfId)
+                                : ("Chat " + m.Peer.ID.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                            string preview = svc.FormatMessagePreviewResolved(m);
+                            if (string.IsNullOrWhiteSpace(preview) && !string.IsNullOrWhiteSpace(m.message))
+                                preview = m.message.Replace('\r', ' ').Replace('\n', ' ').Trim();
+
+                            var entry = new SearchResultEntry
+                            {
+                                Peer = m.Peer,
+                                With = with,
+                                MessageId = m.id,
+                                FullName = title,
+                                StatusText = m.date.ToLocalTime().ToString("dd.MM HH:mm", System.Globalization.CultureInfo.InvariantCulture) + " · " + preview,
+                                Initials = PeerUiHelper.GetInitials(title, m.Peer is PeerUser spu && spu.user_id == selfId),
+                                AvatarBrush = PeerUiHelper.GetAvatarBrush(m.Peer.ID, m.Peer is PeerUser spu2 && spu2.user_id == selfId),
+                                PhotoId = with != null ? PeerUiHelper.GetPhotoId(with) : 0,
+                                IsChannel = with != null && PeerUiHelper.IsBroadcastChannel(with),
+                                IsGroup = with != null && PeerUiHelper.IsGroup(with),
+                                IsVerified = with != null && PeerUiHelper.IsVerified(with)
+                            };
+                            _results.Add(entry);
+                            LoadEntryAvatarAsync(entry);
+                        }
+                    }
+                    return;
+                }
+
+                var found = await svc.SearchGlobalAsync(q, 25);
+                if (seq != _searchSeq) return;
                 if (found != null)
                 {
-                    var selfId = TelegramAppService.Instance.CurrentUserId;
                     if (found.users != null)
                     {
                         foreach (var u in found.users.Values)
@@ -240,8 +347,11 @@ namespace TelegramClient.UWP.Views
         {
             var entry = e.ClickedItem as SearchResultEntry;
             if (entry == null || entry.Peer == null) return;
-            TelegramAppService.Instance.SelectedPeer = entry.Peer;
-            TelegramAppService.Instance.SelectedWith = entry.With;
+            var svc = TelegramAppService.Instance;
+            svc.SelectedPeer = entry.Peer;
+            svc.SelectedWith = entry.With ?? svc.GetPeerObject(entry.Peer);
+            if (entry.MessageId > 0)
+                svc.SetSavedScrollAnchor(entry.Peer, entry.MessageId);
             Frame.Navigate(typeof(DialogDetailsView));
         }
 

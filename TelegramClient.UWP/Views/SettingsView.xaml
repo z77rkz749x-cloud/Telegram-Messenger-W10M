@@ -74,6 +74,29 @@
                         </Grid>
                     </Border>
 
+                    <!-- Multi-Account Switcher Card (Up to 3 simultaneous accounts) -->
+                    <Border Background="{ThemeResource AppSurfaceBrush}"
+                            BorderBrush="{ThemeResource AppDividerBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="16,10">
+                        <StackPanel>
+                            <TextBlock Text="ACCOUNTS" res:Loc.UpperText="AccountsHeader" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,6" />
+                            <StackPanel x:Name="AccountsListPanel" />
+                            <Button x:Name="AddAccountHubButton"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Left"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Padding="0,8"
+                                    Click="AddAccountButton_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="{StaticResource TelegramBlueBrush}" VerticalAlignment="Center" Margin="2,0,12,0" />
+                                    <TextBlock Text="Add Account" res:Loc.Text="AddAccountBtn" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TelegramBlueBrush}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
                     <!-- Saved Messages Quick Row -->
                     <Button x:Name="HubSavedMessagesButton"
                             HorizontalAlignment="Stretch"
@@ -255,7 +278,7 @@
                             </Border>
                             <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                 <TextBlock Text="Telegram Messenger" res:Loc.Text="AppFullName" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" />
-                                <TextBlock x:Name="HubAboutSubText" Text="Version 1.0.0.0" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                                <TextBlock x:Name="HubAboutSubText" Text="Version 1.0.1.0" FontSize="12" Foreground="{ThemeResource AppSubtleBrush}" TextTrimming="CharacterEllipsis" MaxLines="1" />
                             </StackPanel>
                             <TextBlock Grid.Column="3" Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{ThemeResource AppSubtleBrush}" VerticalAlignment="Center" />
                         </Grid>
@@ -304,6 +327,14 @@
                         <Button x:Name="EditNameButton" Grid.Column="0" Content="Edit name" res:Loc.Content="EditName" Style="{StaticResource TelegramMetroOutlineButtonStyle}" HorizontalAlignment="Stretch" Click="EditNameButton_Click" />
                         <Button x:Name="EditUsernameButton" Grid.Column="2" Content="Edit username" res:Loc.Content="EditUsername" Style="{StaticResource TelegramMetroOutlineButtonStyle}" HorizontalAlignment="Stretch" Click="EditUsernameButton_Click" />
                     </Grid>
+
+                    <Button x:Name="ShareMyQrButton"
+                            Content="QR Code"
+                            res:Loc.Content="QrCodeBtn"
+                            Style="{StaticResource TelegramMetroOutlineButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Margin="0,0,0,12"
+                            Click="ShareMyQrButton_Click" />
 
                     <Button x:Name="EditBirthdayButton"
                             Style="{StaticResource TelegramMetroOutlineButtonStyle}"
@@ -392,6 +423,12 @@
                                     <ComboBoxItem Tag="5" Content="In 5 minutes" res:Loc.Content="AutoLock5Min" />
                                     <ComboBoxItem Tag="60" Content="In 1 hour" res:Loc.Content="AutoLock1Hour" />
                                 </ComboBox>
+                                <ToggleSwitch x:Name="WindowsHelloSwitch"
+                                              Header="Windows Hello"
+                                              res:Loc.Header="WindowsHelloUnlockLabel"
+                                              Margin="0,10,0,0"
+                                              Visibility="Collapsed"
+                                              Toggled="WindowsHelloSwitch_Toggled" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -614,7 +651,7 @@
                 <!-- SECTION 8: ABOUT -->
                 <StackPanel x:Name="SectionAbout" Visibility="Collapsed" Padding="16,20,16,24">
                     <TextBlock Text="Telegram Messenger" FontSize="22" FontWeight="SemiBold" Foreground="{ThemeResource AppForegroundBrush}" Margin="0,0,0,4" />
-                    <TextBlock x:Name="AboutVersionText" Text="Version 1.0.0.0" FontSize="15" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,12" />
+                    <TextBlock x:Name="AboutVersionText" Text="Version 1.0.1.0" FontSize="15" Foreground="{StaticResource TelegramBlueBrush}" Margin="0,0,0,12" />
                     <TextBlock x:Name="AboutDescriptionText"
                                res:Loc.Text="AboutDescriptionFull"
                                Text="Telegram Messenger is a fast, synced, and secure cloud messaging service originally created by Pavel Durov and Nikolai Durov at Telegram FZ-LLC in 2013."

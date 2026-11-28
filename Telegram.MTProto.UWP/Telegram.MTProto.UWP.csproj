@@ -66,6 +66,7 @@
     <Compile Include="Compat.cs" />
     <Compile Include="Encryption.cs" />
     <Compile Include="Helpers.cs" />
+    <Compile Include="SecretChatCrypto.cs" />
     <Compile Include="Session.cs" />
     <Compile Include="TL.cs" />
     <Compile Include="TL.MTProto.cs" />

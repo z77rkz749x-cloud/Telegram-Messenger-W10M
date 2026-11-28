@@ -817,7 +817,11 @@
                                VerticalAlignment="Center"
                                TextWrapping="Wrap"
                                Margin="24" />
-                    <Frame x:Name="DetailFrame" Visibility="Collapsed" />
+                    <Frame x:Name="DetailFrame" Visibility="Collapsed">
+                        <Frame.ContentTransitions>
+                            <TransitionCollection />
+                        </Frame.ContentTransitions>
+                    </Frame>
                 </Grid>
             </Border>
         </Grid>
@@ -912,6 +916,7 @@
             <AppBarButton x:Name="RefreshAppBarButton" Icon="Refresh" Label="Refresh" res:Loc.Label="Refresh" Click="RefreshAppBarButton_Click" />
             <AppBarButton x:Name="SettingsAppBarButton" Icon="Setting" Label="Settings" res:Loc.Label="Settings" Click="SettingsAppBarButton_Click" />
             <CommandBar.SecondaryCommands>
+                <AppBarButton x:Name="AccountsMenuButton" Label="Accounts" res:Loc.Label="AccountsHeader" Click="AccountsMenuButton_Click" />
                 <AppBarButton x:Name="SavedMessagesButton" Label="Saved Messages" res:Loc.Label="SavedMessages" Click="SavedMessagesButton_Click" />
                 <AppBarButton x:Name="DevicesMenuButton" Label="Devices" res:Loc.Label="Devices" Click="OpenDevicesButton_Click" />
                 <AppBarButton x:Name="ThemeToggleMenuButton" Label="Switch theme" res:Loc.Label="SwitchTheme" Click="ThemeToggleMenuButton_Click" />
