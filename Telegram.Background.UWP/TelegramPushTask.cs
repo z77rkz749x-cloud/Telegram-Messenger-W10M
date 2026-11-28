@@ -341,8 +341,8 @@ namespace Telegram.Background.UWP
                         {
                             CollectUsersChats(freshDialogs.users, freshDialogs.chats, users, chats);
                             string langOverride = GetString(settings, "LanguageOverride", string.Empty);
-                            var mutedPeers = ParsePeerKeySet(GetString(settings, "MutedPeerKeys", string.Empty));
-                            var unmutedPeers = ParsePeerKeySet(GetString(settings, "UnmutedPeerKeys", string.Empty));
+                            var mutedPeers = LoadPeerSet(settings, "MutedPeerKeys");
+                            var unmutedPeers = LoadPeerSet(settings, "UnmutedPeerKeys");
                             UpdateBadgeAndTile(freshDialogs, users, chats, client.UserId, langOverride, settings, mutedPeers, unmutedPeers);
                         }
                     }
